@@ -13,7 +13,7 @@ find every card in the ecosystem.
 transports and ASGI deployment, authentication providers, middleware, server composition and proxying, generating
 servers from OpenAPI and FastAPI, the client library and its in-memory testing transport, the `fastmcp` CLI and
 `fastmcp.json`, and the pitfalls that break a server in production. **The MCP protocol itself is not in this file** —
-see `claude-ai.md` in Related files. MCP is the integration surface between LLM hosts and internal systems, so the
+see `mcp.md` in Related files. MCP is the integration surface between LLM hosts and internal systems, so the
 choices FastMCP forces (tool versus resource, docstrings that shape model behaviour, statelessness behind a load
 balancer, auth) are API-design decisions.
 
@@ -29,7 +29,7 @@ justify a third level; most areas stay at two.
 
 **Related files:**
 
-- `claude-ai.md` — `topic::claude::mcp::*` — owns the MCP protocol ("a resource is app-controlled data addressed by a URI" is there; "`@mcp.resource("data://{key}")` turns URI segments into parameters" is here); if a fact would still be true in a TypeScript server it belongs there; search both with `tag:topic::fastmcp* or tag:topic::claude::mcp*`
+- `mcp.md` — `topic::mcp::*` — owns the MCP protocol ("a resource is app-controlled data addressed by a URI" is there; "`@mcp.resource("data://{key}")` turns URI segments into parameters" is here); if a fact would still be true in a TypeScript server it belongs there; search both with `tag:topic::fastmcp* or tag:topic::mcp*`
 
 ---
 

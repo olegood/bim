@@ -7,28 +7,35 @@ Tag taxonomy for the full Claude and Anthropic ecosystem, following the
 Search with `tag:topic::claude*` to find every card in the ecosystem.
 
 **Scope:** Anthropic's models, products, and platform: the Claude apps and their administration, model selection,
-prompting, structured output, context engineering, the Messages API and its features, tool use, RAG on Claude, the
-MCP protocol, agent architecture, the Agent SDK, Managed Agents, Claude Code, Agent Skills, evaluation, security,
-governance, safety, deployment platforms, solution delivery, and the Claude Certification Program itself. One fact,
-one home: if a fact is specific to Anthropic's models, products, API, or protocol it lives here; if it would be
-equally true for any LLM vendor, it belongs in `ai.md`.
+prompting, structured output, context engineering, the Messages API and its features, tool use, RAG on Claude, how
+Claude products use MCP, agent architecture, the Agent SDK, Managed Agents, Claude Code, Agent Skills, evaluation,
+production operations (observability, incident response, reliability, scale, releases), security, governance, safety,
+deployment platforms, solution delivery, and the Claude Certification Program itself. One fact, one home: if a fact is
+specific to Anthropic's models, products, API, or protocol, or to running an application built on them, it lives here;
+if it would be equally true for any LLM vendor, it belongs in `ai.md`; the MCP protocol itself is in `mcp.md`.
 
-**Version:** facts reflect the documentation as of 2026-10-02: current models are Fable 5.1, Opus 5.5, Sonnet 5.5,
-and Haiku 4.5; the latest MCP spec revision is 2026-07-28. Sources: `platform.claude.com/docs` (models, Messages API,
-tools, caching, thinking, Managed Agents, admin, prompting, evals), `code.claude.com/docs` (Claude Code and the Agent
-SDK), `claude.com/docs` and `support.claude.com` (claude.ai, Cowork, connectors, Claude Tag, M365, Team/Enterprise
-admin), `modelcontextprotocol.io` (the MCP specification, extensions, registry), and Anthropic Academy. The platform
-moves weekly: write version-sensitive cards (`models::*`, `mcp::stateless-protocol`,
-`tools::tool-choice::new-models`) with the date in the Extra field, and re-verify them before relying on them.
+**Version:** facts reflect the documentation as of 2026-10-02: current models are Fable 5.1, Opus 5.5, Sonnet 5.5, and
+Haiku 4.5. Sources: `platform.claude.com/docs` (models, Messages API, tools, caching, thinking, Managed Agents, admin,
+prompting, evals), `code.claude.com/docs` (Claude Code and the Agent SDK), `claude.com/docs` and `support.claude.com`
+(claude.ai, Cowork, connectors, Claude Tag, M365, Team/Enterprise admin), Anthropic Academy, and the Claude
+Certification exam guides (checked 2026-12-03, including the revisions effective 2026-12-07). The platform moves
+weekly: write version-sensitive cards (`models::*`, `tools::tool-choice::new-models`) with the date in the Extra
+field, and re-verify them before relying on them.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
-Claude Code, the API, tools, and MCP justify a third level; most areas stay at two.
+Claude Code, the API, and tools justify a third level; most areas stay at two.
 
 **Related files:**
 
 - `ai.md` — `topic::ai::*` owns vendor-neutral LLM, ML, and agent theory in depth (transformer, sampling, RAG,
-  agents); `claude::genai::*` and `claude::rag::*` here are exam-level summaries
-- `fastmcp.md` — `topic::fastmcp::*` owns the FastMCP Python framework that implements MCP; this file owns the protocol
+  agents, evaluation metrics, red teaming); `claude::genai::*`, `claude::rag::*`, and `claude::eval::*` here are
+  summaries applied to Claude applications
+- `observability.md` — `topic::obs::*` owns tracing, sampling, metrics, and alerting mechanics (OTel spans, head vs
+  tail sampling, Alertmanager, Grafana alerting); `claude::observability::*` here keeps what to instrument and alert on
+  in a Claude application
+- `mcp.md` — `topic::mcp::*` owns the Model Context Protocol (architecture, primitives, transports, authorization,
+  security, ecosystem); this file keeps how Claude products use it: Claude Code `code::mcp::*`, connectors, the
+  Messages API MCP connector, Agent SDK in-process servers, Managed Agents vaults
 - `pydantic-ai.md` — `topic::pydantic-ai::*` owns the PydanticAI agent framework
 - `langgraph.md` — `topic::langgraph::*` owns the LangGraph agent framework
 
@@ -51,8 +58,6 @@ Claude Code, the API, tools, and MCP justify a third level; most areas stay at t
 - [Multimodal and Grounding Features](#multimodal-and-grounding-features)
 - [Tool Use](#tool-use)
 - [Retrieval-Augmented Generation](#retrieval-augmented-generation)
-- [Model Context Protocol — Core](#model-context-protocol--core)
-- [Model Context Protocol — Advanced](#model-context-protocol--advanced)
 - [Agent Architecture and Orchestration](#agent-architecture-and-orchestration)
 - [Claude Agent SDK](#claude-agent-sdk)
 - [Claude Managed Agents](#claude-managed-agents)
@@ -60,6 +65,11 @@ Claude Code, the API, tools, and MCP justify a third level; most areas stay at t
 - [Agent Skills](#agent-skills)
 - [Evaluation and Testing](#evaluation-and-testing)
 - [Debugging and Troubleshooting](#debugging-and-troubleshooting)
+- [Production Observability](#production-observability)
+- [Incident Response](#incident-response)
+- [Reliability and Resilience](#reliability-and-resilience)
+- [Scale, Latency, and Capacity](#scale-latency-and-capacity)
+- [Release and Change Management](#release-and-change-management)
 - [Security](#security)
 - [Governance, Risk, and Responsible Use](#governance-risk-and-responsible-use)
 - [Safety and Alignment](#safety-and-alignment)
@@ -114,16 +124,21 @@ topic::claude::genai::shot-prompting         # zero-, one-, multi-shot as cost/q
 The *AI Fluency: Framework & Foundations* course from Anthropic Academy.
 
 ```
-topic::claude::fluency::4d-framework          # Delegation, Description, Discernment, Diligence
-topic::claude::fluency::delegation            # deciding what to hand to AI vs keep human; automation vs augmentation vs agency
-topic::claude::fluency::delegation::planning  # project planning with deliberate delegation
-topic::claude::fluency::description           # product, process, and performance description in prompts
-topic::claude::fluency::description::loop     # the Description–Discernment iterative loop
-topic::claude::fluency::discernment           # critically evaluating outputs, process, and behaviour
-topic::claude::fluency::discernment::loop     # feeding discernment back into better descriptions
-topic::claude::fluency::diligence             # creation, transparency, and deployment responsibility
-topic::claude::fluency::ethics                # bias, fairness, transparency, accountability
-topic::claude::fluency::safety                # human oversight; avoiding harmful outputs
+topic::claude::fluency::4d-framework              # Delegation, Description, Discernment, Diligence
+topic::claude::fluency::delegation                # deciding what to hand to AI vs keep human; automation vs augmentation vs agency
+topic::claude::fluency::delegation::planning      # project planning with deliberate delegation
+topic::claude::fluency::delegation::criteria      # delegate by reversibility, stakes, need for empathy, accountability; signs of over-delegation
+topic::claude::fluency::delegation::workflow-map  # label each workflow step AI-executed, human-retained, or human-reviewed
+topic::claude::fluency::delegation::handover      # hand an AI-assisted workflow to the colleague who will own it: instructions, sources, review points written down
+topic::claude::fluency::description               # product, process, and performance description in prompts
+topic::claude::fluency::description::loop         # the Description–Discernment iterative loop
+topic::claude::fluency::discernment               # critically evaluating outputs, process, and behaviour
+topic::claude::fluency::discernment::loop         # feeding discernment back into better descriptions
+topic::claude::fluency::discernment::triage       # classify an output as ready, needs revision, or needs human correction
+topic::claude::fluency::discernment::standards    # internal draft vs external delivery: verification depth, tone, attribution
+topic::claude::fluency::diligence                 # creation, transparency, and deployment responsibility
+topic::claude::fluency::ethics                    # bias, fairness, transparency, accountability
+topic::claude::fluency::safety                    # human oversight; avoiding harmful outputs
 ```
 
 ---
@@ -144,13 +159,19 @@ topic::claude::product::projects::maintenance     # keeping instructions and kno
 topic::claude::product::projects::sharing         # project visibility and sharing in Team/Enterprise
 topic::claude::product::artifacts                 # artifacts: standalone documents, code, visuals; when to use vs inline answer
 topic::claude::product::files                     # uploading files; creating and editing docx/xlsx/pptx/pdf via code execution
+topic::claude::product::exact-computation         # code execution for exact figures on data files instead of in-text arithmetic
 topic::claude::product::memory                    # chat search and memory; categorized memory (2026); import/export; when memory persists
+topic::claude::product::memory::controls          # view, edit, and delete memory entries; pause or reset memory
+topic::claude::product::memory::scoping           # project-scoped memory keeps work streams and clients apart
 topic::claude::product::context-management        # when to restart, summarise, or persist context in a long chat
 topic::claude::product::web-search                # web search for current info vs model knowledge
 topic::claude::product::research-mode             # Research: multi-step agentic research with citations; vs web search vs extended thinking
 topic::claude::product::extended-thinking-toggle  # the thinking/effort toggle in the app; when deeper reasoning helps
 topic::claude::product::skills                    # Skills in claude.ai: enabling, using, creating; built-in document skills
 topic::claude::product::connectors                # connectors: Google Drive, Gmail, Calendar, M365, GitHub, Slack; directory vs custom remote MCP
+topic::claude::product::mcp-tunnels               # MCP tunnels to private servers (preview 2026)
+topic::claude::product::upload-vs-connector       # uploaded snapshot vs live connector: freshness, permissions, what Claude can reach
+topic::claude::product::config-choice             # instruction vs knowledge source vs Skill: standing behaviour, reference material, repeatable procedure
 topic::claude::product::plugins                   # plugins bundle skills, connectors, commands; unified directory (2026)
 topic::claude::product::enterprise-search         # search across connected org knowledge
 topic::claude::product::cowork                    # Cowork: agentic task execution on files and apps; desktop, web, mobile (2026)
@@ -288,6 +309,7 @@ topic::claude::context::memory-tool             # memory_20250818: client-side /
 topic::claude::context::multi-window-work       # tests.json + progress.txt pattern for work across many context windows
 topic::claude::context::structured-handoff      # structured summaries between phases or agents beat raw transcripts
 topic::claude::context::context-awareness       # budget tags that let some models see remaining context
+topic::claude::context::strategy-choice         # context editing vs memory tool vs compaction: what each keeps, drops, and costs
 ```
 
 ---
@@ -297,40 +319,44 @@ topic::claude::context::context-awareness       # budget tags that let some mode
 The Messages API and its envelope. Cards here answer "what does the request look like."
 
 ```
-topic::claude::api::overview                 # base URL; anthropic-version header; x-api-key or Bearer; request IDs
-topic::claude::api::api-key                  # personal, service-account, legacy workspace keys; key expiry (2026)
-topic::claude::api::messages-endpoint        # POST /v1/messages: model, max_tokens, messages, system
-topic::claude::api::message-roles            # user/assistant alternation; content blocks
-topic::claude::api::stateless                # the API keeps no history — resend the full conversation each call
-topic::claude::api::multi-turn               # maintaining and trimming history
-topic::claude::api::system-prompt            # top-level system field
-topic::claude::api::mid-conversation-system  # role:"system" messages inside messages[]; turn-scoped clear_at (2026)
-topic::claude::api::max-tokens               # output cap; hard stop vs natural end
-topic::claude::api::stop-reasons             # end_turn, max_tokens, stop_sequence, tool_use, pause_turn, refusal, model_context_window_exceeded
-topic::claude::api::streaming                # SSE: message_start → content_block_* → message_delta → message_stop
-topic::claude::api::streaming::deltas        # text_delta, input_json_delta, thinking_delta; rebuilding blocks
-topic::claude::api::streaming::recovery      # handling interrupted streams; continue from partial output
-topic::claude::api::sampling-params          # temperature/top_p/top_k deprecated — 400 on 4.7+ models
-topic::claude::api::token-counting           # POST /v1/messages/count_tokens; free; an estimate
-topic::claude::api::errors                   # 400/401/403/404/413/429/500/529; overloaded vs rate-limited
-topic::claude::api::retries                  # retriable (429, 5xx, 529) vs terminal (4xx); exponential backoff; SDKs retry twice
-topic::claude::api::rate-limits              # RPM, ITPM, OTPM; cache-aware input limits; tiers
-topic::claude::api::service-tiers            # service_tier auto/standard_only; Priority Tier no longer sold
-topic::claude::api::batch-api                # Message Batches: −50%, ≤24h, no latency SLA; up to 100k requests
-topic::claude::api::batch-api::custom-id     # custom_id correlates results; resubmit only failures
-topic::claude::api::batch-api::when          # batch for overnight/latency-tolerant; sync for blocking (pre-merge)
-topic::claude::api::batch-api::limits        # no multi-turn tool loop inside a batch request; results kept 29 days
-topic::claude::api::files-api                # upload once, reference by file_id; GA 2026
-topic::claude::api::models-api               # list models with limits and capabilities
-topic::claude::api::refusals                 # stop_reason "refusal" with stop_details category
-topic::claude::api::fallbacks                # server-side fallback models; fallback credit for retries (2026)
-topic::claude::api::task-budgets             # advisory token countdown for agent loops (beta)
-topic::claude::api::beta-headers             # anthropic-beta header gating; features graduating to GA
-topic::claude::api::sdks                     # Python, TypeScript, Java, Go, C#, Ruby, PHP; sync vs async clients
-topic::claude::api::sdk-vs-rest              # what SDKs add over raw REST: retries, types, streaming helpers
-topic::claude::api::async-patterns           # async/concurrent calls for high volume
-topic::claude::api::ant-cli                  # the ant CLI; ant apply resources-as-code
-topic::claude::api::openai-compat            # OpenAI SDK compatibility endpoint — for testing only
+topic::claude::api::overview                    # base URL; anthropic-version header; x-api-key or Bearer; request IDs
+topic::claude::api::api-key                     # personal, service-account, legacy workspace keys; key expiry (2026)
+topic::claude::api::messages-endpoint           # POST /v1/messages: model, max_tokens, messages, system
+topic::claude::api::message-roles               # user/assistant alternation; content blocks
+topic::claude::api::stateless                   # the API keeps no history — resend the full conversation each call
+topic::claude::api::multi-turn                  # maintaining and trimming history
+topic::claude::api::system-prompt               # top-level system field
+topic::claude::api::mid-conversation-system     # role:"system" messages inside messages[]; turn-scoped clear_at (2026)
+topic::claude::api::max-tokens                  # output cap; hard stop vs natural end
+topic::claude::api::stop-reasons                # end_turn, max_tokens, stop_sequence, tool_use, pause_turn, refusal, model_context_window_exceeded
+topic::claude::api::streaming                   # SSE: message_start → content_block_* → message_delta → message_stop
+topic::claude::api::streaming::deltas           # text_delta, input_json_delta, thinking_delta; rebuilding blocks
+topic::claude::api::streaming::recovery         # handling interrupted streams; continue from partial output
+topic::claude::api::streaming::terminal-events  # message_stop is terminal; content_block_stop closes one block; stop_reason and usage arrive in message_delta
+topic::claude::api::sampling-params             # temperature/top_p/top_k deprecated — 400 on 4.7+ models
+topic::claude::api::token-counting              # POST /v1/messages/count_tokens; free; an estimate
+topic::claude::api::errors                      # 400/401/403/404/413/429/500/529; overloaded vs rate-limited
+topic::claude::api::retries                     # retriable (429, 5xx, 529) vs terminal (4xx); exponential backoff; SDKs retry twice
+topic::claude::api::timeouts                    # SDK default 10-minute timeout; stream long requests; per-step and end-to-end deadlines in loops
+topic::claude::api::rate-limits                 # RPM, ITPM, OTPM; cache-aware input limits; tiers
+topic::claude::api::service-tiers               # service_tier auto/standard_only; Priority Tier no longer sold
+topic::claude::api::batch-api                   # Message Batches: −50%, ≤24h, no latency SLA; up to 100k requests
+topic::claude::api::batch-api::custom-id        # custom_id correlates results; resubmit only failures
+topic::claude::api::batch-api::when             # batch for overnight/latency-tolerant; sync for blocking (pre-merge)
+topic::claude::api::batch-api::limits           # no multi-turn tool loop inside a batch request; results kept 29 days
+topic::claude::api::batch-api::cadence          # submission cadence vs SLA: up to 24 h processing, so a 30 h SLA needs a batch every 6 h or less; refine the prompt on a sample first
+topic::claude::api::files-api                   # upload once, reference by file_id; GA 2026
+topic::claude::api::files-api::faults           # file_id in the wrong block (document, image, container_upload); PDF and text as documents, docx/csv/xlsx only via code execution; size limits
+topic::claude::api::models-api                  # list models with limits and capabilities
+topic::claude::api::refusals                    # stop_reason "refusal" with stop_details category
+topic::claude::api::fallbacks                   # server-side fallback models; fallback credit for retries (2026)
+topic::claude::api::task-budgets                # advisory token countdown for agent loops (beta)
+topic::claude::api::beta-headers                # anthropic-beta header gating; features graduating to GA
+topic::claude::api::sdks                        # Python, TypeScript, Java, Go, C#, Ruby, PHP; sync vs async clients
+topic::claude::api::sdk-vs-rest                 # what SDKs add over raw REST: retries, types, streaming helpers
+topic::claude::api::async-patterns              # async/concurrent calls for high volume
+topic::claude::api::ant-cli                     # the ant CLI; ant apply resources-as-code
+topic::claude::api::openai-compat               # OpenAI SDK compatibility endpoint — for testing only
 ```
 
 ---
@@ -365,10 +391,14 @@ topic::claude::caching::invalidation   # what breaks the cache: model, tools, sy
 topic::claude::caching::minimums       # minimum cacheable length varies by model (512–4096 tokens)
 topic::claude::caching::diagnostics    # cache_miss_reason explains a miss (GA 2026)
 topic::claude::caching::checkpointing  # cache checkpointing across long agent loops
+topic::claude::caching::layering       # breakpoints ordered by change cadence: tools → system → documents → a rolling breakpoint on the latest turn
+topic::claude::caching::stable-prefix  # change instructions mid-run by appending a mid-conversation system message, not by editing system or tools
 topic::claude::cost::token-tracking    # usage fields; per-call instrumentation
 topic::claude::cost::modeling          # estimate volume × tokens × price; feasibility before build
 topic::claude::cost::levers            # model tier, effort, caching, batching, output length, tool output trimming
 topic::claude::cost::multi-agent       # multi-agent runs multiply tokens; use parallel agents only when it pays
+topic::claude::cost::model-cascades    # route easy requests to Haiku, escalate to Sonnet or Opus on low confidence or failed validation
+topic::claude::cost::tenant-budgets    # per-tenant and per-feature token budgets; hard caps; degrade or block on overrun; workspace spend limits
 ```
 
 ---
@@ -416,6 +446,7 @@ topic::claude::tools::programmatic-calling     # Claude calls tools from code ex
 topic::claude::tools::web-search               # server tool; max_uses, domain filters; billed per search
 topic::claude::tools::web-fetch                # server tool; fetches URLs already in context
 topic::claude::tools::code-execution           # server sandbox; no internet; container reuse
+topic::claude::tools::mcp-connector            # MCP connector: mcp_servers in a Messages API request reaches remote MCP servers without a client
 topic::claude::tools::advisor                  # advisor tool: executor consults a stronger model mid-request (beta)
 topic::claude::tools::memory                   # memory tool: client-side persistent file store
 topic::claude::tools::bash                     # bash tool schema; you execute the commands
@@ -446,63 +477,10 @@ topic::claude::rag::reranking             # reranker over candidate chunks
 topic::claude::rag::contextual-retrieval  # prepend chunk context before embedding
 topic::claude::rag::grounding             # restrict answers to provided sources; allow "I don't know"
 topic::claude::rag::debugging             # confident wrong answers after refresh → check retrieval and index first
-```
-
----
-
-## Model Context Protocol — Core
-
-The protocol, not any SDK. Current spec revision **2026-07-28**; tags note what changed.
-
-```
-topic::claude::mcp::concept                # open standard connecting hosts to tools and data; N×M → N+M
-topic::claude::mcp::architecture           # host, client, server; one client per server connection
-topic::claude::mcp::primitives             # server primitives: tools (model), resources (app), prompts (user)
-topic::claude::mcp::tools                  # model-controlled actions; inputSchema, outputSchema, structuredContent
-topic::claude::mcp::tool-annotations       # readOnlyHint, destructiveHint — hints, not security
-topic::claude::mcp::resources              # app-controlled content addressed by URI; templates
-topic::claude::mcp::resources::catalogs    # expose catalogs (schemas, doc trees) as resources to cut exploration calls
-topic::claude::mcp::prompts                # user-controlled templates surfaced as commands
-topic::claude::mcp::when-to-use-each       # tool vs resource vs prompt decision
-topic::claude::mcp::is-error               # tool errors returned in-band with isError, not as protocol errors
-topic::claude::mcp::json-messages          # JSON-RPC 2.0 requests, results, notifications
-topic::claude::mcp::stdio-transport        # local subprocess; stdout is the protocol channel
-topic::claude::mcp::streamable-http        # remote transport over HTTP POST; HTTP+SSE deprecated
-topic::claude::mcp::transport-selection    # stdio for local, Streamable HTTP for remote/shared
-topic::claude::mcp::python-sdk             # official SDKs; decorator-based servers
-topic::claude::mcp::server-inspector       # MCP Inspector for testing servers
-topic::claude::mcp::client-implementation  # building a client that connects and lists tools
-topic::claude::mcp::build-vs-reuse         # community servers for standard systems; custom for team-specific needs
-topic::claude::mcp::vs-api-cli             # MCP vs direct API/CLI vs agent-to-agent integration
-topic::claude::mcp::spec-versions          # revisions 2024-11-05 … 2025-11-25 … 2026-07-28
-```
-
----
-
-## Model Context Protocol — Advanced
-
-```
-topic::claude::mcp::stateless-protocol     # 2026-07-28: no initialize handshake; version and capabilities ride in each request's _meta
-topic::claude::mcp::server-discover        # server/discover RPC advertises versions, capabilities, identity
-topic::claude::mcp::stateful-vs-stateless  # session state vs horizontal scale; 2026 spec drops Mcp-Session-Id for explicit handles
-topic::claude::mcp::subscriptions          # subscriptions/listen stream replaces GET endpoint and resources/subscribe
-topic::claude::mcp::mrtr                   # multi round-trip requests: server returns input_required instead of calling the client
-topic::claude::mcp::sampling               # server asks the client's model to generate; deprecated in 2026-07-28
-topic::claude::mcp::elicitation            # server asks the user for input; form and URL modes
-topic::claude::mcp::roots                  # filesystem boundaries the client exposes; deprecated in 2026-07-28
-topic::claude::mcp::notifications          # progress, logging, list-changed
-topic::claude::mcp::tasks                  # long-running work moved to the tasks extension
-topic::claude::mcp::deprecation-policy     # Active → Deprecated → Removed; ≥12-month window
-topic::claude::mcp::authorization          # OAuth 2.1; server is a resource server; PKCE; resource indicators
-topic::claude::mcp::client-registration    # Client ID Metadata Documents preferred; DCR deprecated
-topic::claude::mcp::token-passthrough      # never forward client tokens downstream; confused-deputy risk
-topic::claude::mcp::security               # tool output as injection vector; tool poisoning; least privilege
-topic::claude::mcp::production-scaling     # load balancing, stateless deploys, observability
-topic::claude::mcp::extensions             # vendor-prefixed extensions; MCP Apps UI; skills over MCP
-topic::claude::mcp::registry               # MCP Registry; server.json; reverse-DNS names
-topic::claude::mcp::connector-api          # MCP connector in the Messages API: remote servers without a client
-topic::claude::mcp::tunnels                # MCP tunnels to private servers (preview 2026)
-topic::claude::mcp::desktop-extensions     # MCPB bundles for local servers in Claude Desktop
+topic::claude::rag::stage-diagnosis       # localise a failure: query rewrite, chunking, embedding, recall@k, reranking, context assembly, generation
+topic::claude::rag::agentic-search        # Claude searches iteratively with tools (grep, search APIs) vs a precomputed vector index: freshness, cost, latency
+topic::claude::rag::full-context          # whole corpus in a 1M context with caching vs retrieval: corpus size, cost per query, freshness
+topic::claude::rag::confidence-signals    # retrieval scores, citation coverage, an explicit not_found answer; declare uncertainty instead of guessing
 ```
 
 ---
@@ -534,14 +512,18 @@ topic::claude::agents::enforcement               # deterministic gates (hooks, p
 topic::claude::agents::escalation                # explicit triggers: human requested, policy gap, no progress
 topic::claude::agents::escalation-anti-patterns  # sentiment and self-rated confidence are poor escalation signals
 topic::claude::agents::handoff                   # structured human handoff: ID, root cause, amount, recommended action
+topic::claude::agents::disambiguation            # several records match → ask for another identifier; never pick one heuristically
+topic::claude::agents::agent-to-agent            # handoff between agents across systems: task contract, context package, A2A protocol vs MCP
 topic::claude::agents::human-in-the-loop         # checkpoints before irreversible actions; review routing
 topic::claude::agents::error-propagation         # recover locally, propagate unresolvable errors with partial results
 topic::claude::agents::silent-failure            # empty result reported as success; killing the whole run on one failure
 topic::claude::agents::provenance                # claim–source mappings; annotate conflicts instead of picking one
+topic::claude::agents::synthesis-output          # synthesis keeps source dates, renders data as tables and narrative as prose, marks coverage gaps
 topic::claude::agents::crash-recovery            # each agent exports state; coordinator resumes from a manifest
 topic::claude::agents::memory                    # persistent memory and scoping across sessions
 topic::claude::agents::observability             # traces, per-call instrumentation, cost/latency budgets
 topic::claude::agents::customization-tradeoffs   # built-in tools vs custom tools vs Skills vs MCP
+topic::claude::agents::capability-placement      # where a capability lives (API tool, MCP server, Skill, app code), who maintains it, how it is discovered
 topic::claude::agents::frameworks                # Strands, LangGraph, PydanticAI vs Agent SDK vs custom loop
 topic::claude::agents::self-hosted-vs-managed    # self-hosted harness vs Anthropic-hosted Managed Agents
 topic::claude::agents::computer-use-agents       # UI automation as an agent pattern
@@ -645,6 +627,7 @@ topic::claude::code::workflows::io-examples      # 2–3 concrete input/output e
 topic::claude::code::workflows::batching-issues  # interacting issues in one message; independent ones in sequence
 topic::claude::code::workflows::large-codebases  # subagents for focused questions; scratchpads; summarise per phase
 topic::claude::code::calibrated-trust            # review gates for AI-generated code
+topic::claude::code::accountability              # a named human owns AI-generated code: review, attribution, responsibility for what merges
 topic::claude::code::parallelizing               # worktrees and multiple sessions in parallel
 ```
 
@@ -723,12 +706,14 @@ topic::claude::code::headless::flags          # --max-turns, --allowedTools, --p
 topic::claude::code::sdk::overview            # Claude Code SDK: running Claude Code programmatically from scripts and apps (now the Agent SDK)
 topic::claude::code::github-actions           # anthropics/claude-code-action; @claude mentions; PR review
 topic::claude::code::ci-review                # post inline comments; report only new issues; feed prior findings
+topic::claude::code::review-precision         # dismissal rate per finding category; a detected_pattern field; pause high-false-positive categories
 topic::claude::code::ci-test-generation       # give existing tests to avoid duplicates; standards in CLAUDE.md
 topic::claude::code::session-isolation        # the session that wrote the code reviews it poorly
 topic::claude::code::gitlab-ci                # GitLab CI/CD integration
 topic::claude::code::ide                      # VS Code and JetBrains integrations
 topic::claude::code::cloud                    # Claude Code on the web: cloud sessions, teleport, routines
 topic::claude::code::desktop                  # desktop app Code tab; remote control
+topic::claude::code::mobile                   # Claude Code from the mobile app: start and steer cloud sessions; Remote Control of a local session
 ```
 
 ### Models, cost, and enterprise
@@ -742,6 +727,17 @@ topic::claude::code::llm-gateway      # routing through an LLM gateway; ANTHROPI
 topic::claude::code::team-rollout     # shared config in git, plugin distribution, onboarding
 topic::claude::code::security         # prompt-injection safeguards, workspace trust, network isolation
 topic::claude::code::troubleshooting  # /doctor, /debug, install issues
+```
+
+### Agent fleets and automation
+
+```
+topic::claude::code::fleet::merge-strategy    # parallel agents in separate worktrees: partition tasks to avoid conflicts, merge order, integration checks
+topic::claude::code::fleet::telemetry         # fleet metrics: cost per task, success and revert rates, time to merge, per-agent OpenTelemetry
+topic::claude::code::fleet::shadow-review     # AI review in shadow mode, compared with human reviewers; gate merges only once its precision is proven
+topic::claude::code::fleet::unattended        # scheduled, goal-, or event-triggered agents (CI failure first response): checkpoints, notifications, escalation
+topic::claude::code::fleet::central-controls  # what the org enforces (managed settings, MCP allowlists, gateway, telemetry) vs what teams choose
+topic::claude::code::fleet::asset-governance  # ownership, review, and versioning of shared prompts, Skills, plugins, and MCP servers
 ```
 
 ---
@@ -764,6 +760,7 @@ topic::claude::skills::invocation-control      # disable-model-invocation; user-
 topic::claude::skills::scripts                 # scripts run outside context; only output costs tokens
 topic::claude::skills::locations               # enterprise > personal ~/.claude/skills > project .claude/skills; plugin skills
 topic::claude::skills::vs-claude-md            # skills on demand vs CLAUDE.md always on vs commands vs subagents vs hooks vs MCP
+topic::claude::skills::as-architecture         # one general agent plus a Skill library instead of many specialised agents; loaded on demand
 topic::claude::skills::api                     # skills in the API: container.skills; Anthropic skills pptx/xlsx/docx/pdf; needs code execution
 topic::claude::skills::best-practices          # concise, under 500 lines, concrete examples, evaluate before sharing
 topic::claude::skills::sharing                 # commit to the repo; distribute via plugins
@@ -781,12 +778,22 @@ topic::claude::eval::why-evals                # evals define "done"; gut feel do
 topic::claude::eval::success-criteria         # specific, measurable, achievable, relevant
 topic::claude::eval::workflow                 # dataset → run → grade → iterate
 topic::claude::eval::test-dataset-generation  # edge cases; real traffic; synthetic data
+topic::claude::eval::golden-sets              # curated, versioned input/expected pairs; held out from prompt tuning; grown from production failures
+topic::claude::eval::from-business-process    # derive cases and metrics from the business process: SOP steps, acceptance criteria, cost of each error
 topic::claude::eval::code-based-grading       # exact match, string checks, schema checks — fastest and most reliable
 topic::claude::eval::model-based-grading      # LLM-as-judge with rubric; thinking on for graders
 topic::claude::eval::judge-calibration        # calibrate LLM judges against human-labelled cases
+topic::claude::eval::judge-bias               # position, verbosity, and self-preference bias; swap answer order, control length, use a different judge model
+topic::claude::eval::judge-drift              # judge–human agreement (Cohen's kappa); recalibrate when the judge model or rubric changes
 topic::claude::eval::human-grading            # slowest; reserve for calibration and high-stakes
 topic::claude::eval::metrics                  # accuracy, latency, cost, safety, security
 topic::claude::eval::quality-gates            # evals as gates before shipping or swapping models
+topic::claude::eval::ci-gates                 # the eval suite runs in CI on every prompt, tool, or model change; per-metric thresholds fail the build
+topic::claude::eval::release-criteria         # per-segment thresholds, no regressions on critical cases, a safety floor, cost and latency ceilings
+topic::claude::eval::behavioral-checks        # invariants checked across paraphrases: always cites, calls tool X before Y, never reveals the system prompt
+topic::claude::eval::trials-and-variance      # several trials per case; pass rate and run-to-run variance; pass@k vs pass^k
+topic::claude::eval::rag-metrics              # groundedness, retrieval precision and recall@k, citation accuracy
+topic::claude::eval::suite-health             # contamination, saturation (everything passes), coverage gaps by intent, segment, and metric dimension
 topic::claude::eval::ab-testing               # hypothesis, metrics, sample size, interpretation
 topic::claude::eval::test-pyramid             # unit, functional, integration, E2E tests plus tracing
 topic::claude::eval::segment-accuracy         # aggregate accuracy hides weak document types or fields
@@ -794,6 +801,8 @@ topic::claude::eval::stratified-sampling      # sample high-confidence outputs f
 topic::claude::eval::confidence-calibration   # field-level confidence calibrated on labelled sets
 topic::claude::eval::review-routing           # route low-confidence or contradictory items to humans
 topic::claude::eval::production-monitoring    # logging, drift detection, ongoing quality checks
+topic::claude::eval::online-eval              # score sampled live traffic asynchronously with graders; metrics per task type
+topic::claude::eval::user-feedback            # thumbs, edits, retries, escalations as signals; labelled failures feed back into golden sets
 topic::claude::eval::iterative-improvement    # systematic prompt refinement from results
 ```
 
@@ -811,6 +820,74 @@ topic::claude::debug::tool-misselection     # model calls the wrong tool → fix
 topic::claude::debug::stuck-loops           # loops that never end or end early
 topic::claude::debug::prompt-failure        # diagnose prompt failure vs hallucination vs model mismatch
 topic::claude::debug::optimization          # faster, cheaper workflows once quality is right
+topic::claude::debug::behavior-failures     # under-acting, format drift, context loss, inconsistent output: symptom → fix
+topic::claude::debug::config-layers         # attribute degradation to a layer: instructions, knowledge freshness, Skill version, accumulated memory
+```
+
+---
+
+## Production Observability
+
+What to instrument and watch in a Claude application. Tracing, sampling, and alerting mechanics live in
+`observability.md`.
+
+```
+topic::claude::observability::span-design      # one trace per request; spans per model call, tool call, subagent, retrieval; model, tokens, stop_reason, request-id
+topic::claude::observability::token-metrics    # input, output, cache-read, cache-write tokens and cost from usage, by feature, tenant, and model
+topic::claude::observability::structured-logs  # queryable fields per call: request-id, model, stop_reason, latency, tool, error class
+topic::claude::observability::content-capture  # prompts and completions vs metadata only: redaction, sampling, retention, ZDR and privacy commitments
+topic::claude::observability::slos             # SLIs for an LLM feature: availability, TTFT and p95 latency, error and refusal rate, quality score
+topic::claude::observability::alerting         # what to alert on: SLO burn, 429/529 spikes, cost anomalies, quality-score drops; dashboards per feature
+topic::claude::observability::usage-anomalies  # token spikes, runaway agent loops, abuse patterns, leaked-key signals
+topic::claude::observability::failure-cohorts  # cluster failing traces by input type, tool, stop_reason, segment before reading single transcripts
+```
+
+---
+
+## Incident Response
+
+```
+topic::claude::incident::failure-classes  # provider outage (5xx, 529), rate limiting (429), quality regression, refusal spike, injection, cost runaway
+topic::claude::incident::triage           # blast radius by tenant, feature, and model; provider status vs your own change; severity
+topic::claude::incident::mitigation       # roll back the prompt or model pin, fail over, disable a feature, shed load, tighten tool permissions
+topic::claude::incident::communication    # updates to users and stakeholders: impact, workaround, what is disabled, time of next update
+topic::claude::incident::postmortem       # blameless review; every incident becomes regression eval cases and new monitors
+```
+
+---
+
+## Reliability and Resilience
+
+```
+topic::claude::reliability::retry-branching       # branch on cause: 429 → back off per retry-after; 529 → back off or fail over; max_tokens → continue; refusal → no blind retry
+topic::claude::reliability::circuit-breakers      # trip on repeated 5xx/529, fail fast to the fallback, half-open probe before closing
+topic::claude::reliability::graceful-degradation  # smaller model, cached or retrieval-only answer, queue for later, human handoff; tell the user
+topic::claude::reliability::platform-failover     # fail over across model, region, or platform (API, Bedrock, Vertex, Foundry); feature parity, separate quotas
+topic::claude::reliability::idempotency           # idempotency keys on side-effecting tools so retries and replayed steps don't act twice
+topic::claude::reliability::durable-execution     # persist loop state after each step; resume on another worker; pin the model for the run's lifetime
+```
+
+---
+
+## Scale, Latency, and Capacity
+
+```
+topic::claude::scale::binding-constraint  # find the limit that binds first (RPM, ITPM, OTPM, latency, cost) before optimising
+topic::claude::scale::capacity-planning   # peak RPM/ITPM/OTPM vs tier limits; cache-aware ITPM; limit increases; batch to flatten peaks
+topic::claude::scale::queueing            # request queues and worker pools; backpressure as 429s rise; interactive work ahead of background work
+topic::claude::scale::multi-tenancy       # per-tenant quotas and rate limits; noisy-neighbour protection; tenant data never mixed in prompts, memory, or indexes
+topic::claude::scale::latency             # TTFT vs total latency; output length dominates; streaming, caching, smaller model, lower effort, fast mode, parallel tools
+```
+
+---
+
+## Release and Change Management
+
+```
+topic::claude::release::progressive-rollout  # canary or percentage rollout of prompt, model, or tool changes; compare to control; automatic rollback criteria
+topic::claude::release::rollback             # prior prompt, tool schemas, and model pin kept deployable; switch back by config, not a redeploy
+topic::claude::release::schema-versioning    # versioned tool and MCP schemas; additive changes; deprecate fields before removing them
+topic::claude::release::model-migration      # a new model version: pin, re-tune prompts, re-baseline evals, or defer; shadow traffic; retirement dates
 ```
 
 ---
@@ -835,6 +912,17 @@ topic::claude::security::secrets               # API keys out of code and prompt
 topic::claude::security::identity              # authn/authz; scoped identity; access approval and monitoring
 topic::claude::security::auth-gaps             # analyse authn/authz requirements for gaps
 topic::claude::security::sandboxing            # isolate code execution and agent environments
+topic::claude::security::threat-modeling       # entry points, tools, data stores, trust boundaries; rank threats by likelihood × impact
+topic::claude::security::owasp-llm-top10       # OWASP Top 10 for LLM Applications (2025): prompt injection, excessive agency, improper output handling, unbounded consumption, …
+topic::claude::security::lethal-trifecta       # private data + untrusted content + external communication in one agent = an exfiltration path; remove one leg
+topic::claude::security::memory-poisoning      # injected content saved to memory or a knowledge store resurfaces in later sessions
+topic::claude::security::supply-chain          # third-party Skills, plugins, and connectors in Claude products: provenance, pinned versions, review, allowlists
+topic::claude::security::resource-exhaustion   # token and quota exhaustion: oversized inputs, runaway loops; max_tokens, per-user limits, loop budgets
+topic::claude::security::pii-redaction         # redact before sending or logging: patterns plus NER, free-text fields included, reversible tokens
+topic::claude::security::filter-tuning         # false positives vs false negatives in input and output screens; thresholds set per risk on labelled sets
+topic::claude::security::red-team-exercises    # plan an exercise: threat model, attack library (direct and indirect injection, tool abuse), success criteria, findings → evals
+topic::claude::security::agent-audit-logs      # log every agent action: identity, tool, arguments, approval, result; tamper-evident and retained
+topic::claude::security::key-architecture      # server-side proxy, never keys in client apps; workspace keys vs Admin API keys; a key per environment; usage monitoring
 ```
 
 ---
@@ -842,7 +930,7 @@ topic::claude::security::sandboxing            # isolate code execution and agen
 ## Governance, Risk, and Responsible Use
 
 ```
-topic::claude::governance::use-case-fit           # appropriate vs inappropriate use cases
+topic::claude::governance::use-case-fit           # classify a use case: appropriate, appropriate with safeguards, inappropriate
 topic::claude::governance::org-policy             # following organisational AI policies
 topic::claude::governance::data-sensitivity       # what can be shared with Claude; data classification
 topic::claude::governance::regulation             # privacy and regulatory constraints
@@ -855,6 +943,8 @@ topic::claude::governance::failure-modes          # LLM risks, limitations, and 
 topic::claude::governance::bias-fairness          # where unequal outcomes arise
 topic::claude::governance::transparency           # explanations for users, regulators, and debuggers
 topic::claude::governance::usage-policy           # Anthropic Usage Policy
+topic::claude::governance::nist-ai-rmf            # NIST AI RMF 1.0: Govern, Map, Measure, Manage; Generative AI Profile (NIST AI 600-1)
+topic::claude::governance::gap-diagnosis          # misuse traced to a policy gap (no rule exists) vs a training gap (the rule is unknown or unclear)
 ```
 
 ---
@@ -935,6 +1025,9 @@ topic::claude::solution::observability                   # monitoring at scale
 topic::claude::solution::workflow-integration            # augment vs redesign existing workflows
 topic::claude::solution::individual-to-team              # from individual use to team use
 topic::claude::solution::accelerators                    # reusable agent templates, MCP servers, eval suites
+topic::claude::solution::surface-runtime-fit             # surface (API, Bedrock, Vertex, Foundry) × runtime (own loop, Agent SDK, headless Claude Code, Managed Agents): state ownership, sandbox, feature lag
+topic::claude::solution::first-failure                   # which component fails first under load or adversarial input: rate limits, context, tool latency, injection surface
+topic::claude::solution::llm-gateway                     # a central gateway in front of Claude calls: key custody, routing, quotas, logging, provider failover
 topic::claude::delivery::discovery                       # structured discovery with non-technical stakeholders
 topic::claude::delivery::tradeoff-communication          # present trade-offs as cost, risk, effort to reverse
 topic::claude::delivery::expectations                    # value and limits explained to stakeholders
@@ -943,6 +1036,9 @@ topic::claude::delivery::documentation                   # architecture docs; im
 topic::claude::delivery::lifecycle                       # discovery → design → handoff → monitoring → iteration
 topic::claude::delivery::team-enablement                 # team config, rollout, skills distribution, spend controls
 topic::claude::delivery::multi-deployment                # several deployments with separate data and identity boundaries
+topic::claude::delivery::sla-commitments                 # SLAs you can't back: latency on batch work, 100% accuracy, uptime above the provider's, identical outputs
+topic::claude::delivery::decision-records                # ADRs: context, decision, alternatives, consequences for model, runtime, and data choices
+topic::claude::delivery::operational-handoff             # runbooks, dashboards, alert owners, escalation paths, and eval suites handed to the operating team
 ```
 
 ---
