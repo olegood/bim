@@ -1,0 +1,78 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+`bim` ("bare in mind") is a personal Anki knowledge system, not an application. It has no build and no test suite.
+The repo holds:
+
+- `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
+- `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`.
+- `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
+- `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
+- `scripts/lint_taxonomy.py`: the only code. Python standard library only.
+
+Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
+`http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.
+
+## Commands
+
+```bash
+python3 scripts/lint_taxonomy.py                    # all topic/ files, summary (exit 1 if any file has errors)
+python3 scripts/lint_taxonomy.py topic/git.md       # one file, every finding
+python3 scripts/lint_taxonomy.py -v                 # all files, every finding
+python3 scripts/lint_taxonomy.py --anki             # also check that every topic:: tag on a card exists in a file (needs Anki running)
+python3 scripts/lint_taxonomy.py --anki-tags f.txt  # same check, tags read from a file
+```
+
+Run the linter after every edit to a file in `topic/`.
+
+## Core model
+
+- **Cards are plain Q/A `xbasic` notes in the `default` deck, classified only by tags.** Every card carries exactly
+  these required namespaces: `topic::` (1–3 tags), `source::`, and `bloom::` (exactly one). `meta::` (card health) and
+  the standalone `anchor` tag are optional. See `docs/ANKI_SYSTEM.md` › Required Tag Namespaces for the `source::`
+  patterns and slugs.
+- **No priorities anywhere.** There is no `cram::` namespace, no tiers, no exam or purpose notes, neither on cards nor
+  in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
+  only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material, and the linter
+  rejects it.
+- **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
+  `/bim-taxonomy <topic>`, not a guessed tag.
+- **One root per file, one home per fact.** Each `topic/` file has a single `**Root:** \`topic::<root>\``, and no two
+  files share a root. Where two files could both tag a fact, the **Related files** header says which root owns it.
+  Find a file's root with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`.
+- **Never rename or remove an existing tag in `topic/`.** Cards in Anki already carry them. Add leaves instead.
+  Moving tags on existing cards is `bim-retag`'s job.
+
+## Taxonomy file structure
+
+The structure is in `.claude/skills/bim-taxonomy/references/template.md`. `topic/kubernetes.md` is the reference
+example. What the linter enforces:
+
+- Line 1 is `# <Topic> Tag Taxonomy`.
+- The header fields are, in this order: Root, Scope, Version (optional), Depth rule, Related files. Nothing else.
+- `## Table of Contents` comes first, and its anchors match the `##` headings exactly (GitHub-style anchors).
+- `## Bloom's Guidance` comes last, with exactly one `### Bloom's — …` subsection.
+- Tags go one per line inside plain fenced code blocks (no language), with an aligned `# comment` that names concrete
+  content (commands, flags, classes). They have no duplicates and stay under the file's root.
+
+Keep to three levels below `topic::` unless a subtree holds 10+ cards. Never wrap a tag line or a table row. Some files
+are very large (`linux.md` is about 480 KB). List their areas with `grep -n '^## ' topic/<file>.md` and read only the
+sections you need.
+
+## Skills and Anki safety
+
+- `topic/` and `docs/` are read-only while running `bim-flashcards`, `bim-cram`, or `bim-retag`. Only `bim-taxonomy`
+  (or an explicit user request) edits `topic/`.
+- Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
+  decks. `bim-retag` changes tags only, never fields or scheduling, and is user-invoked only. Sync with AnkiWeb only
+  when the user agrees.
+- Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
+  are in `.claude/skills/bim-flashcards/references/card-rules.md`.
+
+## Note types
+
+When a template changes, edit the files in `note-types/` and tell the user to paste them into Anki
+(`Tools → Manage Note Types → Cards`). Never leave a template change only in Anki.
