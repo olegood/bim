@@ -1,6 +1,7 @@
 ---
 name: bim-retag
-description: Retag existing Anki notes against the tag taxonomies in topic/ through the Anki MCP. Renames or moves tags in bulk, or re-reads notes and reassigns their topic:: and bloom:: tags. Changes tags only, never fields or scheduling.
+description: >
+  Retag existing Anki notes against the tag taxonomies in topic/ through the Anki MCP. Renames or moves tags in bulk, or re-reads notes and reassigns their topic:: and bloom:: tags. Changes tags only, never fields or scheduling.
 argument-hint: "[anki search query]"
 model: opus
 effort: high

@@ -1,6 +1,7 @@
 ---
 name: bim-taxonomy
-description: Create a new Anki tag taxonomy file in topic/ for a technology, domain, book, or exam — the topic:: knowledge map plus Bloom's guidance that the bim-flashcards skill tags cards from — or extend an existing file so it covers an exam's objectives. Use when the user wants a taxonomy, tag tree, or tag file for a topic, wants a topic file to cover an exam or interview syllabus, or when cards are requested for a topic that no file in topic/ covers yet.
+description: >
+  Create a new Anki tag taxonomy file in topic/ for a technology, domain, book, or exam — the topic:: knowledge map plus Bloom's guidance that the bim-flashcards skill tags cards from — or extend an existing file so it covers an exam's objectives. Use when the user wants a taxonomy, tag tree, or tag file for a topic, wants a topic file to cover an exam or interview syllabus, or when cards are requested for a topic that no file in topic/ covers yet.
 argument-hint: "<topic> [--covers <exam or syllabus>]"
 model: opus
 effort: xhigh
