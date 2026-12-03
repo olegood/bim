@@ -14,13 +14,13 @@ deployment platforms, solution delivery, and the Claude Certification Program it
 specific to Anthropic's models, products, API, or protocol, or to running an application built on them, it lives here;
 if it would be equally true for any LLM vendor, it belongs in `ai.md`; the MCP protocol itself is in `mcp.md`.
 
-**Version:** facts reflect the documentation as of 2026-10-02: current models are Fable 5.1, Opus 5.5, Sonnet 5.5, and
-Haiku 4.5. Sources: `platform.claude.com/docs` (models, Messages API, tools, caching, thinking, Managed Agents, admin,
-prompting, evals), `code.claude.com/docs` (Claude Code and the Agent SDK), `claude.com/docs` and `support.claude.com`
-(claude.ai, Cowork, connectors, Claude Tag, M365, Team/Enterprise admin), Anthropic Academy, and the Claude
-Certification exam guides (checked 2026-12-03, including the revisions effective 2026-12-07). The platform moves
-weekly: write version-sensitive cards (`models::*`, `tools::tool-choice::new-models`) with the date in the Extra
-field, and re-verify them before relying on them.
+**Version:** facts reflect the documentation as of 2026-10-02; the model lineup was re-checked on 2026-12-03: current
+models are Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5. Sources: `platform.claude.com/docs` (models, Messages API,
+tools, caching, thinking, Managed Agents, admin, prompting, evals), `code.claude.com/docs` (Claude Code and the Agent
+SDK), `claude.com/docs` and `support.claude.com` (claude.ai, Cowork, connectors, Claude Tag, M365, Team/Enterprise
+admin), Anthropic Academy, and the Claude Certification exam guides (checked 2026-12-03, including the revisions
+effective 2026-12-07). The platform moves weekly: write version-sensitive cards (`models::*`,
+`tools::tool-choice::new-models`) with the date in the Extra field, and re-verify them before relying on them.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
 Claude Code, the API, and tools justify a third level; most areas stay at two.
@@ -110,7 +110,7 @@ topic::claude::genai::limitations            # hallucination, knowledge cutoff, 
 topic::claude::genai::hallucination          # confident fabrication; why fluent citations and self-rated confidence are not evidence
 topic::claude::genai::knowledge-cutoff       # training cutoff vs reliable-knowledge date; web search to bridge it
 topic::claude::genai::tokens                 # tokenisation; cost and limits are in tokens; 4.7+ tokenizer yields ~30% more tokens for the same text
-topic::claude::genai::context-window         # fixed token budget for input + output; 1M on 4.6+ models, 200K on Haiku 4.5
+topic::claude::genai::context-window         # fixed token budget for input + output; 1M on 4.6+ models and Haiku 5.5, 200K on Haiku 4.5
 topic::claude::genai::non-determinism        # same prompt, different outputs; consequences for testing and evals
 topic::claude::genai::sampling               # temperature, top-p, top-k as concepts — and that 4.7+ models reject non-default values
 topic::claude::genai::lost-in-the-middle     # content mid-context is attended to less; put key facts at start/end with headers
@@ -219,7 +219,7 @@ Picking a model for a task. Facts here go stale fastest.
 
 ```
 topic::claude::models::families            # Haiku = fast/cheap, Sonnet = balanced, Opus = most capable, Fable = frontier tier
-topic::claude::models::current-lineup      # Fable 5.1, Opus 5.5 (default recommendation), Sonnet 5.5, Haiku 4.5 (Oct 2026)
+topic::claude::models::current-lineup      # Fable 5.2, Opus 5.5 (default recommendation), Sonnet 5.5, Haiku 5.5 (Dec 2026)
 topic::claude::models::model-ids           # dateless IDs from 4.6 on (claude-opus-5-5) are still pinned snapshots; aliases on older models
 topic::claude::models::choosing            # match tier to task: volume/latency → Haiku; agentic coding → Opus/Sonnet
 topic::claude::models::selection-strategy  # efficiency-first (start small) vs capability-first (start large); evals gate any swap
@@ -246,7 +246,7 @@ topic::claude::prompting::components                 # building blocks of a prom
 topic::claude::prompting::clear-and-direct           # explicit instructions; say what to do, not what to avoid
 topic::claude::prompting::context-and-motivation     # explaining why a rule exists improves adherence
 topic::claude::prompting::explicit-criteria          # concrete criteria beat "be conservative" or "high confidence only"
-topic::claude::prompting::examples                   # few-shot: 2–5 varied examples in <example> tags; most reliable route to consistent format
+topic::claude::prompting::examples                   # few-shot: 3–5 varied examples in <example> tags; most reliable route to consistent format
 topic::claude::prompting::examples::ambiguous-cases  # examples that show *why* one action beats the alternatives
 topic::claude::prompting::xml-tags                   # separating instructions, context, and data with tags
 topic::claude::prompting::role-prompting             # system-prompt role for domain expertise
