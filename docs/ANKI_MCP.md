@@ -1,0 +1,144 @@
+# ANKI_MCP.md
+
+> How to connect Claude Code to the local Anki collection through the AnkiMCP add-on, so the bim skills can work in it
+> directly: `bim-flashcards` adds the cards you pick, `bim-retag` changes tags, and `bim-cram` builds cram decks.
+
+---
+
+## What It Is
+
+AnkiMCP is a free, open-source community project (not affiliated with Ankitects). Its Anki add-on runs an MCP server
+inside the Anki desktop app. While Anki is open, any MCP client on the same machine can read and write the collection
+at `http://127.0.0.1:3141/`. When Anki is closed, the server is gone. That's how the skills tell whether Anki is
+running.
+
+| Item           | Value                                                                    |
+|----------------|--------------------------------------------------------------------------|
+| Add-on code    | `124672614` (https://ankiweb.net/shared/info/124672614)                  |
+| Requires       | Anki desktop 25.07 or later. No AnkiConnect, no Node.js.                 |
+| Server address | `http://127.0.0.1:3141/` (HTTP transport, local machine only by default) |
+| Documentation  | https://ankimcp.ai/docs/get-started/                                     |
+
+AnkiMCP also ships a separate CLI (`npx @ankimcp/anki-mcp-server`) and a Claude Desktop bundle. Both talk to the
+AnkiConnect add-on (code `2055492159`) instead. This repository uses the add-on, not those.
+
+---
+
+## 1. Install the Add-on
+
+1. Open Anki → `Tools → Add-ons → Get Add-ons…`.
+2. Enter `124672614` → OK → restart Anki.
+3. On first start, an "AnkiMCP Server - Setup" window may download `pydantic_core` (about 2 MB) from PyPI. This happens
+   once. It needs `pypi.org` and `files.pythonhosted.org` to be reachable.
+4. Check that the server is running: `Tools → AnkiMCP Server Settings…`.
+
+The server starts automatically every time Anki opens.
+
+---
+
+## 2. Connect Claude Code
+
+This repository already declares the server in `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "anki": {
+      "type": "http",
+      "url": "http://127.0.0.1:3141/"
+    }
+  }
+}
+```
+
+Claude Code asks you to approve project-scoped servers the first time it starts in this folder. Approve `anki`.
+
+To use Anki from other projects too, register it once for your user instead:
+
+```bash
+claude mcp add --scope user --transport http anki http://127.0.0.1:3141/
+```
+
+Keep the server name `anki`. The tools then appear in Claude Code as `mcp__anki__<tool>`.
+
+---
+
+## 3. Verify
+
+1. Start Anki.
+2. Run `claude mcp list` → `anki` shows as connected. Inside a session, `/mcp` shows the same.
+3. Ask Claude: "List my Anki decks." It should answer from your collection.
+
+---
+
+## Configuration
+
+`Tools → Add-ons → AnkiMCP Server → Config` (JSON). Your changes are kept across add-on updates. Some keys apply
+immediately and others need an Anki restart; the config page says which.
+
+| Key                         | Default       | Meaning                                                                         |
+|-----------------------------|---------------|---------------------------------------------------------------------------------|
+| `http_enabled`              | `true`        | Serve over HTTP. With `false`, only the tunnel transport is available.          |
+| `http_host`                 | `"127.0.0.1"` | Keep it. `"0.0.0.0"` exposes your collection to the network.                    |
+| `http_port`                 | `3141`        | If you change it, change the URL in `.mcp.json` to match.                       |
+| `http_path`                 | `""`          | Optional URL path, e.g. `"my-path"` → `http://127.0.0.1:3141/my-path/`.         |
+| `http_api_key`              | `""`          | Empty means no auth. If set, clients must send `Authorization: Bearer <key>`.   |
+| `disabled_tools`            | `[]`          | Hide a tool (`"sync"`) or one action (`"card_management:bury"`).                |
+| `enabled_destructive_tools` | `[]`          | Opt in to `"change_note_type"` and `"model_fields:remove"` (hidden by default). |
+| `max_notes_per_batch`       | `100`         | Upper limit for one `add_notes` call.                                           |
+| `log_to_file`               | `false`       | Write `user_files/ankimcp.log`, with secrets redacted.                          |
+
+If you set `http_api_key`, add the header to `.mcp.json`:
+
+```json
+"anki": {
+  "type": "http",
+  "url": "http://127.0.0.1:3141/",
+  "headers": { "Authorization": "Bearer ${ANKI_MCP_KEY}" }
+}
+```
+
+Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
+
+---
+
+## Tools Used by the Skills
+
+| Tool                | Skill                   | Used for                                                                                              |
+|---------------------|-------------------------|-------------------------------------------------------------------------------------------------------|
+| `list_decks`        | all                     | Detecting that Anki is running; `bim-flashcards` also checks that the `default` deck exists           |
+| `model_field_names` | `bim-flashcards`        | Confirming that `xbasic` has `Front` and `Back` fields                                                |
+| `add_notes`         | `bim-flashcards`        | Adding the selected cards to the `default` deck in one batch, with duplicate checking                 |
+| `find_notes`        | `bim-retag`, `bim-cram` | Finding the notes that match a search; `bim-cram` uses it to count a cram deck's cards                |
+| `notes_info`        | `bim-retag`             | Reading each note's fields and current tags                                                           |
+| `tag_batch`         | `bim-retag`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` for renames       |
+| `filtered_deck_*`   | `bim-cram`              | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                        |
+| `sync`              | all                     | Syncing with AnkiWeb afterwards, only when you ask                                                    |
+
+The add-on exposes about 40 more tools, covering review, card management, tags, FSRS, media, and
+Anki's GUI windows. See https://ankimcp.ai/docs/reference/addon/tools/.
+
+---
+
+## Troubleshooting
+
+| Symptom                                         | Fix                                                                                        |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------|
+| `anki` shows as failed or not connected         | Start Anki, then reconnect from `/mcp` or restart Claude Code.                             |
+| New tools missing after an add-on update        | Restart Claude Code. Clients read the tool list only when they connect.                    |
+| A note edit reports success but nothing changes | The note is open in Anki's Browse window. Deselect it or close Browse, then retry.         |
+| First-run setup download fails                  | Allow `pypi.org` and `files.pythonhosted.org`, then restart Anki (it retries each launch). |
+| HTTP 421 "Invalid Host header"                  | Only when reaching Anki through a proxy or tunnel: add the host to `http_allowed_hosts`.   |
+
+Logs: `Tools → AnkiMCP Server Settings…` → **Open log folder** or **Copy diagnostics**.
+
+---
+
+## Security Notes
+
+- The server listens on `127.0.0.1` only, so nothing outside your machine can reach it unless you change `http_host`.
+- There's no authentication by default. Any local process can read and change your collection while Anki is open. Set
+  `http_api_key` if that matters to you.
+- Destructive note-type changes are off until you opt in through `enabled_destructive_tools`.
+- To reach Anki from claude.ai or mobile, the add-on offers a sign-in tunnel (`Tools → AnkiMCP Server Settings… →
+  Connect Tunnel`). This setup doesn't need it.

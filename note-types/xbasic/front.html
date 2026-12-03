@@ -1,0 +1,120 @@
+<div class="meta-ribbon"></div>
+
+<div class="rail">
+{{Front}}
+</div>
+
+<script>
+    /*
+     * `anchor` standalone tag — a load-bearing card you must not forget.
+     * Toggle a class on the document root: it exists before any script runs,
+     * is identical on desktop and mobile, and is reached on both the question
+     * and the answer. Toggling — not just adding — clears the mark when the
+     * desktop reviewer reuses the same page for the next, non-anchor card.
+     */
+    document.documentElement.classList.toggle(
+        "anchor-card",
+        /(^|\s)anchor(\s|$)/.test("{{Tags}}")
+    );
+
+    /*
+     * Any `meta::` tag marks the card as incomplete — it needs rewriting,
+     * reviewing, or otherwise improving. Surface that with a "NEEDS WORK"
+     * corner ribbon. Same document-root toggle as the anchor mark above, for
+     * the same reasons: it survives the reviewer reusing the page and is
+     * re-applied on the answer side via {{FrontSide}}.
+     */
+    document.documentElement.classList.toggle(
+        "meta-flagged",
+        /(^|\s)meta::/.test("{{Tags}}")
+    );
+</script>
+
+<div class="footer">
+    <hr/>
+
+    <div class="tags-block">
+        {{#Tags}}
+        <script>
+            (() => {
+                const rawTags = "{{Tags}}";
+                const BASE_TAG_CLASS = "tag";
+
+                // meta:: sub-category assignments — mirrors ANKI_SYSTEM.md taxonomy
+                const META_CATEGORIES = {
+                    structural: ["needs-split", "needs-simplify", "needs-rewrite",
+                                 "needs-context", "needs-example", "ambiguous"],
+                    accuracy:   ["not-sure", "needs-source"],
+                    workflow:   ["needs-review"],
+                    legacy:     ["error", "experimental", "needs-cloze", "needs-extra", "needs-layout"],
+                };
+
+                const META_LOOKUP = Object.entries(META_CATEGORIES).reduce((acc, [category, names]) => {
+                    names.forEach(name => { acc[name] = category; });
+                    return acc;
+                }, {});
+
+                const BLOOM_LEVELS = new Set(["remember", "understand", "apply", "analyze", "evaluate"]);
+
+                const getTagClassName = (tag) => {
+                    if (tag.startsWith("meta::")) {
+                        const name = tag.slice("meta::".length);
+                        const category = META_LOOKUP[name];
+                        if (category) {
+                            return `${BASE_TAG_CLASS} tag-meta-${category}`;
+                        }
+                        return BASE_TAG_CLASS;
+                    }
+
+                    if (tag.startsWith("bloom::")) {
+                        const level = tag.slice("bloom::".length);
+                        if (BLOOM_LEVELS.has(level)) {
+                            return `${BASE_TAG_CLASS} tag-bloom-${level}`;
+                        }
+                        return BASE_TAG_CLASS;
+                    }
+
+                    return BASE_TAG_CLASS;
+                };
+
+                const renderTag = (tag) => `<span class="${getTagClassName(tag)}">${tag}</span>`;
+
+                const normalizedTags = rawTags.trim();
+
+                if (!normalizedTags) {
+                    return;
+                }
+
+                const tagList =
+                    [
+                        ...new Set(
+                            normalizedTags
+                                .trim()
+                                .split(/\s+/)
+                                .filter(item =>
+                                    item.startsWith("meta::") ||
+                                    item.startsWith("topic::") ||
+                                    item.startsWith("bloom::")
+                                )
+                                .map(item => {
+                                    if (item.startsWith("topic::")) {
+                                        const [, level1, level2] = item.split("::");
+                                        if (level1 && level2) {
+                                            return `${level1}::${level2}`;
+                                        }
+                                        return null;
+                                    }
+                                    return item;
+                                })
+                                .filter(Boolean)
+                        )
+                    ];
+                const tagsHtml = tagList.map(renderTag).join("");
+
+                document.currentScript.insertAdjacentHTML("afterend", tagsHtml);
+            })();
+        </script>
+        {{/Tags}}
+    </div>
+    <hr/>
+</div>

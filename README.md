@@ -1,0 +1,112 @@
+# bim — bare in mind
+
+Personal Anki knowledge system: conventions, tag taxonomies, card-generation prompts, and note type templates.
+
+Cards are plain Q/A notes (front/back) classified entirely by tags. Every card carries a `topic::`, `source::`, and
+`bloom::` tag. The tags come from the per-topic taxonomy files in `topic/`.
+
+The collection is a knowledge base: cards say what they are about, never how important they are. Importance depends on
+the goal of each review (an exam, an interview, a project, a refresher), so `/bim-cram <topic and/or goal>` works out
+the priorities for that goal when you drill.
+
+---
+
+## Repository Structure
+
+```
+bim/
+├── README.md
+├── .mcp.json                     # Anki MCP server (local, http://127.0.0.1:3141/)
+│
+├── .claude/skills/               # Claude Code skills
+│   ├── bim-cram/                 # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
+│   ├── bim-flashcards/           # Generate tagged Q/A cards from a topic or passage
+│   ├── bim-retag/                # /bim-retag <search> — retag existing notes in Anki
+│   └── bim-taxonomy/             # /bim-taxonomy <topic> — create a new taxonomy file in topic/
+│
+├── docs/                         # System documentation (see below)
+│
+├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
+│
+├── scripts/
+│   └── lint_taxonomy.py          # Checks topic/ files against the taxonomy template
+│
+└── note-types/                   # Anki note type templates kept under version control
+    ├── xbasic/                   # Extended Basic (Front / Back) — the Q/A type in daily use
+    └── gio/                      # Number / Picture
+```
+
+---
+
+## Making Cards
+
+In Claude Code, send "Let's learn X" or ask for cards on a topic. The `bim-flashcards` skill finds the matching taxonomy
+in `topic/` on its own and tags each card from it. If no taxonomy covers the topic, create one first with
+`/bim-taxonomy <topic>`. When Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the
+skill then shows each card with Add / Skip and adds the ones you approve to your collection. Without Anki, copy the
+cards from the chat by hand.
+
+---
+
+## Taxonomy Files
+
+Each file in `topic/` is a **knowledge map**: the `topic::` tree that cards are tagged from, plus Bloom's guidance. It
+holds no priorities, tiers, exams, or study purposes: those depend on the goal of each cram, and `bim-cram` works them
+out on the spot. [`topic/kubernetes.md`](topic/kubernetes.md) is the reference example, and
+[`template.md`](.claude/skills/bim-taxonomy/references/template.md) the structure. Check a file with:
+
+```
+python3 scripts/lint_taxonomy.py topic/kubernetes.md   # one file, every finding
+python3 scripts/lint_taxonomy.py                       # all files, summary
+```
+
+---
+
+## Documentation
+
+| Document                                                | Description                                                                                                                  |
+|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `source::` `bloom::` `meta::`), `anchor`, deck structure, leech protocol, the maintenance schedule |
+| [`ANKI_TUNING.md`](docs/ANKI_TUNING.md)                 | FSRS deck options — recommended values, the evidence behind them, diagnostic signals                                         |
+| [`ANKI_CRAMMING.md`](docs/ANKI_CRAMMING.md)             | High-intensity exam and interview workflow — config overrides, daily routine, final 48 hours, timeline templates             |
+| [`ANKI_TECHNICAL_BOOK.md`](docs/ANKI_TECHNICAL_BOOK.md) | Five-stage workflow for learning from technical books, with the reading annotation symbols                                   |
+| [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)                 | Bloom's taxonomy integration — `bloom::` tag convention, coverage audit, leech diagnosis                                     |
+| [`ANKI_SEARCH.md`](docs/ANKI_SEARCH.md)                 | Search syntax, saved presets, filtered deck recipes, monthly maintenance searches                                            |
+| [`ANKI_BEST_PRACTICES.md`](docs/ANKI_BEST_PRACTICES.md) | Habits, mental models, grading discipline, long-term maintenance                                                             |
+| [`ANKI_MCP.md`](docs/ANKI_MCP.md)                       | Connecting Claude Code to Anki through the AnkiMCP add-on — install, configure, verify, troubleshoot                         |
+| [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, tier-based reintroduction                                          |
+
+---
+
+## Tag Namespaces at a Glance
+
+All tags use `::` hierarchy. Every card carries one tag from each required namespace.
+
+| Namespace  | Required  | Purpose                                                       | Example                         |
+|------------|-----------|---------------------------------------------------------------|---------------------------------|
+| `topic::`  | Yes       | What the card is about                                        | `topic::sql::indexes`           |
+| `source::` | Yes       | Where the knowledge came from                                 | `source::book::kleppmann::ddia` |
+| `bloom::`  | Yes       | Cognitive level (see [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)) | `bloom::understand`             |
+| `meta::`   | Transient | Card health and workflow status                               | `meta::needs-split`             |
+| `anchor`   | Optional  | Load-bearing card you must not forget                         | `anchor`                        |
+
+---
+
+## Note Types
+
+Each subdirectory of `note-types/` holds one Anki note type as three files, matching the three panes of Anki's card
+template editor: `front.html`, `back.html`, and `styling.css`.
+
+| Directory | Fields              | What it adds                                                        |
+|-----------|---------------------|---------------------------------------------------------------------|
+| `xbasic/` | `Front`, `Back`     | Tag footer colour-coded by namespace (`topic::` `bloom::` `meta::`) |
+|           |                     | Edge mark on `anchor` cards                                         |
+|           |                     | "NEEDS WORK" ribbon on any card with a `meta::` tag                 |
+|           |                     | Light and dark themes                                               |
+| `gio/`    | `Number`, `Picture` | Large centred number on the front, picture on the back              |
+
+**Repo → Anki:** `Tools → Manage Note Types → select type → Cards` → paste each file into its pane → Save.
+
+**Anki → Repo:** copy the Front Template, Back Template, and Styling panes into the three files.
+
+The repository is the source of truth: never leave a template change only in Anki.
