@@ -10,7 +10,6 @@ disallowed-tools:
   - mcp__anki__delete_media_file
   - mcp__anki__model_field_remove
   - mcp__anki__change_note_type
-  - mcp__anki__card_forget
   - mcp__anki__tag_clear_unused
 metadata:
   version: "3.0.0"

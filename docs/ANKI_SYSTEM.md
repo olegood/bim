@@ -130,16 +130,22 @@ Never use `meta::` to describe what a card is about; only how it is functioning.
 Most cards should have zero `meta::` tags. A growing `meta::` count is a signal that maintenance has been deferred too
 long.
 
+The tags are the work queue of the two maintenance skills. `bim-health` finds cards that need attention and proposes
+the tag; `bim-groom` works through tagged cards, fixes each one after you approve it, and removes the tag with the fix.
+A card in any deck joins the queue once you give it a `meta::` tag, so tagging a legacy card is how you put it up for
+improvement.
+
 ### 🔴 Structural Problems
 
-| Tag                    | Meaning                                               |
-|------------------------|-------------------------------------------------------|
-| `meta::needs-split`    | Contains more than one fact; must be broken up        |
-| `meta::needs-simplify` | Wording too complex, verbose, or convoluted           |
-| `meta::needs-rewrite`  | Fundamentally poorly written; not just simplification |
-| `meta::needs-context`  | Front too decontextualized; answer feels arbitrary    |
-| `meta::needs-example`  | Abstract claim needs a concrete example               |
-| `meta::ambiguous`      | Question has more than one defensible answer          |
+| Tag                    | Meaning                                                                         |
+|------------------------|---------------------------------------------------------------------------------|
+| `meta::needs-split`    | Contains more than one fact; must be broken up                                  |
+| `meta::needs-simplify` | Wording too complex, verbose, or convoluted                                     |
+| `meta::needs-rewrite`  | Fundamentally poorly written; not just simplification                           |
+| `meta::needs-context`  | Front too decontextualized; answer feels arbitrary                              |
+| `meta::needs-example`  | Abstract claim needs a concrete example                                         |
+| `meta::ambiguous`      | Question has more than one defensible answer                                    |
+| `meta::needs-layout`   | HTML breaks the card rules: `<pre>` line over 35 characters, `&nbsp;`, Markdown |
 
 ### 🟡 Accuracy
 
@@ -159,18 +165,20 @@ long.
 A note proposed for deletion carries exactly one of these tags, and its cards are red-flagged and suspended (see
 [Deleting Cards](#deleting-cards)). `tag:meta::delete-candidate` finds every reason at once.
 
-| Tag                                   | Meaning                                                          |
-|---------------------------------------|------------------------------------------------------------------|
-| `meta::delete-candidate::duplicate`   | Another card already tests the same fact                         |
-| `meta::delete-candidate::superseded`  | A newer or corrected card replaces it                            |
-| `meta::delete-candidate::obsolete`    | Outdated (old version, removed feature) or no longer relevant    |
-| `meta::delete-candidate::wrong`       | Factually wrong and not worth fixing                             |
-| `meta::delete-candidate::low-value`   | Outgrown, trivial, or a leech not worth rescuing                 |
+| Tag                                  | Meaning                                                       |
+|--------------------------------------|---------------------------------------------------------------|
+| `meta::delete-candidate::duplicate`  | Another card already tests the same fact                      |
+| `meta::delete-candidate::superseded` | A newer or corrected card replaces it                         |
+| `meta::delete-candidate::obsolete`   | Outdated (old version, removed feature) or no longer relevant |
+| `meta::delete-candidate::wrong`      | Factually wrong and not worth fixing                          |
+| `meta::delete-candidate::low-value`  | Outgrown, trivial, or a leech not worth rescuing              |
 
 ### Legacy
 
-A handful of old notes carry `meta::error`, `meta::experimental`, `meta::needs-cloze`, `meta::needs-extra`, or
-`meta::needs-layout`. No new card gets these. When you fix such a card, remove the tag.
+A handful of old notes carry `meta::error`, `meta::experimental`, `meta::needs-cloze`, or `meta::needs-extra`. No new
+card gets these. When you fix such a card, remove the tag; `bim-groom` reads each as the closest current tag and says
+which one. It does the same for a `meta::` tag this section doesn't list (a typo, or a tag you invented on the spot):
+it matches the closest tag or infers your intent, says so, and offers to replace the tag.
 
 No `meta::` tag rates a card's importance. A card you can't afford to forget gets `anchor`; what matters for a goal is
 worked out by `bim-cram` (see [No priority tags](#no-priority-tags)).
@@ -216,7 +224,8 @@ meaning — prune it back to genuinely critical cards.
 Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards of this system live in the
 `default` deck, and `bim-flashcards` adds every new card there. A card is checked before it enters Anki, in the Add /
 Skip dialog of `bim-flashcards`, so there is no staging deck. The older regular decks (`~~`, `gms`, `bookbox`) sit
-outside this workflow: the skills never add to them.
+outside this workflow: the skills never add to them. `default` is the single home for cards, so a legacy card moves
+into it once `bim-groom` has brought it up to the rules (see [Changing Cards](#changing-cards)).
 
 Temporary **filtered decks** pull cards out of `default` for a drill: `#cram-*` decks from `bim-cram`, `anchor` drills,
 leech triage. Delete or empty them when the drill ends.
@@ -249,6 +258,50 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 4. **Missing prerequisite?** → create the foundation cards first
 5. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
    Diagnosis](ANKI_BLOOMS.md#blooms-and-the-leech-diagnosis)
+
+---
+
+## Changing Cards
+
+Claude never changes a note that is already in Anki without your approval, in any skill. What the approval shows
+depends on the change:
+
+- **Field changes** (Front or Back): one note at a time, **AS IS** (the fields exactly as they are now), **TO BE** (the
+  fields exactly as they will be written), and **WHY** (what changes and which rule or `meta::` tag it answers). Any
+  tag, deck, suspend, or reset change for the same note is listed with it. If the TO BE misses your intent, say what
+  you want instead; Claude revises it and shows it again. Nothing is written until you approve the final version.
+- **Tag-only changes**: one table for the batch (note ID, the first ~60 characters of the Front, tags removed, tags
+  added), then **Apply all**, **Review one by one**, or **Cancel**.
+
+**A content change resets the card.** Any change to a card's Front or Back, however small, resets its progress
+(`card_forget`): the old memory state belongs to the old card, so the card starts again as new and comes up within a
+day. Tag-only changes keep the scheduling. The reset is part of the approval; the review log keeps the card's history.
+
+| The fix                                                                         | How                                                                                    |
+|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| The note keeps its shape: wording, context, example, layout, a corrected answer | Edit the fields in place and reset the card                                            |
+| One note becomes several (`meta::needs-split`)                                  | Add the new notes, then soft-delete the original as `superseded`                       |
+| The note isn't `xbasic` (a legacy cloze, for example)                           | If you keep the fact: add `xbasic` Q/A notes, soft-delete the original as `superseded` |
+
+**A daily budget.** Each reset or new card adds learning reviews, so `bim-groom` paces itself instead of resetting the
+whole queue at once. Before it starts, it works out how many cards it may reset today: about a quarter of your usual
+daily reviews (at least 2, at most half the new-card limit), less what it groomed earlier today. It lowers the budget
+when new cards are already waiting (the waiting queue stays within one day's new-card limit, so every reset card comes
+up the next day), halves it when today's reviews run well above usual, and stops when reviews are overdue. When the
+budget is spent it stops, and says what is left for another day. Changes that reset nothing (tags, a soft delete) don't
+count. You can ask for more on a given day; Claude says what it will cost first. Run often, it heals the collection
+gradually without forcing it.
+
+**Undo log.** Before writing a note's fields, `bim-groom` saves the AS IS state (note ID, note type, deck, fields, tags,
+and the change's cost in new cards) to `backup/groom-log/`, one JSON file per change. The folder is not committed. To
+undo a change, ask Claude to write a logged state back.
+
+**Moving into `default`.** When a fixed card is suspended, or sits in a legacy deck, `bim-groom` offers to unsuspend it
+and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:
+the `xbasic` note type, 1–3 `topic::` tags from `topic/`, exactly one `bloom::` tag, and a `source::` tag (never
+invented: if the source is unknown, you name it, or the card stays where it is with `meta::needs-source`). Other tags
+on the note, such as a legacy deck path, are listed so you can keep or drop them. On Anki before 26.09, moving a card
+clears its FSRS memory state until its next review; its interval and due date stay.
 
 ---
 
@@ -290,13 +343,15 @@ The one maintenance calendar for the system. Other documents link here.
 
 - Browse `tag:leech` and `tag:meta::needs-split` — fix or delete (see *Leech Protocol*)
 - Browse `tag:meta::delete-candidate` — delete or keep each note (see *Deleting Cards*)
+- Run `/bim-groom` on a few tagged cards, so the `meta::` queue keeps shrinking
 
 ### Monthly (about 30 minutes)
 
 1. Anki stats: true retention (target: close to the desired 0.95), average daily reviews, mature card count, leech count
    ([`ANKI_BEST_PRACTICES.md` › Measure Retention, Not Card
    Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count))
-2. Run the maintenance search workflow in [`ANKI_SEARCH.md`](ANKI_SEARCH.md)
+2. Run `/bim-health` on `default`, and the maintenance search workflow in [`ANKI_SEARCH.md`](ANKI_SEARCH.md) for what it
+   doesn't cover
 3. Check the `anchor` count (`tag:anchor`)
 4. Check card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
 5. Run FSRS Optimize ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))

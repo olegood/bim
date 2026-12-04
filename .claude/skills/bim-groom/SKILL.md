@@ -1,0 +1,161 @@
+---
+name: bim-groom
+description: >
+  Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, legacy or misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or bring a legacy card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. User-invoked only.
+argument-hint: "[meta:: tag | anki search query | note ID]"
+model: opus
+effort: high
+disable-model-invocation: true
+disallowed-tools:
+  - mcp__anki__delete_notes
+  - mcp__anki__delete_media_file
+  - mcp__anki__model_field_remove
+  - mcp__anki__change_note_type
+  - mcp__anki__tag_clear_unused
+metadata:
+  version: "1.0.0"
+---
+
+# BIM Groom
+
+Fix the notes in the `meta::` queue, one at a time, through the Anki MCP tools (`mcp__anki__*`). The `meta::` tag says
+what is wrong; [`references/playbook.md`](references/playbook.md) says how to answer each tag. This is the only skill
+that changes the text of notes already in Anki, so it follows
+[`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards) to the letter: **nothing is
+written until the user has approved the exact AS IS / TO BE for that note.**
+
+**Never delete a note**, and never empty a field. A note that should go is soft-deleted
+([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
+
+`topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
+
+## 1. Check Anki
+
+Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. If they aren't, or the call
+fails, say "Start Anki to groom cards (see `docs/ANKI_MCP.md`)" and stop.
+
+## 2. Pick the queue
+
+The queue is every note with a `meta::` tag, in any deck, except deletion candidates:
+`tag:meta::* -tag:meta::delete-candidate::*`. Narrow it with `$ARGUMENTS` or the user's message:
+
+- a tag (`needs-layout`, `meta::needs-split`) → `tag:meta::needs-layout`
+- an Anki search (`deck:default tag:topic::git*`) → that search, within the queue
+- a note ID → `nid:<id>`
+
+With no argument, count the queue with `find_notes` per `meta::` tag and per deck (`deck:default` and the rest), show
+the counts, and ask with `AskUserQuestion` where to start. Suggest `default` first, and a tag with few notes for a
+short session. Work through the chosen notes in order.
+
+## 3. Check today's budget
+
+Every change to a card's Front or Back resets the card, so each fix brings back a new card with its learning reviews
+([`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards)). Grooming is meant to heal the
+collection a little at a time, never to flood the review queue. Before the first note, from the repo root:
+
+```bash
+python3 .claude/skills/bim-groom/scripts/groom_budget.py
+```
+
+It prints how many cards may still be reset today and why (the user's usual review load, cards already groomed today,
+new cards waiting, reviews due or overdue). Show its output in two or three lines. Each fix has a **cost**: the number
+of cards that end up active and new after it (an edited card that stays active: 1; a split into three active cards:
+3; a card that stays suspended: 0). Tag-only changes and soft deletes cost 0.
+
+- Keep a running total. Before drafting a fix that would go over the budget, stop and say so: what was done, what is
+  left in the queue, and that the budget renews tomorrow.
+- With a budget of 0, say why, and offer only the work that costs nothing (unknown-tag fixes, soft deletes the user
+  wants), or stop.
+- If the user asks for more anyway, give the cost once ("each extra card adds about 4 reviews over the next days"),
+  then follow their choice. Never push to finish the queue.
+
+## 4. Read the rules
+
+Once per conversation, before the first note:
+
+- [`references/playbook.md`](references/playbook.md)
+- [`card-rules.md`](../bim-flashcards/references/card-rules.md): every TO BE meets these rules
+- [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Required Tag Namespaces, Changing
+  Cards, Deleting Cards
+
+When a note needs new `topic::` or `bloom::` tags (a legacy card moving into `default`, a split), read the 1–3 matching
+files in `topic/` as well, the way `bim-retag` does. Use only tags those files define; never invent one.
+
+## 5. Groom one note
+
+1. **Read** the note with `notes_info` (fields, tags, note type, card IDs). Find its deck and state with `find_notes`:
+   `nid:<id> deck:default`, `nid:<id> is:suspended`.
+2. **Read the tags.** For each `meta::` tag, name the intent: a listed tag as it is; a legacy tag or an unknown one
+   (typo, invented) read through the playbook. Say the interpretation in one line.
+   **Not `xbasic`** (a cloze note, for example): whatever the tag, follow the playbook's *Cloze and other non-`xbasic`
+   notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
+3. **Diagnose** the card against the tag and the card rules. If the card has other problems the tag doesn't name, fix
+   them too and say so. For `not-sure` and `needs-source`, check the official docs on the web before writing anything.
+4. **Draft the TO BE** and pick the path from Changing Cards: edit + reset (any change to Front or Back), split, or
+   replace (not `xbasic`). Write card text as HTML exactly as it will be stored. Work out the fix's cost.
+   If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its scheduling.
+5. **Show it** in the chat, fields copied character for character (every tag, entity, and line break):
+
+   ```
+   Note <id> · <deck> · <note type> · <suspended or active> · <meta:: tags>
+
+   AS IS
+   Q: <Front, verbatim>
+   A: <Back, verbatim>
+   Tags: <all tags>
+
+   TO BE
+   Q: <new Front>
+   A: <new Back>
+   Tags: − <removed>  + <added>
+   Also: <reset | split into N notes | replace and soft-delete the original> · cost <n> (budget left <m>)
+
+   WHY: <what changes, which tag or rule it answers, the source checked>
+   ```
+
+   For a split, show every new card as its own `TO BE <n>` block. For a soft delete instead of a fix, show the AS IS,
+   the reason, and the `meta::delete-candidate::<reason>` tag.
+6. **Ask** with one `AskUserQuestion` call:
+   - `Note <id>`: **Apply**, **Refine**, **Skip**. Put the TO BE (Q, A, tag change) in the Apply option's preview.
+   - Only when the card is suspended or outside `default`, a second question `Move`: **Unsuspend + move to default**,
+     **Unsuspend only**, **Move only**, **Leave as is**. Offer the move only if the TO BE meets the rules for
+     `default` (see the playbook); otherwise say what's missing in WHY and offer only the unsuspend. Unsuspending
+     makes the reset card active, so it adds to the cost; a card left suspended is reset but costs nothing today.
+7. **Refine**: if the user picks **Refine** or types in "Other", ask what to change if they didn't say, revise the TO BE,
+   and show the whole block again (step 5). Repeat until they apply or skip.
+8. **Skip**: change nothing, including the `meta::` tag. If the tag is unknown, offer once to replace it with the listed
+   tag it stands for.
+
+An `anchor` note can be groomed like any other, but never add or remove `anchor`, and a soft delete of an `anchor` note
+needs its own explicit confirmation.
+
+## 6. Apply
+
+Only what the user approved, in this order. Stop at the first failure, report what was and wasn't applied, and don't
+retry on your own.
+
+1. **Log**: write the AS IS state to `backup/groom-log/<note id>-<YYYYMMDD-HHMMSS>.json` with the Write tool:
+   `{"noteId", "modelName", "deck", "suspended", "fields": {name: value}, "tags", "cards", "change": "<one line>",
+   "cost": <n>}`. Do this before any write to the note, for every path. The budget script sums today's `cost`.
+2. **Fields** (edit paths): `update_note_fields` with `fields` set to the full new Front and Back. Then read the note
+   back with `notes_info` and check the fields match the TO BE; if they don't, the note is probably open in Anki's
+   Browse window: say so and stop.
+3. **Tags**: one `tag_batch` call: remove every `meta::` tag the fix resolves, add the approved tags. A `meta::` tag for
+   a problem that remains stays.
+4. **Reset** (every edit, never skipped): `card_forget` on the note's cards, with the default arguments.
+5. **Split / replace**: `add_notes` to deck `default`, note type `xbasic`, with the approved fields and tags
+   (`allow_duplicate` false). Then soft-delete the original as `meta::delete-candidate::superseded`: tag it,
+   `card_set_flag` with `flag: 1`, `card_suspend`. A new note is added active; it is never suspended.
+6. **Move**: `card_unsuspend` and/or `card_change_deck` to `default`, as chosen.
+7. **Check the state**: `find_notes` with `nid:<id> is:new`, and `nid:<id> is:suspended`. The card must be new, and
+   suspended only if the user chose to leave it so; if a reset changed that, `card_suspend` or `card_unsuspend` it back
+   to the approved state.
+
+Then go on to the next note.
+
+## 7. Report
+
+At the end of the session, in two or three lines: notes fixed in place, reset, split, replaced, moved into `default`,
+soft-deleted, skipped, and failed (with note IDs for the last three), the budget used and left for today, and the log
+folder `backup/groom-log/`. Give the
+search for what's left in the queue. Offer, in one line, to sync with AnkiWeb; call `sync` only if the user says yes.

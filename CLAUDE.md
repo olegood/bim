@@ -8,10 +8,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The repo holds:
 
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
-- `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`.
+- `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`, and the
+  two maintenance skills `bim-health` (finds problems, proposes `meta::` tags) and `bim-groom` (fixes the tagged cards).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
-- `scripts/lint_taxonomy.py` and `.claude/hooks/anki_guard.py`: Python standard library only.
+- `scripts/lint_taxonomy.py`, `.claude/hooks/anki_guard.py`, `.claude/skills/bim-health/scripts/anki_health.py`
+  (read-only card checks), and `.claude/skills/bim-groom/scripts/groom_budget.py` (today's groom budget): Python
+  standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
@@ -68,8 +71,8 @@ sections you need.
 
 ## Skills and Anki safety
 
-- `topic/` and `docs/` are read-only while running `bim-flashcards`, `bim-cram`, or `bim-retag`. Only `bim-taxonomy`
-  (or an explicit user request) edits `topic/`.
+- `topic/` and `docs/` are read-only while running `bim-flashcards`, `bim-cram`, `bim-retag`, `bim-health`, or
+  `bim-groom`. Only `bim-taxonomy` (or an explicit user request) edits `topic/`.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -77,9 +80,17 @@ sections you need.
 - **Destructive Anki tools are blocked**: `.claude/hooks/anki_guard.py` (a PreToolUse hook in `.claude/settings.json`),
   `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
   tools are blocked; keep the three layers in sync. Don't work around a denial.
+- **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
+  WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
+  Cards.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
-  decks. `bim-retag` changes tags only, never fields or scheduling, and is user-invoked only. Sync with AnkiWeb only
-  when the user agrees.
+  decks. `bim-retag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-health` changes
+  tags only (and soft-deletes duplicates). `bim-groom` is the only skill that edits fields, is user-invoked only, logs
+  each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
+  change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
+  queue. Sync with AnkiWeb only when the user agrees.
+- Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
+  keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
   are in `.claude/skills/bim-flashcards/references/card-rules.md`.
 

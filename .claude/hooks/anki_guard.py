@@ -20,7 +20,6 @@ ALWAYS_DENY = {
     "delete_media_file": "deletes a media file",
     "model_field_remove": "removes a field and its content from every note of the note type",
     "change_note_type": "can drop field content when the new note type has fewer fields",
-    "card_forget": "wipes the cards' review progress",
     "tag_clear_unused": "deletes tags from the collection",
 }
 

@@ -6,3 +6,6 @@
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# bim-groom undo log (card contents before each change)
+backup/groom-log/

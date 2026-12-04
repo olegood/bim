@@ -1,0 +1,130 @@
+---
+name: bim-health
+description: >
+  Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-groom can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, cards that break the rules, or the monthly maintenance pass.
+argument-hint: "[anki search query, default deck:default]"
+disallowed-tools:
+  - mcp__anki__delete_notes
+  - mcp__anki__delete_media_file
+  - mcp__anki__model_field_remove
+  - mcp__anki__change_note_type
+  - mcp__anki__tag_clear_unused
+  - mcp__anki__update_note_fields
+  - mcp__anki__update_notes
+  - mcp__anki__card_forget
+  - mcp__anki__card_change_deck
+metadata:
+  version: "1.0.0"
+---
+
+# BIM Health
+
+Find what is wrong with the cards in Anki, and turn each finding into a proposal: usually a `meta::` tag that puts the
+card in `bim-groom`'s queue. Work through the Anki MCP tools (`mcp__anki__*`) and this skill's script.
+
+This skill **diagnoses; it doesn't treat**. It never changes a note's fields, note type, deck, or scheduling. The only
+changes it makes, each after the user approves it, are tags, and the soft delete of a duplicate
+([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)). **Never delete a note**.
+
+`topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
+
+## 1. Check Anki
+
+Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. If they aren't, or the call
+fails, say "Start Anki to run a health check (see `docs/ANKI_MCP.md`)" and stop.
+
+## 2. Run the script
+
+The scope is `deck:default` unless `$ARGUMENTS` or the user's message gives another Anki search. Legacy decks are out
+of scope by default: their cards join `bim-groom`'s queue when the user tags them by hand.
+
+From the repo root:
+
+```bash
+python3 .claude/skills/bim-health/scripts/anki_health.py --query '<scope>' --json <scratchpad>/health.json
+```
+
+The script is read-only and takes a few seconds for the whole deck. It checks every note in the scope against the
+system rules (required tags, defined `topic::` tags, known `meta::` tags, the soft-delete state, the note type) and the
+mechanical card rules (`<pre>` lines, `&nbsp;`, Markdown, cloze syntax, empty fields, long answers). It also lists
+exact duplicates, cards that share most of their words with a card on the same topic (`similar`), leeches, and stale
+`meta::` tags. Each check has a severity: `error` breaks a system rule, `warn` a card rule, `info` is a candidate for a
+closer look.
+
+Show the user the script's summary (counts per check, worst first) and say which checks you will look at closely. Read
+the JSON file for the note IDs and details. If a check has many hits, work on it in runs of up to 100 notes, the
+`error` checks first.
+
+## 3. Look closer
+
+The script flags; you judge. Read the rules once per conversation:
+[`card-rules.md`](../bim-flashcards/references/card-rules.md) and
+[`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md) (`meta::` Tag Taxonomy, Leech Protocol, Deleting Cards). Then read
+the flagged notes with `notes_info` and decide one note at a time:
+
+- **`similar`** pairs: read both cards. A **duplicate** tests the same fact (keep the better card, propose the other as
+  `meta::delete-candidate::duplicate`). A **look-alike** tests a different fact in near-identical words, so the two
+  get confused in review (`meta::needs-context` on the card whose front doesn't say what sets it apart). Parallel cards
+  that already state their difference clearly ("for Groovy" vs "for Kotlin") are fine: drop the finding.
+- **`long-answer`**: more than one fact is `meta::needs-split`; one fact in too many words is `meta::needs-simplify`;
+  a list the user asked for (an enumeration card) is fine.
+- **`leech`**: follow the Leech Protocol to choose the tag.
+- **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 100 notes in
+  the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
+  front, enough context to stand alone, a `bloom::` level that matches the question. Propose the matching `meta::` tag.
+
+Never guess from keywords across a batch. A finding you can't settle from the card's text alone gets
+`meta::needs-review` with a reason, or is left out.
+
+## 4. Map findings to proposals
+
+| Finding                                                            | Proposal                                                                                         |
+|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| `pre-too-long`, `nbsp`, `markdown`, `cloze-syntax`                 | Add `meta::needs-layout`                                                                         |
+| `empty-field`                                                      | Add `meta::needs-rewrite`                                                                        |
+| `missing-source`                                                   | Add `meta::needs-source`; never invent the source                                                |
+| `meta-unknown` with a clear closest match                          | Replace the tag with the closest one                                                             |
+| `meta-unknown` with no clear match                                 | Name the intent you infer and the tag that expresses it; the user decides                        |
+| `missing-topic`, `too-many-topics`, `bloom-count`, `bloom-unknown` | Recommend `/bim-retag nid:<ids>` (it is user-invoked); change nothing here                       |
+| `topic-undefined`                                                  | Recommend `/bim-retag nid:<ids>`, or `/bim-taxonomy` when the topic file lacks a needed leaf     |
+| `priority-tag`                                                     | Remove the tag (cards carry no priority)                                                         |
+| `note-type`                                                        | Add `meta::needs-rewrite`; `bim-groom` asks whether to keep the fact, then writes `xbasic` cards |
+| `delete-not-parked`, `delete-multi-reason`                         | Finish the soft delete (red flag, suspend) or keep one reason, as the user decides               |
+| `delete-anchor`                                                    | List on its own and ask: keep the `anchor`, or confirm the deletion separately                   |
+| Confirmed duplicate                                                | Soft-delete the weaker card as `meta::delete-candidate::duplicate`                               |
+| `stale-meta`, `meta-legacy`                                        | Report only: these cards are already in `bim-groom`'s queue                                      |
+
+Keep every other tag on the note. Never add or remove `anchor`. A note can get more than one `meta::` tag when it has
+more than one problem, but prefer the single tag that covers the main one.
+
+## 5. Preview and confirm
+
+These are tag-only changes, so follow the batch rule in
+[`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards). Show one table:
+
+| Note ID | Front (first ~60 characters) | Finding | Removed | Added |
+|---------|------------------------------|---------|---------|-------|
+
+List soft-delete proposals in a separate table with the reason and the note it duplicates; an `anchor` note is listed
+on its own. Below the tables, list the recommendations for other skills (`/bim-retag`, `/bim-taxonomy`) with the exact
+note IDs. Then ask with `AskUserQuestion`: **Apply all**, **Review one by one**, or **Cancel**.
+
+- **Review one by one**: one question per note, headed `Note <n>`, with **Apply** and **Skip** options, and the note's
+  Front, Back, and tag change in the option preview. Up to 4 notes per call.
+- If the user types in the "Other" field instead of choosing, follow what they wrote.
+- Apply nothing until the user has confirmed.
+
+## 6. Apply
+
+- Tags: `tag_batch`, up to 50 operations per call. `tag_remove` also strips a tag's children; before removing a parent
+  tag, check whether the note keeps a child of it, and if so add the child back in the same call.
+- Soft deletes: tag `meta::delete-candidate::<reason>` (`tag_batch`), then `card_set_flag` with `flag: 1` and
+  `card_suspend` on every card of the note (card IDs from `notes_info`).
+
+If a call fails, stop, report what was and wasn't applied, and don't retry on your own.
+
+## 7. Report
+
+In two or three lines: notes checked, tags added and removed, notes soft-deleted, recommendations left for other
+skills. Then name the next step: `/bim-groom` works through the new `meta::` tags (give the search, for example
+`tag:meta::needs-layout`). Offer, in one line, to sync with AnkiWeb; call `sync` only if the user says yes.

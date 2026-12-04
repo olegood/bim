@@ -21,6 +21,9 @@ bim/
 ├── .claude/skills/               # Claude Code skills
 │   ├── bim-cram/                 # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
 │   ├── bim-flashcards/           # Generate tagged Q/A cards from a topic or passage
+│   ├── bim-groom/                # /bim-groom [meta tag | search] — fix cards in the meta:: queue
+│   ├── bim-health/               # /bim-health [search] — find card problems, propose meta:: tags
+│   ├── bim-preset/               # /bim-preset — back up / restore the Default deck preset
 │   ├── bim-retag/                # /bim-retag <search> — retag existing notes in Anki
 │   └── bim-taxonomy/             # /bim-taxonomy <topic> — create a new taxonomy file in topic/
 │
