@@ -16,9 +16,12 @@
      * Bracket hint → aside. A trailing `[ … ]` at the very end of the answer,
      * outside <code> and <pre>, moves to its own muted line under the answer.
      * It works wherever the hint was typed: right after </code> or </pre>,
-     * after a <br>, or at the end of a prose sentence. Brackets that are code
-     * (`[[:digit:]]`, `[[ -f x ]]`, `[cd]`) are never touched. No card is edited:
-     * only the rendered answer changes.
+     * after a <br>, at the end of a prose sentence, or after a space following
+     * a plain word (`Hub-and-spoke [coordinator = hub]`). Brackets that are code
+     * (`[[:digit:]]`, `[[ -f x ]]`, `[cd]`), a whole answer in brackets
+     * (`[1, 6, 9]`), and a one-word placeholder after a command
+     * (`touch [fileName]`, `PING [message]`) are never touched. No card is
+     * edited: only the rendered answer changes.
      */
     (() => {
         const answer = document.getElementById("answer");
@@ -48,15 +51,28 @@
                 depth--;
                 if (depth === 0) {
                     // A hint follows a finished element: </code>, </pre>, a <br>, closing
-                    // bold/italic, or the end of a sentence. Plain-text syntax such as
-                    // `touch [fileName]` (an optional argument) stays as it is.
+                    // bold/italic, or the end of a sentence. Or it follows a space after
+                    // a plain word, unless it is a one-word placeholder after a command:
+                    // a line that starts lowercase (`touch [fileName]`) or is one
+                    // all-caps word (`PING [message]`). Those stay as they are.
                     const before = html.slice(0, i).replace(/(\s|&nbsp;)+$/i, "");
-                    if (!/(<\/(code|pre|strong|b|em|i)>|<br\s*\/?>|[.!?])$/i.test(before)) {
+                    const hint = html.slice(i + 1, -1);
+                    let isHint = /(<\/(code|pre|strong|b|em|i)>|<br\s*\/?>|[.!?])$/i.test(before);
+                    if (!isHint && before.length < i) {
+                        const line = before
+                            .split(/<br\s*\/?>|<\/?(?:p|div|pre|li)\b[^>]*>/i)
+                            .pop()
+                            .replace(/<[^>]*>/g, "")
+                            .trim();
+                        const placeholder = /^[\w.-]+$/.test(hint) && /^(?:[a-z]|[A-Z]+$)/.test(line);
+                        isHint = !placeholder;
+                    }
+                    if (!isHint) {
                         return;
                     }
                     const body = before.replace(/(\s|&nbsp;|<br\s*\/?>)+$/i, "");
                     if (body) {
-                        answer.innerHTML = `${body}<p class="aside">${html.slice(i + 1, -1)}</p>`;
+                        answer.innerHTML = `${body}<p class="aside">${hint}</p>`;
                     }
                     return;
                 }
