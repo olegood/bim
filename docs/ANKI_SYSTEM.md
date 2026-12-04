@@ -24,7 +24,8 @@ namespace::domain::subdomain::qualifier
 ## Required Tag Namespaces
 
 Every card carries at least one tag from each of these three namespaces. `bim-flashcards` assigns them when it writes
-the card.
+the card, and `bim-retag` changes them later. How a tag is chosen is defined once, in `bim-retag`'s
+[`tag-rules.md`](../.claude/skills/bim-retag/references/tag-rules.md); this section is the vocabulary.
 
 ### `topic::` — What the Card Is About
 
@@ -238,7 +239,9 @@ needs its own daily limits (for example professional vs personal).
 ## Card Design Rules
 
 The full rules, with worked examples, are in
-[`card-rules.md`](../.claude/skills/bim-flashcards/references/card-rules.md) of the `bim-flashcards` skill: one atomic
+[`card-rules.md`](../.claude/skills/bim-flashcards/references/card-rules.md) of the `bim-flashcards` skill, and the
+fixes for an existing card in its [`changing-cards.md`](../.claude/skills/bim-flashcards/references/changing-cards.md):
+one atomic
 fact per card, enough context on the front for the card to stand alone in a mixed review, Q/A only (Front/Back
 `xbasic` notes, no cloze), a short answer, and HTML for code.
 Whether a card tests a fact, a mechanism, or a tradeoff shows in how the question is phrased, not in the note type.
@@ -256,7 +259,7 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 2. **Poorly worded?** → `meta::needs-rewrite`
 3. **Not worth knowing?** → Delete (Claude marks it `meta::delete-candidate::low-value` instead, see
    [Deleting Cards](#deleting-cards))
-4. **Missing prerequisite?** → create the foundation cards first
+4. **Missing prerequisite?** → create the foundation cards first (`bim-flashcards`)
 5. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
    Diagnosis](ANKI_BLOOMS.md#blooms-and-the-leech-diagnosis)
 
@@ -264,8 +267,18 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 
 ## Changing Cards
 
-Claude never changes a note that is already in Anki without your approval, in any skill. What the approval shows
-depends on the change:
+Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
+skill that holds its rules; the others hand the work to it instead of repeating them:
+
+| Change                                     | Rules in                                                | Applied by                                                             |
+|--------------------------------------------|---------------------------------------------------------|------------------------------------------------------------------------|
+| Card text, new or changed                  | `bim-flashcards` (`card-rules.md`, `changing-cards.md`) | `bim-flashcards` (new cards), `bim-groom` (notes in Anki)              |
+| `topic::`, `source::`, `bloom::`, priority | `bim-retag` (`tag-rules.md`)                            | `bim-flashcards` (new cards), `bim-retag` (notes in Anki)              |
+| `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)             | `bim-health` (or you) adds them, `bim-groom` removes them with the fix |
+| Soft delete                                | [Deleting Cards](#deleting-cards)                       | any skill, after you confirm the list                                  |
+| A topic's tags (the knowledge map)         | `bim-taxonomy`                                          | `bim-taxonomy`                                                         |
+
+What the approval shows depends on the change:
 
 - **Field changes** (Front or Back): one note at a time, **AS IS** (the fields exactly as they are now), **TO BE** (the
   fields exactly as they will be written), and **WHY** (what changes and which rule or `meta::` tag it answers). Any

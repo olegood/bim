@@ -1,0 +1,70 @@
+# Changing Cards
+
+How to rewrite, simplify, split, or otherwise fix a card that already exists. This file holds the rules for the new
+text. Who applies the text depends on where the card is:
+
+- **A card in this conversation's batch** ("rewrite #4", "make it compact"): `bim-flashcards` shows the changed card
+  and offers it through the Add / Skip dialog again.
+- **A note already in Anki**: `bim-groom` applies the change. It drafts the TO BE under this file and
+  [`card-rules.md`](card-rules.md), and adds what only it does: the AS IS / TO BE approval, the undo log, the reset,
+  and the daily budget. `bim-flashcards` never edits a note in Anki. When the user asks it to, it says the change goes
+  through `/bim-groom nid:<id>`, and offers to tag the note with the matching `meta::` tag below so the change waits in
+  the queue (a tag-only change, previewed as in
+  [`bim-retag`'s tag rules](../../bim-retag/references/tag-rules.md#change-tags-on-existing-notes)).
+
+Every changed card meets the card rules and passes the
+[Stand-alone test](card-rules.md#stand-alone-test). The context is the last thing to cut: making a card compact or
+simpler never drops the setting, and each card of a split carries its own.
+
+## Fixes
+
+Each `meta::` tag ([`docs/ANKI_SYSTEM.md` › meta:: Tag Taxonomy](../../../../docs/ANKI_SYSTEM.md#meta-tag-taxonomy))
+names one fix. A request in plain words ("too long", "confusing") maps to the same fixes.
+
+| Fix          | Tag                    | What to do                                                                                                            |
+|--------------|------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| Split        | `meta::needs-split`    | One atomic card per fact. Each card gets its own opening context; the original's opening sentence doesn't carry over. |
+| Simplify     | `meta::needs-simplify` | Cut every word that doesn't change the meaning; plain words instead of jargon. Keep the context.                      |
+| Rewrite      | `meta::needs-rewrite`  | Work out what the card is trying to test, then write it again from the card rules.                                    |
+| Add context  | `meta::needs-context`  | Make it pass the Stand-alone test: name the setting, explain terms, state what sets it apart from parallel cards.     |
+| Add example  | `meta::needs-example`  | Add the smallest concrete example (a command, a value, a snippet in `<pre>`) to the back, or to the front if needed.  |
+| Disambiguate | `meta::ambiguous`      | List the defensible answers; narrow the front until exactly one is right.                                             |
+| Fix layout   | `meta::needs-layout`   | `<code>` / `<pre>` instead of Markdown, `<pre>` lines of 35 characters or fewer, no `&nbsp;`.                         |
+| Check a fact | `meta::not-sure`       | Verify the claim (below); correct it if wrong.                                                                        |
+| Find source  | `meta::needs-source`   | Find the source that supports the claim and propose its `source::` tag. Usually a tag-only change.                    |
+
+While fixing one problem, fix any other rule the card breaks, and say so.
+
+## Checking facts
+
+The same rule as for new cards ([SKILL.md › Check the facts](../SKILL.md#3-check-the-facts)): verify against the
+product's current official documentation on the web, not memory. Name the page and the version in the reason for the
+change. If the claim can't be verified, say so and change nothing; never present a guess as checked. A card that is
+wrong and not worth fixing is proposed for the soft delete as `meta::delete-candidate::wrong` instead.
+
+## Not worth fixing
+
+A card that is trivial, outgrown, obsolete, or wrong gets no new text. Propose the soft delete with the matching
+`meta::delete-candidate::<reason>` ([`docs/ANKI_SYSTEM.md` › Deleting
+Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards)).
+
+## Cloze and other non-`xbasic` notes
+
+Q/A on `xbasic` is the only card type, so a cloze note (`xcloze`, `Cloze`) or any other note type is never fixed in
+place. First ask whether the user wants to keep the fact, given in one plain sentence. If so, write it as new `xbasic`
+cards:
+
+- Each cloze deletion that tests a separate fact becomes its own card.
+- The deletion's hint (`{{c1::answer::hint}}`) and an `Extra` / `Description` field are material for the context on
+  the front or a bracketed hint on the back, not text to copy.
+- A deletion leans on the sentence around it, so each new front states that context itself.
+
+The new cards replace the original, which is soft-deleted as `meta::delete-candidate::superseded`. If the fact isn't
+worth keeping, propose the soft delete with the reason that fits (`low-value`, `obsolete`, `wrong`).
+
+## Tags of the changed card
+
+A change to the text doesn't change the classification by itself. When it does (a split card covers a narrower topic,
+a rewrite changes the Bloom's level, a legacy card needs tags), choose the tags under
+[`bim-retag`'s tag rules](../../bim-retag/references/tag-rules.md#choose-the-tags). The `bloom::` level follows the
+question: a split card may sit at a different level than the original.

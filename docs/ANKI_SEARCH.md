@@ -293,10 +293,10 @@ Step 7    tag:none
           → Assign topic::, source::, and bloom:: tags (/bim-retag)
 
 Step 8    tag:topic::* -tag:source::*
-          → Add missing sources
+          → Add missing sources (/bim-health tags them meta::needs-source; /bim-groom finds the source)
 
 Step 9    tag:topic::* -tag:bloom::*
-          → Tag cards with no bloom:: level
+          → Tag cards with no bloom:: level (/bim-retag)
 
 Step 10   is:suspended
           → Delete suspended cards you no longer miss; unsuspend the rest

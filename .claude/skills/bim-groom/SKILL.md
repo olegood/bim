@@ -13,16 +13,21 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # BIM Groom
 
 Fix the notes in the `meta::` queue, one at a time, through the Anki MCP tools (`mcp__anki__*`). The `meta::` tag says
-what is wrong; [`references/playbook.md`](references/playbook.md) says how to answer each tag. This is the only skill
-that changes the text of notes already in Anki, so it follows
+what is wrong; [`references/playbook.md`](references/playbook.md) says which fix and path answer each tag. This is the
+only skill that changes the text of notes already in Anki, so it follows
 [`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards) to the letter: **nothing is
 written until the user has approved the exact AS IS / TO BE for that note.**
+
+This skill owns the safe application of a change: the queue, the approval, the undo log, the reset, and the daily
+budget. It holds no writing or tagging rules of its own. The new text follows `bim-flashcards`' rules, and new tags
+follow `bim-retag`'s ([§ 4](#4-read-the-rules)). A tag problem beyond the fix (a `topic::` or `bloom::` tag that is
+wrong on a card whose text is fine) is handed to `/bim-retag nid:<id>`.
 
 **Never delete a note**, and never empty a field. A note that should go is soft-deleted
 ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
@@ -81,13 +86,14 @@ of cards that end up active and new after it (an edited card that stays active: 
 
 Once per conversation, before the first note:
 
-- [`references/playbook.md`](references/playbook.md)
-- [`card-rules.md`](../bim-flashcards/references/card-rules.md): every TO BE meets these rules
-- [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Required Tag Namespaces, Changing
-  Cards, Deleting Cards
+- [`references/playbook.md`](references/playbook.md): which fix and path answer each `meta::` tag
+- `bim-flashcards`' [`changing-cards.md`](../bim-flashcards/references/changing-cards.md) and
+  [`card-rules.md`](../bim-flashcards/references/card-rules.md): how to write every TO BE
+- `bim-retag`'s [`tag-rules.md`](../bim-retag/references/tag-rules.md): how to choose any new tag and which tags stay
+- [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Changing Cards, Deleting Cards
 
-When a note needs new `topic::` or `bloom::` tags (a legacy card moving into `default`, a split), read the 1–3 matching
-files in `topic/` as well, the way `bim-retag` does. Use only tags those files define; never invent one.
+When a note needs new `topic::` or `bloom::` tags (a legacy card moving into `default`, a split), find and read the
+taxonomy files as `tag-rules.md` says. Use only tags those files define; never invent one.
 
 ## 5. Groom one note
 
@@ -97,16 +103,13 @@ files in `topic/` as well, the way `bim-retag` does. Use only tags those files d
    (typo, invented) read through the playbook. Say the interpretation in one line.
    **Not `xbasic`** (a cloze note, for example): whatever the tag, follow the playbook's *Cloze and other non-`xbasic`
    notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
-3. **Diagnose** the card against the tag and the card rules. If the card has other problems the tag doesn't name, fix
-   them too and say so. Whatever the tag, run the card rules'
-   [Stand-alone test](../bim-flashcards/references/card-rules.md#stand-alone-test): a card that doesn't survive a
-   mixed review gets its context fixed in the same change. For `not-sure` and `needs-source`, check the official docs
-   on the web before writing anything.
-4. **Draft the TO BE** and pick the path from Changing Cards: edit + reset (any change to Front or Back), split, or
-   replace (not `xbasic`). Write card text as HTML exactly as it will be stored. Every TO BE card passes the
-   Stand-alone test: each card of a split carries its own context, and simplifying never cuts it. Work out the fix's
-   cost.
-   If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its scheduling.
+3. **Diagnose** the card against the tag and the card rules, as
+   [`changing-cards.md`](../bim-flashcards/references/changing-cards.md) says: the fix the tag names, any other rule
+   the card breaks, and the Stand-alone test whatever the tag.
+4. **Draft the TO BE** under `changing-cards.md` and `card-rules.md`, as HTML exactly as it will be stored, and pick
+   the path from Changing Cards: edit + reset (any change to Front or Back), split, or replace (not `xbasic`). Work
+   out the fix's cost. If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its
+   scheduling.
 5. **Show it** in the chat, fields copied character for character (every tag, entity, and line break):
 
    ```
@@ -154,11 +157,13 @@ retry on your own.
    back with `notes_info` and check the fields match the TO BE; if they don't, the note is probably open in Anki's
    Browse window: say so and stop.
 3. **Tags**: one `tag_batch` call: remove every `meta::` tag the fix resolves, add the approved tags. A `meta::` tag for
-   a problem that remains stays.
+   a problem that remains stays. Mind the parent-tag rule in
+   [`tag-rules.md` › Apply](../bim-retag/references/tag-rules.md#apply).
 4. **Reset** (every edit, never skipped): `card_forget` on the note's cards, with the default arguments.
 5. **Split / replace**: `add_notes` to deck `default`, note type `xbasic`, with the approved fields and tags
-   (`allow_duplicate` false). Then soft-delete the original as `meta::delete-candidate::superseded`: tag it,
-   `card_set_flag` with `flag: 1`, `card_suspend`. A new note is added active; it is never suspended.
+   (`allow_duplicate` false). A new note is added active; it is never suspended. Then soft-delete the original as
+   `meta::delete-candidate::superseded`
+   ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), steps 2–4).
 6. **Move**: `card_unsuspend` and/or `card_change_deck` to `default`, as chosen.
 7. **Check the state**: `find_notes` with `nid:<id> is:new`, and `nid:<id> is:suspended`.
    - **Edit path** (the note was reset): the card must be new, and suspended only if the user chose to leave it so; if

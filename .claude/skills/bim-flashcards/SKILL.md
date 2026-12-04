@@ -18,17 +18,32 @@ be one the user's system already recognizes. An invented tag pollutes searches a
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
-This skill only adds notes. It never edits or deletes notes already in Anki, and never calls `delete_notes`. When a new
-card replaces an existing one and the user wants the old one gone, soft-delete it as
-`meta::delete-candidate::superseded` per
-[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), after the new card is added.
+This skill owns the card-writing rules: [card-rules.md](references/card-rules.md) for every card, and
+[changing-cards.md](references/changing-cards.md) for rewriting, splitting, or fixing a card that already exists.
+`bim-groom` drafts its fixes under the same files. The tag rules belong to `bim-retag`
+([tag-rules.md](../bim-retag/references/tag-rules.md)), and this skill follows them for every card it tags.
+
+This skill adds notes. It never changes the text of a note already in Anki, never retags one, and never calls
+`delete_notes`. It hands other work to the skill that owns it:
+
+- **A note in Anki needs new text**: that's `bim-groom`. Offer to tag the note with the matching `meta::` tag so it
+  joins the groom queue, then point to `/bim-groom nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
+- **A note in Anki needs other tags**: that's `/bim-retag nid:<id>`.
+- **No taxonomy covers the material**: that's `/bim-taxonomy <topic>`.
+- **A new card replaces an existing one** and the user wants the old one gone: soft-delete it as
+  `meta::delete-candidate::superseded` per
+  [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), after the new card is added.
 
 ## 1. Read the request
 
 - **"Let's learn X"** (or any topic or passage) means: make a batch of cards covering X. Treat X as a statement of what
   the user wants to remember, not as a fact to accept.
 - **Single-card requests** ("rewrite #4", "rephrase", "another variant", "make it compact", "add context so it stands
-  alone") get only the changed card with its tags, followed by one or two sentences on what changed and why.
+  alone") get only the changed card with its tags, followed by one or two sentences on what changed and why. Follow
+  [changing-cards.md](references/changing-cards.md).
+- **A change to a note already in Anki** ("fix this card in Anki", a note ID): don't edit it. Say it goes through
+  `/bim-groom nid:<id>`, and offer to put it in the queue with the matching `meta::` tag (see
+  [changing-cards.md](references/changing-cards.md)).
 - **"One card listing all of them"** or **"one card for the four values"** is honoured even though it breaks atomicity.
   See *Enumeration cards* in the card rules.
 - **"Exact names"** means one card per item: the front describes the item's purpose, the back is the exact identifier.
@@ -37,42 +52,9 @@ card replaces an existing one and the user wants the old one gone, soft-delete i
 
 ## 2. Find the right taxonomy
 
-`topic/` holds one Markdown taxonomy per technology or domain (`git.md`, `kafka.md`, `fastapi.md`, …).
-Choose the files from what the conversation is actually about. Don't load all of them.
-
-A learning session usually stays on one topic, so this lookup normally happens once per conversation. If the matching
-taxonomy files and `docs/ANKI_SYSTEM.md` were already read in full earlier in this conversation, use them as they are:
-don't list, grep, or read them again for the next batch, a rewrite, or a modifier such as `Focus on:`. Look up and
-read again only when:
-
-- the material moves to a domain that the files you read don't cover (then read just the new file);
-- a file you read has changed since, for example after `/bim-taxonomy` or an edit by the user;
-- the earlier read is no longer in your context, for example after the conversation was summarized. A summary or a
-  remembered tag is not enough: tags must come from the file itself.
-
-1. List the file names: `ls topic/`. The names usually identify the domain straight away.
-2. If the name alone doesn't settle it (synonyms, umbrella topics like `kubernetes.md` vs `kind.md`, or concepts
-   with no obvious file), map each file to its tag root, and read the **Scope:** lines when roots look alike:
-   ```bash
-   grep -m1 -H '^\*\*Root:\*\*' topic/*.md
-   ```
-   Every file has exactly one root, and no two files share one.
-3. Read the 1–3 best-matching files in full. Each file lists its `topic::` tags inside code blocks, plus a
-   **Bloom's Guidance** section and a **Related files** list. **Related files** lists only ownership boundaries:
-   which neighbouring file owns which facts. When the material crosses into a neighbouring domain (FastAPI + Pydantic,
-   Kubernetes + Helm), read that file too and tag each card under the file the entry says owns the fact.
-4. Read [`docs/ANKI_SYSTEM.md` › Required Tag Namespaces](../../../docs/ANKI_SYSTEM.md#required-tag-namespaces)
-   (`topic::`, `source::`, `bloom::`). That is where the `source::` patterns (`source::book::<author>::<title>`,
-   `source::docs::<product>`, `source::docs::gnu-<pkg>`, …), the established `source::docs::` slugs, and the Bloom
-   vocabulary are defined.
-5. Before the cards, tell the user in one line which taxonomy files you used, e.g. *"Taxonomy: `topic/git.md`"*.
-
-**If no taxonomy fits**, say so plainly and offer to create one with `/bim-taxonomy <topic>`. Don't make up `topic::`
-tags. A guessed tag looks valid but silently breaks the user's hierarchy. If they still want cards now, use the closest
-existing tag only if it truly covers the material, and say that you did.
-
-Use only `topic::` tags that appear in the files you read. A card may be broader than the deepest leaf. In that case
-use the parent tag that exists rather than inventing a new leaf.
+Follow [`bim-retag`'s tag rules › Find the taxonomy](../bim-retag/references/tag-rules.md#find-the-taxonomy): pick the
+1–3 matching files in `topic/`, read them in full once per conversation, and say in one line which ones you used. If
+no taxonomy fits, say so and offer `/bim-taxonomy <topic>`; never make up a `topic::` tag.
 
 ## 3. Check the facts
 
@@ -112,19 +94,10 @@ is still in your context. The rules that matter most:
 
 ## 5. Tag every card
 
-Every card gets all three namespaces on one `Tags:` line:
-
-- `topic::`: 1–3 tags, only as many as genuinely fit. One is fine.
-- `source::`: if the user supplies a fully formed `source::…` tag (or `Source: source::…`), apply it **verbatim** to
-  every card in the batch, without remapping or reformatting. Otherwise pick the most accurate source per card using the
-  `docs/ANKI_SYSTEM.md` patterns and established slugs (see [card-rules.md › Versions, dates, and
-  sources](references/card-rules.md#versions-dates-and-sources)). Never add a separate `Source:` line to a card. The
-  source lives only in the tag.
-- `bloom::`: exactly one. The primary cognitive demand. On a first pass most cards are `bloom::remember` or
-  `bloom::understand`. Use `apply`, `analyze` and `evaluate` sparingly.
-
-Never add a `cram::` tag or any other priority tag. Cards carry no priority: what matters depends on the goal of each
-cram, and `bim-cram` works that out when the user drills.
+Every card gets all three namespaces on one `Tags:` line, chosen under
+[`bim-retag`'s tag rules › Choose the tags](../bim-retag/references/tag-rules.md#choose-the-tags): 1–3 `topic::` tags
+from the files you read, one `source::` tag (a user-supplied `source::…` tag applied verbatim to the whole batch), and
+exactly one `bloom::` tag. Never a `cram::` or other priority tag, and never a `Source:` line on the card.
 
 ## 6. Output
 

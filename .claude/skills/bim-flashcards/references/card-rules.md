@@ -1,7 +1,8 @@
 # Card Rules
 
-The full card-writing rules. Read this before writing the first card of a session. The worked examples at the end show
-the exact HTML formatting expected.
+The full card-writing rules, for new cards and changed ones alike (the fixes for an existing card are in
+[changing-cards.md](changing-cards.md)). Read this before writing the first card of a session. The worked examples at
+the end show the exact HTML formatting expected.
 
 ## Card structure
 
@@ -87,10 +88,8 @@ last thing to cut, and each card of a split carries its own: the original's open
   or beta, cover the preview only when the user asks for it, and name it on the front.
 - Follow the current official docs, even where a taxonomy's version note is older; point out the discrepancy after the
   cards.
-- When the user gives no source, tag official documentation as `source::docs::<product>`. If [`docs/ANKI_SYSTEM.md` ›
-  source::](../../../../docs/ANKI_SYSTEM.md#source--where-the-knowledge-came-from) lists an established slug for the
-  product, use exactly that slug; otherwise use the product's short lowercase name (`source::docs::kafka`). A second
-  spelling for the same docs splits the user's searches.
+- The `source::` tag is chosen under [`bim-retag`'s tag
+  rules](../../bim-retag/references/tag-rules.md#choose-the-tags) (established `source::docs::` slugs included).
 
 ## Batch shape
 

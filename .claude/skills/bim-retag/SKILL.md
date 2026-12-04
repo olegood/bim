@@ -13,7 +13,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # BIM Retag
@@ -22,10 +22,13 @@ Change the tags on notes that are already in Anki, using the user's tag taxonomi
 Anki MCP tools (`mcp__anki__*`). Tags are the only thing this skill changes: never fields, note type, deck, or
 scheduling.
 
+This skill owns the tag rules of the whole system, in [`references/tag-rules.md`](references/tag-rules.md). The other
+skills read that file when they choose or change tags; when a run of theirs finds notes whose `topic::`, `bloom::`, or
+priority tags are wrong, they hand those notes to `/bim-retag`.
+
 **Never delete a note**, and never call `delete_notes`. If a note looks like it should go (a duplicate, obsolete,
-wrong), list it among the flagged notes with the reason, and leave it as it is. Removing it is a separate step, done
-only when the user asks: the soft delete in
-[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards).
+wrong), list it among the flagged notes with the reason, and leave it as it is. A note whose text needs fixing is
+`bim-groom`'s job, never this skill's.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
@@ -60,77 +63,39 @@ Work out the mode from the request. Ask only if it's unclear.
   This is mechanical: don't read the notes' fields, and change only the tags being renamed.
 - **Reassign**: read each note's Front and Back and choose fresh `topic::` and `bloom::` tags from the taxonomy.
 
-## 4. Read the taxonomy
+## 4. Read the rules
 
-In Reassign mode, and in Rename mode when the target tags come from a taxonomy:
+Read [`references/tag-rules.md`](references/tag-rules.md) once per conversation: it holds the tag rules for every
+skill, and this skill follows all of it. Then, in Reassign mode, and in Rename mode when the target tags come from a
+taxonomy, find and read the taxonomy files as its [Find the taxonomy](references/tag-rules.md#find-the-taxonomy) says.
 
-1. List `topic/` and pick the files that match the notes' subject. If the file names don't settle it, map files to
-   their roots with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`.
-2. Read the 1–3 best-matching files in full, including **Bloom's Guidance**.
-3. Read [`docs/ANKI_SYSTEM.md` › Required Tag Namespaces](../../../docs/ANKI_SYSTEM.md#required-tag-namespaces) for the
-   `bloom::` vocabulary.
-4. Tell the user in one line which taxonomy files you used.
-
-Do this once per conversation. For the next run of up to 100 notes on the same topic, reuse the files already read
-instead of reading them again. Read again only for a domain they don't cover, after a file has changed, or when the
-earlier read is no longer in your context (for example after the conversation was summarized).
-
-Use only `topic::` tags that appear in the files you read. Never invent a tag. In Rename mode, check that every target
-tag exists in the taxonomy. If one doesn't, say so before going further.
+In Rename mode, check that every target tag exists in the taxonomy. If one doesn't, say so before going further.
 
 ## 5. Work out the new tags
 
-Read the notes with `notes_info`. In Reassign mode, decide each note's tags one note at a time, from what its Front and
-Back actually say. Don't guess from keywords across the batch.
+Read the notes with `notes_info`.
 
-- **Keep unchanged**: every `source::` tag, the standalone `anchor` tag, and every `meta::` tag. Match `anchor` as a
-  whole tag, not as a prefix. Never add `anchor` to a note that doesn't have it.
-- **Replace** in Reassign mode:
-  - `topic::`: 1–3 tags, only as many as genuinely fit. One precise tag beats three loose ones. A card may use a parent
-    tag that exists rather than a deeper leaf.
-  - `bloom::`: exactly one, the primary cognitive demand of the card.
-- **Never add** a `cram::` tag or any other priority tag: cards carry no priority, and `bim-cram` works it out per
-  goal. If a note still has a `cram::` tag, remove it in the same change and say so in the preview.
-- **Other tags** outside these namespaces: keep them, and list them in the preview so the user can decide.
-- **Flag instead of guessing**:
-  - A note with no `source::` tag: leave the source missing, never invent one.
-  - A note that no taxonomy tag genuinely fits: leave its tags unchanged.
-  - A note that looks worth deleting: leave its tags unchanged and name the likely `meta::delete-candidate::<reason>`.
+- **Reassign**: choose each note's `topic::` and `bloom::` tags under
+  [Choose the tags](references/tag-rules.md#choose-the-tags), one note at a time.
+- **Rename**: change only the tags being renamed.
 
-## 6. Preview and confirm
+In both modes, keep [the tags that stay](references/tag-rules.md#tags-that-stay), remove any `cram::` tag, and
+[flag instead of guessing](references/tag-rules.md#flag-instead-of-guessing).
 
-Show one table, leaving out notes whose tags don't change:
+## 6. Preview, confirm, and apply
 
-| Note ID | Front (first ~60 characters) | Removed | Added |
-|---------|------------------------------|---------|-------|
+Follow [Change tags on existing notes](references/tag-rules.md#change-tags-on-existing-notes): one preview table, the
+**Apply all** / **Review one by one** / **Cancel** question, then `tag_batch` (Reassign) or `tag_replace` (Rename).
+Never call tools that change fields, note types, decks, or cards, and never `delete_notes`.
 
-Below it, list the flagged notes with the reason for each, then give the totals: notes matched, to change, unchanged,
-and flagged.
-
-Then ask with `AskUserQuestion`: **Apply all**, **Review one by one**, or **Cancel**.
-
-- **Review one by one**: one question per note, headed `Note <n>`, with **Apply** and **Skip** options. Put the
-  note's Front and its tag change (removed and added tags) in the option preview. Ask about up to 4 notes per call.
-- If the user types in the "Other" field instead of choosing, follow what they wrote.
-- Apply nothing until the user has confirmed.
-
-## 7. Apply
-
-Use these Anki MCP tools, following their descriptions for parameters:
-
-- **Reassign**: `tag_batch`, with a `remove` and an `add` operation for each confirmed note (up to 50
-  operations per call).
-- **Rename**: `tag_replace` (old tag → new tag on the given notes), or `tag_remove` and `tag_add`, limited to the tags
-  being renamed.
-
-`tag_replace` and `tag_remove` also strip the removed tag's children (`old::…`). Before removing a parent tag from a
-note, check whether the note keeps a child of it; if so, add that child back in the same `tag_batch` call, after the
-removal.
-
-Never call tools that change fields, note types, decks, or cards, and never `delete_notes`. If a call fails, stop,
-report what was and wasn't applied, and don't retry on your own.
-
-## 8. Report
+## 7. Report and hand off
 
 In one or two lines, give the number of notes changed, skipped, flagged, and failed, with the note IDs of the flagged
-and failed ones. Don't offer to sync with AnkiWeb: the user syncs by hand.
+and failed ones. Then name the next step for each kind of flagged note, with the exact note IDs; don't do it here:
+
+- no taxonomy tag fits: `/bim-taxonomy <topic>`, then `/bim-retag nid:<ids>` again;
+- a `meta::` tag was added for a content problem: `/bim-groom nid:<ids>`;
+- worth deleting: the soft delete, once the user confirms the list
+  ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
+
+Don't offer to sync with AnkiWeb: the user syncs by hand.

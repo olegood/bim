@@ -219,7 +219,8 @@ Show the plan:
 1. The goal and the format, in one line.
 2. The priorities: a **Tier | Why | Tags** table (the why in a few words: the exam domain and its weight, or the
    reason) with the card count per tier, and a one-line summary of what's out.
-3. Any gaps: exam objectives with no tag, or tags with no cards.
+3. Any gaps: exam objectives with no tag (`/bim-taxonomy <topic> --covers <exam>` adds the leaves), or tags with no
+   cards (`bim-flashcards` writes them: "Let's learn <the objective>"). Don't create either here.
 4. The deck name, each search term, the order, and the limit. **Limit** (per term): the term's count. Cap the total
    at 300, and when you cap it, say the drill takes more than one session.
 

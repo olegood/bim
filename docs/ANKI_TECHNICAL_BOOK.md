@@ -166,7 +166,8 @@ un-encoded chapter.
 
 When reviewing a card that feels shallow or isolated:
 
-- Add a concrete example as a bracketed hint on the back
+- Add `meta::needs-example` so `/bim-groom` adds a concrete example (any change to the text resets the card, see
+  [`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards))
 - If understanding has deepened, write a new card at the higher Bloom's level — don't retag this one (the tag follows
   the question, see [`ANKI_BLOOMS.md` › Tagging Rules](ANKI_BLOOMS.md#tagging-rules))
 - Add `meta::needs-split` if the card has grown too broad

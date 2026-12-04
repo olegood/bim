@@ -14,7 +14,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # BIM Health
@@ -23,8 +23,14 @@ Find what is wrong with the cards in Anki, and turn each finding into a proposal
 card in `bim-groom`'s queue. Work through the Anki MCP tools (`mcp__anki__*`) and this skill's script.
 
 This skill **diagnoses; it doesn't treat**. It never changes a note's fields, note type, deck, or scheduling. The only
-changes it makes, each after the user approves it, are tags, and the soft delete of a duplicate
-([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)). **Never delete a note**.
+changes it makes, each after the user approves it, are `meta::` tags (the maintenance queue) and the soft delete of a
+duplicate ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)). **Never delete a
+note**. Everything else goes to the skill that owns it:
+
+- the card text → `meta::` tag now, then `/bim-groom`, which writes the fix under `bim-flashcards`' rules;
+- `topic::`, `bloom::`, and priority tags → `/bim-retag nid:<ids>`;
+- a missing taxonomy leaf → `/bim-taxonomy`;
+- missing foundation cards (a leech's missing prerequisite) → `bim-flashcards`.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
@@ -83,7 +89,8 @@ the flagged notes with `notes_info` and decide one note at a time:
   a list the user asked for (an enumeration card) is fine.
 - **`long-question`**: a front that asks two things is `meta::needs-split`; one that says more than the answer needs
   is `meta::needs-simplify`. A front that needs its length to stand alone is fine: drop the finding.
-- **`leech`**: follow the Leech Protocol to choose the tag.
+- **`leech`**: follow the Leech Protocol to choose the tag. A missing prerequisite gets no tag: recommend writing the
+  foundation cards with `bim-flashcards` ("Let's learn <the foundation>").
 - **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 25 notes in
   the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
   front, enough context to survive a mixed review (the card rules'
@@ -104,7 +111,7 @@ Never guess from keywords across a batch. A finding you can't settle from the ca
 | `meta-unknown` with no clear match                                 | Name the intent you infer and the tag that expresses it; the user decides                        |
 | `missing-topic`, `too-many-topics`, `bloom-count`, `bloom-unknown` | Recommend `/bim-retag nid:<ids>` (it is user-invoked); change nothing here                       |
 | `topic-undefined`                                                  | Recommend `/bim-retag nid:<ids>`, or `/bim-taxonomy` when the topic file lacks a needed leaf     |
-| `priority-tag`                                                     | Remove the tag (cards carry no priority)                                                         |
+| `priority-tag`                                                     | Recommend `/bim-retag nid:<ids>`: it removes the tag (cards carry no priority)                   |
 | `note-type`                                                        | Add `meta::needs-rewrite`; `bim-groom` asks whether to keep the fact, then writes `xbasic` cards |
 | `delete-not-parked`, `delete-multi-reason`                         | Finish the soft delete (red flag, suspend) or keep one reason, as the user decides               |
 | `delete-anchor`                                                    | List on its own and ask: keep the `anchor`, or confirm the deletion separately                   |
@@ -116,32 +123,25 @@ more than one problem, but prefer the single tag that covers the main one.
 
 ## 5. Preview and confirm
 
-These are tag-only changes, so follow the batch rule in
-[`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards). Show one table:
-
-| Note ID | Front (first ~60 characters) | Finding | Removed | Added |
-|---------|------------------------------|---------|---------|-------|
+These are tag-only changes: follow `bim-retag`'s
+[Change tags on existing notes › Preview and confirm](../bim-retag/references/tag-rules.md#preview-and-confirm), with
+a **Finding** column after the Front. Keep [the tags that stay](../bim-retag/references/tag-rules.md#tags-that-stay);
+never add or remove `anchor`.
 
 List soft-delete proposals in a separate table with the reason and the note it duplicates; an `anchor` note is listed
-on its own. Below the tables, list the recommendations for other skills (`/bim-retag`, `/bim-taxonomy`) with the exact
-note IDs. Then ask with `AskUserQuestion`: **Apply all**, **Review one by one**, or **Cancel**.
-
-- **Review one by one**: one question per note, headed `Note <n>`, with **Apply** and **Skip** options, and the note's
-  Front, Back, and tag change in the option preview. Up to 4 notes per call.
-- If the user types in the "Other" field instead of choosing, follow what they wrote.
-- Apply nothing until the user has confirmed.
+on its own. Below the tables, list the recommendations for other skills (`/bim-retag`, `/bim-taxonomy`,
+`bim-flashcards`) with the exact note IDs. They are part of the report, not of the question.
 
 ## 6. Apply
 
-- Tags: `tag_batch`, up to 50 operations per call. `tag_remove` also strips a tag's children; before removing a parent
-  tag, check whether the note keeps a child of it, and if so add the child back in the same call.
-- Soft deletes: tag `meta::delete-candidate::<reason>` (`tag_batch`), then `card_set_flag` with `flag: 1` and
-  `card_suspend` on every card of the note (card IDs from `notes_info`).
-
-If a call fails, stop, report what was and wasn't applied, and don't retry on your own.
+- Tags: [`tag-rules.md` › Apply](../bim-retag/references/tag-rules.md#apply) (`tag_batch`, the parent-tag rule, stop on
+  failure).
+- Soft deletes: steps 2–4 of
+  [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) (tag, red flag, suspend).
 
 ## 7. Report
 
-In two or three lines: notes checked, tags added and removed, notes soft-deleted, recommendations left for other
-skills. Then name the next step: `/bim-groom` works through the new `meta::` tags (give the search, for example
-`tag:meta::needs-layout`). Don't offer to sync with AnkiWeb: the user syncs by hand.
+In two or three lines: notes checked, tags added and removed, notes soft-deleted. Then name the next steps, each with
+its command: `/bim-groom` for the new `meta::` tags (give the search, for example `tag:meta::needs-layout`), and the
+`/bim-retag`, `/bim-taxonomy`, and `bim-flashcards` recommendations with their note IDs. Don't offer to sync with
+AnkiWeb: the user syncs by hand.

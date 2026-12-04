@@ -97,4 +97,6 @@ If an existing file overlaps with the new one (a fact could be tagged in either)
 for a **Related files** entry and leave the edit to the user.
 
 Report in a few lines: the file path, root, number of tags, the leaves added for an exam or syllabus, and any facts
-you couldn't verify.
+you couldn't verify. This skill never touches cards. When cards already in Anki belong on a new leaf (they carry a
+broader tag, or a tag from another file), name the search and hand it to `/bim-retag <search>`; for cards the topic
+still lacks, `bim-flashcards` ("Let's learn <topic>").

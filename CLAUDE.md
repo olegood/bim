@@ -91,6 +91,11 @@ sections you need.
   queue. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
+- **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-flashcards`
+  (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `source::` /
+  `bloom::` tags, and the preview/apply steps for any tag change: `bim-retag` (`references/tag-rules.md`). Other skills
+  read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-retag`,
+  `/bim-groom`, `/bim-taxonomy`, `bim-flashcards`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
   are in `.claude/skills/bim-flashcards/references/card-rules.md`.
 
