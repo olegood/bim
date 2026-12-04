@@ -131,4 +131,4 @@ If a call fails, stop, report what was and wasn't applied, and don't retry on yo
 
 In two or three lines: notes checked, tags added and removed, notes soft-deleted, recommendations left for other
 skills. Then name the next step: `/bim-groom` works through the new `meta::` tags (give the search, for example
-`tag:meta::needs-layout`). Offer, in one line, to sync with AnkiWeb; call `sync` only if the user says yes.
+`tag:meta::needs-layout`). Don't offer to sync with AnkiWeb: the user syncs by hand.

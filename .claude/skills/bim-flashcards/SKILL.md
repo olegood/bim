@@ -146,7 +146,8 @@ When the Anki MCP server is reachable, Anki is running locally and the cards can
    **Skip** question per card, headed `Card <n>`, with the card's front and back verbatim (HTML intact, tags left out)
    in the option preview. Without such a tool, ask in one chat line which card numbers to add.
 3. Always add to the `default` deck with the `xbasic` note type. Don't ask which deck.
-4. Add only the cards marked **Add** with one `add_notes` call, then report added, duplicate, and failed counts and offer a sync.
+4. Add only the cards marked **Add** with one `add_notes` call, then report added, duplicate, and failed counts.
+   Don't offer a sync.
 
 ## Before you send
 

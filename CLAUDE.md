@@ -88,7 +88,7 @@ sections you need.
   tags only (and soft-deletes duplicates). `bim-groom` is the only skill that edits fields, is user-invoked only, logs
   each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
-  queue. Sync with AnkiWeb only when the user agrees.
+  queue. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules

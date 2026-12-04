@@ -251,5 +251,5 @@ In a few lines:
   time, `filtered_deck_rebuild` refills it from the saved search with the same priorities. When the goal is done,
   delete it with `filtered_deck_delete`, which returns every card home. Offer to do either now or next time.
 
-Offer to sync only if the user asks for it. If a `filtered_deck_*` call fails, say what failed and don't retry on your
-own.
+Don't offer to sync with AnkiWeb: the user syncs by hand. If a `filtered_deck_*` call fails, say what failed and
+don't retry on your own.

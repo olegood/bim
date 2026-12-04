@@ -158,4 +158,4 @@ Then go on to the next note.
 At the end of the session, in two or three lines: notes fixed in place, reset, split, replaced, moved into `default`,
 soft-deleted, skipped, and failed (with note IDs for the last three), the budget used and left for today, and the log
 folder `backup/groom-log/`. Give the
-search for what's left in the queue. Offer, in one line, to sync with AnkiWeb; call `sync` only if the user says yes.
+search for what's left in the queue. Don't offer to sync with AnkiWeb: the user syncs by hand.

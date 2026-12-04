@@ -125,4 +125,4 @@ report what was and wasn't applied, and don't retry on your own.
 ## 8. Report
 
 In one or two lines, give the number of notes changed, skipped, flagged, and failed, with the note IDs of the flagged
-and failed ones. Then offer, in one line, to sync with AnkiWeb. Call `sync` only if the user says yes.
+and failed ones. Don't offer to sync with AnkiWeb: the user syncs by hand.

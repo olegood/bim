@@ -67,9 +67,9 @@ Call `add_notes` once, with up to 100 notes per call:
 
 ## 5. Report
 
-In one or two lines, give the number of cards added, skipped as duplicates, and failed, with their card numbers. Then
-offer, in one line, to sync with AnkiWeb. Call `sync` only if the user says yes, and follow the job flow in the tool's
-description (start it, then poll until it finishes).
+In one or two lines, give the number of cards added, skipped as duplicates, and failed, with their card numbers.
+Don't offer to sync with AnkiWeb: the user syncs by hand. If they ask for a sync, follow the job flow in the `sync`
+tool's description (start it, then poll until it finishes).
 
 ## Rules
 
