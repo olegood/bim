@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # BIM Fix
@@ -132,7 +132,11 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
    For a split, show every new card as its own `TO BE <n>` block. For a soft delete instead of a fix, show the AS IS,
    the reason, and the `meta::delete-candidate::<reason>` tag.
 6. **Ask** with one `AskUserQuestion` call:
-   - `Note <id>`: **Apply**, **Refine**, **Skip**. Put the TO BE (Q, A, tag change) in the Apply option's preview.
+   - `Note <id>`: **Apply**, **Refine**, **Skip**. Put the TO BE (Q, A, tag change) in the Apply option's preview,
+     verbatim: the HTML exactly as it will be stored (`<code>`, `<pre>`, line breaks, `\` continuations, `&lt;`
+     entities), never a rendered or simplified version. The user approves what the preview shows. The preview renders
+     as Markdown, which hides a trailing `\` and turns entities into characters, so wrap it in an ```` ```html ````
+     fence.
    - Only when the card is suspended or outside `default`, a second question `Move`: **Unsuspend + move to default**,
      **Unsuspend only**, **Move only**, **Leave as is**. Offer the move only if the TO BE meets the rules for
      `default` (see the playbook); otherwise say what's missing in WHY and offer only the unsuspend. Unsuspending
