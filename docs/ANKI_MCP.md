@@ -12,7 +12,7 @@
 AnkiMCP is a free, open-source community project (not affiliated with Ankitects). Its Anki add-on runs an MCP server
 inside the Anki desktop app. While Anki is open, any MCP client on the same machine can read and write the collection
 at `http://127.0.0.1:3141/`. When Anki is closed, the server is gone. That's how the skills tell whether Anki is
-running.
+running (see [How the skills check](#how-the-skills-check)).
 
 | Item           | Value                                                                    |
 |----------------|--------------------------------------------------------------------------|
@@ -73,11 +73,32 @@ Keep the server name `anki`. The tools then appear in Claude Code as `mcp__anki_
 
 ### How the skills check
 
-`bim-tag`, `bim-cram`, `bim-check`, and `bim-fix` call `list_decks` before they do anything else. If the call
-fails, they probe `http://127.0.0.1:3141/` and stop with one of two messages: Anki is closed (start it), or Anki is
-running but the session isn't connected to it (reconnect `anki` from `/mcp`). `bim-cram` can instead give you the
-search to build the deck by hand. `bim-write` writes its cards without Anki and checks only when it offers to add
-them.
+One script decides whether Anki can be reached: [`scripts/anki_mcp.py`](../scripts/anki_mcp.py). It reads the server
+address from `.mcp.json`, calls the read-only `list_decks` tool, and, when nothing answers, asks macOS whether the Anki
+app is running. Its first line is one of three states, and its second line (`Next:`) says what to do:
+
+| State         | Meaning                                                         | What the skill does                         |
+|---------------|-----------------------------------------------------------------|---------------------------------------------|
+| `ANKI UP`     | The AnkiMCP server answered                                     | Loads its `mcp__anki__*` tools and goes on  |
+| `ANKI CLOSED` | The Anki app isn't running                                      | Says "Start Anki to …" and stops            |
+| `ANKI NO-MCP` | Anki is running, but nothing answers at the `.mcp.json` address | Says to check the add-on's server and stops |
+
+The script can't see this session's own MCP connection, so on `ANKI UP` a skill whose `mcp__anki__*` tools don't load
+says to reconnect `anki` from `/mcp` and stops.
+
+`bim-tag`, `bim-cram`, `bim-check`, and `bim-fix` run the check as the skill loads (the `` !`…` `` line in step 1 of
+each `SKILL.md`, allowed through the skill's `allowed-tools`), so the result is already in front of Claude before it
+does anything else. `bim-cram` can instead give you the search to build the deck by hand. `bim-write` writes its cards
+without Anki and runs the check only when it offers to add them. The scripts that read Anki
+(`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`) call it through the same module, and
+`anki_preset.py` uses its "is Anki running" test.
+
+Run it yourself any time:
+
+```bash
+python3 scripts/anki_mcp.py check
+python3 scripts/anki_mcp.py check --exit-code   # exit 0 when Anki answers, 2 when it doesn't
+```
 
 ---
 
@@ -116,7 +137,7 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 
 | Tool                 | Skill                                         | Used for                                                                                               |
 |----------------------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `list_decks`         | all but `bim-topic`, `bim-preset`             | Detecting that Anki is running; `bim-write` also checks that the `default` deck exists                 |
+| `list_decks`         | `anki_mcp.py`, `bim-cram`, `bim-write`        | The Anki check; deck names for `bim-cram`; the `default` deck for `bim-write`                          |
 | `model_field_names`  | `bim-write`                                   | Confirming that `xbasic` has `Front` and `Back` fields                                                 |
 | `add_notes`          | `bim-write`, `bim-fix`                        | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split |
 | `find_notes`         | `bim-tag`, `bim-cram`, `bim-check`, `bim-fix` | Finding the notes that match a search; `bim-cram` uses it to count a cram deck's cards                 |

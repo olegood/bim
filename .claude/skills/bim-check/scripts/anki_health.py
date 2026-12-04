@@ -23,7 +23,6 @@ import html
 import json
 import re
 import sys
-import urllib.request
 from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -32,8 +31,8 @@ REPO = Path(__file__).resolve().parents[4]
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
 import lint_taxonomy  # noqa: E402  (reuses the taxonomy parser, so "defined tag" means the same thing)
+from anki_mcp import call, unreachable  # noqa: E402  (the shared AnkiMCP client)
 
-ANKI_MCP_URL = "http://127.0.0.1:3141/"
 SYSTEM_DOC = REPO / "docs" / "ANKI_SYSTEM.md"
 NOTE_TYPE = "xbasic"
 BLOOMS = {"bloom::remember", "bloom::understand", "bloom::apply", "bloom::analyze", "bloom::evaluate"}
@@ -81,23 +80,6 @@ META_DOC_RE = re.compile(r"`(meta::[a-z-]+(?:::[a-z-]+)*)`")
 
 
 # --- AnkiMCP ---------------------------------------------------------------------------------------
-
-def call(name: str, arguments: dict):
-    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                       "params": {"name": name, "arguments": arguments}}).encode()
-    req = urllib.request.Request(ANKI_MCP_URL, data=body, headers={
-        "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        raw = resp.read().decode("utf-8")
-    payloads = [line[5:].strip() for line in raw.splitlines() if line.startswith("data:")] or [raw]
-    msg = json.loads(payloads[-1])
-    if "error" in msg:
-        raise RuntimeError(f"{name}: {msg['error']}")
-    result = msg["result"]
-    if result.get("isError"):
-        raise RuntimeError(f"{name}: {result['content'][0]['text']}")
-    return result.get("structuredContent") or json.loads(result["content"][0]["text"])
-
 
 def find_all(query: str) -> list[int]:
     ids, offset = [], 0
@@ -326,7 +308,7 @@ def main() -> int:
     try:
         report = run(args.query)
     except OSError as exc:
-        print(f"Can't reach Anki at {ANKI_MCP_URL} ({exc}). Start Anki (see docs/ANKI_MCP.md).", file=sys.stderr)
+        print(f"Can't reach Anki ({exc}). {unreachable('run a health check')}", file=sys.stderr)
         return 2
     print_report(report, args.verbose)
     if args.json:

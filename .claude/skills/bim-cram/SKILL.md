@@ -2,6 +2,9 @@
 name: bim-cram
 description: Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
 argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left]"
+allowed-tools:
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
+  - Bash(python3 scripts/anki_mcp.py check *)
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -9,7 +12,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # BIM Cram
@@ -31,22 +34,19 @@ their scheduling untouched; it never deletes a card. If the user wants cards gon
 
 ## 1. Check Anki
 
-Do this first: don't read files, run searches, or ask questions until it passes. Call `list_decks`. The
-`mcp__anki__*` tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that
-failed to connect when the session started.
+!`python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check --for "build the cram deck"`
 
-- **It answers:** go on.
-- **The tools are missing or the call fails:** probe the port with
-  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
-  - `000` (nothing is listening): Anki is closed. Say "Start Anki to build the cram deck (see `docs/ANKI_MCP.md`), or
-    say *by hand* to get a search to paste into Anki yourself" and stop.
-  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
-    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
+Do what the `Next:` line above says before anything else: don't read files, run scripts, or ask questions until it
+says go on. Every skill that needs Anki runs this same check
+([`docs/ANKI_MCP.md` › How the skills check](../../../docs/ANKI_MCP.md#how-the-skills-check)). If no `ANKI` line
+appears above, run `python3 scripts/anki_mcp.py check --for "build the cram deck"` from the repo root and follow
+its output.
 
-**By hand.** Only when the user answers *by hand*: go on without Anki. Skip every count, and instead of steps 7 and 8,
-give the priorities, the deck name, and the search terms, with these manual steps: `Tools → Create Filtered Deck`,
-paste the search, set the limit and order, **untick "Reschedule cards based on my answers in this deck"**, then Build.
-Then stop.
+**By hand.** When the check says Anki is closed or its server doesn't answer, end its message with "or say *by hand*
+to get a search to paste into Anki yourself". Only when the user answers *by hand*: go on without Anki. Skip every
+count, and instead of steps 7 and 8, give the priorities, the deck name, and the search terms, with these manual steps:
+`Tools → Create Filtered Deck`, paste the search, set the limit and order, **untick "Reschedule cards based on my
+answers in this deck"**, then Build. Then stop.
 
 The skill uses:
 

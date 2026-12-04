@@ -22,7 +22,6 @@ import json
 import os
 import plistlib
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
@@ -32,6 +31,10 @@ from pathlib import Path
 PRESET_ID = 1  # 'Default'; Anki never deletes it
 REPO = Path(__file__).resolve().parents[4]  # .claude/skills/bim-preset/scripts/<this file>
 BACKUP = REPO / "backup" / "anki-default-preset.json"
+sys.dont_write_bytecode = True  # no __pycache__ in scripts/
+sys.path.insert(0, str(REPO / "scripts"))
+from anki_mcp import anki_running  # noqa: E402  (the shared "is Anki running" check)
+
 ANKI_APP = Path("/Applications/Anki.app")
 ANKI_BASE = Path.home() / "Library/Application Support/Anki2"
 COLLECTION_KEYS = [
@@ -80,10 +83,6 @@ def ensure_runtime() -> None:
     os.environ[BOOTSTRAP_ENV] = "1"
     cmd = ["uv", "run", "--quiet", "--no-project", "--with", f"anki=={want}", "python", "-I", __file__, *sys.argv[1:]]
     os.execvp("uv", cmd)
-
-
-def anki_running() -> bool:
-    return subprocess.run(["pgrep", "-x", "Anki"], capture_output=True).returncode == 0
 
 
 def collection_path(profile: str | None) -> Path:

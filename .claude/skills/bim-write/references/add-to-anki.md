@@ -5,16 +5,20 @@ server. Setup is described in [`docs/ANKI_MCP.md`](../../../../docs/ANKI_MCP.md)
 
 ## 1. Detect Anki
 
-The Anki MCP server is named `anki` in `.mcp.json`; its tools carry the server name (in Claude Code:
-`mcp__anki__<tool>`).
+Run the shared Anki check, the same one every skill that needs Anki runs
+([`docs/ANKI_MCP.md` › How the skills check](../../../../docs/ANKI_MCP.md#how-the-skills-check)):
 
-- If the tools aren't in the session, or the server is listed as failed, skip the rest of this file and end the
-  batch with the copy hint (see `output-format.md`).
-- Otherwise call `list_decks`. A normal answer means Anki is open and the server is up. A connection error means Anki
-  is closed: do the same as above.
+```bash
+python3 scripts/anki_mcp.py check --for "add these cards from here"
+```
 
-Run this check once per batch, after the cards are written. Never before, because the cards matter more than the
-check. It's a single call: don't retry it.
+- `ANKI UP`: load the Anki tools this file uses (`list_decks`, `model_field_names`, `add_notes`) with ToolSearch and go
+  on. If they don't load, say the check's "isn't connected" message and end with the copy hint.
+- Anything else: say the check's message and end the batch with the copy hint (see `output-format.md`). Skip the rest
+  of this file.
+
+Run the check once per batch, after the cards are written. Never before, because the cards matter more than the check.
+Don't retry it.
 
 ## 2. Show each card and ask Add or Skip
 

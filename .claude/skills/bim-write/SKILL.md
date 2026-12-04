@@ -2,6 +2,9 @@
 name: bim-write
 description: >
   Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies.
+allowed-tools:
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
+  - Bash(python3 scripts/anki_mcp.py check *)
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -120,7 +123,8 @@ They're listed in the output-format reference.
 When the Anki MCP server is reachable, Anki is running locally and the cards can go straight in. After the batch, follow
 [references/add-to-anki.md](references/add-to-anki.md):
 
-1. Check that the Anki MCP tools exist and `list_decks` answers. If not, end with the copy hint and stop.
+1. Run the shared Anki check (`python3 scripts/anki_mcp.py check`). Unless it says `ANKI UP` and the Anki tools load,
+   end with the copy hint and stop.
 2. Ask about each card with the multiple-choice question tool (`AskUserQuestion` in Claude Code): one **Add** /
    **Skip** question per card, headed `Card <n>`, with the card's front and back verbatim (HTML intact, tags left out)
    in the option preview. Without such a tool, ask in one chat line which card numbers to add.

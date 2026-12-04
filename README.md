@@ -44,6 +44,7 @@ bim/
 ├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
 │
 ├── scripts/
+│   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP) and AnkiMCP client
 │   └── lint_taxonomy.py          # Checks topic/ files against the taxonomy template
 │
 └── note-types/                   # Anki note type templates kept under version control

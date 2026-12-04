@@ -3,6 +3,9 @@ name: bim-check
 description: >
   Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long questions or answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-fix can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, cards that break the rules, or the monthly maintenance pass.
 argument-hint: "[anki search query, default deck:default]"
+allowed-tools:
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
+  - Bash(python3 scripts/anki_mcp.py check *)
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -14,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # BIM Check
@@ -36,17 +39,13 @@ note**. Everything else goes to the skill that owns it:
 
 ## 1. Check Anki
 
-Do this first: don't read files, run scripts, or ask questions until it passes. Call `list_decks`. The `mcp__anki__*`
-tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that failed to connect
-when the session started.
+!`python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check --for "run a health check"`
 
-- **It answers:** go on.
-- **The tools are missing or the call fails:** probe the port with
-  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
-  - `000` (nothing is listening): Anki is closed. Say "Start Anki to run a health check (see `docs/ANKI_MCP.md`)"
-    and stop.
-  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
-    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
+Do what the `Next:` line above says before anything else: don't read files, run scripts, or ask questions until it
+says go on. Every skill that needs Anki runs this same check
+([`docs/ANKI_MCP.md` › How the skills check](../../../docs/ANKI_MCP.md#how-the-skills-check)). If no `ANKI` line
+appears above, run `python3 scripts/anki_mcp.py check --for "run a health check"` from the repo root and follow
+its output.
 
 ## 2. Run the script
 

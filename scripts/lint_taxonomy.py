@@ -16,20 +16,19 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
-import urllib.request
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from anki_mcp import call, unreachable
 
 REPO = Path(__file__).resolve().parent.parent
 TOPIC_DIR = REPO / "topic"
 
 HEADER_FIELDS = ("Root", "Scope", "Version", "Depth rule", "Related files")
 GUIDANCE = "Bloom's Guidance"
-ANKI_MCP_URL = "http://127.0.0.1:3141/"
 TAG_RE = re.compile(r"^(topic::[^\s#`]+)")
 H2_RE = re.compile(r"^## (.+?)\s*$")
 H3_RE = re.compile(r"^### (.+?)\s*$")
@@ -193,16 +192,7 @@ def lint_file(path: Path) -> Report:
 
 def fetch_anki_tags() -> list[str]:
     """Read every tag in the collection through the AnkiMCP add-on (read-only tag_list call)."""
-    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                       "params": {"name": "tag_list", "arguments": {}}}).encode()
-    req = urllib.request.Request(ANKI_MCP_URL, data=body, headers={
-        "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        raw = resp.read().decode("utf-8")
-    payloads = [line[5:].strip() for line in raw.splitlines() if line.startswith("data:")] or [raw]
-    result = json.loads(payloads[-1])["result"]
-    data = result.get("structuredContent") or json.loads(result["content"][0]["text"])
-    return data["tags"]
+    return call("tag_list")["tags"]
 
 
 def anki_checks(reports: list[Report], all_reports: list[Report], anki_tags: list[str]) -> list[str]:
@@ -257,7 +247,7 @@ def main() -> int:
             try:
                 anki_tags = fetch_anki_tags()
             except OSError as exc:
-                print(f"Can't reach Anki at {ANKI_MCP_URL} ({exc}). Start Anki or use --anki-tags.", file=sys.stderr)
+                print(f"Can't reach Anki ({exc}). {unreachable('check card tags')} Or use --anki-tags.", file=sys.stderr)
                 return 2
         unowned = anki_checks(reports, all_reports, anki_tags)
 

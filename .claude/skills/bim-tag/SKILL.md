@@ -6,6 +6,9 @@ argument-hint: "[anki search query]"
 model: opus
 effort: high
 disable-model-invocation: true
+allowed-tools:
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
+  - Bash(python3 scripts/anki_mcp.py check *)
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -13,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # BIM Tag
@@ -34,16 +37,13 @@ wrong), list it among the flagged notes with the reason, and leave it as it is. 
 
 ## 1. Check Anki
 
-Do this first: don't read files, run scripts, or ask questions until it passes. Call `list_decks`. The `mcp__anki__*`
-tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that failed to connect
-when the session started.
+!`python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check --for "retag from here"`
 
-- **It answers:** go on.
-- **The tools are missing or the call fails:** probe the port with
-  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
-  - `000` (nothing is listening): Anki is closed. Say "Start Anki to retag from here (see `docs/ANKI_MCP.md`)" and stop.
-  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
-    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
+Do what the `Next:` line above says before anything else: don't read files, run scripts, or ask questions until it
+says go on. Every skill that needs Anki runs this same check
+([`docs/ANKI_MCP.md` › How the skills check](../../../docs/ANKI_MCP.md#how-the-skills-check)). If no `ANKI` line
+appears above, run `python3 scripts/anki_mcp.py check --for "retag from here"` from the repo root and follow
+its output.
 
 ## 2. Set the scope
 

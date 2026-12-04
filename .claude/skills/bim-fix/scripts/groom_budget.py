@@ -23,31 +23,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import urllib.request
 from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 PRESET = REPO / "backup" / "anki-default-preset.json"
 LOG_DIR = REPO / "backup" / "groom-log"
-ANKI_MCP_URL = "http://127.0.0.1:3141/"
-
-
-def call(name: str, arguments: dict):
-    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                       "params": {"name": name, "arguments": arguments}}).encode()
-    req = urllib.request.Request(ANKI_MCP_URL, data=body, headers={
-        "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        raw = resp.read().decode("utf-8")
-    payloads = [line[5:].strip() for line in raw.splitlines() if line.startswith("data:")] or [raw]
-    msg = json.loads(payloads[-1])
-    if "error" in msg:
-        raise RuntimeError(f"{name}: {msg['error']}")
-    result = msg["result"]
-    if result.get("isError"):
-        raise RuntimeError(f"{name}: {result['content'][0]['text']}")
-    return result.get("structuredContent") or json.loads(result["content"][0]["text"])
+sys.dont_write_bytecode = True  # no __pycache__ in scripts/
+sys.path.insert(0, str(REPO / "scripts"))
+from anki_mcp import call, unreachable  # noqa: E402  (the shared AnkiMCP client)
 
 
 def count(query: str) -> int:
@@ -150,7 +134,7 @@ def main() -> int:
     try:
         result = budget(args.deck, new_per_day, args.cap)
     except OSError as exc:
-        print(f"Can't reach Anki at {ANKI_MCP_URL} ({exc}). Start Anki (see docs/ANKI_MCP.md).", file=sys.stderr)
+        print(f"Can't reach Anki ({exc}). {unreachable('fix cards')}", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(result, indent=1, ensure_ascii=False))
