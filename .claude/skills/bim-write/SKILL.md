@@ -1,5 +1,5 @@
 ---
-name: bim-flashcards
+name: bim-write
 description: >
   Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies.
 disallowed-tools:
@@ -10,7 +10,7 @@ disallowed-tools:
   - mcp__anki__tag_clear_unused
 ---
 
-# BIM Flashcards
+# BIM Write
 
 Write atomic, self-contained Q/A flashcards and tag every card using the user's existing tag taxonomies. These
 cards get imported into Anki and reviewed at random months later. Every card has to stand alone, and every tag has to
@@ -20,16 +20,16 @@ be one the user's system already recognizes. An invented tag pollutes searches a
 
 This skill owns the card-writing rules: [card-rules.md](references/card-rules.md) for every card, and
 [changing-cards.md](references/changing-cards.md) for rewriting, splitting, or fixing a card that already exists.
-`bim-groom` drafts its fixes under the same files. The tag rules belong to `bim-retag`
-([tag-rules.md](../bim-retag/references/tag-rules.md)), and this skill follows them for every card it tags.
+`bim-fix` drafts its fixes under the same files. The tag rules belong to `bim-tag`
+([tag-rules.md](../bim-tag/references/tag-rules.md)), and this skill follows them for every card it tags.
 
 This skill adds notes. It never changes the text of a note already in Anki, never retags one, and never calls
 `delete_notes`. It hands other work to the skill that owns it:
 
-- **A note in Anki needs new text**: that's `bim-groom`. Offer to tag the note with the matching `meta::` tag so it
-  joins the groom queue, then point to `/bim-groom nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
-- **A note in Anki needs other tags**: that's `/bim-retag nid:<id>`.
-- **No taxonomy covers the material**: that's `/bim-taxonomy <topic>`.
+- **A note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
+  joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
+- **A note in Anki needs other tags**: that's `/bim-tag nid:<id>`.
+- **No taxonomy covers the material**: that's `/bim-topic <topic>`.
 - **A new card replaces an existing one** and the user wants the old one gone: soft-delete it as
   `meta::delete-candidate::superseded` per
   [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), after the new card is added.
@@ -42,7 +42,7 @@ This skill adds notes. It never changes the text of a note already in Anki, neve
   alone") get only the changed card with its tags, followed by one or two sentences on what changed and why. Follow
   [changing-cards.md](references/changing-cards.md).
 - **A change to a note already in Anki** ("fix this card in Anki", a note ID): don't edit it. Say it goes through
-  `/bim-groom nid:<id>`, and offer to put it in the queue with the matching `meta::` tag (see
+  `/bim-fix nid:<id>`, and offer to put it in the queue with the matching `meta::` tag (see
   [changing-cards.md](references/changing-cards.md)).
 - **"One card listing all of them"** or **"one card for the four values"** is honoured even though it breaks atomicity.
   See *Enumeration cards* in the card rules.
@@ -52,9 +52,9 @@ This skill adds notes. It never changes the text of a note already in Anki, neve
 
 ## 2. Find the right taxonomy
 
-Follow [`bim-retag`'s tag rules › Find the taxonomy](../bim-retag/references/tag-rules.md#find-the-taxonomy): pick the
+Follow [`bim-tag`'s tag rules › Find the taxonomy](../bim-tag/references/tag-rules.md#find-the-taxonomy): pick the
 1–3 matching files in `topic/`, read them in full once per conversation, and say in one line which ones you used. If
-no taxonomy fits, say so and offer `/bim-taxonomy <topic>`; never make up a `topic::` tag.
+no taxonomy fits, say so and offer `/bim-topic <topic>`; never make up a `topic::` tag.
 
 ## 3. Check the facts
 
@@ -95,7 +95,7 @@ is still in your context. The rules that matter most:
 ## 5. Tag every card
 
 Every card gets all three namespaces on one `Tags:` line, chosen under
-[`bim-retag`'s tag rules › Choose the tags](../bim-retag/references/tag-rules.md#choose-the-tags): 1–3 `topic::` tags
+[`bim-tag`'s tag rules › Choose the tags](../bim-tag/references/tag-rules.md#choose-the-tags): 1–3 `topic::` tags
 from the files you read, one `source::` tag (a user-supplied `source::…` tag applied verbatim to the whole batch), and
 exactly one `bloom::` tag. Never a `cram::` or other priority tag, and never a `Source:` line on the card.
 

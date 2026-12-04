@@ -3,13 +3,13 @@
 
 Reads notes through the AnkiMCP add-on (read-only calls: find_notes, notes_info)
 and checks them against the rules in docs/ANKI_SYSTEM.md and the card rules in
-.claude/skills/bim-flashcards/references/card-rules.md. Changes nothing.
+.claude/skills/bim-write/references/card-rules.md. Changes nothing.
 
 Usage (from the repo root, Anki running):
-    python3 .claude/skills/bim-health/scripts/anki_health.py                      # deck:default, summary
-    python3 .claude/skills/bim-health/scripts/anki_health.py -v                   # every finding
-    python3 .claude/skills/bim-health/scripts/anki_health.py --query 'tag:topic::git*'
-    python3 .claude/skills/bim-health/scripts/anki_health.py --json out.json      # findings as JSON too
+    python3 .claude/skills/bim-check/scripts/anki_health.py                      # deck:default, summary
+    python3 .claude/skills/bim-check/scripts/anki_health.py -v                   # every finding
+    python3 .claude/skills/bim-check/scripts/anki_health.py --query 'tag:topic::git*'
+    python3 .claude/skills/bim-check/scripts/anki_health.py --json out.json      # findings as JSON too
 
 Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached.
 Standard library only.

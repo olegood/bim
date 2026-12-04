@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Lint the tag taxonomy files in topic/ against the structure in
-.claude/skills/bim-taxonomy/references/template.md.
+.claude/skills/bim-topic/references/template.md.
 
 Usage:
     python3 scripts/lint_taxonomy.py                 # every file in topic/, summary table

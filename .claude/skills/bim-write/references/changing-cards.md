@@ -3,14 +3,14 @@
 How to rewrite, simplify, split, or otherwise fix a card that already exists. This file holds the rules for the new
 text. Who applies the text depends on where the card is:
 
-- **A card in this conversation's batch** ("rewrite #4", "make it compact"): `bim-flashcards` shows the changed card
+- **A card in this conversation's batch** ("rewrite #4", "make it compact"): `bim-write` shows the changed card
   and offers it through the Add / Skip dialog again.
-- **A note already in Anki**: `bim-groom` applies the change. It drafts the TO BE under this file and
+- **A note already in Anki**: `bim-fix` applies the change. It drafts the TO BE under this file and
   [`card-rules.md`](card-rules.md), and adds what only it does: the AS IS / TO BE approval, the undo log, the reset,
-  and the daily budget. `bim-flashcards` never edits a note in Anki. When the user asks it to, it says the change goes
-  through `/bim-groom nid:<id>`, and offers to tag the note with the matching `meta::` tag below so the change waits in
+  and the daily budget. `bim-write` never edits a note in Anki. When the user asks it to, it says the change goes
+  through `/bim-fix nid:<id>`, and offers to tag the note with the matching `meta::` tag below so the change waits in
   the queue (a tag-only change, previewed as in
-  [`bim-retag`'s tag rules](../../bim-retag/references/tag-rules.md#change-tags-on-existing-notes)).
+  [`bim-tag`'s tag rules](../../bim-tag/references/tag-rules.md#change-tags-on-existing-notes)).
 
 Every changed card meets the card rules and passes the
 [Stand-alone test](card-rules.md#stand-alone-test). The context is the last thing to cut: making a card compact or
@@ -66,5 +66,5 @@ worth keeping, propose the soft delete with the reason that fits (`low-value`, `
 
 A change to the text doesn't change the classification by itself. When it does (a split card covers a narrower topic,
 a rewrite changes the Bloom's level, a legacy card needs tags), choose the tags under
-[`bim-retag`'s tag rules](../../bim-retag/references/tag-rules.md#choose-the-tags). The `bloom::` level follows the
+[`bim-tag`'s tag rules](../../bim-tag/references/tag-rules.md#choose-the-tags). The `bloom::` level follows the
 question: a split card may sit at a different level than the original.

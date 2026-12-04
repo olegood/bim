@@ -1,8 +1,8 @@
 # ANKI_MCP.md
 
 > How to connect Claude Code to the local Anki collection through the AnkiMCP add-on, so the bim skills can work in it
-> directly: `bim-flashcards` adds the cards you pick, `bim-retag` changes tags, `bim-cram` builds cram decks,
-> `bim-health` checks cards and tags what it finds, and `bim-groom` fixes the tagged cards. `bim-taxonomy` and
+> directly: `bim-write` adds the cards you pick, `bim-tag` changes tags, `bim-cram` builds cram decks,
+> `bim-check` checks cards and tags what it finds, and `bim-fix` fixes the tagged cards. `bim-topic` and
 > `bim-preset` don't use it.
 
 ---
@@ -73,10 +73,10 @@ Keep the server name `anki`. The tools then appear in Claude Code as `mcp__anki_
 
 ### How the skills check
 
-`bim-retag`, `bim-cram`, `bim-health`, and `bim-groom` call `list_decks` before they do anything else. If the call
+`bim-tag`, `bim-cram`, `bim-check`, and `bim-fix` call `list_decks` before they do anything else. If the call
 fails, they probe `http://127.0.0.1:3141/` and stop with one of two messages: Anki is closed (start it), or Anki is
 running but the session isn't connected to it (reconnect `anki` from `/mcp`). `bim-cram` can instead give you the
-search to build the deck by hand. `bim-flashcards` writes its cards without Anki and checks only when it offers to add
+search to build the deck by hand. `bim-write` writes its cards without Anki and checks only when it offers to add
 them.
 
 ---
@@ -114,23 +114,23 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 
 ## Tools Used by the Skills
 
-| Tool                 | Skill                                              | Used for                                                                                               |
-|----------------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------|
-| `list_decks`         | all but `bim-taxonomy`, `bim-preset`               | Detecting that Anki is running; `bim-flashcards` also checks that the `default` deck exists            |
-| `model_field_names`  | `bim-flashcards`                                   | Confirming that `xbasic` has `Front` and `Back` fields                                                 |
-| `add_notes`          | `bim-flashcards`, `bim-groom`                      | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split |
-| `find_notes`         | `bim-retag`, `bim-cram`, `bim-health`, `bim-groom` | Finding the notes that match a search; `bim-cram` uses it to count a cram deck's cards                 |
-| `notes_info`         | `bim-retag`, `bim-health`, `bim-groom`             | Reading each note's fields, current tags, and card IDs                                                 |
-| `tag_batch`          | `bim-retag`, `bim-health`, `bim-groom`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` too                |
-| `update_note_fields` | `bim-groom`                                        | Rewriting a note's Front and Back after you approve the AS IS / TO BE preview                          |
-| `card_forget`        | `bim-groom`                                        | Resetting every card whose Front or Back changed, so it is learned again as new                        |
-| `card_change_deck`   | `bim-groom`                                        | Moving a fixed card from a legacy deck into `default`, when you agree                                  |
-| `card_unsuspend`     | `bim-groom`                                        | Unsuspending a fixed card, when you agree                                                              |
-| `cards_stats`        | `bim-groom`                                        | Measuring your review load for the daily groom budget (`groom_budget.py`, read-only)                   |
-| `filtered_deck_*`    | `bim-cram`                                         | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                         |
-| `card_set_flag`      | `bim-health`, `bim-groom`; any on request          | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                         |
-| `card_suspend`       | `bim-health`, `bim-groom`; any on request          | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                             |
-| `sync`               | any, only when you ask                             | Syncing with AnkiWeb; no skill offers it                                                               |
+| Tool                 | Skill                                         | Used for                                                                                               |
+|----------------------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `list_decks`         | all but `bim-topic`, `bim-preset`             | Detecting that Anki is running; `bim-write` also checks that the `default` deck exists                 |
+| `model_field_names`  | `bim-write`                                   | Confirming that `xbasic` has `Front` and `Back` fields                                                 |
+| `add_notes`          | `bim-write`, `bim-fix`                        | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split |
+| `find_notes`         | `bim-tag`, `bim-cram`, `bim-check`, `bim-fix` | Finding the notes that match a search; `bim-cram` uses it to count a cram deck's cards                 |
+| `notes_info`         | `bim-tag`, `bim-check`, `bim-fix`             | Reading each note's fields, current tags, and card IDs                                                 |
+| `tag_batch`          | `bim-tag`, `bim-check`, `bim-fix`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` too                |
+| `update_note_fields` | `bim-fix`                                     | Rewriting a note's Front and Back after you approve the AS IS / TO BE preview                          |
+| `card_forget`        | `bim-fix`                                     | Resetting every card whose Front or Back changed, so it is learned again as new                        |
+| `card_change_deck`   | `bim-fix`                                     | Moving a fixed card from a legacy deck into `default`, when you agree                                  |
+| `card_unsuspend`     | `bim-fix`                                     | Unsuspending a fixed card, when you agree                                                              |
+| `cards_stats`        | `bim-fix`                                     | Measuring your review load for the daily groom budget (`groom_budget.py`, read-only)                   |
+| `filtered_deck_*`    | `bim-cram`                                    | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                         |
+| `card_set_flag`      | `bim-check`, `bim-fix`; any on request        | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                         |
+| `card_suspend`       | `bim-check`, `bim-fix`; any on request        | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                             |
+| `sync`               | any, only when you ask                        | Syncing with AnkiWeb; no skill offers it                                                               |
 
 The add-on exposes about 40 more tools, covering review, card management, tags, FSRS, media, and
 Anki's GUI windows. See https://ankimcp.ai/docs/reference/addon/tools/.
@@ -147,7 +147,7 @@ Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
    empty value. Input it can't parse is blocked too.
 2. **Deny rules**: the same tools in `permissions.deny` of `.claude/settings.json`.
 3. **Skills**: every skill lists at least these tools in its `disallowed-tools` frontmatter, and its prompt repeats the
-   rule. `bim-health`, which never edits card text, also blocks `update_note_fields`, `update_notes`, `card_forget`, and
+   rule. `bim-check`, which never edits card text, also blocks `update_note_fields`, `update_notes`, `card_forget`, and
    `card_change_deck`.
 
 | Blocked tool         | Why                                                              |
@@ -161,7 +161,7 @@ Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
 `filtered_deck_delete` stays allowed: it removes only a filtered deck and returns its cards home with their scheduling
 untouched, so no data is lost.
 
-`card_forget` stays allowed too: `bim-groom` resets every card whose Front or Back it changes, because the card's
+`card_forget` stays allowed too: `bim-fix` resets every card whose Front or Back it changes, because the card's
 memory state belongs to the old card. It resets only the cards you approved, back to new, and the review log keeps
 their history ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards)).
 

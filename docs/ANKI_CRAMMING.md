@@ -37,7 +37,7 @@ Do this as far in advance as possible — ideally weeks before the cram window b
 
 - Identify exactly what is in scope for the exam or interview
 - Create or import cards for every testable topic
-- Tag every card from the taxonomies in `topic/` (`bim-flashcards` does this): `topic::k8s::workloads::pod`,
+- Tag every card from the taxonomies in `topic/` (`bim-write` does this): `topic::k8s::workloads::pod`,
   `topic::sql::indexes`, etc.
 - Fix or finish flagged cards (`meta::not-sure`, `meta::needs-*`) before the cram begins
 - **A cram is not the time to be building cards.** Every hour spent making cards during a cram is an hour not spent
@@ -220,8 +220,8 @@ the explanation is practised out loud, not stored on the card.
 - **Ask why, when, and what separates.** "Why does X beat Y under high write load?" or "What one property separates X
   from Y?" makes an interview-grade card with a short answer. An open "Explain X" front has no single answer; split it
   into the facts the explanation rests on.
-- **Behavioral stories and your own CV need a taxonomy first.** No file in `topic/` covers them, so `bim-flashcards`
-  can't tag such cards. Create one with `/bim-taxonomy` before writing them, or practise the stories out loud instead.
+- **Behavioral stories and your own CV need a taxonomy first.** No file in `topic/` covers them, so `bim-write`
+  can't tag such cards. Create one with `/bim-topic` before writing them, or practise the stories out loud instead.
 
 ### Fluency Over Accuracy
 

@@ -67,7 +67,7 @@ tags](ANKI_SYSTEM.md#no-priority-tags)).
 
 Before encoding any cards:
 
-1. Check that `topic/` has a taxonomy for the book's subject; if not, create one with `/bim-taxonomy <topic>`
+1. Check that `topic/` has a taxonomy for the book's subject; if not, create one with `/bim-topic <topic>`
 2. Settle the book's `source::` tag (e.g. `source::book::kleppmann::ddia`, pattern in
    [`ANKI_SYSTEM.md`](ANKI_SYSTEM.md))
 3. Create a parallel notes file for the book (see [Parallel Reading Notes File](#parallel-reading-notes-file))
@@ -122,7 +122,7 @@ the chapter, while the material is still fresh.
 Work through your annotations in the order of [The Encoding Pass](#the-encoding-pass) (`?` resolved first, then `★`,
 `!`, …). The symbol decides what kind of question each card asks ([Annotation Symbols](#annotation-symbols)).
 
-Turn the annotations into cards with `bim-flashcards`, passing the book's source for the whole batch:
+Turn the annotations into cards with `bim-write`, passing the book's source for the whole batch:
 
 ```
 Let's learn <the chapter's ideas, from your notes file>
@@ -134,7 +134,7 @@ It tags every card with `topic::`, `source::`, and `bloom::` from the taxonomy. 
 
 ### Approve Each Card
 
-The Add / Skip dialog of `bim-flashcards` is the quality gate: nothing enters Anki without it. Read each card once as a
+The Add / Skip dialog of `bim-write` is the quality gate: nothing enters Anki without it. Read each card once as a
 reviewer, not as its author, and skip any card that holds more than one fact or doesn't stand alone. Approving a whole
 batch unread defeats the gate.
 
@@ -166,7 +166,7 @@ un-encoded chapter.
 
 When reviewing a card that feels shallow or isolated:
 
-- Add `meta::needs-example` so `/bim-groom` adds a concrete example (any change to the text resets the card, see
+- Add `meta::needs-example` so `/bim-fix` adds a concrete example (any change to the text resets the card, see
   [`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards))
 - If understanding has deepened, write a new card at the higher Bloom's level — don't retag this one (the tag follows
   the question, see [`ANKI_BLOOMS.md` › Tagging Rules](ANKI_BLOOMS.md#tagging-rules))
@@ -286,8 +286,8 @@ Short margin text helps where a symbol alone is ambiguous: `? durability` (the t
 
 Map the symbols to highlight colours for one-tap annotation:
 
-| Colour    | Symbol    | Meaning                             |
-|-----------|-----------|-------------------------------------|
+| Colour   | Symbol    | Meaning                             |
+|----------|-----------|-------------------------------------|
 | 🟡 Yellow | `★`       | Core concept — will become a card   |
 | 🔵 Blue   | `?`       | Don't understand — needs resolution |
 | 🟠 Orange | `!`       | Surprising or counterintuitive      |

@@ -8,12 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The repo holds:
 
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
-- `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`, and the
-  two maintenance skills `bim-health` (finds problems, proposes `meta::` tags) and `bim-groom` (fixes the tagged cards).
+- `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, and the
+  two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
-- `scripts/lint_taxonomy.py`, `.claude/hooks/anki_guard.py`, `.claude/skills/bim-health/scripts/anki_health.py`
-  (read-only card checks), and `.claude/skills/bim-groom/scripts/groom_budget.py` (today's groom budget): Python
+- `scripts/lint_taxonomy.py`, `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py`
+  (read-only card checks), and `.claude/skills/bim-fix/scripts/groom_budget.py` (today's groom budget): Python
   standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
@@ -46,16 +46,16 @@ Run the linter after every edit to a file in `topic/`.
   only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material, and the linter
   rejects it.
 - **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
-  `/bim-taxonomy <topic>`, not a guessed tag.
+  `/bim-topic <topic>`, not a guessed tag.
 - **One root per file, one home per fact.** Each `topic/` file has a single `**Root:** \`topic::<root>\``, and no two
   files share a root. Where two files could both tag a fact, the **Related files** header says which root owns it.
   Find a file's root with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`.
 - **Never rename or remove an existing tag in `topic/`.** Cards in Anki already carry them. Add leaves instead.
-  Moving tags on existing cards is `bim-retag`'s job.
+  Moving tags on existing cards is `bim-tag`'s job.
 
 ## Taxonomy file structure
 
-The structure is in `.claude/skills/bim-taxonomy/references/template.md`. `topic/kubernetes.md` is the reference
+The structure is in `.claude/skills/bim-topic/references/template.md`. `topic/kubernetes.md` is the reference
 example. What the linter enforces:
 
 - Line 1 is `# <Topic> Tag Taxonomy`.
@@ -71,8 +71,8 @@ sections you need.
 
 ## Skills and Anki safety
 
-- `topic/` and `docs/` are read-only while running `bim-flashcards`, `bim-cram`, `bim-retag`, `bim-health`, or
-  `bim-groom`. Only `bim-taxonomy` (or an explicit user request) edits `topic/`.
+- `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, or
+  `bim-fix`. Only `bim-topic` (or an explicit user request) edits `topic/`.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -84,20 +84,20 @@ sections you need.
   WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
   Cards.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
-  decks. `bim-retag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-health` changes
-  tags only (and soft-deletes duplicates). `bim-groom` is the only skill that edits fields, is user-invoked only, logs
+  decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-check` changes
+  tags only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields, is user-invoked only, logs
   each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
   queue. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
-- **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-flashcards`
+- **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
   (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `source::` /
-  `bloom::` tags, and the preview/apply steps for any tag change: `bim-retag` (`references/tag-rules.md`). Other skills
-  read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-retag`,
-  `/bim-groom`, `/bim-taxonomy`, `bim-flashcards`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
+  `bloom::` tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Other skills
+  read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-tag`,
+  `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
-  are in `.claude/skills/bim-flashcards/references/card-rules.md`.
+  are in `.claude/skills/bim-write/references/card-rules.md`.
 
 ## Note types
 

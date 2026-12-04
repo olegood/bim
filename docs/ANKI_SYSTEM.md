@@ -23,9 +23,9 @@ namespace::domain::subdomain::qualifier
 
 ## Required Tag Namespaces
 
-Every card carries at least one tag from each of these three namespaces. `bim-flashcards` assigns them when it writes
-the card, and `bim-retag` changes them later. How a tag is chosen is defined once, in `bim-retag`'s
-[`tag-rules.md`](../.claude/skills/bim-retag/references/tag-rules.md); this section is the vocabulary.
+Every card carries at least one tag from each of these three namespaces. `bim-write` assigns them when it writes
+the card, and `bim-tag` changes them later. How a tag is chosen is defined once, in `bim-tag`'s
+[`tag-rules.md`](../.claude/skills/bim-tag/references/tag-rules.md); this section is the vocabulary.
 
 ### `topic::` — What the Card Is About
 
@@ -131,8 +131,8 @@ Never use `meta::` to describe what a card is about; only how it is functioning.
 Most cards should have zero `meta::` tags. A growing `meta::` count is a signal that maintenance has been deferred too
 long.
 
-The tags are the work queue of the two maintenance skills. `bim-health` finds cards that need attention and proposes
-the tag; `bim-groom` works through tagged cards, fixes each one after you approve it, and removes the tag with the fix.
+The tags are the work queue of the two maintenance skills. `bim-check` finds cards that need attention and proposes
+the tag; `bim-fix` works through tagged cards, fixes each one after you approve it, and removes the tag with the fix.
 A card in any deck joins the queue once you give it a `meta::` tag, so tagging a legacy card is how you put it up for
 improvement.
 
@@ -177,7 +177,7 @@ A note proposed for deletion carries exactly one of these tags, and its cards ar
 ### Legacy
 
 A handful of old notes carry `meta::error`, `meta::experimental`, `meta::needs-cloze`, or `meta::needs-extra`. No new
-card gets these. When you fix such a card, remove the tag; `bim-groom` reads each as the closest current tag and says
+card gets these. When you fix such a card, remove the tag; `bim-fix` reads each as the closest current tag and says
 which one. It does the same for a `meta::` tag this section doesn't list (a typo, or a tag you invented on the spot):
 it matches the closest tag or infers your intent, says so, and offers to replace the tag.
 
@@ -223,10 +223,10 @@ meaning — prune it back to genuinely critical cards.
 ## Deck Structure
 
 Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards of this system live in the
-`default` deck, and `bim-flashcards` adds every new card there. A card is checked before it enters Anki, in the Add /
-Skip dialog of `bim-flashcards`, so there is no staging deck. The older regular decks (`~~`, `gms`, `bookbox`) sit
+`default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, in the Add /
+Skip dialog of `bim-write`, so there is no staging deck. The older regular decks (`~~`, `gms`, `bookbox`) sit
 outside this workflow: the skills never add to them. `default` is the single home for cards, so a legacy card moves
-into it once `bim-groom` has brought it up to the rules (see [Changing Cards](#changing-cards)).
+into it once `bim-fix` has brought it up to the rules (see [Changing Cards](#changing-cards)).
 
 Temporary **filtered decks** pull cards out of `default` for a drill: `#cram-*` decks from `bim-cram`, `anchor` drills,
 leech triage. Delete or empty them when the drill ends.
@@ -239,8 +239,8 @@ needs its own daily limits (for example professional vs personal).
 ## Card Design Rules
 
 The full rules, with worked examples, are in
-[`card-rules.md`](../.claude/skills/bim-flashcards/references/card-rules.md) of the `bim-flashcards` skill, and the
-fixes for an existing card in its [`changing-cards.md`](../.claude/skills/bim-flashcards/references/changing-cards.md):
+[`card-rules.md`](../.claude/skills/bim-write/references/card-rules.md) of the `bim-write` skill, and the
+fixes for an existing card in its [`changing-cards.md`](../.claude/skills/bim-write/references/changing-cards.md):
 one atomic
 fact per card, enough context on the front for the card to stand alone in a mixed review, Q/A only (Front/Back
 `xbasic` notes, no cloze), a short answer, and HTML for code.
@@ -259,7 +259,7 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 2. **Poorly worded?** → `meta::needs-rewrite`
 3. **Not worth knowing?** → Delete (Claude marks it `meta::delete-candidate::low-value` instead, see
    [Deleting Cards](#deleting-cards))
-4. **Missing prerequisite?** → create the foundation cards first (`bim-flashcards`)
+4. **Missing prerequisite?** → create the foundation cards first (`bim-write`)
 5. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
    Diagnosis](ANKI_BLOOMS.md#blooms-and-the-leech-diagnosis)
 
@@ -270,13 +270,13 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                     | Rules in                                                | Applied by                                                             |
-|--------------------------------------------|---------------------------------------------------------|------------------------------------------------------------------------|
-| Card text, new or changed                  | `bim-flashcards` (`card-rules.md`, `changing-cards.md`) | `bim-flashcards` (new cards), `bim-groom` (notes in Anki)              |
-| `topic::`, `source::`, `bloom::`, priority | `bim-retag` (`tag-rules.md`)                            | `bim-flashcards` (new cards), `bim-retag` (notes in Anki)              |
-| `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)             | `bim-health` (or you) adds them, `bim-groom` removes them with the fix |
-| Soft delete                                | [Deleting Cards](#deleting-cards)                       | any skill, after you confirm the list                                  |
-| A topic's tags (the knowledge map)         | `bim-taxonomy`                                          | `bim-taxonomy`                                                         |
+| Change                                     | Rules in                                           | Applied by                                                          |
+|--------------------------------------------|----------------------------------------------------|---------------------------------------------------------------------|
+| Card text, new or changed                  | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                  |
+| `topic::`, `source::`, `bloom::`, priority | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                  |
+| `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix |
+| Soft delete                                | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                               |
+| A topic's tags (the knowledge map)         | `bim-topic`                                        | `bim-topic`                                                         |
 
 What the approval shows depends on the change:
 
@@ -297,20 +297,20 @@ day. Tag-only changes keep the scheduling. The reset is part of the approval; th
 | One note becomes several (`meta::needs-split`)                                  | Add the new notes, then soft-delete the original as `superseded`                       |
 | The note isn't `xbasic` (a legacy cloze, for example)                           | If you keep the fact: add `xbasic` Q/A notes, soft-delete the original as `superseded` |
 
-**A daily budget.** Each reset or new card adds learning reviews, so `bim-groom` paces itself instead of resetting the
+**A daily budget.** Each reset or new card adds learning reviews, so `bim-fix` paces itself instead of resetting the
 whole queue at once. Before it starts, it works out how many cards it may reset today: about a quarter of your usual
-daily reviews (at least 2, at most half the new-card limit), less what it groomed earlier today. It lowers the budget
+daily reviews (at least 2, at most half the new-card limit), less what it fixed earlier today. It lowers the budget
 when new cards are already waiting (the waiting queue stays within one day's new-card limit, so every reset card comes
 up the next day), halves it when today's reviews run well above usual, and stops when reviews are overdue. When the
 budget is spent it stops, and says what is left for another day. Changes that reset nothing (tags, a soft delete) don't
 count. You can ask for more on a given day; Claude says what it will cost first. Run often, it heals the collection
 gradually without forcing it.
 
-**Undo log.** Before writing a note's fields, `bim-groom` saves the AS IS state (note ID, note type, deck, fields, tags,
+**Undo log.** Before writing a note's fields, `bim-fix` saves the AS IS state (note ID, note type, deck, fields, tags,
 and the change's cost in new cards) to `backup/groom-log/`, one JSON file per change. The folder is not committed. To
 undo a change, ask Claude to write a logged state back.
 
-**Moving into `default`.** When a fixed card is suspended, or sits in a legacy deck, `bim-groom` offers to unsuspend it
+**Moving into `default`.** When a fixed card is suspended, or sits in a legacy deck, `bim-fix` offers to unsuspend it
 and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:
 the `xbasic` note type, 1–3 `topic::` tags from `topic/`, exactly one `bloom::` tag, and a `source::` tag (never
 invented: if the source is unknown, you name it, or the card stays where it is with `meta::needs-source`). Other tags
@@ -357,14 +357,14 @@ The one maintenance calendar for the system. Other documents link here.
 
 - Browse `tag:leech` and `tag:meta::needs-split` — fix or delete (see *Leech Protocol*)
 - Browse `tag:meta::delete-candidate` — delete or keep each note (see *Deleting Cards*)
-- Run `/bim-groom` on a few tagged cards, so the `meta::` queue keeps shrinking
+- Run `/bim-fix` on a few tagged cards, so the `meta::` queue keeps shrinking
 
 ### Monthly (about 30 minutes)
 
 1. Anki stats: true retention (target: close to the desired 0.95), average daily reviews, mature card count, leech count
    ([`ANKI_BEST_PRACTICES.md` › Measure Retention, Not Card
    Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count))
-2. Run `/bim-health` on `default`; `/bim-groom` then works through the tags it adds. For cards outside `default`, use
+2. Run `/bim-check` on `default`; `/bim-fix` then works through the tags it adds. For cards outside `default`, use
    the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
 3. Check the `anchor` count (`tag:anchor`)

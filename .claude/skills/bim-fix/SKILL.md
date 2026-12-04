@@ -1,5 +1,5 @@
 ---
-name: bim-groom
+name: bim-fix
 description: >
   Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, legacy or misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or bring a legacy card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. User-invoked only.
 argument-hint: "[meta:: tag | anki search query | note ID]"
@@ -16,7 +16,7 @@ metadata:
   version: "1.2.0"
 ---
 
-# BIM Groom
+# BIM Fix
 
 Fix the notes in the `meta::` queue, one at a time, through the Anki MCP tools (`mcp__anki__*`). The `meta::` tag says
 what is wrong; [`references/playbook.md`](references/playbook.md) says which fix and path answer each tag. This is the
@@ -25,9 +25,9 @@ only skill that changes the text of notes already in Anki, so it follows
 written until the user has approved the exact AS IS / TO BE for that note.**
 
 This skill owns the safe application of a change: the queue, the approval, the undo log, the reset, and the daily
-budget. It holds no writing or tagging rules of its own. The new text follows `bim-flashcards`' rules, and new tags
-follow `bim-retag`'s ([§ 4](#4-read-the-rules)). A tag problem beyond the fix (a `topic::` or `bloom::` tag that is
-wrong on a card whose text is fine) is handed to `/bim-retag nid:<id>`.
+budget. It holds no writing or tagging rules of its own. The new text follows `bim-write`' rules, and new tags
+follow `bim-tag`'s ([§ 4](#4-read-the-rules)). A tag problem beyond the fix (a `topic::` or `bloom::` tag that is
+wrong on a card whose text is fine) is handed to `/bim-tag nid:<id>`.
 
 **Never delete a note**, and never empty a field. A note that should go is soft-deleted
 ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
@@ -43,7 +43,7 @@ when the session started.
 - **It answers:** go on.
 - **The tools are missing or the call fails:** probe the port with
   `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
-  - `000` (nothing is listening): Anki is closed. Say "Start Anki to groom cards (see `docs/ANKI_MCP.md`)" and stop.
+  - `000` (nothing is listening): Anki is closed. Say "Start Anki to fix cards (see `docs/ANKI_MCP.md`)" and stop.
   - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
     server isn't connected: reconnect it from `/mcp`, then try again" and stop.
 
@@ -63,14 +63,14 @@ short session. Work through the chosen notes in order.
 ## 3. Check today's budget
 
 Every change to a card's Front or Back resets the card, so each fix brings back a new card with its learning reviews
-([`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards)). Grooming is meant to heal the
+([`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards)). Fixing is meant to heal the
 collection a little at a time, never to flood the review queue. Before the first note, from the repo root:
 
 ```bash
-python3 .claude/skills/bim-groom/scripts/groom_budget.py
+python3 .claude/skills/bim-fix/scripts/groom_budget.py
 ```
 
-It prints how many cards may still be reset today and why (the user's usual review load, cards already groomed today,
+It prints how many cards may still be reset today and why (the user's usual review load, cards already fixed today,
 new cards waiting, reviews due or overdue). Show its output in two or three lines. Each fix has a **cost**: the number
 of cards that end up active and new after it (an edited card that stays active: 1; a split into three active cards:
 3; a card that stays suspended: 0). Tag-only changes and soft deletes cost 0.
@@ -87,15 +87,15 @@ of cards that end up active and new after it (an edited card that stays active: 
 Once per conversation, before the first note:
 
 - [`references/playbook.md`](references/playbook.md): which fix and path answer each `meta::` tag
-- `bim-flashcards`' [`changing-cards.md`](../bim-flashcards/references/changing-cards.md) and
-  [`card-rules.md`](../bim-flashcards/references/card-rules.md): how to write every TO BE
-- `bim-retag`'s [`tag-rules.md`](../bim-retag/references/tag-rules.md): how to choose any new tag and which tags stay
+- `bim-write`' [`changing-cards.md`](../bim-write/references/changing-cards.md) and
+  [`card-rules.md`](../bim-write/references/card-rules.md): how to write every TO BE
+- `bim-tag`'s [`tag-rules.md`](../bim-tag/references/tag-rules.md): how to choose any new tag and which tags stay
 - [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Changing Cards, Deleting Cards
 
 When a note needs new `topic::` or `bloom::` tags (a legacy card moving into `default`, a split), find and read the
 taxonomy files as `tag-rules.md` says. Use only tags those files define; never invent one.
 
-## 5. Groom one note
+## 5. Fix one note
 
 1. **Read** the note with `notes_info` (fields, tags, note type, card IDs). Find its deck and state with `find_notes`:
    `nid:<id> deck:default`, `nid:<id> is:suspended`.
@@ -104,7 +104,7 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
    **Not `xbasic`** (a cloze note, for example): whatever the tag, follow the playbook's *Cloze and other non-`xbasic`
    notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
 3. **Diagnose** the card against the tag and the card rules, as
-   [`changing-cards.md`](../bim-flashcards/references/changing-cards.md) says: the fix the tag names, any other rule
+   [`changing-cards.md`](../bim-write/references/changing-cards.md) says: the fix the tag names, any other rule
    the card breaks, and the Stand-alone test whatever the tag.
 4. **Draft the TO BE** under `changing-cards.md` and `card-rules.md`, as HTML exactly as it will be stored, and pick
    the path from Changing Cards: edit + reset (any change to Front or Back), split, or replace (not `xbasic`). Work
@@ -142,7 +142,7 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
 8. **Skip**: change nothing, including the `meta::` tag. If the tag is unknown, offer once to replace it with the listed
    tag it stands for.
 
-An `anchor` note can be groomed like any other, but never add or remove `anchor`, and a soft delete of an `anchor` note
+An `anchor` note can be fixed like any other, but never add or remove `anchor`, and a soft delete of an `anchor` note
 needs its own explicit confirmation.
 
 ## 6. Apply
@@ -158,7 +158,7 @@ retry on your own.
    Browse window: say so and stop.
 3. **Tags**: one `tag_batch` call: remove every `meta::` tag the fix resolves, add the approved tags. A `meta::` tag for
    a problem that remains stays. Mind the parent-tag rule in
-   [`tag-rules.md` › Apply](../bim-retag/references/tag-rules.md#apply).
+   [`tag-rules.md` › Apply](../bim-tag/references/tag-rules.md#apply).
 4. **Reset** (every edit, never skipped): `card_forget` on the note's cards, with the default arguments.
 5. **Split / replace**: `add_notes` to deck `default`, note type `xbasic`, with the approved fields and tags
    (`allow_duplicate` false). A new note is added active; it is never suspended. Then soft-delete the original as

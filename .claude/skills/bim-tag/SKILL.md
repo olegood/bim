@@ -1,5 +1,5 @@
 ---
-name: bim-retag
+name: bim-tag
 description: >
   Retag existing Anki notes against the tag taxonomies in topic/ through the Anki MCP. Renames or moves tags in bulk, or re-reads notes and reassigns their topic:: and bloom:: tags. Changes tags only, never fields or scheduling.
 argument-hint: "[anki search query]"
@@ -16,7 +16,7 @@ metadata:
   version: "1.2.0"
 ---
 
-# BIM Retag
+# BIM Tag
 
 Change the tags on notes that are already in Anki, using the user's tag taxonomies in `topic/`. Work only through the
 Anki MCP tools (`mcp__anki__*`). Tags are the only thing this skill changes: never fields, note type, deck, or
@@ -24,11 +24,11 @@ scheduling.
 
 This skill owns the tag rules of the whole system, in [`references/tag-rules.md`](references/tag-rules.md). The other
 skills read that file when they choose or change tags; when a run of theirs finds notes whose `topic::`, `bloom::`, or
-priority tags are wrong, they hand those notes to `/bim-retag`.
+priority tags are wrong, they hand those notes to `/bim-tag`.
 
 **Never delete a note**, and never call `delete_notes`. If a note looks like it should go (a duplicate, obsolete,
 wrong), list it among the flagged notes with the reason, and leave it as it is. A note whose text needs fixing is
-`bim-groom`'s job, never this skill's.
+`bim-fix`'s job, never this skill's.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
@@ -93,8 +93,8 @@ Never call tools that change fields, note types, decks, or cards, and never `del
 In one or two lines, give the number of notes changed, skipped, flagged, and failed, with the note IDs of the flagged
 and failed ones. Then name the next step for each kind of flagged note, with the exact note IDs; don't do it here:
 
-- no taxonomy tag fits: `/bim-taxonomy <topic>`, then `/bim-retag nid:<ids>` again;
-- a `meta::` tag was added for a content problem: `/bim-groom nid:<ids>`;
+- no taxonomy tag fits: `/bim-topic <topic>`, then `/bim-tag nid:<ids>` again;
+- a `meta::` tag was added for a content problem: `/bim-fix nid:<ids>`;
 - worth deleting: the soft delete, once the user confirms the list
   ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
 

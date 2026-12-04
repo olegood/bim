@@ -1,7 +1,7 @@
 ---
-name: bim-taxonomy
+name: bim-topic
 description: >
-  Create a new Anki tag taxonomy file in topic/ for a technology, domain, book, or exam — the topic:: knowledge map plus Bloom's guidance that the bim-flashcards skill tags cards from — or extend an existing file so it covers an exam's objectives. Use when the user wants a taxonomy, tag tree, or tag file for a topic, wants a topic file to cover an exam or interview syllabus, or when cards are requested for a topic that no file in topic/ covers yet.
+  Create a new Anki tag taxonomy file in topic/ for a technology, domain, book, or exam — the topic:: knowledge map plus Bloom's guidance that the bim-write skill tags cards from — or extend an existing file so it covers an exam's objectives. Use when the user wants a taxonomy, tag tree, or tag file for a topic, wants a topic file to cover an exam or interview syllabus, or when cards are requested for a topic that no file in topic/ covers yet.
 argument-hint: "<topic> [--covers <exam or syllabus>]"
 model: opus
 effort: xhigh
@@ -15,13 +15,13 @@ metadata:
   version: "3.0.0"
 ---
 
-# BIM Taxonomy
+# BIM Topic
 
 Create one tag taxonomy file in `topic/` for **$ARGUMENTS**, or extend an existing one. If no topic was given, ask for
 one.
 
 A taxonomy file is a **knowledge map**: every `topic::` tag allowed for the topic, and the contract the
-`bim-flashcards` skill tags cards against. A tag missing from the map can't be used. The map describes the subject
+`bim-write` skill tags cards against. A tag missing from the map can't be used. The map describes the subject
 itself and holds **no priorities**: no tiers, no exams, no purposes. Why the user studies a topic changes from one
 review to the next, so `bim-cram` works out the priorities for each goal when the user drills.
 
@@ -62,7 +62,7 @@ Follow [references/template.md](references/template.md). The rules that matter m
 - **Header fields, in order:** Root, Scope, Version (optional), Depth rule, Related files. Nothing else. Boundary and
   overlap notes go into Scope or into the Related files entries.
 - **Tags only inside code blocks**, one per line, with an aligned `#` comment saying what the card covers. Include
-  concrete names in the comment (commands, flags, classes) so `bim-flashcards` can match material to a leaf, and
+  concrete names in the comment (commands, flags, classes) so `bim-write` can match material to a leaf, and
   `bim-cram` can judge which leaves a goal needs. Comments describe content only: no exam codes, no "Relevant to"
   notes, no priority.
 - **Naming**: lowercase, hyphens for spaces, `topic::<root>::<area>::<leaf>`. Keep to three levels below `topic::`,
@@ -98,5 +98,5 @@ for a **Related files** entry and leave the edit to the user.
 
 Report in a few lines: the file path, root, number of tags, the leaves added for an exam or syllabus, and any facts
 you couldn't verify. This skill never touches cards. When cards already in Anki belong on a new leaf (they carry a
-broader tag, or a tag from another file), name the search and hand it to `/bim-retag <search>`; for cards the topic
-still lacks, `bim-flashcards` ("Let's learn <topic>").
+broader tag, or a tag from another file), name the search and hand it to `/bim-tag <search>`; for cards the topic
+still lacks, `bim-write` ("Let's learn <topic>").

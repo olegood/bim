@@ -88,8 +88,8 @@ last thing to cut, and each card of a split carries its own: the original's open
   or beta, cover the preview only when the user asks for it, and name it on the front.
 - Follow the current official docs, even where a taxonomy's version note is older; point out the discrepancy after the
   cards.
-- The `source::` tag is chosen under [`bim-retag`'s tag
-  rules](../../bim-retag/references/tag-rules.md#choose-the-tags) (established `source::docs::` slugs included).
+- The `source::` tag is chosen under [`bim-tag`'s tag
+  rules](../../bim-tag/references/tag-rules.md#choose-the-tags) (established `source::docs::` slugs included).
 
 ## Batch shape
 

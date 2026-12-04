@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How many cards bim-groom may reset today without swamping the review queue.
+"""How many cards bim-fix may reset today without swamping the review queue.
 
 Every change to a card's Front or Back resets the card (card_forget), so each groomed card comes back as a new card
 with its learning reviews. The budget keeps that load in proportion to the user's own review load, and keeps the
@@ -12,8 +12,8 @@ Inputs, all read-only:
 - today's entries in backup/groom-log/ (each one's "cost": active new cards it introduced)
 
 Usage (from the repo root, Anki running):
-    python3 .claude/skills/bim-groom/scripts/groom_budget.py
-    python3 .claude/skills/bim-groom/scripts/groom_budget.py --cap 8 --json
+    python3 .claude/skills/bim-fix/scripts/groom_budget.py
+    python3 .claude/skills/bim-fix/scripts/groom_budget.py --cap 8 --json
 
 Exit code 0 with the budget (0 is a valid answer), 2 when Anki can't be reached. Standard library only.
 """

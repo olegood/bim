@@ -25,19 +25,19 @@ bim/
 │   │   └── anki_guard.py         # Blocks destructive Anki MCP calls (see docs/ANKI_MCP.md)
 │   └── skills/                   # Claude Code skills
 │       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
-│       ├── bim-flashcards/       # Generate tagged Q/A cards from a topic or passage
-│       ├── bim-groom/            # /bim-groom [meta tag | search] — fix cards in the meta:: queue
+│       ├── bim-write/            # Write tagged Q/A cards; owns the card-text rules
+│       ├── bim-fix/              # /bim-fix [meta tag | search] — fix cards in the meta:: queue
 │       │   └── scripts/          #   groom_budget.py — today's reset budget
-│       ├── bim-health/           # /bim-health [search] — find card problems, propose meta:: tags
+│       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
 │       │   └── scripts/          #   anki_health.py — read-only card checks
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
-│       ├── bim-retag/            # /bim-retag <search> — retag existing notes in Anki
-│       └── bim-taxonomy/         # /bim-taxonomy <topic> — create a new taxonomy file in topic/
+│       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
+│       └── bim-topic/            # /bim-topic <topic> — create a new taxonomy file in topic/
 │
 ├── backup/                       # Backup artifacts only
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
-│   └── groom-log/                # bim-groom undo log (not committed)
+│   └── groom-log/                # bim-fix undo log (not committed)
 │
 ├── docs/                         # System documentation (see below)
 │
@@ -55,9 +55,9 @@ bim/
 
 ## Making Cards
 
-In Claude Code, send "Let's learn X" or ask for cards on a topic. The `bim-flashcards` skill finds the matching taxonomy
+In Claude Code, send "Let's learn X" or ask for cards on a topic. The `bim-write` skill finds the matching taxonomy
 in `topic/` on its own and tags each card from it. If no taxonomy covers the topic, create one first with
-`/bim-taxonomy <topic>`. When Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the
+`/bim-topic <topic>`. When Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the
 skill then shows each card with Add / Skip and adds the ones you approve to your collection. Without Anki, copy the
 cards from the chat by hand.
 
@@ -68,7 +68,7 @@ cards from the chat by hand.
 Each file in `topic/` is a **knowledge map**: the `topic::` tree that cards are tagged from, plus Bloom's guidance. It
 holds no priorities, tiers, exams, or study purposes: those depend on the goal of each cram, and `bim-cram` works them
 out on the spot. [`topic/kubernetes.md`](topic/kubernetes.md) is the reference example, and
-[`template.md`](.claude/skills/bim-taxonomy/references/template.md) the structure. Check a file with:
+[`template.md`](.claude/skills/bim-topic/references/template.md) the structure. Check a file with:
 
 ```
 python3 scripts/lint_taxonomy.py topic/kubernetes.md   # one file, every finding

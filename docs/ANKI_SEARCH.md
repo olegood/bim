@@ -265,7 +265,7 @@ Cards overdue by more than a week. Work through oldest first.
 ## Monthly Maintenance Search Workflow
 
 The monthly maintenance pass (see [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule))
-starts with `/bim-health`: it runs these checks on `default` and tags what it finds, and `/bim-groom` fixes the tagged
+starts with `/bim-check`: it runs these checks on `default` and tags what it finds, and `/bim-fix` fixes the tagged
 cards. Run the searches yourself for cards outside `default`, or to work in Anki's browser. Each step produces a finite
 list of cards to act on. Work top-down — earlier steps reduce noise in later ones.
 
@@ -275,28 +275,28 @@ Step 1    tag:meta::delete-candidate
 
 Step 2    tag:meta::needs-rewrite or tag:meta::needs-simplify or tag:meta::ambiguous
           or tag:meta::needs-context or tag:meta::needs-example or tag:meta::needs-layout
-          → Fix or delete each card; remove the tag (/bim-groom)
+          → Fix or delete each card; remove the tag (/bim-fix)
 
 Step 3    tag:meta::needs-split
-          → Split into atomic cards (/bim-groom)
+          → Split into atomic cards (/bim-fix)
 
 Step 4    tag:meta::not-sure or tag:meta::needs-source
-          → Verify accuracy; update or delete (/bim-groom)
+          → Verify accuracy; update or delete (/bim-fix)
 
 Step 5    tag:leech
-          → Diagnose with the Leech Protocol (/bim-health proposes the tag)
+          → Diagnose with the Leech Protocol (/bim-check proposes the tag)
 
 Step 6    tag:meta::needs-review
-          → Act on the weak areas, then remove the tag (/bim-groom)
+          → Act on the weak areas, then remove the tag (/bim-fix)
 
 Step 7    tag:none
-          → Assign topic::, source::, and bloom:: tags (/bim-retag)
+          → Assign topic::, source::, and bloom:: tags (/bim-tag)
 
 Step 8    tag:topic::* -tag:source::*
-          → Add missing sources (/bim-health tags them meta::needs-source; /bim-groom finds the source)
+          → Add missing sources (/bim-check tags them meta::needs-source; /bim-fix finds the source)
 
 Step 9    tag:topic::* -tag:bloom::*
-          → Tag cards with no bloom:: level (/bim-retag)
+          → Tag cards with no bloom:: level (/bim-tag)
 
 Step 10   is:suspended
           → Delete suspended cards you no longer miss; unsuspend the rest

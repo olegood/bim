@@ -1,15 +1,15 @@
 # Tag Rules
 
 The one home for how cards get their tags: which taxonomy to read, how to choose `topic::`, `source::`, and `bloom::`,
-which tags never change, and how a tag change on a note already in Anki is previewed and applied. `bim-retag` follows
+which tags never change, and how a tag change on a note already in Anki is previewed and applied. `bim-tag` follows
 all of it. The other skills follow the sections they need instead of keeping their own copy:
 
-| Skill            | Sections                                                                               |
-|------------------|----------------------------------------------------------------------------------------|
-| `bim-flashcards` | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
-| `bim-groom`      | All, for the tags of a split, a replacement, or a legacy card moving into `default`    |
-| `bim-health`     | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
-| `bim-retag`      | All                                                                                    |
+| Skill       | Sections                                                                               |
+|-------------|----------------------------------------------------------------------------------------|
+| `bim-write` | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
+| `bim-fix`   | All, for the tags of a split, a replacement, or a legacy card moving into `default`    |
+| `bim-check` | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
+| `bim-tag`   | All                                                                                    |
 
 The vocabulary itself is defined in [`docs/ANKI_SYSTEM.md` › Required Tag
 Namespaces](../../../../docs/ANKI_SYSTEM.md#required-tag-namespaces) (the `source::` patterns and established slugs)
@@ -39,11 +39,11 @@ already read in full earlier in this conversation, use them as they are for the 
 read them again. Look up and read again only when:
 
 - the material moves to a domain that the files you read don't cover (then read just the new file);
-- a file you read has changed since, for example after `/bim-taxonomy` or an edit by the user;
+- a file you read has changed since, for example after `/bim-topic` or an edit by the user;
 - the earlier read is no longer in your context, for example after the conversation was summarized. A summary or a
   remembered tag is not enough: tags must come from the file itself.
 
-**If no taxonomy fits**, say so plainly and offer to create one with `/bim-taxonomy <topic>`. Don't make up `topic::`
+**If no taxonomy fits**, say so plainly and offer to create one with `/bim-topic <topic>`. Don't make up `topic::`
 tags: a guessed tag looks valid but silently breaks the user's hierarchy. For new cards the user wants now, use the
 closest existing tag only if it truly covers the material, and say that you did. For notes already in Anki, leave
 their tags unchanged and flag them.
@@ -79,9 +79,9 @@ On a note already in Anki:
 
 - **`source::`** is permanent: keep it.
 - **`anchor`** (matched as a whole tag, not a prefix): never add it, never remove it.
-- **`meta::`** tags belong to the maintenance queue: `bim-health` adds them and `bim-groom` removes them with the fix.
+- **`meta::`** tags belong to the maintenance queue: `bim-check` adds them and `bim-fix` removes them with the fix.
   Don't remove one while retagging. A content problem you notice (a card that needs a split, a rewrite, context) may
-  be proposed as its `meta::` tag in the same preview, so `bim-groom` picks it up.
+  be proposed as its `meta::` tag in the same preview, so `bim-fix` picks it up.
 - **Anki's own** `leech` and `marked`: leave them.
 - **Any other tag** outside these namespaces (a legacy deck path, say): keep it, and list it in the preview so the user
   can decide.
@@ -91,7 +91,7 @@ On a note already in Anki:
 List these with the reason instead of changing them:
 
 - a note with no `source::` tag (propose `meta::needs-source`, never a source);
-- a note that no taxonomy tag genuinely fits (suggest `/bim-taxonomy <topic>`);
+- a note that no taxonomy tag genuinely fits (suggest `/bim-topic <topic>`);
 - a note that looks worth deleting (name the likely `meta::delete-candidate::<reason>`; the soft delete is a separate
   step, [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards)).
 
@@ -102,7 +102,7 @@ Tag-only changes are approved as one batch
 
 ### Preview and confirm
 
-Show one table, leaving out notes whose tags don't change. A skill may add a column (`bim-health` adds **Finding**):
+Show one table, leaving out notes whose tags don't change. A skill may add a column (`bim-check` adds **Finding**):
 
 | Note ID | Front (first ~60 characters) | Removed | Added |
 |---------|------------------------------|---------|-------|

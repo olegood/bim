@@ -50,15 +50,15 @@ Then stop.
 
 The skill uses:
 
-| Tool                     | Used for                                                                  |
-|--------------------------|---------------------------------------------------------------------------|
-| `list_decks`             | Existing deck names, IDs, and `is_filtered`                               |
-| `find_notes`             | Counting the matches: read `total`; `limit: 1` is enough                  |
-| `filtered_deck_upsert`   | Creating (`deck_id: 0`) or updating (the existing ID) the deck            |
-| `filtered_deck_get_info` | Checking the result: search terms, `reschedule`, `card_count`             |
-| `filtered_deck_rebuild`  | Re-pulling cards into an existing cram deck from its saved search         |
-| `filtered_deck_empty`    | Returning every card home but keeping the deck for the next session       |
-| `filtered_deck_delete`   | Returning every card home and removing the deck; scheduling is untouched  |
+| Tool                     | Used for                                                                 |
+|--------------------------|--------------------------------------------------------------------------|
+| `list_decks`             | Existing deck names, IDs, and `is_filtered`                              |
+| `find_notes`             | Counting the matches: read `total`; `limit: 1` is enough                 |
+| `filtered_deck_upsert`   | Creating (`deck_id: 0`) or updating (the existing ID) the deck           |
+| `filtered_deck_get_info` | Checking the result: search terms, `reschedule`, `card_count`            |
+| `filtered_deck_rebuild`  | Re-pulling cards into an existing cram deck from its saved search        |
+| `filtered_deck_empty`    | Returning every card home but keeping the deck for the next session      |
+| `filtered_deck_delete`   | Returning every card home and removing the deck; scheduling is untouched |
 
 ## 2. Read the request
 
@@ -82,11 +82,11 @@ the number of days left.
 
 Some requests need no priorities, because they already say which cards to take:
 
-| Intent                    | Examples                                                                                       | Selector                          |
-|---------------------------|------------------------------------------------------------------------------------------------|-----------------------------------|
-| **Whole topic**           | "all kubernetes cards", "fully review claude topic", "everything on git", "kafka, whole topic" | `tag:topic::<root>`               |
-| **Anchor cards of topic** | "kafka anchor cards", "anchors for k8s and helm"                                               | `tag:topic::<root> tag:anchor`    |
-| **All anchor cards**      | "all my anchor cards", "anchor drill"                                                          | `tag:anchor`                      |
+| Intent                    | Examples                                                                                       | Selector                       |
+|---------------------------|------------------------------------------------------------------------------------------------|--------------------------------|
+| **Whole topic**           | "all kubernetes cards", "fully review claude topic", "everything on git", "kafka, whole topic" | `tag:topic::<root>`            |
+| **Anchor cards of topic** | "kafka anchor cards", "anchors for k8s and helm"                                               | `tag:topic::<root> tag:anchor` |
+| **All anchor cards**      | "all my anchor cards", "anchor drill"                                                          | `tag:anchor`                   |
 
 For several topics, join the roots with `or` inside parentheses: `(tag:topic::k8s or tag:topic::helm) tag:anchor`.
 An anchor request that names a goal instead of topics ("anchor cards for CKA") uses the goal's topic roots (step 4).
@@ -129,7 +129,7 @@ while they're still in your context:
    often spans several files (CKA touches `kubernetes.md`, `kubeadm.md`, `etcd.md`, `helm.md`).
 2. **For a named exam or certification**, check the current official exam guide with web search: its domains, their
    weights, and the product version it runs. Say so if you couldn't find it, and go on from what you know.
-3. Never invent a tag. If no file covers a topic, say so, offer `/bim-taxonomy <topic>`, and go on with the topics
+3. Never invent a tag. If no file covers a topic, say so, offer `/bim-topic <topic>`, and go on with the topics
    that have files, or stop if none do. If an exam objective has no matching tag, name it in the plan (step 7) as a
    gap: there are no cards for it.
 4. In one line, tell the user which taxonomy files you used.
@@ -142,11 +142,11 @@ areas first with `grep -n '^## ' topic/<file>.md`, choose the areas the goal tou
 
 Sort the tags into three groups, judged against **this goal**:
 
-| Group      | Meaning                                                                                          |
-|------------|--------------------------------------------------------------------------------------------------|
-| **Tier 1** | What the goal tests most, or what you can't do the task without. Small: the "must know" core.    |
-| **Tier 2** | Likely to come up; supports tier 1.                                                              |
-| **Out**    | Everything else. Not drilled in this deck, and never suspended or changed.                       |
+| Group      | Meaning                                                                                       |
+|------------|-----------------------------------------------------------------------------------------------|
+| **Tier 1** | What the goal tests most, or what you can't do the task without. Small: the "must know" core. |
+| **Tier 2** | Likely to come up; supports tier 1.                                                           |
+| **Out**    | Everything else. Not drilled in this deck, and never suspended or changed.                    |
 
 - For an exam: follow the domains and weights of the guide. Heavier domains, and the hands-on tasks within them, go to
   tier 1. Every domain should reach the deck through tier 1 or tier 2.
@@ -172,12 +172,12 @@ tier 2 only fills the limit that's left. With `tier1`, or with fewer than 3 days
 **Bloom levels.** Choose by the goal's format
 ([`docs/ANKI_CRAMMING.md` › Bloom's Levels During a Cram](../../../docs/ANKI_CRAMMING.md#blooms-levels-during-a-cram)):
 
-| Format                                                                      | Bloom part                                                           |
-|-----------------------------------------------------------------------------|----------------------------------------------------------------------|
-| Recall-heavy exam (definitions, names, flags, multiple choice)              | `(tag:bloom::remember or tag:bloom::understand or tag:bloom::apply)` |
-| Hands-on exam (CKAD, CKA, CKS, RHCSA, LFCS)                                 | `(tag:bloom::remember or tag:bloom::understand or tag:bloom::apply)` |
-| Scenario-based exam or interview (system design, architecture)              | none: every level                                                    |
-| Core of the topic, project, or refresher                                    | none: every level                                                    |
+| Format                                                         | Bloom part                                                           |
+|----------------------------------------------------------------|----------------------------------------------------------------------|
+| Recall-heavy exam (definitions, names, flags, multiple choice) | `(tag:bloom::remember or tag:bloom::understand or tag:bloom::apply)` |
+| Hands-on exam (CKAD, CKA, CKS, RHCSA, LFCS)                    | `(tag:bloom::remember or tag:bloom::understand or tag:bloom::apply)` |
+| Scenario-based exam or interview (system design, architecture) | none: every level                                                    |
+| Core of the topic, project, or refresher                       | none: every level                                                    |
 
 If the format is unclear from the goal, ask with `AskUserQuestion` (recall-heavy / hands-on / scenario or interview).
 
@@ -219,8 +219,8 @@ Show the plan:
 1. The goal and the format, in one line.
 2. The priorities: a **Tier | Why | Tags** table (the why in a few words: the exam domain and its weight, or the
    reason) with the card count per tier, and a one-line summary of what's out.
-3. Any gaps: exam objectives with no tag (`/bim-taxonomy <topic> --covers <exam>` adds the leaves), or tags with no
-   cards (`bim-flashcards` writes them: "Let's learn <the objective>"). Don't create either here.
+3. Any gaps: exam objectives with no tag (`/bim-topic <topic> --covers <exam>` adds the leaves), or tags with no
+   cards (`bim-write` writes them: "Let's learn <the objective>"). Don't create either here.
 4. The deck name, each search term, the order, and the limit. **Limit** (per term): the term's count. Cap the total
    at 300, and when you cap it, say the drill takes more than one session.
 
