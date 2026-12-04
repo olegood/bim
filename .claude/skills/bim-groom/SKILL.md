@@ -13,7 +13,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # BIM Groom
@@ -31,8 +31,16 @@ written until the user has approved the exact AS IS / TO BE for that note.**
 
 ## 1. Check Anki
 
-Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. If they aren't, or the call
-fails, say "Start Anki to groom cards (see `docs/ANKI_MCP.md`)" and stop.
+Do this first: don't read files, run scripts, or ask questions until it passes. Call `list_decks`. The `mcp__anki__*`
+tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that failed to connect
+when the session started.
+
+- **It answers:** go on.
+- **The tools are missing or the call fails:** probe the port with
+  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
+  - `000` (nothing is listening): Anki is closed. Say "Start Anki to groom cards (see `docs/ANKI_MCP.md`)" and stop.
+  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
+    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
 
 ## 2. Pick the queue
 
@@ -90,9 +98,14 @@ files in `topic/` as well, the way `bim-retag` does. Use only tags those files d
    **Not `xbasic`** (a cloze note, for example): whatever the tag, follow the playbook's *Cloze and other non-`xbasic`
    notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
 3. **Diagnose** the card against the tag and the card rules. If the card has other problems the tag doesn't name, fix
-   them too and say so. For `not-sure` and `needs-source`, check the official docs on the web before writing anything.
+   them too and say so. Whatever the tag, run the card rules'
+   [Stand-alone test](../bim-flashcards/references/card-rules.md#stand-alone-test): a card that doesn't survive a
+   mixed review gets its context fixed in the same change. For `not-sure` and `needs-source`, check the official docs
+   on the web before writing anything.
 4. **Draft the TO BE** and pick the path from Changing Cards: edit + reset (any change to Front or Back), split, or
-   replace (not `xbasic`). Write card text as HTML exactly as it will be stored. Work out the fix's cost.
+   replace (not `xbasic`). Write card text as HTML exactly as it will be stored. Every TO BE card passes the
+   Stand-alone test: each card of a split carries its own context, and simplifying never cuts it. Work out the fix's
+   cost.
    If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its scheduling.
 5. **Show it** in the chat, fields copied character for character (every tag, entity, and line break):
 

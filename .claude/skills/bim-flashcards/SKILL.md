@@ -94,8 +94,14 @@ is still in your context. The rules that matter most:
   takes longer than that, split it.
 - **Self-contained front**: open with the product or setting ("In Gradle, …") and say what kind of answer is expected
   ("which exact flag", "which XML tag"). Write for someone who last saw this topic 8 months ago.
+- **Stands alone in a mixed review**: every card, new or rewritten, passes the
+  [Stand-alone test](references/card-rules.md#stand-alone-test). It comes up between unrelated cards, without its
+  batch: no "this" or "the above", no term from the source left unexplained, and a front that tells it apart from its
+  parallel cards. A rewrite that makes a card compact or simpler keeps its context.
 - **Never leak the answer** onto the front: describe the purpose or behaviour instead.
 - **Q/A only**: no cloze, no reverse cards, no yes/no or negatively phrased questions. Prefer *why* and *when* over *what*.
+- **Short fronts** (about 25 words, a `<pre>` block not counted): a soft cap that never beats the context a card
+  needs to stand alone.
 - **Short answers** (under 10 words). The exceptions are one verbatim command or snippet (never more than one per
   card) and enumeration cards the user asked for.
 - **HTML, not Markdown, inside cards**: use `<code>` for inline code and `<pre>` for multi-line, on both the question
@@ -154,5 +160,7 @@ When the Anki MCP server is reachable, Anki is running locally and the cards can
 Quickly check the batch:
 - Every tag exists in a file you read, and every card has all three namespaces and no `cram::` tag.
 - No front contains its answer.
+- Every card passes the [Stand-alone test](references/card-rules.md#stand-alone-test): read alone, among unrelated
+  cards, its setting is named, it points to nothing outside itself, and parallel cards differ on the front.
 - No `<pre>` line is over 35 characters.
 - There's no Markdown backtick or `&nbsp;` inside any card, and no `Source:` line.

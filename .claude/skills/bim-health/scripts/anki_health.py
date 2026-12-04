@@ -39,6 +39,7 @@ NOTE_TYPE = "xbasic"
 BLOOMS = {"bloom::remember", "bloom::understand", "bloom::apply", "bloom::analyze", "bloom::evaluate"}
 PRE_MAX = 35            # card-rules.md: lines inside <pre> stay at 35 characters or fewer
 ANSWER_WORDS = 15       # card-rules.md says under 10 words; 15 leaves room before flagging
+QUESTION_WORDS = 25     # card-rules.md: a soft cap of about 25 words on the front, a <pre> block not counted
 NEAR_DUP = 0.8          # Jaccard similarity of word sets that counts as similar
 STALE_DAYS = 90         # a meta:: tag on a note not edited for this long is deferred maintenance
 
@@ -65,6 +66,7 @@ CHECKS = {
     "pre-too-long":        ("warn",  f"line inside <pre> longer than {PRE_MAX} characters"),
     "duplicate-exact":     ("warn",  "same question text as another note"),
     "similar":             ("info",  f"≥{int(NEAR_DUP * 100)}% of words shared with a note on the same topic: duplicate or look-alike"),
+    "long-question":       ("info",  f"question over {QUESTION_WORDS} words outside <pre>"),
     "long-answer":         ("info",  f"answer over {ANSWER_WORDS} words outside code"),
     "leech":               ("info",  "Anki tagged it leech"),
     "stale-meta":          ("info",  f"meta:: tag on a note not edited for {STALE_DAYS}+ days"),
@@ -215,6 +217,10 @@ def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[s
             worst = max(long, key=len).rstrip()
             found.append(("pre-too-long", f"{len(worst)} chars: {worst[:50]}"))
             break
+    question = plain(PRE_RE.sub(" ", front))  # inline <code> is part of the sentence, so it counts
+    n = len(question.split())
+    if n > QUESTION_WORDS:
+        found.append(("long-question", f"{n} words"))
     answer = plain(HINT_RE.sub(" ", CODE_RE.sub(" ", PRE_RE.sub(" ", back))))
     n = len(answer.split())
     if n > ANSWER_WORDS:

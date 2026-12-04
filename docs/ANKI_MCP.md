@@ -71,6 +71,14 @@ Keep the server name `anki`. The tools then appear in Claude Code as `mcp__anki_
 2. Run `claude mcp list` → `anki` shows as connected. Inside a session, `/mcp` shows the same.
 3. Ask Claude: "List my Anki decks." It should answer from your collection.
 
+### How the skills check
+
+`bim-retag`, `bim-cram`, `bim-health`, and `bim-groom` call `list_decks` before they do anything else. If the call
+fails, they probe `http://127.0.0.1:3141/` and stop with one of two messages: Anki is closed (start it), or Anki is
+running but the session isn't connected to it (reconnect `anki` from `/mcp`). `bim-cram` can instead give you the
+search to build the deck by hand. `bim-flashcards` writes its cards without Anki and checks only when it offers to add
+them.
+
 ---
 
 ## Configuration

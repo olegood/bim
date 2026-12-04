@@ -142,7 +142,7 @@ improvement.
 | `meta::needs-split`    | Contains more than one fact; must be broken up                                  |
 | `meta::needs-simplify` | Wording too complex, verbose, or convoluted                                     |
 | `meta::needs-rewrite`  | Fundamentally poorly written; not just simplification                           |
-| `meta::needs-context`  | Front too decontextualized; answer feels arbitrary                              |
+| `meta::needs-context`  | Doesn't stand alone in a mixed review: setting, terms, or contrast missing      |
 | `meta::needs-example`  | Abstract claim needs a concrete example                                         |
 | `meta::ambiguous`      | Question has more than one defensible answer                                    |
 | `meta::needs-layout`   | HTML breaks the card rules: `<pre>` line over 35 characters, `&nbsp;`, Markdown |
@@ -239,7 +239,8 @@ needs its own daily limits (for example professional vs personal).
 
 The full rules, with worked examples, are in
 [`card-rules.md`](../.claude/skills/bim-flashcards/references/card-rules.md) of the `bim-flashcards` skill: one atomic
-fact per card, context on the front, Q/A only (Front/Back `xbasic` notes, no cloze), a short answer, and HTML for code.
+fact per card, enough context on the front for the card to stand alone in a mixed review, Q/A only (Front/Back
+`xbasic` notes, no cloze), a short answer, and HTML for code.
 Whether a card tests a fact, a mechanism, or a tradeoff shows in how the question is phrased, not in the note type.
 
 **Never create a card you don't understand.** Encoding confusion produces permanent confusion.

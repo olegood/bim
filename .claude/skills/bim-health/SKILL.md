@@ -1,7 +1,7 @@
 ---
 name: bim-health
 description: >
-  Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-groom can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, cards that break the rules, or the monthly maintenance pass.
+  Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long questions or answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-groom can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, cards that break the rules, or the monthly maintenance pass.
 argument-hint: "[anki search query, default deck:default]"
 disallowed-tools:
   - mcp__anki__delete_notes
@@ -14,7 +14,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # BIM Health
@@ -30,8 +30,17 @@ changes it makes, each after the user approves it, are tags, and the soft delete
 
 ## 1. Check Anki
 
-Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. If they aren't, or the call
-fails, say "Start Anki to run a health check (see `docs/ANKI_MCP.md`)" and stop.
+Do this first: don't read files, run scripts, or ask questions until it passes. Call `list_decks`. The `mcp__anki__*`
+tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that failed to connect
+when the session started.
+
+- **It answers:** go on.
+- **The tools are missing or the call fails:** probe the port with
+  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
+  - `000` (nothing is listening): Anki is closed. Say "Start Anki to run a health check (see `docs/ANKI_MCP.md`)"
+    and stop.
+  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
+    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
 
 ## 2. Run the script
 
@@ -46,9 +55,9 @@ python3 .claude/skills/bim-health/scripts/anki_health.py --query '<scope>' --jso
 
 The script is read-only and takes a few seconds for the whole deck. It checks every note in the scope against the
 system rules (required tags, defined `topic::` tags, known `meta::` tags, the soft-delete state, the note type) and the
-mechanical card rules (`<pre>` lines, `&nbsp;`, Markdown, cloze syntax, empty fields, long answers). It also lists
-exact duplicates, cards that share most of their words with a card on the same topic (`similar`), leeches, and stale
-`meta::` tags. Each check has a severity: `error` breaks a system rule, `warn` a card rule, `info` is a candidate for a
+mechanical card rules (`<pre>` lines, `&nbsp;`, Markdown, cloze syntax, empty fields, long questions and answers). It
+also lists exact duplicates, cards that share most of their words with a card on the same topic (`similar`), leeches,
+and stale `meta::` tags. Each check has a severity: `error` breaks a system rule, `warn` a card rule, `info` is a candidate for a
 closer look.
 
 Show the user the script's summary (counts per check, worst first) and say which checks you will look at closely. Read
@@ -72,10 +81,14 @@ the flagged notes with `notes_info` and decide one note at a time:
   that already state their difference clearly ("for Groovy" vs "for Kotlin") are fine: drop the finding.
 - **`long-answer`**: more than one fact is `meta::needs-split`; one fact in too many words is `meta::needs-simplify`;
   a list the user asked for (an enumeration card) is fine.
+- **`long-question`**: a front that asks two things is `meta::needs-split`; one that says more than the answer needs
+  is `meta::needs-simplify`. A front that needs its length to stand alone is fine: drop the finding.
 - **`leech`**: follow the Leech Protocol to choose the tag.
 - **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 25 notes in
   the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
-  front, enough context to stand alone, a `bloom::` level that matches the question. Propose the matching `meta::` tag.
+  front, enough context to survive a mixed review (the card rules'
+  [Stand-alone test](../bim-flashcards/references/card-rules.md#stand-alone-test)), a `bloom::` level that matches the
+  question. Propose the matching `meta::` tag.
 
 Never guess from keywords across a batch. A finding you can't settle from the card's text alone gets
 `meta::needs-review` with a reason, or is left out.

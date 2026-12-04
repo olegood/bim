@@ -13,7 +13,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # BIM Retag
@@ -31,8 +31,16 @@ only when the user asks: the soft delete in
 
 ## 1. Check Anki
 
-Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. If they aren't, or the call
-fails, say "Start Anki to retag from here (see `docs/ANKI_MCP.md`)" and stop.
+Do this first: don't read files, run scripts, or ask questions until it passes. Call `list_decks`. The `mcp__anki__*`
+tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that failed to connect
+when the session started.
+
+- **It answers:** go on.
+- **The tools are missing or the call fails:** probe the port with
+  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
+  - `000` (nothing is listening): Anki is closed. Say "Start Anki to retag from here (see `docs/ANKI_MCP.md`)" and stop.
+  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
+    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
 
 ## 2. Set the scope
 

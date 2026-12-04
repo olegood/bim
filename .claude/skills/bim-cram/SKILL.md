@@ -9,7 +9,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # BIM Cram
@@ -29,7 +29,38 @@ filtered deck. `filtered_deck_delete` is safe: it removes only a `#cram-*` filte
 their scheduling untouched; it never deletes a card. If the user wants cards gone, point to
 [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) instead.
 
-## 1. Read the request
+## 1. Check Anki
+
+Do this first: don't read files, run searches, or ask questions until it passes. Call `list_decks`. The
+`mcp__anki__*` tools may be deferred, so load them with ToolSearch first. Calling one also retries a server that
+failed to connect when the session started.
+
+- **It answers:** go on.
+- **The tools are missing or the call fails:** probe the port with
+  `curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:3141/`.
+  - `000` (nothing is listening): Anki is closed. Say "Start Anki to build the cram deck (see `docs/ANKI_MCP.md`), or
+    say *by hand* to get a search to paste into Anki yourself" and stop.
+  - Any other code: Anki is running, but this session isn't connected to it. Say "Anki is running, but the `anki` MCP
+    server isn't connected: reconnect it from `/mcp`, then try again" and stop.
+
+**By hand.** Only when the user answers *by hand*: go on without Anki. Skip every count, and instead of steps 7 and 8,
+give the priorities, the deck name, and the search terms, with these manual steps: `Tools → Create Filtered Deck`,
+paste the search, set the limit and order, **untick "Reschedule cards based on my answers in this deck"**, then Build.
+Then stop.
+
+The skill uses:
+
+| Tool                     | Used for                                                                  |
+|--------------------------|---------------------------------------------------------------------------|
+| `list_decks`             | Existing deck names, IDs, and `is_filtered`                               |
+| `find_notes`             | Counting the matches: read `total`; `limit: 1` is enough                  |
+| `filtered_deck_upsert`   | Creating (`deck_id: 0`) or updating (the existing ID) the deck            |
+| `filtered_deck_get_info` | Checking the result: search terms, `reschedule`, `card_count`             |
+| `filtered_deck_rebuild`  | Re-pulling cards into an existing cram deck from its saved search         |
+| `filtered_deck_empty`    | Returning every card home but keeping the deck for the next session       |
+| `filtered_deck_delete`   | Returning every card home and removing the deck; scheduling is untouched  |
+
+## 2. Read the request
 
 The input comes from `$ARGUMENTS` or the user's message. It can name:
 
@@ -58,7 +89,7 @@ Some requests need no priorities, because they already say which cards to take:
 | **All anchor cards**      | "all my anchor cards", "anchor drill"                                                          | `tag:anchor`                      |
 
 For several topics, join the roots with `or` inside parentheses: `(tag:topic::k8s or tag:topic::helm) tag:anchor`.
-An anchor request that names a goal instead of topics ("anchor cards for CKA") uses the goal's topic roots (step 3).
+An anchor request that names a goal instead of topics ("anchor cards for CKA") uses the goal's topic roots (step 4).
 
 Take this path only when the user asks for all of a topic's cards or for its anchor cards. A topic named on its own
 ("kafka", "cram git") still goes through the goal question above.
@@ -66,12 +97,12 @@ Take this path only when the user asks for all of a topic's cards or for its anc
 These requests skip the tiers, the calibration, and the Bloom part. `anchor` is already the user's own short list of
 must-know cards, so ranking it again adds nothing. The flow changes like this:
 
-- **Step 2:** skip it.
-- **Step 3:** resolve each topic to its file's **root** with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`. The root
+- **Step 3:** skip it.
+- **Step 4:** resolve each topic to its file's **root** with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`. The root
   isn't always the file name: `kubernetes.md` is `topic::k8s`, `claude-ai.md` is `topic::claude`, `observability.md` is
   `topic::obs`. Use the root itself, never a guessed tag and never a child tag. Skip the exam guide.
-- **Step 4:** skip it.
-- **Step 5:** one search term: the selector, then `-is:new`. `weak` still adds `prop:lapses>=1` and order `lapses`.
+- **Step 5:** skip it.
+- **Step 6:** one search term: the selector, then `-is:new`. `weak` still adds `prop:lapses>=1` and order `lapses`.
   Example: `tag:topic::kafka tag:anchor -is:new`.
 - **Step 7:** name the deck `#cram-<root>` for a whole topic, `#cram-<root>-anc` for its anchors, and `#cram-anchor`
   for all anchors. Shorten the root if the name would pass 16 characters (`#cram-lchain-anc`). The plan is the scope
@@ -79,9 +110,9 @@ must-know cards, so ranking it again adds nothing. The flow changes like this:
   300 cap, because the user asked for every card. Above 300, say the drill takes more than one session, and that cards
   waiting in the deck miss their normal reviews until they leave it. If nothing matches, say so: for anchors, the topic
   has no `anchor` cards yet. Don't loosen the search to fill the deck.
-- **Steps 6, 8, and 9** stay as they are.
+- **Steps 1, 8, and 9** stay as they are.
 
-## 2. Read the rules
+## 3. Read the rules
 
 Read these sections of [`docs/ANKI_CRAMMING.md`](../../../docs/ANKI_CRAMMING.md) once per conversation, and reuse them
 while they're still in your context:
@@ -91,7 +122,7 @@ while they're still in your context:
 - [Phase 4: The Final 48 Hours](../../../docs/ANKI_CRAMMING.md#phase-4-the-final-48-hours)
 - [Interview-Specific Adaptations](../../../docs/ANKI_CRAMMING.md#interview-specific-adaptations)
 
-## 3. Find the topics
+## 4. Find the topics
 
 1. Run `ls topic/`. If the names don't settle it, map files to their roots with
    `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`. Read the **Scope:** and **Related files** of the candidates: a goal
@@ -103,7 +134,7 @@ while they're still in your context:
    gap: there are no cards for it.
 4. In one line, tell the user which taxonomy files you used.
 
-## 4. Work out the priorities
+## 5. Work out the priorities
 
 Read the knowledge map of each file: the tag lines inside code blocks and their `#` comments, which name the commands,
 flags, and concepts each tag covers. For a large file (over about 100 KB, e.g. `linux.md`, `python.md`), list its
@@ -127,11 +158,11 @@ Sort the tags into three groups, judged against **this goal**:
 Anki's `tag:` search does, so use the broadest tag whose whole subtree belongs in the group. Tier 2 may use a parent of
 a tier 1 tag: a card that matches both lands in tier 1, because Anki fills the first search term first.
 
-**Calibrate with counts.** Run `find_notes` (`limit: 1`, read `total`) for each group's search (step 5). If tier 1
+**Calibrate with counts.** Run `find_notes` (`limit: 1`, read `total`) for each group's search (step 6). If tier 1
 holds more than about a third of the cards in scope, or more than 300 cards, it isn't a priority any more: move its
 broadest selectors to tier 2. If a group matches no cards, say so: the topic has tags but no cards yet.
 
-## 5. Build the search
+## 6. Build the search
 
 **Topics.** Term 1 joins the tier 1 selectors with `or`, each as `tag:topic::<tag>`, inside parentheses. Term 2 does
 the same for tier 2. A filtered deck holds at most two search terms, so with two terms Anki pulls tier 1 first, and
@@ -167,24 +198,6 @@ Term 1: (tag:topic::k8s::workloads::pod or tag:topic::k8s::workloads::deployment
 Term 2: (tag:topic::k8s::config or tag:topic::k8s::storage or … or tag:topic::docker::images)
         (tag:bloom::remember or tag:bloom::understand or tag:bloom::apply) -is:new
 ```
-
-## 6. Check Anki
-
-Check that the `mcp__anki__*` tools are in the session and that `list_decks` answers. The skill uses:
-
-| Tool                     | Used for                                                                  |
-|--------------------------|---------------------------------------------------------------------------|
-| `list_decks`             | Existing deck names, IDs, and `is_filtered`                               |
-| `find_notes`             | Counting the matches: read `total`; `limit: 1` is enough                  |
-| `filtered_deck_upsert`   | Creating (`deck_id: 0`) or updating (the existing ID) the deck            |
-| `filtered_deck_get_info` | Checking the result: search terms, `reschedule`, `card_count`             |
-| `filtered_deck_rebuild`  | Re-pulling cards into an existing cram deck from its saved search         |
-| `filtered_deck_empty`    | Returning every card home but keeping the deck for the next session       |
-| `filtered_deck_delete`   | Returning every card home and removing the deck; scheduling is untouched  |
-
-If Anki is unavailable, don't stop empty-handed. Give the priorities, the deck name, and the search terms, and these
-manual steps: `Tools → Create Filtered Deck`, paste the search, set the limit and order, **untick "Reschedule cards
-based on my answers in this deck"**, then Build. Then stop.
 
 ## 7. Name, count, and confirm
 

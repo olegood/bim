@@ -8,13 +8,39 @@ the exact HTML formatting expected.
 - One atomic fact per card — never combine multiple facts. Violating this is the primary cause of leeches.
 - Each card must be fully self-contained: include enough context on the question side so the card makes sense during
   random review without relying on surrounding cards or session order. Write as if the reviewer last saw this topic 8
-  months ago.
+  months ago. Every card, new or changed, passes the [Stand-alone test](#stand-alone-test).
 - Card type is strictly Q/A (front/back). Never produce cloze deletions, reverse cards, or any other note type.
 - The card must be answerable in under 5–7 seconds — if it takes longer, the card is too complex and must be split.
+
+## Stand-alone test
+
+A card comes up months later, in random order, between cards from unrelated topics, without its batch, its source,
+or the cards written next to it. Before a card is final, whether it is new or changed, read it cold, as if it were
+the only card of the day, and check:
+
+- **Setting:** the front names the product, tool, language, or domain (and the version when the fact depends on it).
+  A card that could belong to two topics ("which flag runs it in the background?") names the one it belongs to.
+- **No outside references:** nothing points outside the card: "this", "it", "the above", "the previous card", "as
+  before", "in the example", "in this chapter", "the author", "option B", "our service". "In this query" is fine only
+  when the query is on the card.
+- **Every term is known or explained:** a term the reader wouldn't know cold (a book's toy example, a variable from the
+  source, a project's own name) is replaced by a generic one or explained on the card.
+- **Told apart from its neighbours:** when another card asks a parallel question (Groovy vs Kotlin DSL, `--soft` vs
+  `--mixed`, Kafka vs RabbitMQ retention), the front states the detail that tells them apart. Otherwise the two
+  interfere in mixed reviews. Look at the rest of the batch, and at the cards in Anki when you can search them.
+- **The back stands alone too:** no "see above", "same as card 3", or "yes, as before"; a hint reads without the batch.
+- **Tags don't count:** the card footer shows a short `topic::` tag, but the text alone must carry the context.
+
+The context must not give the answer away. If the needed context makes the card too long, narrow the question or split
+it; never drop the context. When a card is changed (rewritten, made compact, simplified, split), the context is the
+last thing to cut, and each card of a split carries its own: the original's opening sentence doesn't carry over.
 
 ## Question quality
 
 - Question must be unambiguous with exactly one correct answer.
+- Keep the front to about 25 words, not counting a `<pre>` block. It's a soft cap: the context the
+  [Stand-alone test](#stand-alone-test) needs comes first. A front well over it usually asks two questions (split it)
+  or explains more than the answer needs (narrow it).
 - Open with the product or setting so the card stands alone: "In Kafka, …", "In Python 3.12, …", "In a Dockerfile,
   which instruction …", "In Gradle, …".
 - Say what kind of answer is expected: "which subcommand", "which exact flag", "which XML element", "which three

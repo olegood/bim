@@ -2,7 +2,8 @@
 
 What each `meta::` tag asks for, and how `bim-groom` answers it. The tags and their meanings are defined in
 [`docs/ANKI_SYSTEM.md` › meta:: Tag Taxonomy](../../../../docs/ANKI_SYSTEM.md#meta-tag-taxonomy); the card rules every
-TO BE must meet are in [`card-rules.md`](../../bim-flashcards/references/card-rules.md). The path names (edit + reset,
+TO BE must meet are in [`card-rules.md`](../../bim-flashcards/references/card-rules.md), including its
+[Stand-alone test](../../bim-flashcards/references/card-rules.md#stand-alone-test). The path names (edit + reset,
 split, replace) are the rows of
 [`docs/ANKI_SYSTEM.md` › Changing Cards](../../../../docs/ANKI_SYSTEM.md#changing-cards).
 
@@ -10,10 +11,10 @@ split, replace) are the rows of
 
 | Tag                    | What to do                                                                                        | Usual path                 |
 |------------------------|---------------------------------------------------------------------------------------------------|----------------------------|
-| `meta::needs-split`    | Find each fact on the card; write one atomic card per fact, each standing alone                   | split                      |
-| `meta::needs-simplify` | Cut every word that doesn't change the meaning; plain words over jargon; keep it unambiguous      | edit + reset               |
+| `meta::needs-split`    | One atomic card per fact; each carries its own context (Stand-alone test)                         | split                      |
+| `meta::needs-simplify` | Cut every word that doesn't change the meaning; plain words; keep the context                     | edit + reset               |
 | `meta::needs-rewrite`  | Work out what the card is trying to test, then write it again from the card rules                 | edit + reset               |
-| `meta::needs-context`  | Open the front with the product or setting, and say what kind of answer is expected               | edit + reset               |
+| `meta::needs-context`  | Make it pass the Stand-alone test: name the setting, explain terms, set it apart                  | edit + reset               |
 | `meta::needs-example`  | Add the smallest concrete example (a command, a value, a snippet in `<pre>`) to the back or front | edit + reset               |
 | `meta::ambiguous`      | List the defensible answers; narrow the front until exactly one is right                          | edit + reset               |
 | `meta::needs-layout`   | `<code>` / `<pre>` instead of Markdown, `<pre>` lines ≤ 35 characters, no `&nbsp;`                | edit + reset               |
@@ -64,7 +65,8 @@ blocked). Instead:
    fact becomes its own card; the deletion's hint (`{{c1::answer::hint}}`) and an `Extra` / `Description` field are
    material for context on the front or a bracketed hint on the back, not text to copy. Show them as `TO BE <n>` blocks,
    refine them with the user, then follow the replace path: add the new notes to `default`, and soft-delete the
-   original as `meta::delete-candidate::superseded`.
+   original as `meta::delete-candidate::superseded`. A deletion leans on the sentence around it, so each new front
+   states that context itself and passes the Stand-alone test.
 3. **Drop it**: soft-delete the original with the reason that fits (`low-value`, `obsolete`, `wrong`).
 
 The same holds when `bim-health` flags a non-`xbasic` note in `default`.
