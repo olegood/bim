@@ -1,9 +1,9 @@
 ---
 name: bim-cram
-description: Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, or a no-reschedule review of a topic.
-argument-hint: "<topic and/or goal> [tier1] [weak] [<n> days left]"
+description: Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
+argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left]"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # BIM Cram
@@ -36,6 +36,41 @@ the number of days left.
 - Topics but no goal: ask with `AskUserQuestion` what the drill is for, with the options **Core of the topic**
   (Recommended), **Exam**, **Interview**, **Project or task**. The user types the specifics in "Other" or in the follow-up.
   **Core of the topic** means: what you can't work with the subject without.
+- A whole topic or anchor cards: see the next section. Don't ask for a goal.
+
+### Whole-topic and anchor drills
+
+Some requests need no priorities, because they already say which cards to take:
+
+| Intent                    | Examples                                                                                       | Selector                          |
+|---------------------------|------------------------------------------------------------------------------------------------|-----------------------------------|
+| **Whole topic**           | "all kubernetes cards", "fully review claude topic", "everything on git", "kafka, whole topic" | `tag:topic::<root>`               |
+| **Anchor cards of topic** | "kafka anchor cards", "anchors for k8s and helm"                                               | `tag:topic::<root> tag:anchor`    |
+| **All anchor cards**      | "all my anchor cards", "anchor drill"                                                          | `tag:anchor`                      |
+
+For several topics, join the roots with `or` inside parentheses: `(tag:topic::k8s or tag:topic::helm) tag:anchor`.
+An anchor request that names a goal instead of topics ("anchor cards for CKA") uses the goal's topic roots (step 3).
+
+Take this path only when the user asks for all of a topic's cards or for its anchor cards. A topic named on its own
+("kafka", "cram git") still goes through the goal question above.
+
+These requests skip the tiers, the calibration, and the Bloom part. `anchor` is already the user's own short list of
+must-know cards, so ranking it again adds nothing. The flow changes like this:
+
+- **Step 2:** skip it.
+- **Step 3:** resolve each topic to its file's **root** with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`. The root
+  isn't always the file name: `kubernetes.md` is `topic::k8s`, `claude-ai.md` is `topic::claude`, `observability.md` is
+  `topic::obs`. Use the root itself, never a guessed tag and never a child tag. Skip the exam guide.
+- **Step 4:** skip it.
+- **Step 5:** one search term: the selector, then `-is:new`. `weak` still adds `prop:lapses>=1` and order `lapses`.
+  Example: `tag:topic::kafka tag:anchor -is:new`.
+- **Step 7:** name the deck `#cram-<root>` for a whole topic, `#cram-<root>-anc` for its anchors, and `#cram-anchor`
+  for all anchors. Shorten the root if the name would pass 16 characters (`#cram-lchain-anc`). The plan is the scope
+  in one line, the card count, the deck name, the search, the order, and the limit. **Limit:** the full count, with no
+  300 cap, because the user asked for every card. Above 300, say the drill takes more than one session, and that cards
+  waiting in the deck miss their normal reviews until they leave it. If nothing matches, say so: for anchors, the topic
+  has no `anchor` cards yet. Don't loosen the search to fill the deck.
+- **Steps 6, 8, and 9** stay as they are.
 
 ## 2. Read the rules
 
