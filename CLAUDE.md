@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-`bim` ("bare in mind") is a personal Anki knowledge system, not an application. It has no build and no test suite.
+`bim` ("bear in mind") is a personal Anki knowledge system, not an application. It has no build and no test suite.
 The repo holds:
 
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
