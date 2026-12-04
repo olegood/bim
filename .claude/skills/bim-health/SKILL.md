@@ -52,8 +52,12 @@ exact duplicates, cards that share most of their words with a card on the same t
 closer look.
 
 Show the user the script's summary (counts per check, worst first) and say which checks you will look at closely. Read
-the JSON file for the note IDs and details. If a check has many hits, work on it in runs of up to 100 notes, the
-`error` checks first.
+the JSON file for the note IDs and details.
+
+**At most 25 notes per run.** One run proposes tag changes for no more than 25 notes, so the review stays short. Fill
+the 25 in this order: `error` checks, then leeches, then `warn` checks, then the other `info` checks. Judge notes in
+that order and stop once 25 proposals are ready; say how many findings are left for the next run. Duplicate soft
+deletes count toward the 25.
 
 ## 3. Look closer
 
@@ -69,7 +73,7 @@ the flagged notes with `notes_info` and decide one note at a time:
 - **`long-answer`**: more than one fact is `meta::needs-split`; one fact in too many words is `meta::needs-simplify`;
   a list the user asked for (an enumeration card) is fine.
 - **`leech`**: follow the Leech Protocol to choose the tag.
-- **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 100 notes in
+- **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 25 notes in
   the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
   front, enough context to stand alone, a `bloom::` level that matches the question. Propose the matching `meta::` tag.
 
