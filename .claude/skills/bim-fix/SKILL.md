@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.3.1"
+  version: "1.4.2"
 ---
 
 # BIM Fix
@@ -132,11 +132,47 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
    For a split, show every new card as its own `TO BE <n>` block. For a soft delete instead of a fix, show the AS IS,
    the reason, and the `meta::delete-candidate::<reason>` tag.
 6. **Ask** with one `AskUserQuestion` call:
-   - `Note <id>`: **Apply**, **Refine**, **Skip**. Put the TO BE (Q, A, tag change) in the Apply option's preview,
-     verbatim: the HTML exactly as it will be stored (`<code>`, `<pre>`, line breaks, `\` continuations, `&lt;`
-     entities), never a rendered or simplified version. The user approves what the preview shows. The preview renders
-     as Markdown, which hides a trailing `\` and turns entities into characters, so wrap it in an ```` ```html ````
-     fence.
+   - `Note <id>`: **Apply**, **Refine**, **Skip**. The Apply option's preview shows **AS IS and TO BE side by side**,
+     because the dialog can cover the chat and the user decides from the preview alone. The user approves what the
+     preview shows, so it follows these rules:
+     - **Verbatim**: both columns hold the HTML exactly as stored (`<code>`, `<pre>`, line breaks, `\` continuations,
+       `&lt;` entities), never a rendered or simplified version.
+     - **Fenced**: the preview renders as Markdown, which hides a trailing `\` and turns entities into characters, so
+       wrap it all in an ```` ```text ```` fence.
+     - **Layout**: `AS IS` on the left, `TO BE` on the right, each column about 52 characters wide, separated by
+       ` │ `. The `Q:`, `A:`, and `Tags:` rows start on the same line in both columns; pad the shorter side with blank
+       lines. Continuation lines get a 3-space hanging indent.
+     - **Wrapping**: prose wraps at spaces. A display wrap inside `<pre>`, or where no space is stored, ends in `↩`;
+       every other line break inside `<pre>` is real, shown with its stored indentation after the hanging indent.
+       Break before a tag or at a `.` or `(`, never inside an HTML tag or an entity.
+     - **Tags**: one per line. In the TO BE column, mark a removed tag `−` and an added one `+`.
+     - A tag-only fix shows the unchanged Q/A once, above the two tag columns. A split puts `TO BE 1`, `TO BE 2`, …
+       one under another in the right column.
+
+     Example (`needs-layout`):
+
+     ````
+     ```text
+     AS IS                                                │ TO BE
+     Q: How do you install a local JAR into the Maven     │ Q: In Maven, what exact command adds a JAR file from
+        local repository manually?                        │    disk to your local repository
+                                                          │    (<code>~/.m2</code>)?
+                                                          │
+     A: <pre>mvn install:install-file ↩                   │ A: <pre>mvn install:install-file \
+        -Dfile=&lt;path&gt; \                             │      -Dfile=&lt;path&gt; \
+          -DgroupId=&lt;gid&gt; \                         │      -DgroupId=&lt;gid&gt; \
+          -DartifactId=&lt;aid&gt; \                      │      -DartifactId=&lt;aid&gt; \
+          -Dversion=&lt;ver&gt; \                         │      -Dversion=&lt;ver&gt; \
+          -Dpackaging=jar</pre>                           │      -Dpackaging=jar</pre>[plugin install, goal
+                                                          │    install-file]
+                                                          │
+     Tags:                                                │ Tags:
+       bloom::apply                                       │   bloom::apply
+       meta::needs-layout                                 │ − meta::needs-layout
+       source::docs::maven                                │   source::docs::maven
+       topic::maven::repos::local                         │   topic::maven::repos::local
+     ```
+     ````
    - Only when the card is suspended or outside `default`, a second question `Move`: **Unsuspend + move to default**,
      **Unsuspend only**, **Move only**, **Leave as is**. Offer the move only if the TO BE meets the rules for
      `default` (see the playbook); otherwise say what's missing in WHY and offer only the unsuspend. Unsuspending
