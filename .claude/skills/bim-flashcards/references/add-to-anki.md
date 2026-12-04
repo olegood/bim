@@ -75,5 +75,7 @@ description (start it, then poll until it finishes).
 
 - Add only the cards the user selected. Never add cards they didn't pick, and never edit or delete existing notes in
   this step.
+- Never call `delete_notes`. An existing note the new cards replace is soft-deleted only when the user asks
+  ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards)).
 - If `add_notes` fails as a whole (for example, Anki was closed in the meantime), say so and keep the batch in the
   chat. Don't retry on your own.

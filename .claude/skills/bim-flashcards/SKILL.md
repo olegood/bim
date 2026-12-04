@@ -1,6 +1,14 @@
 ---
 name: bim-flashcards
-description: Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies.
+description: >
+  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies.
+disallowed-tools:
+  - mcp__anki__delete_notes
+  - mcp__anki__delete_media_file
+  - mcp__anki__model_field_remove
+  - mcp__anki__change_note_type
+  - mcp__anki__card_forget
+  - mcp__anki__tag_clear_unused
 ---
 
 # BIM Flashcards
@@ -10,6 +18,11 @@ cards get imported into Anki and reviewed at random months later. Every card has
 be one the user's system already recognizes. An invented tag pollutes searches and filtered decks.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
+
+This skill only adds notes. It never edits or deletes notes already in Anki, and never calls `delete_notes`. When a new
+card replaces an existing one and the user wants the old one gone, soft-delete it as
+`meta::delete-candidate::superseded` per
+[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), after the new card is added.
 
 ## 1. Read the request
 

@@ -32,9 +32,9 @@ Tags: topic::... source::... bloom::...
 ```
 
 The format is the same whether or not Anki is reachable. When it isn't, end the batch with this copy hint, in one line:
-"Anki isn't running, so add the cards by hand: paste the text after `Q:` and `A:` into Front and Back using each
-field's HTML editor (Ctrl+Shift+X, or Cmd+Shift+X on macOS), and the text after `Tags:` into the tags field. Start Anki to add cards from here
-instead (see `docs/ANKI_MCP.md`)."
+"Anki isn't running, so add the cards by hand: paste the text after `Q:` and `A:` into Front and Back using each field's
+HTML editor (open it with the `<>` toggle beside the field name), and the text after `Tags:` into the tags field. Start
+Anki to add cards from here instead (see `docs/ANKI_MCP.md`)."
 
 ## Optional Modifiers
 

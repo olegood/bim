@@ -154,6 +154,19 @@ long.
 |----------------------|---------------------------------------------------------------|
 | `meta::needs-review` | Look at it in the next maintenance session (weak area, doubt) |
 
+### ⚫ Deletion Review
+
+A note proposed for deletion carries exactly one of these tags, and its cards are red-flagged and suspended (see
+[Deleting Cards](#deleting-cards)). `tag:meta::delete-candidate` finds every reason at once.
+
+| Tag                                   | Meaning                                                          |
+|---------------------------------------|------------------------------------------------------------------|
+| `meta::delete-candidate::duplicate`   | Another card already tests the same fact                         |
+| `meta::delete-candidate::superseded`  | A newer or corrected card replaces it                            |
+| `meta::delete-candidate::obsolete`    | Outdated (old version, removed feature) or no longer relevant    |
+| `meta::delete-candidate::wrong`       | Factually wrong and not worth fixing                             |
+| `meta::delete-candidate::low-value`   | Outgrown, trivial, or a leech not worth rescuing                 |
+
 ### Legacy
 
 A handful of old notes carry `meta::error`, `meta::experimental`, `meta::needs-cloze`, `meta::needs-extra`, or
@@ -231,10 +244,41 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 
 1. **Too complex?** → `meta::needs-split` — break into atomic cards
 2. **Poorly worded?** → `meta::needs-rewrite`
-3. **Not worth knowing?** → Delete
+3. **Not worth knowing?** → Delete (Claude marks it `meta::delete-candidate::low-value` instead, see
+   [Deleting Cards](#deleting-cards))
 4. **Missing prerequisite?** → create the foundation cards first
 5. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
    Diagnosis](ANKI_BLOOMS.md#blooms-and-the-leech-diagnosis)
+
+---
+
+## Deleting Cards
+
+**Only you delete notes**, by hand in Anki's browser. Claude never deletes a note: it never calls the Anki MCP
+`delete_notes` tool (the guard hook blocks it as well, see [`ANKI_MCP.md` › Destructive tools are
+blocked](ANKI_MCP.md#destructive-tools-are-blocked)) and never gets the same effect another way, such as emptying a
+note's fields or moving it to a throwaway deck. When a card should go (you ask to delete it, a skill finds a duplicate,
+or a new card replaces it), Claude **soft-deletes** it:
+
+1. **List and confirm.** Show the notes (note ID, the first ~60 characters of the Front, the reason) and apply nothing
+   until you confirm. An `anchor` note is listed on its own and needs its own confirmation (see [anchor](#anchor)).
+2. **Tag** each note `meta::delete-candidate::<reason>`, with one reason from
+   [Deletion Review](#-deletion-review) (`tag_add` or `tag_batch`). Every other tag stays.
+3. **Flag red** every card of the note: `card_set_flag` with `flag: 1`. The card IDs are in the `cards` field of
+   `notes_info`.
+4. **Suspend** the same cards: `card_suspend`.
+5. **Report** the note IDs and the review search `tag:meta::delete-candidate`.
+
+The red flag (`flag:1`) means "deletion candidate" in this system. Don't use it for anything else.
+
+**Review.** In the browser, search `tag:meta::delete-candidate` and decide per note:
+
+- **Delete:** `Notes → Delete`.
+- **Keep:** remove the `meta::delete-candidate::…` tag (`Notes → Remove Tags…`), clear the red flag
+  (`Cards → Flag → Red` toggles it), and unsuspend (`Cards → Toggle Suspend`). Claude can do the same on request:
+  `tag_remove`, `card_set_flag` with `flag: 0`, and `card_unsuspend`.
+
+Suspended cards stay out of reviews and out of every filtered deck, so a candidate costs nothing while it waits.
 
 ---
 
@@ -245,6 +289,7 @@ The one maintenance calendar for the system. Other documents link here.
 ### Weekly
 
 - Browse `tag:leech` and `tag:meta::needs-split` — fix or delete (see *Leech Protocol*)
+- Browse `tag:meta::delete-candidate` — delete or keep each note (see *Deleting Cards*)
 
 ### Monthly (about 30 minutes)
 

@@ -46,6 +46,7 @@
                                  "needs-context", "needs-example", "ambiguous"],
                     accuracy:   ["not-sure", "needs-source"],
                     workflow:   ["needs-review"],
+                    deletion:   ["delete-candidate"],
                     legacy:     ["error", "experimental", "needs-cloze", "needs-extra", "needs-layout"],
                 };
 
@@ -58,7 +59,8 @@
 
                 const getTagClassName = (tag) => {
                     if (tag.startsWith("meta::")) {
-                        const name = tag.slice("meta::".length);
+                        // First segment only: meta::delete-candidate::<reason> → delete-candidate
+                        const name = tag.slice("meta::".length).split("::")[0];
                         const category = META_LOOKUP[name];
                         if (category) {
                             return `${BASE_TAG_CLASS} tag-meta-${category}`;

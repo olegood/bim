@@ -2,6 +2,13 @@
 name: bim-cram
 description: Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
 argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left]"
+disallowed-tools:
+  - mcp__anki__delete_notes
+  - mcp__anki__delete_media_file
+  - mcp__anki__model_field_remove
+  - mcp__anki__change_note_type
+  - mcp__anki__card_forget
+  - mcp__anki__tag_clear_unused
 metadata:
   version: "2.1.0"
 ---
@@ -18,7 +25,10 @@ moment. This skill works out the priorities for **this** goal, every time, from 
 `topic/`. Nothing about the goal is stored in `topic/` or on cards. The deck's saved search is the only record of it.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill. Never add, edit, retag,
-suspend, or delete notes. The only thing this skill creates or changes is the filtered deck.
+suspend, flag, or delete notes, and never call `delete_notes`. The only thing this skill creates or changes is the
+filtered deck. `filtered_deck_delete` is safe: it removes only a `#cram-*` filtered deck and sends its cards home with
+their scheduling untouched; it never deletes a card. If the user wants cards gone, point to
+[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) instead.
 
 ## 1. Read the request
 

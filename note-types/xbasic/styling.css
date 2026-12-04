@@ -39,6 +39,10 @@
     --tag-meta-workflow-text: #3d3a33;
     --tag-meta-workflow-border: #c9c5bd;
 
+    --tag-meta-deletion-bg: #2f2f33;
+    --tag-meta-deletion-text: #f2f2f2;
+    --tag-meta-deletion-border: #1c1c1f;
+
     --tag-meta-legacy-bg: #e6dcf3;
     --tag-meta-legacy-text: #4a2a7a;
     --tag-meta-legacy-border: #c7b5e4;
@@ -96,6 +100,10 @@
         --tag-meta-workflow-bg: #24241f;
         --tag-meta-workflow-text: #b8b3a8;
         --tag-meta-workflow-border: #3a3930;
+
+        --tag-meta-deletion-bg: #e4e4e7;
+        --tag-meta-deletion-text: #18181b;
+        --tag-meta-deletion-border: #a1a1aa;
 
         --tag-meta-legacy-bg: #251636;
         --tag-meta-legacy-text: #c9a8ec;
@@ -377,6 +385,12 @@ pre code {
     background: var(--tag-meta-workflow-bg);
     color: var(--tag-meta-workflow-text);
     border-color: var(--tag-meta-workflow-border);
+}
+
+.tag-meta-deletion {
+    background: var(--tag-meta-deletion-bg);
+    color: var(--tag-meta-deletion-text);
+    border-color: var(--tag-meta-deletion-border);
 }
 
 .tag-meta-legacy {

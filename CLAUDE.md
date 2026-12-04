@@ -11,7 +11,7 @@ The repo holds:
 - `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`.
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
-- `scripts/lint_taxonomy.py`: the only code. Python standard library only.
+- `scripts/lint_taxonomy.py` and `.claude/hooks/anki_guard.py`: the only code. Python standard library only.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
 `http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.
@@ -66,6 +66,13 @@ sections you need.
 
 - `topic/` and `docs/` are read-only while running `bim-flashcards`, `bim-cram`, or `bim-retag`. Only `bim-taxonomy`
   (or an explicit user request) edits `topic/`.
+- **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
+  workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
+  `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
+  (`card_suspend`). The user deletes by hand after review. See `docs/ANKI_SYSTEM.md` › Deleting Cards.
+- **Destructive Anki tools are blocked**: `.claude/hooks/anki_guard.py` (a PreToolUse hook in `.claude/settings.json`),
+  `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
+  tools are blocked; keep the three layers in sync. Don't work around a denial.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
   decks. `bim-retag` changes tags only, never fields or scheduling, and is user-invoked only. Sync with AnkiWeb only
   when the user agrees.

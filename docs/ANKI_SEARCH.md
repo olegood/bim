@@ -102,8 +102,9 @@ is:flagged              Any flagged card
 flag:1 … flag:7         Red, orange, green, blue, pink, turquoise, purple
 ```
 
-Flag a card during review (Ctrl+1 … Ctrl+7) to deal with it later without breaking the session, then search
-`is:flagged`. Give each colour one meaning and keep it.
+Flag a card during review (`More → Flag Card` → a colour) to deal with it later without breaking the session, then
+search `is:flagged`. Give each colour one meaning and keep it. Red (`flag:1`) is taken: it marks deletion candidates
+([`ANKI_SYSTEM.md` › Deleting Cards](ANKI_SYSTEM.md#deleting-cards)).
 
 ---
 
@@ -142,6 +143,12 @@ or tag:meta::needs-context or tag:meta::needs-example or tag:meta::ambiguous
 
 ```
 tag:meta::not-sure or tag:meta::needs-source
+```
+
+**Deletion candidates (delete or keep each one)**
+
+```
+tag:meta::delete-candidate
 ```
 
 ### 🔵 Leech Management
@@ -261,33 +268,36 @@ Schedule](ANKI_SYSTEM.md#refactoring-schedule)). Each step produces a finite lis
 earlier steps reduce noise in later ones.
 
 ```
-Step 1   tag:meta::needs-rewrite or tag:meta::needs-simplify or tag:meta::ambiguous
-         or tag:meta::needs-context or tag:meta::needs-example
-         → Fix or delete each card; remove the tag
+Step 1    tag:meta::delete-candidate
+          → Delete each note, or keep it: remove the tag, clear the red flag, unsuspend
 
-Step 2   tag:meta::needs-split
-         → Split into atomic cards
+Step 2    tag:meta::needs-rewrite or tag:meta::needs-simplify or tag:meta::ambiguous
+          or tag:meta::needs-context or tag:meta::needs-example
+          → Fix or delete each card; remove the tag
 
-Step 3   tag:meta::not-sure or tag:meta::needs-source
-         → Verify accuracy; update or delete
+Step 3    tag:meta::needs-split
+          → Split into atomic cards
 
-Step 4   tag:leech
-         → Diagnose with the Leech Protocol
+Step 4    tag:meta::not-sure or tag:meta::needs-source
+          → Verify accuracy; update or delete
 
-Step 5   tag:meta::needs-review
-         → Act on the weak areas, then remove the tag
+Step 5    tag:leech
+          → Diagnose with the Leech Protocol
 
-Step 6   tag:none
-         → Assign topic::, source::, and bloom:: tags (/bim-retag)
+Step 6    tag:meta::needs-review
+          → Act on the weak areas, then remove the tag
 
-Step 7   tag:topic::* -tag:source::*
-         → Add missing sources
+Step 7    tag:none
+          → Assign topic::, source::, and bloom:: tags (/bim-retag)
 
-Step 8   tag:topic::* -tag:bloom::*
-         → Tag cards with no bloom:: level
+Step 8    tag:topic::* -tag:source::*
+          → Add missing sources
 
-Step 9   is:suspended
-         → Delete suspended cards you no longer miss; unsuspend the rest
+Step 9    tag:topic::* -tag:bloom::*
+          → Tag cards with no bloom:: level
+
+Step 10   is:suspended
+          → Delete suspended cards you no longer miss; unsuspend the rest
 ```
 
 ---

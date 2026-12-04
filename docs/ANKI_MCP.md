@@ -113,10 +113,40 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 | `notes_info`        | `bim-retag`             | Reading each note's fields and current tags                                                           |
 | `tag_batch`         | `bim-retag`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` for renames       |
 | `filtered_deck_*`   | `bim-cram`              | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                        |
+| `card_set_flag`     | any, on your request    | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                        |
+| `card_suspend`      | any, on your request    | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                            |
 | `sync`              | all                     | Syncing with AnkiWeb afterwards, only when you ask                                                    |
 
 The add-on exposes about 40 more tools, covering review, card management, tags, FSRS, media, and
 Anki's GUI windows. See https://ankimcp.ai/docs/reference/addon/tools/.
+
+### Destructive tools are blocked
+
+Claude never destroys anything in the collection. A note that should go is tagged `meta::delete-candidate::<reason>`,
+red-flagged, and suspended, and you delete it by hand after review ([`ANKI_SYSTEM.md` › Deleting
+Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
+
+1. **Guard hook** (deterministic): `.claude/settings.json` runs `.claude/hooks/anki_guard.py` before every
+   `mcp__anki__*` call. It denies the tools below whatever their arguments, plus `sync` with `resolve: upload` or
+   `download` (a full sync overwrites one side), and `update_notes` / `update_note_fields` calls that set a field to an
+   empty value. Input it can't parse is blocked too.
+2. **Deny rules**: the same tools in `permissions.deny` of `.claude/settings.json`.
+3. **Skills**: every skill lists the same tools in its `disallowed-tools` frontmatter, and its prompt repeats the rule.
+
+| Blocked tool           | Why                                                              |
+|------------------------|------------------------------------------------------------------|
+| `delete_notes`         | Deletes notes                                                    |
+| `delete_media_file`    | Deletes a media file                                             |
+| `model_field_remove`   | Removes a field and its content from every note of the note type |
+| `change_note_type`     | Can drop field content                                           |
+| `card_forget`          | Wipes review progress                                            |
+| `tag_clear_unused`     | Deletes tags                                                     |
+
+`filtered_deck_delete` stays allowed: it removes only a filtered deck and returns its cards home with their scheduling
+untouched, so no data is lost.
+
+When you add a tool to the list, change all three layers. To hide the tools from every client, not only Claude Code,
+add them to the add-on's `disabled_tools` as well.
 
 ---
 

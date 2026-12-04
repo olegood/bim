@@ -151,6 +151,10 @@ Use suspension as trial deletion. Suspend a card you are uncertain about. If you
 isn't an `anchor` card, delete it. If it turns out to matter, it will reassert itself through other cards that
 reference it.
 
+When Claude proposes a deletion, it never deletes: it suspends the card, flags it red, and tags it
+`meta::delete-candidate::<reason>`, and you make the final call ([`ANKI_SYSTEM.md` › Deleting
+Cards](ANKI_SYSTEM.md#deleting-cards)).
+
 ---
 
 ## 6. Grading Discipline

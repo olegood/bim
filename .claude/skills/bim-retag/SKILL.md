@@ -6,6 +6,13 @@ argument-hint: "[anki search query]"
 model: opus
 effort: high
 disable-model-invocation: true
+disallowed-tools:
+  - mcp__anki__delete_notes
+  - mcp__anki__delete_media_file
+  - mcp__anki__model_field_remove
+  - mcp__anki__change_note_type
+  - mcp__anki__card_forget
+  - mcp__anki__tag_clear_unused
 metadata:
   version: "1.0.0"
 ---
@@ -15,6 +22,11 @@ metadata:
 Change the tags on notes that are already in Anki, using the user's tag taxonomies in `topic/`. Work only through the
 Anki MCP tools (`mcp__anki__*`). Tags are the only thing this skill changes: never fields, note type, deck, or
 scheduling.
+
+**Never delete a note**, and never call `delete_notes`. If a note looks like it should go (a duplicate, obsolete,
+wrong), list it among the flagged notes with the reason, and leave it as it is. Removing it is a separate step, done
+only when the user asks: the soft delete in
+[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards).
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
@@ -76,6 +88,7 @@ Back actually say. Don't guess from keywords across the batch.
 - **Flag instead of guessing**:
   - A note with no `source::` tag: leave the source missing, never invent one.
   - A note that no taxonomy tag genuinely fits: leave its tags unchanged.
+  - A note that looks worth deleting: leave its tags unchanged and name the likely `meta::delete-candidate::<reason>`.
 
 ## 6. Preview and confirm
 
@@ -107,8 +120,8 @@ Use these Anki MCP tools, following their descriptions for parameters:
 note, check whether the note keeps a child of it; if so, add that child back in the same `tag_batch` call, after the
 removal.
 
-Never call tools that change fields, note types, decks, or cards. If a call fails, stop, report what was and wasn't
-applied, and don't retry on your own.
+Never call tools that change fields, note types, decks, or cards, and never `delete_notes`. If a call fails, stop,
+report what was and wasn't applied, and don't retry on your own.
 
 ## 8. Report
 
