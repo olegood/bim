@@ -137,6 +137,7 @@ tag:meta::*
 ```
 tag:meta::needs-split or tag:meta::needs-rewrite or tag:meta::needs-simplify
 or tag:meta::needs-context or tag:meta::needs-example or tag:meta::ambiguous
+or tag:meta::needs-layout
 ```
 
 **Accuracy concerns**
@@ -263,29 +264,30 @@ Cards overdue by more than a week. Work through oldest first.
 
 ## Monthly Maintenance Search Workflow
 
-Run this sequence during monthly maintenance (see [`ANKI_SYSTEM.md` › Refactoring
-Schedule](ANKI_SYSTEM.md#refactoring-schedule)). Each step produces a finite list of cards to act on. Work top-down —
-earlier steps reduce noise in later ones.
+The monthly maintenance pass (see [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule))
+starts with `/bim-health`: it runs these checks on `default` and tags what it finds, and `/bim-groom` fixes the tagged
+cards. Run the searches yourself for cards outside `default`, or to work in Anki's browser. Each step produces a finite
+list of cards to act on. Work top-down — earlier steps reduce noise in later ones.
 
 ```
 Step 1    tag:meta::delete-candidate
           → Delete each note, or keep it: remove the tag, clear the red flag, unsuspend
 
 Step 2    tag:meta::needs-rewrite or tag:meta::needs-simplify or tag:meta::ambiguous
-          or tag:meta::needs-context or tag:meta::needs-example
-          → Fix or delete each card; remove the tag
+          or tag:meta::needs-context or tag:meta::needs-example or tag:meta::needs-layout
+          → Fix or delete each card; remove the tag (/bim-groom)
 
 Step 3    tag:meta::needs-split
-          → Split into atomic cards
+          → Split into atomic cards (/bim-groom)
 
 Step 4    tag:meta::not-sure or tag:meta::needs-source
-          → Verify accuracy; update or delete
+          → Verify accuracy; update or delete (/bim-groom)
 
 Step 5    tag:leech
-          → Diagnose with the Leech Protocol
+          → Diagnose with the Leech Protocol (/bim-health proposes the tag)
 
 Step 6    tag:meta::needs-review
-          → Act on the weak areas, then remove the tag
+          → Act on the weak areas, then remove the tag (/bim-groom)
 
 Step 7    tag:none
           → Assign topic::, source::, and bloom:: tags (/bim-retag)

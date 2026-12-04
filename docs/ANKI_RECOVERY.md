@@ -68,7 +68,7 @@ forgotten.
 1. Set new cards to 0.
 2. Cap daily reviews temporarily at `max(50, backlog / 14)` — enough to clear the backlog in two weeks.
 3. Review every day without exception.
-4. When the backlog drops below 100, remove the cap (back to 9999).
+4. When the backlog drops below 100, remove the cap (back to 999).
 5. When it reaches 0, re-enable new cards at half your usual rate for one week, then return to normal.
 
 Don't suspend or delete cards in this mode. **Duration:** 1–3 weeks.

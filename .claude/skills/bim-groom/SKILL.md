@@ -147,9 +147,12 @@ retry on your own.
    (`allow_duplicate` false). Then soft-delete the original as `meta::delete-candidate::superseded`: tag it,
    `card_set_flag` with `flag: 1`, `card_suspend`. A new note is added active; it is never suspended.
 6. **Move**: `card_unsuspend` and/or `card_change_deck` to `default`, as chosen.
-7. **Check the state**: `find_notes` with `nid:<id> is:new`, and `nid:<id> is:suspended`. The card must be new, and
-   suspended only if the user chose to leave it so; if a reset changed that, `card_suspend` or `card_unsuspend` it back
-   to the approved state.
+7. **Check the state**: `find_notes` with `nid:<id> is:new`, and `nid:<id> is:suspended`.
+   - **Edit path** (the note was reset): the card must be new, and suspended only if the user chose to leave it so; if
+     a reset changed that, `card_suspend` or `card_unsuspend` it back to the approved state.
+   - **Split / replace**: the original isn't reset; it must be suspended (soft-deleted). Check each new note with
+     `nid:<new id> is:new -is:suspended`.
+   - **Tag-only fix**: nothing was reset, so the card keeps its state; check only the suspension the user chose.
 
 Then go on to the next note.
 

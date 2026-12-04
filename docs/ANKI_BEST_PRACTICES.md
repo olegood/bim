@@ -165,8 +165,8 @@ Most users press "Good" reflexively. Understanding what each button does changes
 
 | Button    | Meaning                                        | When to use                                            |
 |-----------|------------------------------------------------|--------------------------------------------------------|
-| **Again** | Complete failure; resets to learning           | Could not recall at all, or recalled incorrectly       |
-| **Hard**  | Recalled with significant effort or hesitation | Right answer but too slow or uncertain                 |
+| **Again** | Complete failure; resets to learning           | Wrong, or nothing came within 5 seconds                |
+| **Hard**  | Recalled with significant effort or hesitation | Right answer, started in time but slow or uncertain    |
 | **Good**  | Recalled correctly with normal effort          | The default; use when recall was solid but not trivial |
 | **Easy**  | Recalled immediately and effortlessly          | Genuinely automatic recall; use sparingly              |
 
@@ -183,9 +183,9 @@ reading the question.
 
 ### The 5-Second Rule
 
-If you cannot begin formulating an answer within 5 seconds of reading the question, press "Again." Slow recall is not
-the same as no recall — but a 30-second struggle followed by a correct answer is functionally a near-failure. Grade it
-accordingly.
+The 5 seconds separate Again from Hard. If nothing comes to mind within 5 seconds of reading the question, press
+"Again", even if you work the answer out afterwards: a 30-second struggle that ends in the right answer is reasoning,
+not recall. If the answer starts coming within 5 seconds but takes effort or hesitation to complete, press "Hard".
 
 ---
 

@@ -81,11 +81,12 @@ the cram. The `bim-cram` drill deck doesn't reschedule, so its drills don't use 
 
 ### New Cards Per Day
 
-**50–100/day if more than 7 days out. 0/day if fewer than 5 days out.**
+**50–100/day if more than 7 days out. 20–30/day from 7 to 5 days out. 0/day once fewer than 5 days remain.**
 
-With more than a week remaining, you can still absorb new material. Closer to the exam, stop adding new cards entirely.
-Unreviewed new cards sitting in the queue on exam day are pure noise — you haven't had time to consolidate them and they
-crowd out review of material you actually know.
+"New" here means learning cards you built before the cram, not writing new ones. With more than a week remaining, you
+can still absorb new material. Taper in the last week, then stop learning new cards entirely. Unreviewed new cards
+sitting in the queue on exam day are pure noise — you haven't had time to consolidate them and they crowd out review
+of material you actually know.
 
 ### Learning Steps
 
@@ -163,7 +164,7 @@ answer without the recall attempt gives almost no retention benefit.
 
 ### 2 Days Before
 
-- Set new cards to 0 — no new material from this point
+- New cards stay at 0 (since 5 days out) — no new material from this point
 - Run a full review of all tier 1 cards regardless of due date, in the no-reschedule `bim-cram` deck
   (`/bim-cram <goal> tier1`): "Review ahead" in custom study would reschedule them
 - Identify any remaining weak cards; do a focused drill session on these
@@ -241,7 +242,7 @@ anything you stumbled on recently.
 
 | Mistake                                           | Why It Fails                                            | Fix                                                   |
 |---------------------------------------------------|---------------------------------------------------------|-------------------------------------------------------|
-| Adding new cards right up to exam day             | Unreviewed cards add noise, not knowledge               | Stop new cards 3–5 days before                        |
+| Adding new cards right up to exam day             | Unreviewed cards add noise, not knowledge               | Stop new cards once fewer than 5 days remain          |
 | Capping daily reviews to "not overwhelm yourself" | Deferred reviews return in worse condition              | Never cap reviews; reduce new cards instead           |
 | Reviewing passively without attempting recall     | No retrieval = minimal memory benefit                   | Always attempt recall before flipping                 |
 | Grinding cards you always fail                    | Time-negative: failing cards resist drilling            | Split, simplify, or temporarily suspend; fix the card |
@@ -254,34 +255,38 @@ anything you stumbled on recently.
 
 ## Cram Timeline Templates
 
+The cards are built before day 1 (see [Build the Deck First](#build-the-deck-first)): "new cards" below means
+learning cards that already exist. The tier 1 drill is the no-reschedule `bim-cram` deck (`/bim-cram <goal> tier1`),
+not Review Ahead, which would reschedule the cards.
+
 ### 14-Day Cram
 
-| Days         | Focus                                                                         |
-|--------------|-------------------------------------------------------------------------------|
-| 14–10        | Build and complete deck; set tiers; set cram config; 40–60 new cards/day      |
-| 9–5          | 20–30 new cards/day; full daily reviews; two-block sessions                   |
-| 4–2          | 0 new cards; full reviews + targeted weak-card drills; review-ahead on Tier 1 |
-| 1            | Light review only (30 min); sleep early                                       |
-| 0 (exam day) | 15-min morning highlights; stop 1–2 hrs before exam                           |
+| Days         | Focus                                                                        |
+|--------------|------------------------------------------------------------------------------|
+| 14–8         | Set tiers; set cram config; 50–100 new cards/day; full daily reviews         |
+| 7–5          | 20–30 new cards/day; full daily reviews; two-block sessions                  |
+| 4–2          | 0 new cards; full reviews + targeted weak-card drills; tier 1 drill on day 2 |
+| 1            | Light review only (30 min); sleep early                                      |
+| 0 (exam day) | 15-min morning highlights; stop 1–2 hrs before exam                          |
 
 ### 7-Day Cram
 
-| Days | Focus                                                 |
-|------|-------------------------------------------------------|
-| 7–5  | Complete deck; 30–50 new cards/day; set cram config   |
-| 4–3  | 10–20 new cards/day; full reviews; two-block sessions |
-| 2    | 0 new cards; full reviews; Tier 1 review-ahead        |
-| 1    | Light review only; sleep                              |
-| 0    | 15-min morning highlights                             |
+| Days | Focus                                                         |
+|------|---------------------------------------------------------------|
+| 7–5  | Set tiers; set cram config; 20–30 new cards/day; full reviews |
+| 4–3  | 0 new cards; full reviews; two-block sessions                 |
+| 2    | 0 new cards; full reviews; tier 1 drill                       |
+| 1    | Light review only; sleep                                      |
+| 0    | 15-min morning highlights                                     |
 
 ### 3-Day Cram
 
-| Days | Focus                                                                                          |
-|------|------------------------------------------------------------------------------------------------|
-| 3    | Complete deck as fast as possible; 0 new cards after day begins; set cram config; full reviews |
-| 2    | 0 new cards; two full review blocks; brutal prioritization — Tier 1 only if behind             |
-| 1    | 30-min light review; sleep                                                                     |
-| 0    | 15-min morning highlights                                                                      |
+| Days | Focus                                                                                    |
+|------|------------------------------------------------------------------------------------------|
+| 3    | Set tiers; set cram config; 0 new cards; full reviews                                    |
+| 2    | 0 new cards; two full review blocks; brutal prioritization — tier 1 drill only if behind |
+| 1    | 30-min light review; sleep                                                               |
+| 0    | 15-min morning highlights                                                                |
 
 ---
 
@@ -317,12 +322,12 @@ Level](ANKI_BLOOMS.md#when-to-write-each-level).
 
 ## Cram Configuration Summary
 
-| Parameter           | Long-Term | Cram                          |
-|---------------------|-----------|-------------------------------|
-| New cards/day       | 10–20     | 50–100 early; 0 last 3–5 days |
-| Maximum reviews/day | 9999      | 9999                          |
-| Learning steps      | `1m 10m`  | `10m 1h`                      |
-| Relearning steps    | `10m`     | `5m 20m`                      |
-| Desired retention   | 0.95      | 0.97                          |
-| Maximum interval    | 180–365d  | Days until exam − 1           |
-| Leech action        | Tag Only  | Tag Only                      |
+| Parameter           | Long-Term | Cram                                                      |
+|---------------------|-----------|-----------------------------------------------------------|
+| New cards/day       | 30        | 50–100 early; 20–30 at 7–5 days out; 0 in the last 4 days |
+| Maximum reviews/day | 999       | 999                                                       |
+| Learning steps      | `1m 10m`  | `10m 1h`                                                  |
+| Relearning steps    | `10m`     | `5m 20m`                                                  |
+| Desired retention   | 0.95      | 0.97                                                      |
+| Maximum interval    | 180–365d  | Days until exam − 1                                       |
+| Leech action        | Tag Only  | Tag Only                                                  |

@@ -76,18 +76,21 @@ cards/day first, then retention. A cram raises it to 0.97 only for the cram wind
 
 The most consequential setting. New cards create a compounding review debt that arrives 1–3 weeks later.
 
-**Recommended: 10–20/day for sustainable long-term study.**
+**This collection: 30/day.** Steady, serious study of professional knowledge, with the review time to carry it.
+
+For a new deck, build up to a rate rather than starting at it:
 
 - Start at 10/day and measure your daily review count after two full weeks.
 - If reviews feel manageable, increase by 5/day and reassess.
 - Never increase new cards while carrying a review backlog: clear the backlog first.
 - Ceiling: `max new cards = (available minutes per day × 0.4) / 0.5`, assuming about 30 seconds per review and 40% of
-  the session for new cards.
+  the session for new cards. 30/day needs about 40 minutes a day.
 
 | Situation                     | Suggested rate |
 |-------------------------------|----------------|
 | Casual long-term learning     | 5–10/day       |
-| Steady serious study          | 15–25/day      |
+| Steady serious study          | 20–30/day      |
+| This collection               | **30/day**     |
 | Exam sprint (temporary)       | 50–100/day     |
 | Maintenance / no new material | 0/day          |
 
@@ -96,7 +99,7 @@ retention feels low even on recently learned cards.
 
 ### Maximum Reviews Per Day
 
-**Set to 9999 (effectively unlimited). Never cap reviews.**
+**Set it high enough that it never binds. This collection: 999. Never cap reviews.**
 
 Capping reviews doesn't reduce your workload, it defers it. Cards pile up and return in worse condition. If the review
 load feels unmanageable, reduce new cards instead. The one exception is a temporary cap while recovering from a long
@@ -167,10 +170,10 @@ shows how often you actually recalled cards.
 
 ### New Deck Setup
 
-1. Apply the settings in the summary table below.
+1. Apply the settings in the summary table below, except new cards/day.
 2. Add new cards conservatively (10/day).
 3. After 2 weeks, check the daily review count and true retention.
-4. Adjust new cards/day by 5 based on the load.
+4. Adjust new cards/day by 5 based on the load, up to the recommended rate.
 5. Optimize once you have enough reviews, then monthly.
 
 ### Recovering a Neglected Deck
@@ -191,8 +194,8 @@ Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule). Adjust the settings 
 | Parameter           | Default  | Recommended | Priority    |
 |---------------------|----------|-------------|-------------|
 | Desired retention   | 0.90     | 0.95        | 🔴 Critical |
-| New cards/day       | 20       | 10–20       | 🔴 Critical |
-| Maximum reviews/day | 200      | 9999        | 🔴 Critical |
+| New cards/day       | 20       | 30          | 🔴 Critical |
+| Maximum reviews/day | 200      | 999         | 🔴 Critical |
 | Learning steps      | `1m 10m` | `1m 10m`    | 🟡 High     |
 | Relearning steps    | `10m`    | `10m`       | 🟡 High     |
 | Leech threshold     | 8        | 4–5         | 🟡 High     |

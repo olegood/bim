@@ -70,9 +70,14 @@ the exact HTML formatting expected.
 
 - Cover the topic from several angles: what it is, its exact name or syntax, how it differs from its nearest neighbour,
   and when to use it.
-- For exam or interview topics (a certification, a system-design round), add one or two scenario cards per batch
-  (`bloom::analyze` or `bloom::evaluate`): a symptom or requirement on the front, the best fix on the back. Favour the
-  fix the official exam guide or docs recommend, and a fix that removes the cause over one that works around it.
+- For exam or interview topics, add one or two scenario cards per batch, at the level the format tests
+  ([`docs/ANKI_BLOOMS.md` › Which Levels Matter](../../../../docs/ANKI_BLOOMS.md#which-levels-matter)), since
+  `bim-cram` drills only those levels:
+    - **Hands-on exam** (CKAD, CKA, RHCSA): `bloom::apply`, a task on the front, the one command or value on the back.
+    - **Scenario-based exam or interview** (system design): `bloom::analyze` or `bloom::evaluate`, a symptom or
+      requirement on the front, the best fix on the back.
+    - Favour the fix the official exam guide or docs recommend, and a fix that removes the cause over one that works
+      around it.
 - Keep most cards at `bloom::remember` or `bloom::understand`.
 
 ## Enumeration cards

@@ -43,11 +43,11 @@
                 // meta:: sub-category assignments — mirrors ANKI_SYSTEM.md taxonomy
                 const META_CATEGORIES = {
                     structural: ["needs-split", "needs-simplify", "needs-rewrite",
-                                 "needs-context", "needs-example", "ambiguous"],
+                                 "needs-context", "needs-example", "ambiguous", "needs-layout"],
                     accuracy:   ["not-sure", "needs-source"],
                     workflow:   ["needs-review"],
                     deletion:   ["delete-candidate"],
-                    legacy:     ["error", "experimental", "needs-cloze", "needs-extra", "needs-layout"],
+                    legacy:     ["error", "experimental", "needs-cloze", "needs-extra"],
                 };
 
                 const META_LOOKUP = Object.entries(META_CATEGORIES).reduce((acc, [category, names]) => {

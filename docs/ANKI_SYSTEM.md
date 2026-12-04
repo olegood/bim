@@ -350,8 +350,9 @@ The one maintenance calendar for the system. Other documents link here.
 1. Anki stats: true retention (target: close to the desired 0.95), average daily reviews, mature card count, leech count
    ([`ANKI_BEST_PRACTICES.md` › Measure Retention, Not Card
    Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count))
-2. Run `/bim-health` on `default`, and the maintenance search workflow in [`ANKI_SEARCH.md`](ANKI_SEARCH.md) for what it
-   doesn't cover
+2. Run `/bim-health` on `default`; `/bim-groom` then works through the tags it adds. For cards outside `default`, use
+   the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
+   Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
 3. Check the `anchor` count (`tag:anchor`)
 4. Check card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
 5. Run FSRS Optimize ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))

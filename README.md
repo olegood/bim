@@ -16,16 +16,28 @@ the priorities for that goal when you drill.
 ```
 bim/
 ├── README.md
+├── CLAUDE.md                     # Guidance for Claude Code in this repository
 ├── .mcp.json                     # Anki MCP server (local, http://127.0.0.1:3141/)
 │
-├── .claude/skills/               # Claude Code skills
-│   ├── bim-cram/                 # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
-│   ├── bim-flashcards/           # Generate tagged Q/A cards from a topic or passage
-│   ├── bim-groom/                # /bim-groom [meta tag | search] — fix cards in the meta:: queue
-│   ├── bim-health/               # /bim-health [search] — find card problems, propose meta:: tags
-│   ├── bim-preset/               # /bim-preset — back up / restore the Default deck preset
-│   ├── bim-retag/                # /bim-retag <search> — retag existing notes in Anki
-│   └── bim-taxonomy/             # /bim-taxonomy <topic> — create a new taxonomy file in topic/
+├── .claude/
+│   ├── settings.json             # Deny rules and the PreToolUse hook for Anki tools
+│   ├── hooks/
+│   │   └── anki_guard.py         # Blocks destructive Anki MCP calls (see docs/ANKI_MCP.md)
+│   └── skills/                   # Claude Code skills
+│       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
+│       ├── bim-flashcards/       # Generate tagged Q/A cards from a topic or passage
+│       ├── bim-groom/            # /bim-groom [meta tag | search] — fix cards in the meta:: queue
+│       │   └── scripts/          #   groom_budget.py — today's reset budget
+│       ├── bim-health/           # /bim-health [search] — find card problems, propose meta:: tags
+│       │   └── scripts/          #   anki_health.py — read-only card checks
+│       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
+│       │   └── scripts/          #   anki_preset.py — diff / dump / restore
+│       ├── bim-retag/            # /bim-retag <search> — retag existing notes in Anki
+│       └── bim-taxonomy/         # /bim-taxonomy <topic> — create a new taxonomy file in topic/
+│
+├── backup/                       # Backup artifacts only
+│   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
+│   └── groom-log/                # bim-groom undo log (not committed)
 │
 ├── docs/                         # System documentation (see below)
 │
