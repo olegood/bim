@@ -10,7 +10,7 @@ every spec.
 **Scope:** Each Jakarta specification gets its own second-level namespace (`annotations`, `cdi`, `config`,
 `validation`, `jsonp`, `jsonb`, `xmlb`, `servlet`, `rest`, `websocket`, `mvc`, `transactions`, `persistence`, `data`,
 `query`, `nosql`, `messaging`, `batch`, `authentication`, `authorization`). The taxonomy covers the spec surface
-(annotations, types, contracts) and the behaviour vendor implementations are required to provide. Where Hibernate,
+(annotations, types, contracts) and the behavior vendor implementations are required to provide. Where Hibernate,
 EclipseLink, RESTEasy, or any other implementation extends the spec, those extensions are tagged under the
 corresponding `*::vendor::*` subtree. Jakarta Persistence (JPA), formerly its own `jpa.md`, keeps its full depth
 under `persistence::*`.
@@ -144,7 +144,7 @@ topic::jakarta::cdi::built-in                 # built-in beans: BeanManager, Eve
 
 ## Jakarta Config
 
-Jakarta Config (formerly MicroProfile Config) — type-safe externalised
+Jakarta Config (formerly MicroProfile Config) — type-safe externalized
 configuration. The package `jakarta.config` provides ordered `ConfigSource`
 discovery, type conversion, and dynamic refresh.
 
@@ -224,7 +224,7 @@ Yasson is the reference implementation. Sits on top of JSON-P.
 
 ```
 topic::jakarta::jsonb::concepts               # Jsonb, JsonbBuilder, default mapping rules
-topic::jakarta::jsonb::field::property        # @JsonbProperty — rename, mark required, customise serialization
+topic::jakarta::jsonb::field::property        # @JsonbProperty — rename, mark required, customize serialization
 topic::jakarta::jsonb::field::transient       # @JsonbTransient — exclude field from serialization
 topic::jakarta::jsonb::field::nillable        # @JsonbNillable — emit null fields explicitly
 topic::jakarta::jsonb::field::date-format     # @JsonbDateFormat — locale-aware date formatting
@@ -584,7 +584,7 @@ topic::jakarta::persistence::hibernate::hql            # HQL extensions over JPQ
 ## Jakarta Data
 
 Jakarta Data (`jakarta.data`) — repository abstraction across relational
-(JPA), document, key-value, column, and graph databases. Modelled on Spring
+(JPA), document, key-value, column, and graph databases. Modeled on Spring
 Data and Quarkus Panache.
 
 ```
@@ -749,7 +749,7 @@ topic::jakarta::authorization::role-mapping   # @DeclareRoles, @RolesAllowed, ro
 topic::jakarta::authorization::declarative    # security-constraint, auth-constraint in web.xml — what JACC translates
 topic::jakarta::authorization::programmatic   # SecurityContext.isCallerInRole — programmatic role check
 topic::jakarta::authorization::vs-spring-sec  # JACC vs Spring Security — declarative model, authorization manager
-topic::jakarta::authorization::vs-opa         # JACC vs OPA / external authz — when to externalise policy
+topic::jakarta::authorization::vs-opa         # JACC vs OPA / external authz — when to externalize policy
 ```
 
 ---
@@ -772,4 +772,4 @@ direction — too many `bloom::apply` cards on small features without enough
 | `bloom::understand` | Why does `@OneToMany` default to LAZY while `@ManyToOne` defaults to EAGER?                                          |
 | `bloom::apply`      | Write a JPQL query that fetches `Order` with its `OrderItems` without an N+1 problem                                 |
 | `bloom::analyze`    | Enable SQL logging — this code produces 51 queries for 50 orders. Identify the cause and fix it                      |
-| `bloom::evaluate`   | Should this bidirectional `@OneToMany` use orphanRemoval or CascadeType.REMOVE? What is the difference in behaviour? |
+| `bloom::evaluate`   | Should this bidirectional `@OneToMany` use orphanRemoval or CascadeType.REMOVE? What is the difference in behavior?  |

@@ -82,13 +82,13 @@ topic::convcommits::type::style           # style: formatting, whitespace, semic
 topic::convcommits::type::refactor        # refactor: code restructuring — neither a new feature nor a bug fix
 topic::convcommits::type::test            # test: adding or correcting tests — no production code change
 topic::convcommits::type::chore           # chore: maintenance tasks — dependency updates, build scripts, config files
-topic::convcommits::type::perf            # perf: performance improvement — a specialised refactor; triggers PATCH by convention
+topic::convcommits::type::perf            # perf: performance improvement — a specialized refactor; triggers PATCH by convention
 topic::convcommits::type::build           # build: changes to build system or external dependencies (maven, gradle, npm, docker)
 topic::convcommits::type::ci              # ci: changes to CI configuration — GitHub Actions, Jenkins, GitLab CI pipeline files
 topic::convcommits::type::revert          # revert: reverts a previous commit; body should reference the reverted commit SHA
-topic::convcommits::type::feat-vs-fix     # feat vs fix: feat adds new capability; fix corrects existing broken behaviour
+topic::convcommits::type::feat-vs-fix     # feat vs fix: feat adds new capability; fix corrects existing broken behavior
 topic::convcommits::type::chore-vs-build  # chore vs build: build targets the build system specifically; chore is broader maintenance
-topic::convcommits::type::style-vs-refactor # style: no semantic change; refactor: semantic restructuring with no behaviour change
+topic::convcommits::type::style-vs-refactor # style: no semantic change; refactor: semantic restructuring with no behavior change
 topic::convcommits::type::custom          # teams may add custom types (e.g. security, deps) — document in CONTRIBUTING.md
 ```
 
@@ -127,7 +127,7 @@ topic::convcommits::footer::format        # footer token: value — token is wor
 topic::convcommits::footer::breaking-token # BREAKING CHANGE: must be the exact token string (uppercase, space not hyphen)
 topic::convcommits::footer::issue-ref     # Closes #123 or Fixes #456 — issue tracker references; GitHub closes issues on merge
 topic::convcommits::footer::reviewed-by   # Reviewed-by: Name <email> — co-author attribution in footer
-topic::convcommits::footer::co-authored   # Co-authored-by: Name <email> — GitHub recognises this token for co-author credit
+topic::convcommits::footer::co-authored   # Co-authored-by: Name <email> — GitHub recognizes this token for co-author credit
 topic::convcommits::footer::multiple      # multiple footers allowed — one per line, each with token: value format
 topic::convcommits::footer::git-trailers  # footers follow Git trailer conventions — git interpret-trailers can parse them
 ```
@@ -167,7 +167,7 @@ topic::convcommits::changelog::unreleased # UNRELEASED section: accumulates chan
 topic::convcommits::commitlint::what      # commitlint: lints commit messages against Conventional Commits spec (and custom rules)
 topic::convcommits::commitlint::config    # commitlint.config.js: extends @commitlint/config-conventional; add custom rules
 topic::convcommits::commitlint::husky     # husky commit-msg hook: runs commitlint on every local commit — catches violations early
-topic::convcommits::commitlint::ci        # run commitlint in CI on PR title or all commits — last line of defence before merge
+topic::convcommits::commitlint::ci        # run commitlint in CI on PR title or all commits — last line of defense before merge
 topic::convcommits::commitlint::rules     # rules: type-enum, scope-enum, header-max-length, subject-case — enable/warn/disable per rule
 topic::convcommits::commitlint::scope-enum # scope-enum rule: enforce allowed scope vocabulary — prevents drift
 ```
@@ -178,7 +178,7 @@ topic::convcommits::commitlint::scope-enum # scope-enum rule: enforce allowed sc
 
 ```
 topic::convcommits::commitizen::what      # commitizen (cz-cli): interactive CLI prompt that builds a conformant commit message
-topic::convcommits::commitizen::cz-git    # cz-git adapter: customisable, fast, integrates with commitlint config
+topic::convcommits::commitizen::cz-git    # cz-git adapter: customizable, fast, integrates with commitlint config
 topic::convcommits::commitizen::cz-conventional # cz-conventional-changelog: default adapter; prompts for type, scope, description, breaking
 topic::convcommits::commitizen::workflow  # git cz (or cz) instead of git commit — prompts guide the developer step by step
 topic::convcommits::commitizen::vs-commitlint # commitizen: guides at write time; commitlint: validates after writing — complementary

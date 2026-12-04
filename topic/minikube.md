@@ -175,7 +175,7 @@ topic::minikube::nodes::create          # `minikube start --nodes 3`: create a m
 topic::minikube::nodes::add             # `minikube node add`: add a worker node to a running cluster
 topic::minikube::nodes::delete          # `minikube node delete name`: remove a node from the cluster
 topic::minikube::nodes::list            # `kubectl get nodes` shows them; `minikube node list` shows minikube's view with IPs
-topic::minikube::nodes::why             # use multi-node to test scheduling, node affinity, DaemonSets, and drain/cordon behaviour locally
+topic::minikube::nodes::why             # use multi-node to test scheduling, node affinity, DaemonSets, and drain/cordon behavior locally
 topic::minikube::nodes::limits          # multi-node minikube approximates a real cluster but shares one host's resources — not a substitute for true HA testing
 ```
 

@@ -17,7 +17,7 @@ operations live in `kubernetes.md`; the VM/addon-rich local alternative is
 `minikube.md`.
 
 **Version:** Tags target **kind 0.20+** with **Kubernetes 1.2x/1.3x** node
-images. Where behaviour depends on the Docker vs Podman provider, or on the
+images. Where behavior depends on the Docker vs Podman provider, or on the
 `kindest/node` image tag, it is noted.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
@@ -99,7 +99,7 @@ topic::kind::config::registry-config   # `containerdConfigPatches`: point contai
 topic::kind::nodes::multi              # add multiple `role: worker` entries under `nodes:` to create a multi-node cluster — each is one container
 topic::kind::nodes::ha                 # multiple `role: control-plane` nodes create an HA control plane (kind adds a load-balancer container in front)
 topic::kind::nodes::lb-container       # the HA load-balancer is a separate haproxy container kind runs to front the control-plane nodes
-topic::kind::nodes::why                # use multi-node to test DaemonSets, anti-affinity, taints/tolerations, and drain/cordon behaviour locally
+topic::kind::nodes::why                # use multi-node to test DaemonSets, anti-affinity, taints/tolerations, and drain/cordon behavior locally
 topic::kind::nodes::version-skew       # all nodes share one node image — kind doesn't model version skew between control plane and workers
 topic::kind::nodes::resource-share     # every node is a container on one host — multi-node shares host CPU/memory; it tests topology, not real capacity
 ```

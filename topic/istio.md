@@ -18,7 +18,7 @@ cards. Traffic management and security each justify a third level throughout.
 **Related files:**
 
 - `kubernetes.md` — `topic::k8s::*` Istio runs on Kubernetes; RBAC, namespaces,
-  Services, and NetworkPolicy interact directly with mesh behaviour. It owns the generic Gateway API
+  Services, and NetworkPolicy interact directly with mesh behavior. It owns the generic Gateway API
   (`k8s::network::gateway-api`) and the service-mesh overview (`k8s::cncf::service-mesh`)
 
 ---
@@ -209,7 +209,7 @@ topic::istio::security::spiffe-trust-domain      # trust domain: trustDomain in 
 ```
 topic::istio::security::authz::concept           # AuthorizationPolicy: L4/L7 access control; replaces K8s NetworkPolicy for mesh traffic
 topic::istio::security::authz::action            # action: ALLOW, DENY, AUDIT, CUSTOM — what the policy does on match
-topic::istio::security::authz::default           # default behaviour: no policy = allow all; any ALLOW policy = deny-by-default for that workload
+topic::istio::security::authz::default           # default behavior: no policy = allow all; any ALLOW policy = deny-by-default for that workload
 topic::istio::security::authz::deny-all          # deny-all: empty AuthorizationPolicy with no rules; blocks everything; explicit baseline
 topic::istio::security::authz::allow-all         # allow-all: AuthorizationPolicy with rules: [{}]; passthrough; useful during migration
 topic::istio::security::authz::selector          # selector: workload selector; absent = namespace-wide; in root ns = mesh-wide
@@ -265,7 +265,7 @@ topic::istio::observability::telemetry-api::metrics # Telemetry metrics: add/dro
 
 ```
 topic::istio::sidecar::resource                  # Sidecar resource: scope Envoy's config to reduce overhead; limit egress hosts visible
-topic::istio::sidecar::egress-hosts              # egress hosts: limit which services a workload's sidecar knows about; performance optimisation
+topic::istio::sidecar::egress-hosts              # egress hosts: limit which services a workload's sidecar knows about; performance optimization
 topic::istio::sidecar::ingress-listener          # ingressListener: override Envoy listener config for inbound traffic on a specific port
 topic::istio::sidecar::outbound-policy           # outboundTrafficPolicy: REGISTRY_ONLY blocks unknown external traffic; ALLOW_ANY is default
 topic::istio::sidecar::proxy-config              # ProxyConfig (annotation / meshConfig): override per-pod Envoy config (concurrency, tracing, etc.)
@@ -301,7 +301,7 @@ topic::istio::ambient::waypoint                  # waypoint proxy: per-namespace
 topic::istio::ambient::l4-vs-l7                  # ztunnel handles L4 (mTLS, authz); waypoint handles L7 (routing, retries, JWT) — opt-in
 topic::istio::ambient::enrollment                # namespace enrollment: istio.io/dataplane-mode=ambient label; no pod restart needed
 topic::istio::ambient::vs-sidecar               # ambient vs sidecar: no per-pod overhead, no restart on inject; fewer resources; less isolation
-topic::istio::ambient::hbone                     # HBONE (HTTP-Based Overlay Network Encapsulation): tunnelling protocol between ztunnels
+topic::istio::ambient::hbone                     # HBONE (HTTP-Based Overlay Network Encapsulation): tunneling protocol between ztunnels
 topic::istio::ambient::waypoint-traffic          # routing via waypoint: HTTPRoute or VirtualService targeting a waypoint-enabled service
 ```
 

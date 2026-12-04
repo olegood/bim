@@ -84,7 +84,7 @@ concrete examples of the missing card kinds.>
   Notes on boundaries and overlaps ("one fact, one home") go into Scope or into the Related files entries.
 - **Related files lists only ownership boundaries**: files where a fact could plausibly be tagged under either root.
   Each entry says which file owns which facts ("`sql.md` — `topic::sql::*` owns isolation levels; this file keeps the
-  Session's transaction behaviour"). Don't list files that are merely related, background, or alternatives without
+  Session's transaction behavior"). Don't list files that are merely related, background, or alternatives without
   shared facts. A file with no such overlap writes `None.` under the heading.
 - `## Bloom's Guidance` comes after the last knowledge area and is the last section.
 - Use plain fenced code blocks (no language) for tag lists. Align the `#` comments within a block.

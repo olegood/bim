@@ -116,7 +116,7 @@ topic::speckit::cli::json-output        # most inspection commands accept `--jso
 topic::speckit::init::command            # `specify init <name>` scaffolds a new project; `specify init .` or `--here` initializes the current directory instead
 topic::speckit::init::integration-flag   # `--integration <key>` selects the coding agent (`claude`, `copilot`, `gemini`, …); interactive runs prompt, non-interactive runs fall back to `copilot`
 topic::speckit::init::non-interactive    # `--non-interactive` — take documented defaults instead of blocking on an arrow-key picker; required in CI and inside agent harnesses
-topic::speckit::init::script-flag        # `--script sh|ps|py` — which flavour of the automation scripts to install: bash/zsh, PowerShell, or Python
+topic::speckit::init::script-flag        # `--script sh|ps|py` — which flavor of the automation scripts to install: bash/zsh, PowerShell, or Python
 topic::speckit::init::force              # `--force` — merge into a non-empty directory without confirmation; also the mechanism for refreshing managed files later
 topic::speckit::init::ignore-agent-tools # `--ignore-agent-tools` — skip the check that the chosen agent's CLI is actually installed
 topic::speckit::init::preset-flag        # `--preset <id>` — install a preset during initialization rather than as a second step
@@ -162,7 +162,7 @@ topic::speckit::constitution::versioning          # the footer carries `Version`
 topic::speckit::constitution::sync-report         # `/speckit.constitution` emits a Sync Impact Report describing what changed and what downstream material it touches
 topic::speckit::constitution::runtime-resolution  # the command now edits only its own file; `plan`, `tasks`, and `analyze` read the live constitution on every run instead of a copy
 topic::speckit::constitution::pointer-in-template # `plan-template.md` ships the pointer `[Gates determined based on constitution file]`, filled in per run — never a frozen gate list
-topic::speckit::constitution::sync-preset         # `specify preset add constitution-sync` — opt back into the old behaviour of propagating the constitution into templates
+topic::speckit::constitution::sync-preset         # `specify preset add constitution-sync` — opt back into the old behavior of propagating the constitution into templates
 topic::speckit::constitution::per-project         # each `.specify/` has its own constitution and there is no inheritance mechanism — monorepos duplicate or sync it by hand
 ```
 
@@ -182,7 +182,7 @@ topic::speckit::chain::plan                  # `/speckit.plan <stack and constra
 topic::speckit::chain::checklist             # `/speckit.checklist [focus]` — generate "unit tests for your requirements": is the spec complete, clear, unambiguous, consistent?
 topic::speckit::chain::tasks                 # `/speckit.tasks` — derive a dependency-ordered `tasks.md` from spec, plan, data model, and contracts
 topic::speckit::chain::analyze               # `/speckit.analyze` — read-only cross-artifact consistency and coverage analysis over spec/plan/tasks; it reports, it never edits
-topic::speckit::chain::implement             # `/speckit.implement [scope]` — execute the tasks in dependency order, honouring `[P]` parallel markers
+topic::speckit::chain::implement             # `/speckit.implement [scope]` — execute the tasks in dependency order, honoring `[P]` parallel markers
 topic::speckit::chain::converge              # `/speckit.converge` — assess the codebase against spec/plan/tasks; append-only, its sole possible write is new tasks in `tasks.md`
 topic::speckit::chain::converge-loop         # converge → implement → converge until it reports converged; each pass finds fewer gaps than the last
 topic::speckit::chain::taskstoissues         # `/speckit.taskstoissues` — convert `tasks.md` into dependency-ordered GitHub issues via the GitHub MCP server
@@ -201,11 +201,11 @@ topic::speckit::spec::no-stack                # the spec must not name a languag
 topic::speckit::spec::user-stories            # user stories are prioritized journeys (P1, P2, P3…), each independently testable, deployable, and demonstrable
 topic::speckit::spec::mvp-slice               # P1 is the MVP: implementing only that one story must still leave something that delivers value on its own
 topic::speckit::spec::independent-test        # every story carries an explicit "Independent Test" line stating how to verify it without the others
-topic::speckit::spec::acceptance-scenarios    # acceptance scenarios in Given/When/Then form — the concrete, checkable behaviour behind an abstract story
+topic::speckit::spec::acceptance-scenarios    # acceptance scenarios in Given/When/Then form — the concrete, checkable behavior behind an abstract story
 topic::speckit::spec::functional-requirements # `FR-001`, `FR-002`, … written as "System MUST …"; stable ids that tasks, checklists, and analysis all trace back to
 topic::speckit::spec::success-criteria        # `SC-001`, … measurable and technology-agnostic outcomes ("account creation under 2 minutes"), never implementation targets
 topic::speckit::spec::key-entities            # Key Entities describe data conceptually — what it represents and how it relates — with no schemas, types, or storage decisions
-topic::speckit::spec::edge-cases              # an explicit Edge Cases section forces boundary and error behaviour to be decided in the spec instead of improvised in code
+topic::speckit::spec::edge-cases              # an explicit Edge Cases section forces boundary and error behavior to be decided in the spec instead of improvised in code
 topic::speckit::spec::assumptions             # the Assumptions section records defaults chosen where the description was silent — the place scope quietly leaks if unread
 topic::speckit::spec::needs-clarification     # `[NEEDS CLARIFICATION: specific question]` — the marker that forces an ambiguity to be named rather than guessed
 topic::speckit::spec::clear-before-plan       # clarification markers should be resolved before planning; designing on top of ambiguity is the expensive version of the mistake
@@ -313,7 +313,7 @@ topic::speckit::extension::catalog-trust  # catalogs are discovery-only by defau
 
 ```
 topic::speckit::preset::concept                      # a preset overrides command, template, and script files without adding capabilities — the mechanism for house style and domain terminology
-topic::speckit::preset::vs-extension                 # extensions add behaviour; presets change behaviour that already exists — extend with one, standardize with the other
+topic::speckit::preset::vs-extension                 # extensions add behavior; presets change behavior that already exists — extend with one, standardize with the other
 topic::speckit::preset::stacking                     # several presets stack via `--priority`, lower numbers winning — how org, team, and project layers compose
 topic::speckit::preset::bundled                      # bundled presets include `lean` (shorter core commands) and `constitution-sync` (restores propagation into templates)
 topic::speckit::preset::resolve                      # `specify preset resolve <name>` prints which file actually wins for a given name — the debugging command for a stacked setup
@@ -349,7 +349,7 @@ topic::speckit::workflow::requires        # a workflow declares `requires.specki
 ## Bundles
 
 ```
-topic::speckit::bundle::concept    # a bundle composes existing extensions, presets, workflows, and steps into one versioned installable stack — it adds no behaviour of its own
+topic::speckit::bundle::concept    # a bundle composes existing extensions, presets, workflows, and steps into one versioned installable stack — it adds no behavior of its own
 topic::speckit::bundle::role-based # the shipped examples are role-shaped: `developer`, `product-manager`, `business-analyst`, `security-researcher`
 topic::speckit::bundle::install    # `specify bundle install <id|path>`; `specify bundle init <id>` initializes a project and installs the whole stack in one step
 topic::speckit::bundle::manifest   # `bundle.yml` declares the pinned component versions; `specify bundle validate` checks every reference before publishing
@@ -368,8 +368,8 @@ topic::speckit::scripts::check-prerequisites # `check-prerequisites.sh --json [-
 topic::speckit::scripts::create-new-feature  # `create-new-feature.sh [--json] [--short-name N] [--number N] [--timestamp] <description>` — allocate the next feature number and scaffold its directory
 topic::speckit::scripts::setup-plan-tasks    # `setup-plan.sh` and `setup-tasks.sh` resolve the right template and prepare the feature directory for those phases
 topic::speckit::scripts::resolve-template    # `resolve-template.sh` walks the resolution stack to determine which version of a template actually applies
-topic::speckit::scripts::common              # `common.sh` holds shared root and feature resolution — `get_repo_root` in Bash, `Get-RepoRoot` in PowerShell, honouring `SPECIFY_INIT_DIR`
-topic::speckit::scripts::frontmatter         # each command template's front matter names the script to run per flavour and the tools the command may use
+topic::speckit::scripts::common              # `common.sh` holds shared root and feature resolution — `get_repo_root` in Bash, `Get-RepoRoot` in PowerShell, honoring `SPECIFY_INIT_DIR`
+topic::speckit::scripts::frontmatter         # each command template's front matter names the script to run per flavor and the tools the command may use
 topic::speckit::scripts::json-contract       # commands consume the scripts' `--json` output — that stable contract is why one command file works across every agent
 ```
 
@@ -386,7 +386,7 @@ topic::speckit::git::auto-commit      # per-command auto-commit hooks (`after_sp
 topic::speckit::git::commit-style     # `commit_style: fixed | conventional` — canned messages, or a Conventional Commit the agent generates from the diff
 topic::speckit::git::branch-not-state # the branch organizes work; it does not select the feature — `.specify/feature.json` still decides what the commands act on
 topic::speckit::git::what-to-commit   # commit `specs/` and the shared parts of `.specify/`; the managed `.gitignore` already excludes the machine-local state
-topic::speckit::git::review-surface   # the artifact diff is the review surface — a PR that changes behaviour should change `spec.md`, not only code
+topic::speckit::git::review-surface   # the artifact diff is the review surface — a PR that changes behavior should change `spec.md`, not only code
 ```
 
 ---
@@ -446,13 +446,13 @@ topic::speckit::upgrade::namespace-migration # commands moved from bare `/specif
 topic::speckit::pitfall::stack-in-spec              # naming the framework in `/speckit.specify` — the technology decision lands in the artifact that was supposed to outlive it
 topic::speckit::pitfall::skipping-clarify           # planning on top of unresolved `[NEEDS CLARIFICATION]` markers; the ambiguity comes back as rework during implement
 topic::speckit::pitfall::one-shot-implement         # running `/speckit.implement` once on a large feature — it degrades around context compaction and starts ignoring the plan
-topic::speckit::pitfall::checklist-self-approval    # letting the agent tick its own custom checklist items; `[x]` is a reviewer's judgement, not a progress bar
+topic::speckit::pitfall::checklist-self-approval    # letting the agent tick its own custom checklist items; `[x]` is a reviewer's judgment, not a progress bar
 topic::speckit::pitfall::checkbox-meaning           # reading a checked custom checklist item as "implemented" — it means the requirement quality was reviewed, nothing more
 topic::speckit::pitfall::branch-is-not-feature      # assuming `git checkout` switches the active feature; only `.specify/feature.json` (or its env overrides) does
 topic::speckit::pitfall::editing-core-templates     # editing a core template in place instead of using an override or preset — the change is invisible to composition and fragile across upgrades
 topic::speckit::pitfall::force-init-overwrite       # running `specify init --here --force` without first protecting the constitution and customized templates and scripts
 topic::speckit::pitfall::untrusted-catalog          # marking a public catalog `--install-allowed`: catalogs default to discovery-only for exactly this reason
-topic::speckit::pitfall::constitution-as-decoration # a constitution of unfalsifiable principles — if no plan could ever fail a gate, the Constitution Check is theatre
+topic::speckit::pitfall::constitution-as-decoration # a constitution of unfalsifiable principles — if no plan could ever fail a gate, the Constitution Check is theater
 topic::speckit::pitfall::analyze-patching           # fixing an analyze finding in `tasks.md` instead of in the artifact that caused it; the drift returns on the next regeneration
 topic::speckit::pitfall::converge-before-implement  # running `/speckit.converge` before `/speckit.implement` has run against the current `tasks.md`
 topic::speckit::pitfall::artifact-drift             # merging code without updating `spec.md` — the artifacts stop being trustworthy and nobody can tell which one to believe

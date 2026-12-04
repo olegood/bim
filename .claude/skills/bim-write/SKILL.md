@@ -47,7 +47,7 @@ This skill adds notes. It never changes the text of a note already in Anki, neve
 - **A change to a note already in Anki** ("fix this card in Anki", a note ID): don't edit it. Say it goes through
   `/bim-fix nid:<id>`, and offer to put it in the queue with the matching `meta::` tag (see
   [changing-cards.md](references/changing-cards.md)).
-- **"One card listing all of them"** or **"one card for the four values"** is honoured even though it breaks atomicity.
+- **"One card listing all of them"** or **"one card for the four values"** is honored even though it breaks atomicity.
   See *Enumeration cards* in the card rules.
 - **"Exact names"** means one card per item: the front describes the item's purpose, the back is the exact identifier.
 - If no topic or material was given, ask what to make cards on. Otherwise start right away. There's no
@@ -83,7 +83,7 @@ is still in your context. The rules that matter most:
   [Stand-alone test](references/card-rules.md#stand-alone-test). It comes up between unrelated cards, without its
   batch: no "this" or "the above", no term from the source left unexplained, and a front that tells it apart from its
   parallel cards. A rewrite that makes a card compact or simpler keeps its context.
-- **Never leak the answer** onto the front: describe the purpose or behaviour instead.
+- **Never leak the answer** onto the front: describe the purpose or behavior instead.
 - **Q/A only**: no cloze, no reverse cards, no yes/no or negatively phrased questions. Prefer *why* and *when* over *what*.
 - **Short fronts** (about 25 words, a `<pre>` block not counted): a soft cap that never beats the context a card
   needs to stand alone.

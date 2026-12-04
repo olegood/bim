@@ -222,12 +222,12 @@ topic::obs::grafana::core::lgtm               # LGTM stack: Loki (logs) + Grafan
 topic::obs::grafana::core::data-sources       # data sources: Prometheus, Loki, Tempo, Elasticsearch, Jaeger, InfluxDB, PostgreSQL
 topic::obs::grafana::core::explore            # Explore mode: ad-hoc query and correlation without a dashboard
 topic::obs::grafana::core::correlations       # correlations: link from metric to logs, logs to traces — Grafana 9+
-topic::obs::grafana::core::organisations      # organisations: multi-tenancy in Grafana, separate dashboards and data sources
+topic::obs::grafana::core::organisations      # organizations: multi-tenancy in Grafana, separate dashboards and data sources
 topic::obs::grafana::core::rbac               # RBAC: roles (Admin/Editor/Viewer), fine-grained with Grafana Enterprise
 topic::obs::grafana::dashboard::structure     # dashboard structure: rows, panels, variables, time range, refresh interval
 topic::obs::grafana::dashboard::json-model    # JSON model: every dashboard is JSON — version-controlled, diffable
 topic::obs::grafana::dashboard::import-export # import/export: Grafana.com community dashboards, JSON file, dashboard ID
-topic::obs::grafana::dashboard::folders       # folders: organise dashboards, assign permissions per folder
+topic::obs::grafana::dashboard::folders       # folders: organize dashboards, assign permissions per folder
 topic::obs::grafana::dashboard::time-range    # time range: relative (last 1h) vs absolute, time zone, global vs per-panel
 topic::obs::grafana::dashboard::annotations   # annotations: mark events (deployments, incidents) on time axis
 topic::obs::grafana::dashboard::links         # dashboard links and panel links: navigate between dashboards, open URLs
@@ -240,15 +240,15 @@ topic::obs::grafana::dashboard::design        # good dashboard design: one quest
 
 ```
 topic::obs::grafana::panels::time-series      # time series panel: primary panel for metrics over time, multiple queries
-topic::obs::grafana::panels::stat             # stat panel: single value with colour threshold — current value, rate
+topic::obs::grafana::panels::stat             # stat panel: single value with color threshold — current value, rate
 topic::obs::grafana::panels::gauge            # gauge panel: arc or bar, min/max range, thresholds
 topic::obs::grafana::panels::bar-chart        # bar chart: categorical data, compare across dimensions
 topic::obs::grafana::panels::table            # table panel: multi-column, transform results, links from cells
-topic::obs::grafana::panels::logs             # logs panel: Loki log stream, coloured by level, filter
+topic::obs::grafana::panels::logs             # logs panel: Loki log stream, colored by level, filter
 topic::obs::grafana::panels::node-graph       # node graph panel: service topology, Tempo service map
 topic::obs::grafana::panels::geomap           # geomap panel: geographic data, point or region layer
-topic::obs::grafana::panels::thresholds       # thresholds: colour panels by value (green/yellow/red), absolute or percentage
-topic::obs::grafana::panels::overrides        # field overrides: per-series config (colour, unit, alias) without separate panel
+topic::obs::grafana::panels::thresholds       # thresholds: color panels by value (green/yellow/red), absolute or percentage
+topic::obs::grafana::panels::overrides        # field overrides: per-series config (color, unit, alias) without separate panel
 topic::obs::grafana::panels::transformations  # transformations: join queries, filter, rename, calculate new fields — no PromQL needed
 topic::obs::grafana::variables::types         # variable types: query, custom, constant, datasource, interval, textbox, adhoc
 topic::obs::grafana::variables::query         # query variable: execute PromQL/LogQL to populate list (e.g. all environments)
@@ -270,7 +270,7 @@ topic::obs::grafana::datasource::tempo        # Tempo datasource: query type (Tr
 topic::obs::grafana::datasource::mixed        # mixed datasource: combine multiple data sources in one panel
 topic::obs::grafana::datasource::expressions  # server-side expressions: math, reduce, resample across datasource results
 topic::obs::grafana::promql::rate-interval    # $__rate_interval: use in rate() for correct interval with scrape alignment
-topic::obs::grafana::promql::legend-format    # legend format: {{label_name}} to customise series legend
+topic::obs::grafana::promql::legend-format    # legend format: {{label_name}} to customize series legend
 ```
 
 ---

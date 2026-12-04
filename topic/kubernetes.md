@@ -8,7 +8,7 @@ Search with `tag:topic::k8s*` to find every card in the ecosystem.
 
 **Scope:** Kubernetes itself: architecture, the core API objects, configuration, networking, storage,
 scheduling, cluster administration, security, observability, extension points, Kustomize, and the cloud
-native ecosystem around it. Deep dives into neighbouring tools live in their own files (see Related files);
+native ecosystem around it. Deep dives into neighboring tools live in their own files (see Related files);
 this file holds only the Kubernetes-side view of them.
 
 **Version:** Kubernetes v1.37, the version the CKAD, CKA, and CKS exam environments run (checked 2026-12-03

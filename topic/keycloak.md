@@ -15,7 +15,7 @@ events and audit, security hardening, SPIs and extensions, the admin REST API an
 clustering, application integration patterns, multi-tenancy, and migration and upgrade concerns. This file covers what
 Keycloak does with the protocols; protocol-level knowledge lives in the protocol files (see Related files).
 
-**Version:** Keycloak 24.x+ (Quarkus distribution). Behaviour and flags that differ from the legacy WildFly
+**Version:** Keycloak 24.x+ (Quarkus distribution). Behavior and flags that differ from the legacy WildFly
 distribution (Keycloak < 17) are noted explicitly. The headline change is the move from the WildFly server to Quarkus,
 with `kc.sh` replacing `standalone.sh` and `conf/keycloak.conf` replacing `standalone.xml`.
 
@@ -491,7 +491,7 @@ topic::keycloak::ha::cache-modes           # cache mode: distributed (owners=2 t
 topic::keycloak::ha::external-infinispan   # external Infinispan (Keycloak 24+): remote cache cluster for cross-site DR; dedicated cluster lifecycle
 topic::keycloak::ha::sticky-sessions       # sticky sessions at LB: not strictly required but reduces cache misses; AUTH_SESSION_ID cookie helps
 topic::keycloak::ha::db-pool               # DB connection pool tuning per node; total = nodes × max-pool-size; size DB connection limit accordingly
-topic::keycloak::ha::active-active         # active-active across data centres: external Infinispan cross-site replication; complex but supported
+topic::keycloak::ha::active-active         # active-active across data centers: external Infinispan cross-site replication; complex but supported
 topic::keycloak::ha::active-passive        # active-passive: simpler; standby cluster takes over via DNS / LB failover; cold session loss possible
 topic::keycloak::ha::operator-statefulset  # Operator deploys StatefulSet; ordered startup; each pod registers with Infinispan cluster on boot
 topic::keycloak::ha::startup-time          # cold start: Quarkus distribution boots in seconds; native image faster; preheat caches via warmup requests
@@ -533,7 +533,7 @@ topic::keycloak::migration::test-upgrade   # test upgrade path on a copy: import
 topic::keycloak::migration::version-policy # supported versions: only latest major; skipped major upgrades may require sequential intermediate steps
 topic::keycloak::migration::admin-console-v2 # Admin Console v2 (React) replaces v1 (AngularJS); URL paths changed; bookmarks break
 topic::keycloak::migration::realm-export-portability # realm JSON export: stable across versions but new features may not appear; round-trip via UI is safer
-topic::keycloak::migration::breaking-changes # check release notes per upgrade: every minor can deprecate or remove behaviour; document as ADRs
+topic::keycloak::migration::breaking-changes # check release notes per upgrade: every minor can deprecate or remove behavior; document as ADRs
 ```
 
 ---
@@ -549,7 +549,7 @@ topic::keycloak::tenancy::idp-per-tenant   # tenant-specific external IdP: each 
 topic::keycloak::tenancy::onboarding-automation # automation: kcadm + scripts or Operator + KeycloakRealmImport CRD for tenant onboarding
 topic::keycloak::tenancy::role-strategy    # role strategy: shared role definitions in shared-realm vs duplicated per-realm in realm-per-tenant
 topic::keycloak::tenancy::audit-segmentation # audit segmentation: per-realm event listeners ship to per-tenant SIEM streams; harder in shared-realm
-topic::keycloak::tenancy::theme-per-tenant # per-tenant branding: per-realm login/email theme; supports tenant-specific colour, logo, copy
+topic::keycloak::tenancy::theme-per-tenant # per-tenant branding: per-realm login/email theme; supports tenant-specific color, logo, copy
 topic::keycloak::tenancy::self-service     # self-service tenant admin: realm-admin role on a per-realm composite; tenant manages users without master-realm access
 ```
 
@@ -580,5 +580,5 @@ The `bloom::analyze` gap is sharpest across `oidc::*`, `mapper::*`,
 `authz::*`, and `flow::*` — token-shape problems are diagnosed by tracing
 data flow across realm → client → scope → mapper → flow, and most engineers
 cannot do that under pressure. The `bloom::evaluate` gap peaks in
-`tenancy::*`, `ha::*`, and `migration::*` — judgement calls with multi-year
+`tenancy::*`, `ha::*`, and `migration::*` — judgment calls with multi-year
 consequences.

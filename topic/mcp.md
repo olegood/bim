@@ -117,7 +117,7 @@ topic::mcp::server::tool-lifecycle      # tools/list (paginated, deterministic o
 topic::mcp::server::tool-annotations    # readOnlyHint, destructiveHint, idempotentHint, openWorldHint; untrusted hints, not security controls
 topic::mcp::server::content-types       # content blocks: text, image, audio, resource_link, embedded resource (type "resource"); annotations; JSON text fallback
 topic::mcp::server::resources           # application-controlled content addressed by URI; resources/list, resources/read; mimeType
-topic::mcp::server::resource-templates  # parameterised resources as URI templates (RFC 6570); resources/templates/list
+topic::mcp::server::resource-templates  # parameterized resources as URI templates (RFC 6570); resources/templates/list
 topic::mcp::server::resource-catalogs   # expose catalogs (schemas, doc trees) as resources to cut exploration calls
 topic::mcp::server::prompts             # user-controlled templates with arguments surfaced as commands; prompts/list, prompts/get
 topic::mcp::server::completion          # completion/complete autocompletes prompt and resource-template arguments; ref/prompt, ref/resource; ≤100 values, hasMore

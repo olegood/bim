@@ -174,7 +174,7 @@ topic::langgraph::build::compile-store       # compile(store=...): attach a long
 topic::langgraph::build::interrupt-before    # compile(interrupt_before=["n"]): pause before a node for human review
 topic::langgraph::build::interrupt-after     # compile(interrupt_after=["n"]): pause after a node to inspect its output
 topic::langgraph::build::validation          # compile-time validation: dangling edges, unreachable nodes, missing reducers raise here
-topic::langgraph::build::get-graph           # .get_graph(): returns the topology; .draw_mermaid_png() / draw_ascii() to visualise
+topic::langgraph::build::get-graph           # .get_graph(): returns the topology; .draw_mermaid_png() / draw_ascii() to visualize
 topic::langgraph::build::config-schema       # config_schema: declare typed `configurable` fields (e.g. model name) for runtime config
 topic::langgraph::build::invoke              # .invoke(input, config): run to completion; returns final state (or output schema)
 topic::langgraph::build::stream              # .stream(input, config, stream_mode): iterate over execution; see Streaming section
@@ -323,7 +323,7 @@ topic::langgraph::subgraph::use-cases         # use cases: multi-agent teams, re
 ## Multi-Agent Architectures
 
 ```
-topic::langgraph::multiagent::concept        # multi-agent: decompose a system into specialised agents coordinated via a graph
+topic::langgraph::multiagent::concept        # multi-agent: decompose a system into specialized agents coordinated via a graph
 topic::langgraph::multiagent::why            # why multi-agent: separation of concerns, focused tool sets, parallelism, easier evaluation
 topic::langgraph::multiagent::network        # network architecture: every agent can hand off to every other agent (fully connected)
 topic::langgraph::multiagent::supervisor     # supervisor: a router agent decides which worker agent runs next each turn
@@ -331,7 +331,7 @@ topic::langgraph::multiagent::supervisor-tools # supervisor-as-tools: workers ex
 topic::langgraph::multiagent::hierarchical   # hierarchical teams: supervisors of supervisors; subgraph teams under a top supervisor
 topic::langgraph::multiagent::handoff        # handoff: an agent transfers control (and optionally state) to another via a Command
 topic::langgraph::multiagent::handoff-tool   # handoff tool: a tool returning Command(goto=agent, graph=PARENT) to transfer control
-topic::langgraph::multiagent::swarm          # swarm: decentralised agents hand off peer-to-peer; the active agent is tracked in state
+topic::langgraph::multiagent::swarm          # swarm: decentralized agents hand off peer-to-peer; the active agent is tracked in state
 topic::langgraph::multiagent::shared-messages # shared message history vs scoped: decide whether agents see each other's full transcripts
 topic::langgraph::multiagent::supervisor-lib  # langgraph-supervisor: prebuilt helper to build supervisor topologies quickly
 topic::langgraph::multiagent::swarm-lib       # langgraph-swarm: prebuilt helper implementing the swarm handoff pattern
@@ -382,7 +382,7 @@ in `langchain.md` — start at
 `topic::langchain::langsmith::integration::langgraph` and `topic::langchain::langsmith::thread::langgraph`.
 
 ```
-topic::langgraph::observability::draw        # visualising topology: get_graph().draw_mermaid_png() or draw_ascii() for a quick diagram
+topic::langgraph::observability::draw        # visualizing topology: get_graph().draw_mermaid_png() or draw_ascii() for a quick diagram
 topic::langgraph::observability::debug-mode  # debug stream mode: emit task/checkpoint events to trace what ran each super-step
 topic::langgraph::observability::state-history # inspecting history: get_state_history to walk every checkpoint when diagnosing a bad run
 topic::langgraph::observability::recursion-error # GraphRecursionError: a cycle never reached END; raise recursion_limit or fix the router

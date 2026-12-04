@@ -100,7 +100,7 @@ topic::aws::vpc::flow-logs            # VPC Flow Logs, S3/CW destination, ACCEPT
 topic::aws::vpc::dns                  # Route 53 Resolver, enableDnsSupport, enableDnsHostnames, DHCP options
 topic::aws::route53                   # hosted zones, record types (A/CNAME/ALIAS), health checks, routing policies
 topic::aws::route53::routing          # simple, weighted, latency, failover, geolocation, geoproximity, multivalue
-topic::aws::cloudfront                # distribution, origins, behaviours, cache policy, OAC, Lambda@Edge
+topic::aws::cloudfront                # distribution, origins, behaviors, cache policy, OAC, Lambda@Edge
 topic::aws::cloudfront::security      # geo-restriction, WAF integration, signed URLs/cookies, field-level encryption
 ```
 
@@ -114,7 +114,7 @@ topic::aws::direct-connect            # dedicated/hosted connection, VIF types (
 topic::aws::direct-connect::resilience # LAG, redundant connections, Direct Connect Gateway, SiteLink
 topic::aws::vpn                       # Site-to-Site VPN, customer gateway, virtual private gateway, accelerated VPN
 topic::aws::vpn::client               # Client VPN endpoint, mutual auth, SAML federation, split-tunnel
-topic::aws::vpc::network-firewall     # AWS Network Firewall, stateful rules, Suricata-compatible, centralised inspection
+topic::aws::vpc::network-firewall     # AWS Network Firewall, stateful rules, Suricata-compatible, centralized inspection
 topic::aws::globalaccelerator         # anycast IPs, endpoint groups, traffic dials, health-based routing
 topic::aws::elb::advanced             # TLS termination, ALB redirect rules, NLB static IPs, GWLB GENEVE
 topic::aws::vpc::sharing              # Resource Access Manager (RAM), VPC sharing, shared subnets
@@ -289,7 +289,7 @@ topic::aws::xray                      # tracing, segments, subsegments, service 
 topic::aws::cloudtrail                # management events, data events, insight events, log file integrity, Org trail
 topic::aws::config                    # config rules, managed vs custom, remediation, conformance packs, aggregators
 topic::aws::systems-manager::ops      # OpsCenter, OpsItems, change calendar, maintenance windows
-topic::aws::health                    # AWS Health Dashboard, personal health, event types, organisational view
+topic::aws::health                    # AWS Health Dashboard, personal health, event types, organizational view
 topic::aws::trusted-advisor           # cost, performance, security, fault tolerance, limits checks
 topic::aws::compute-optimizer         # EC2/ASG/Lambda/EBS recommendations, ML-based, savings plans
 ```
@@ -314,7 +314,7 @@ topic::aws::detective                 # graph-based investigation, VPC Flow Logs
 topic::aws::certificate-manager       # ACM public/private certs, DNS/email validation, auto-renewal, private CA
 topic::aws::security::incident        # incident response: isolate instance, snapshot forensics, GuardDuty triage
 topic::aws::security::compliance      # AWS Artifact, compliance reports, shared responsibility for regulated workloads
-topic::aws::security::data-protection # encryption in transit (TLS), at rest (KMS/SSE), tokenisation patterns
+topic::aws::security::data-protection # encryption in transit (TLS), at rest (KMS/SSE), tokenization patterns
 topic::aws::ram                       # Resource Access Manager, shareable resources, OU-level sharing
 ```
 
@@ -346,7 +346,7 @@ topic::aws::ai::concepts              # supervised/unsupervised/reinforcement le
 topic::aws::ai::responsible           # bias, fairness, explainability, model cards, responsible AI principles on AWS
 topic::aws::ai::generative            # foundation models, LLMs, prompt engineering, RAG concepts, fine-tuning
 topic::aws::ai::evaluation            # confusion matrix, precision/recall/F1, AUC-ROC, RMSE, BLEU score
-topic::aws::ai::data-prep             # data labelling, feature engineering, class imbalance, train/val/test split
+topic::aws::ai::data-prep             # data labeling, feature engineering, class imbalance, train/val/test split
 topic::aws::ai::infrastructure        # GPU instances (P/G/Inf/Trn families), EC2 UltraClusters, EFA for ML
 topic::aws::sagemaker::basics         # Studio, notebooks, training jobs, model registry, endpoints
 topic::aws::sagemaker::training       # built-in algorithms, custom containers, distributed training, Spot training
@@ -358,15 +358,15 @@ topic::aws::bedrock                   # fully managed FMs, model catalog, Knowle
 topic::aws::bedrock::advanced         # model evaluation, custom model fine-tuning, guardrails, invocation logging
 topic::aws::bedrock::agents           # Bedrock Agents, action groups, Lambda integration, session context
 topic::aws::rekognition               # image/video analysis, object detection, face recognition, content moderation
-topic::aws::comprehend                # NLP: entity recognition, sentiment analysis, topic modelling, custom classifier
+topic::aws::comprehend                # NLP: entity recognition, sentiment analysis, topic modeling, custom classifier
 topic::aws::textract                  # document text/table/form extraction, Analyze Document, Queries feature
 topic::aws::polly                     # text-to-speech, neural voices, SSML, custom lexicons
-topic::aws::transcribe                # speech-to-text, custom vocabulary, speaker diarisation, medical transcription
+topic::aws::transcribe                # speech-to-text, custom vocabulary, speaker diarization, medical transcription
 topic::aws::translate                 # neural machine translation, custom terminology, batch translation jobs
 topic::aws::forecast                  # time-series forecasting, AutoML, predictor, backtest evaluation
 topic::aws::personalize               # real-time recommendations, dataset groups, solution, campaign, event tracker
 topic::aws::kendra                    # intelligent enterprise search, connectors, relevance tuning
-topic::aws::lex                       # conversational AI, intents, slots, fulfilment Lambda, Lex V2
+topic::aws::lex                       # conversational AI, intents, slots, fulfillment Lambda, Lex V2
 ```
 
 ---

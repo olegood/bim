@@ -89,7 +89,7 @@ topic::playwright::locator::stable       # stable locators: prefer role/label/te
 ```
 topic::playwright::action::click         # locator.click() — auto-waits for actionability; options: button, modifiers, position
 topic::playwright::action::fill          # locator.fill('value') — clear and type; triggers input events
-topic::playwright::action::type          # locator.pressSequentially('text') — types char by char; use for key-by-key behaviour
+topic::playwright::action::type          # locator.pressSequentially('text') — types char by char; use for key-by-key behavior
 topic::playwright::action::press         # locator.press('Enter') / keyboard shortcuts: 'Control+A'
 topic::playwright::action::select        # locator.selectOption('value') — select by value, label, or index
 topic::playwright::action::check         # locator.check() / uncheck() — checkbox and radio operations

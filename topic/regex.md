@@ -9,7 +9,7 @@ single root. Search with `tag:topic::regex*` to find every card.
 **Scope:** Covers the mental model, construction fundamentals, character
 classes, quantifiers, anchors, grouping, alternation, backreferences, and
 basic search/replace operations. The goal is fluent reading and writing of
-everyday regex — not memorising complex expressions. Advanced topics
+everyday regex — not memorizing complex expressions. Advanced topics
 (lookahead, lookbehind, atomic groups, possessive quantifiers, conditionals)
 are stubbed at the bottom for future expansion only.
 
@@ -39,7 +39,7 @@ one level of depth covers most of the content.
 - [Backreferences](#backreferences)
 - [Flags and Modifiers](#flags-and-modifiers)
 - [Search and Replace](#search-and-replace)
-- [Flavour Differences](#flavour-differences)
+- [Flavor Differences](#flavor-differences)
 - [Reading and Debugging Regex](#reading-and-debugging-regex)
 - [Advanced — Stub](#advanced--stub)
 - [Bloom's Guidance](#blooms-guidance)
@@ -57,7 +57,7 @@ topic::regex::model::left-to-right        # engine reads the pattern left to rig
 topic::regex::model::first-match          # most engines return the first (leftmost) match, not the longest or best
 topic::regex::model::greedy-default       # quantifiers are greedy by default — they consume as much as possible
 topic::regex::model::backtracking         # when a greedy match fails, engine backtracks and retries with less — can be slow
-topic::regex::model::read-before-write    # read an existing regex before writing a new one — understanding beats memorisation
+topic::regex::model::read-before-write    # read an existing regex before writing a new one — understanding beats memorization
 topic::regex::model::incremental          # build complex patterns incrementally — test each piece before combining
 ```
 
@@ -78,7 +78,7 @@ topic::regex::literal::double-escape      # in programming languages string lite
 ## The Dot
 
 ```
-topic::regex::dot::matches-any            # . matches any single character except newline (in most flavours by default)
+topic::regex::dot::matches-any            # . matches any single character except newline (in most flavors by default)
 topic::regex::dot::not-newline            # . does NOT match \n by default — common source of bugs in multiline input
 topic::regex::dot::dotall-flag            # DOTALL / s flag makes . match newline too: useful for matching across lines
 topic::regex::dot::overused               # . is overused — [a-z] or \w is almost always more precise and correct
@@ -221,10 +221,10 @@ topic::regex::replace::tools-differ       # replacement syntax varies: sed s///,
 
 ---
 
-## Flavour Differences
+## Flavor Differences
 
-A card set for the most practically important cross-flavour differences.
-The goal is not to memorise all flavours but to know where to look when
+A card set for the most practically important cross-flavor differences.
+The goal is not to memorize all flavors but to know where to look when
 something works in one tool but not another.
 
 ```
@@ -234,7 +234,7 @@ topic::regex::flavour::posix-portable     # for maximum portability use POSIX BR
 topic::regex::flavour::js                 # JS RegExp: /pattern/flags literal; no \A \Z; supports lookahead, named groups
 topic::regex::flavour::python             # Python re: raw strings r'\d+'; re.search vs re.match vs re.fullmatch distinction
 topic::regex::flavour::java               # Java Pattern: double-escape in strings "\\d+"; verbose but powerful
-topic::regex::flavour::check-the-docs     # when a pattern behaves unexpectedly, the first step is to confirm the flavour in use
+topic::regex::flavour::check-the-docs     # when a pattern behaves unexpectedly, the first step is to confirm the flavor in use
 ```
 
 ---
@@ -243,7 +243,7 @@ topic::regex::flavour::check-the-docs     # when a pattern behaves unexpectedly,
 
 ```
 topic::regex::debug::read-left-right      # parse a regex left to right, naming each element: anchor, class, quantifier...
-topic::regex::debug::chunk-it             # break a long regex into labelled chunks before trying to understand it whole
+topic::regex::debug::chunk-it             # break a long regex into labeled chunks before trying to understand it whole
 topic::regex::debug::test-tool            # always test in a live tool: regex101.com, regexr.com, or your language's REPL
 topic::regex::debug::minimal-example      # reproduce the problem with the shortest possible input and pattern
 topic::regex::debug::anchors-first        # unexpected extra matches often mean missing ^ or $ — add anchors and retest

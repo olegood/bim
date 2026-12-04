@@ -64,7 +64,7 @@ topic::java::basics::structure         # class structure, main(), package declar
 topic::java::basics::imports           # import statements, static imports, wildcard imports
 topic::java::basics::scope             # variable scope rules, shadowing, local vs instance vs static
 topic::java::basics::gc                # object lifecycle, dereference by reassignment, GC eligibility
-topic::java::basics::init-order        # static initialiser, instance initialiser, field init order, constructor chain
+topic::java::basics::init-order        # static initializer, instance initializer, field init order, constructor chain
 ```
 
 ---
@@ -100,7 +100,7 @@ topic::java::flow::break-continue      # break, continue, labeled break/continue
 ## Arrays
 
 ```
-topic::java::arrays::one-dim           # declaration, instantiation, initialisation, default values
+topic::java::arrays::one-dim           # declaration, instantiation, initialization, default values
 topic::java::arrays::multi-dim         # rectangular and jagged arrays, index access
 topic::java::arrays::algorithms        # Arrays.sort, Arrays.binarySearch, Arrays.copyOf, System.arraycopy
 topic::java::arrays::covariance        # array covariance, ArrayStoreException, relation to generics
@@ -232,7 +232,7 @@ topic::java::io::buffered              # BufferedReader/Writer, BufferedInputStr
 topic::java::io::file-streams          # FileReader/FileWriter, FileInputStream/FileOutputStream
 topic::java::io::print-streams         # PrintWriter, System.out/err, console read/write
 topic::java::io::serialization         # Serializable, serialVersionUID, transient, ObjectInputStream/ObjectOutputStream
-topic::java::io::serialization::custom # readObject/writeObject customisation, Externalizable
+topic::java::io::serialization::custom # readObject/writeObject customization, Externalizable
 topic::java::io::console-api           # Console class methods; format with Locale (Console.readLine, Java 23+)
 ```
 
@@ -428,7 +428,7 @@ topic::java::stdlib::logging           # java.util.logging: Logger, Level, Handl
 Java decks tend to be overweight on `bloom::remember` and underweight on
 `bloom::apply` and `bloom::analyze`. Concurrency, generics, and the newer
 pattern matching features are where shallow knowledge is most dangerous, and
-predicting the output of tricky code (shadowing, initialisation order, overload
+predicting the output of tricky code (shadowing, initialization order, overload
 resolution) is the analysis skill decks most often miss.
 
 | Level               | Example card type                                                                                        |

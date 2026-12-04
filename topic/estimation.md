@@ -42,7 +42,7 @@ None.
 ```
 topic::estimation::foundations::what-is-an-estimate   # estimate vs target vs commitment: three distinct things; conflating them is the root of most estimation failure
 topic::estimation::foundations::estimate-vs-target    # estimate: likely outcome given current knowledge; target: desired outcome; commitment: promise to deliver
-topic::estimation::foundations::why-estimate          # purposes of estimation: planning, prioritisation, communication, risk management — not a contract
+topic::estimation::foundations::why-estimate          # purposes of estimation: planning, prioritization, communication, risk management — not a contract
 topic::estimation::foundations::cone-of-uncertainty   # cone of uncertainty: ±4x at project start, narrows as unknowns are resolved — Barry Boehm's model
 topic::estimation::foundations::estimation-accuracy   # accuracy vs precision: a wide range can be accurate; a narrow range that misses is harmful
 topic::estimation::foundations::effort-vs-duration    # effort (person-days) vs duration (calendar time): effort / parallelism ≠ duration due to coordination overhead
@@ -83,7 +83,7 @@ topic::estimation::pert::path-variance                # path variance: sum of va
 topic::estimation::pert::confidence-interval          # PERT confidence: E ± σ covers ~68%; E ± 2σ covers ~95% — assumes normal distribution at path level
 topic::estimation::pert::pert-vs-cpm                  # PERT vs CPM: PERT is probabilistic (uncertainty), CPM (Critical Path Method) is deterministic (known durations)
 topic::estimation::pert::beta-distribution            # beta distribution assumption: PERT assumes task durations follow a beta distribution — asymmetric, bounded
-topic::estimation::pert::pert-chart                   # PERT chart (network diagram): nodes = tasks or milestones, edges = dependencies — visualises critical path
+topic::estimation::pert::pert-chart                   # PERT chart (network diagram): nodes = tasks or milestones, edges = dependencies — visualizes critical path
 topic::estimation::pert::limitations                  # PERT limitations: subjective 3-point inputs, assumes independence of tasks, underestimates risk via merge bias
 topic::estimation::pert::merge-bias                   # merge bias (path merge bias): PERT underestimates duration when multiple paths converge — parallel risk accumulates
 ```
@@ -96,7 +96,7 @@ topic::estimation::pert::merge-bias                   # merge bias (path merge b
 topic::estimation::agile::story-points                # story points: relative effort unit, Fibonacci-scaled (1,2,3,5,8,13,21) — not hours, not days
 topic::estimation::agile::why-relative                # why relative: humans are better at comparing than absolute measurement — "this is twice as big as that"
 topic::estimation::agile::planning-poker              # planning poker: independent estimate, simultaneous reveal, discuss outliers, re-estimate, converge
-topic::estimation::agile::t-shirt-sizing              # T-shirt sizing: XS/S/M/L/XL — coarser than points, good for roadmap-level prioritisation
+topic::estimation::agile::t-shirt-sizing              # T-shirt sizing: XS/S/M/L/XL — coarser than points, good for roadmap-level prioritization
 topic::estimation::agile::fibonacci-rationale         # Fibonacci rationale: increasing gaps reflect growing uncertainty — you can't reliably distinguish 6 from 7
 topic::estimation::agile::velocity                    # velocity: story points completed per sprint — used for forecasting, not a performance metric
 topic::estimation::agile::velocity-vs-throughput      # velocity vs throughput: velocity uses estimated size; throughput counts items — throughput is more stable
@@ -196,7 +196,7 @@ Estimation decks are heavily weighted toward `bloom::remember` (what is PERT's f
 most in practice are `bloom::apply` (produce a 3-point PERT estimate for a given scenario) and `bloom::evaluate` (given
 this project context, which estimation technique would you choose and why). The `bloom::analyze` level is critical for
 anti-pattern recognition, such as spotting anchoring bias or hidden padding in an estimate. The `bloom::evaluate` gap is
-most acute in `comms::*` and `antipatterns::*`: recognising dysfunctional estimation dynamics and reframing them takes
+most acute in `comms::*` and `antipatterns::*`: recognizing dysfunctional estimation dynamics and reframing them takes
 experience that cards can only partially substitute for.
 
 | Level               | Example card type                                                                                          |

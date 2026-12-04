@@ -29,7 +29,7 @@ from what the cards are actually about. Don't load all of them.
    ```
    Every file has exactly one root, and no two files share one.
 3. Read the 1–3 best-matching files in full, including **Bloom's Guidance**. **Related files** lists only ownership
-   boundaries: which neighbouring file owns which facts. When the material crosses into a neighbouring domain (FastAPI +
+   boundaries: which neighboring file owns which facts. When the material crosses into a neighboring domain (FastAPI +
    Pydantic, Kubernetes + Helm), read that file too and tag each card under the file the entry says owns the fact.
 4. Read [`docs/ANKI_SYSTEM.md` › Required Tag Namespaces](../../../../docs/ANKI_SYSTEM.md#required-tag-namespaces).
 5. Tell the user in one line which taxonomy files you used, e.g. *"Taxonomy: `topic/git.md`"*.

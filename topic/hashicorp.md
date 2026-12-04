@@ -131,10 +131,10 @@ topic::hashicorp::vault::engines::identity        # identity secrets engine: ent
 ```
 topic::hashicorp::vault::policy::hcl             # HCL policy: path blocks, capabilities list: read write update delete list
 topic::hashicorp::vault::policy::capabilities    # create, read, update, delete, list, patch, sudo, deny — semantics
-topic::hashicorp::vault::policy::root            # root policy: what it grants, why root tokens must be minimised
+topic::hashicorp::vault::policy::root            # root policy: what it grants, why root tokens must be minimized
 topic::hashicorp::vault::policy::default         # default policy: attached to all tokens unless explicitly excluded
 topic::hashicorp::vault::policy::deny            # deny capability overrides allow; path precedence rules
-topic::hashicorp::vault::policy::glob            # glob patterns in paths: * vs + wildcard behaviour
+topic::hashicorp::vault::policy::glob            # glob patterns in paths: * vs + wildcard behavior
 topic::hashicorp::vault::policy::response-wrapping # wrap_ttl: one-use tokens for secure secret delivery (cubbyhole pattern)
 topic::hashicorp::vault::policy::namespaces      # Vault Enterprise namespaces: multi-tenancy, policy isolation
 topic::hashicorp::vault::policy::sentinel        # Vault Enterprise Sentinel: policy-as-code, MFA, CIDR enforcement
@@ -253,7 +253,7 @@ topic::hashicorp::terraform::advanced::provisioners # local-exec, remote-exec, f
 topic::hashicorp::terraform::advanced::null-resource # null_resource + triggers: side-effects without a real resource
 topic::hashicorp::terraform::advanced::templatefile  # templatefile() function: generating config files from templates
 topic::hashicorp::terraform::advanced::testing   # terraform test (1.6+): module unit tests with .tftest.hcl files
-topic::hashicorp::terraform::advanced::cdktf     # CDK for Terraform: synthesising HCL from TypeScript/Python/Go code
+topic::hashicorp::terraform::advanced::cdktf     # CDK for Terraform: synthesizing HCL from TypeScript/Python/Go code
 topic::hashicorp::terraform::advanced::stacks    # Terraform Stacks (HCP, 2024): orchestrating multiple configurations
 topic::hashicorp::terraform::advanced::debugging # TF_LOG, TF_LOG_PATH, provider crash logs, plan trace
 topic::hashicorp::terraform::advanced::performance # parallelism flag, partial refresh, provider plugin cache
@@ -316,7 +316,7 @@ topic::hashicorp::consul::ops::cli               # consul members, info, catalog
 topic::hashicorp::nomad::concepts::what-is       # Nomad: workload orchestrator for containers, binaries, VMs, Java
 topic::hashicorp::nomad::concepts::architecture  # server (Raft quorum, scheduler), client agents, regions/datacenters
 topic::hashicorp::nomad::concepts::scheduler     # scheduler types: service, batch, system, sysbatch — placement strategies
-topic::hashicorp::nomad::concepts::bin-packing   # bin-packing vs spread scheduling: utilisation vs resilience
+topic::hashicorp::nomad::concepts::bin-packing   # bin-packing vs spread scheduling: utilization vs resilience
 topic::hashicorp::nomad::concepts::evaluation    # evaluation: triggered on job submit/change, produces allocations
 topic::hashicorp::nomad::concepts::allocation    # allocation: assignment of task group to a client node
 topic::hashicorp::nomad::concepts::federation    # multi-region federation: region routing, global namespaces
@@ -541,7 +541,7 @@ topic::hashicorp::vagrant::multi::define           # config.vm.define "name" do 
 topic::hashicorp::vagrant::multi::iteration        # looping NODES.each in Ruby to define N VMs from a data structure
 topic::hashicorp::vagrant::multi::primary          # primary: true on define — vagrant ssh with no args targets the primary
 topic::hashicorp::vagrant::multi::autostart        # autostart: false — exclude from `vagrant up` without a name argument
-topic::hashicorp::vagrant::multi::parallel         # --parallel default; --no-parallel for serialised provisioning
+topic::hashicorp::vagrant::multi::parallel         # --parallel default; --no-parallel for serialized provisioning
 topic::hashicorp::vagrant::multi::dependency-order # provisioner shared via /vagrant; control plane writes join → workers consume
 topic::hashicorp::vagrant::multi::shared-state     # /vagrant as cheap shared volume between VMs; gotchas with private NFS
 topic::hashicorp::vagrant::multi::cli-targeting    # vagrant <cmd> <name> | <regex> | --all — operate on a subset
@@ -628,9 +628,9 @@ topic::hashicorp::vagrant::arm::qemu             # vagrant-qemu: free, slower; u
 topic::hashicorp::vagrant::arm::utm              # UTM (QEMU front-end): no first-class Vagrant provider; manual orchestration
 topic::hashicorp::vagrant::arm::box-availability # boxes must ship arm64 — bento/* multi-arch; many older boxes amd64-only
 topic::hashicorp::vagrant::arm::multi-arch-box   # bento/ubuntu-22.04 serves arm64 image on Apple Silicon automatically
-topic::hashicorp::vagrant::arm::rosetta          # avoid running x86 boxes under Rosetta — performance + virtualisation conflict
+topic::hashicorp::vagrant::arm::rosetta          # avoid running x86 boxes under Rosetta — performance + virtualization conflict
 topic::hashicorp::vagrant::arm::ip-range-vbox    # VirtualBox 7 host-only restricted to 192.168.56.0/21; affects custom IPs
-topic::hashicorp::vagrant::arm::performance      # native virtualisation via Hypervisor.framework is fast; vboxsf gone → use NFS
+topic::hashicorp::vagrant::arm::performance      # native virtualization via Hypervisor.framework is fast; vboxsf gone → use NFS
 ```
 
 ---

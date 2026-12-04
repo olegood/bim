@@ -10,9 +10,9 @@ ecosystem.
 **Scope:** This file deliberately covers *theory and internals* as well as the
 SQL language — B-tree structures, index internals, query execution plans, and
 relational algebra belong here just as much as SELECT syntax. The goal is deep
-understanding, not surface-level syntax memorisation.
+understanding, not surface-level syntax memorization.
 
-**Version:** Most tags are dialect-neutral. Where behaviour differs
+**Version:** Most tags are dialect-neutral. Where behavior differs
 meaningfully across engines, a `::postgres`, `::mysql`, or `::oracle` suffix is
 added. Generic SQL stays unqualified.
 
@@ -33,7 +33,7 @@ Indexes, query execution, and relational theory each justify a third level.
 - [SQL Language — Queries](#sql-language--queries)
 - [SQL Language — Advanced Queries](#sql-language--advanced-queries)
 - [Indexes](#indexes)
-- [Query Execution and Optimiser](#query-execution-and-optimiser)
+- [Query Execution and Optimizer](#query-execution-and-optimizer)
 - [Transactions and Concurrency](#transactions-and-concurrency)
 - [Constraints and Integrity](#constraints-and-integrity)
 - [Schema Design](#schema-design)
@@ -50,14 +50,14 @@ Indexes, query execution, and relational theory each justify a third level.
 topic::sql::theory::relational-model   # Codd's relational model, relation, tuple, attribute, domain
 topic::sql::theory::keys               # superkey, candidate key, primary key, alternate key, foreign key
 topic::sql::theory::functional-deps    # functional dependency X → Y, Armstrong's axioms, closure of attributes
-topic::sql::theory::normalization      # normalisation goal: eliminate redundancy and update anomalies
+topic::sql::theory::normalization      # normalization goal: eliminate redundancy and update anomalies
 topic::sql::theory::1nf                # 1NF: atomic values, no repeating groups, each row unique
 topic::sql::theory::2nf                # 2NF: 1NF + no partial dependency on a composite PK
 topic::sql::theory::3nf                # 3NF: 2NF + no transitive dependency (non-key → non-key)
 topic::sql::theory::bcnf               # Boyce-Codd NF: every determinant is a candidate key
 topic::sql::theory::4nf                # 4NF: no multi-valued dependencies
 topic::sql::theory::5nf                # 5NF / PJNF: join dependencies
-topic::sql::theory::denormalization    # intentional denormalisation: read performance vs write complexity
+topic::sql::theory::denormalization    # intentional denormalization: read performance vs write complexity
 topic::sql::theory::relational-algebra # selection σ, projection π, join ⋈, union ∪, difference −, Cartesian ×
 topic::sql::theory::null               # three-valued logic (TRUE/FALSE/UNKNOWN), NULL propagation in expressions
 topic::sql::theory::acid               # Atomicity, Consistency, Isolation, Durability — definitions and guarantees
@@ -154,7 +154,7 @@ topic::sql::indexes::maintenance       # REINDEX, ANALYZE, autovacuum, fill_fact
 
 ---
 
-## Query Execution and Optimiser
+## Query Execution and Optimizer
 
 ```
 topic::sql::execution::plan            # EXPLAIN, EXPLAIN ANALYZE — reading the plan tree
@@ -174,7 +174,7 @@ topic::sql::execution::partitioning    # table partitioning: range/list/hash, pa
 
 ```
 topic::sql::tx::isolation-levels       # READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE
-topic::sql::tx::anomalies              # dirty read, non-repeatable read, phantom read, serialisation anomaly
+topic::sql::tx::anomalies              # dirty read, non-repeatable read, phantom read, serialization anomaly
 topic::sql::tx::mvcc                   # MVCC: row versioning, snapshots, no read-write blocking (PostgreSQL/Oracle)
 topic::sql::tx::locking                # row-level locks, table locks, advisory locks, lock escalation
 topic::sql::tx::deadlock               # deadlock detection, victim selection, lock ordering prevention

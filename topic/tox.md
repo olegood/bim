@@ -107,7 +107,7 @@ topic::tox::cli::list                    # `tox list` shows envs with descriptio
 topic::tox::cli::posargs                 # everything after `--` becomes `{posargs}`: `tox -e py311 -- -k test_login -x` forwards arguments into the command
 topic::tox::cli::recreate                # `-r`/`--recreate` rebuilds environments from scratch — the fix when an env has drifted from its declaration
 topic::tox::cli::notest                  # `--notest` builds and installs but skips `commands` — warms environments, or checks packaging alone
-topic::tox::cli::devenv                  # `tox devenv -e py311 .venv` materialises a testenv as a normal editable venv an IDE can point at
+topic::tox::cli::devenv                  # `tox devenv -e py311 .venv` materializes a testenv as a normal editable venv an IDE can point at
 topic::tox::cli::override                # `-x testenv:py311.deps+=pytest-xdist` overrides any config key from the command line without editing the file
 topic::tox::cli::verbosity               # `-v`/`-vv` reveal install commands and env decisions; `-q` quiets output; `--result-json` writes a machine-readable report
 topic::tox::cli::exit-code               # exit status is non-zero if any environment fails; the summary marks each env OK / FAIL / SKIP with its runtime
@@ -221,7 +221,7 @@ topic::tox::envvars::defaults-passed     # PATH, LANG, PIP_*, CI, and a handful 
 topic::tox::envvars::set-env             # `set_env` (`setenv`) defines variables for the env: `PYTHONPATH=`, `COVERAGE_FILE={env_dir}/.coverage`, settings modules
 topic::tox::envvars::set-env-file        # `set_env = file|{tox_root}/.env` loads variables from a dotenv-style file instead of listing them inline
 topic::tox::envvars::factor-conditional  # `set_env` and `pass_env` accept factor prefixes, so one base section varies correctly per matrix cell
-topic::tox::envvars::pythonhashseed      # tox randomises `PYTHONHASHSEED` per run to expose hash-order dependence; `--hashseed` pins it to reproduce a failure
+topic::tox::envvars::pythonhashseed      # tox randomizes `PYTHONHASHSEED` per run to expose hash-order dependence; `--hashseed` pins it to reproduce a failure
 topic::tox::envvars::tox-env-vars        # tox's own knobs: `TOX_WORK_DIR`, `TOX_SKIP_ENV`, `TOX_OVERRIDE`, `TOX_PARALLEL_NO_SPINNER`, legacy `TOXENV`
 topic::tox::envvars::exported-names      # tox exports `TOX_ENV_NAME` and `TOX_ENV_DIR` into commands — how a script learns which matrix cell it is in
 topic::tox::envvars::pythonpath-trap     # a `PYTHONPATH` leaking in from the shell lets tests import the source tree and quietly defeats installed-package testing
@@ -430,7 +430,7 @@ topic::tox::pitfall::unpinned-tox        # an unpinned tox in CI lets a 4.x rele
 tox decks fill with `bloom::remember` cards — which key renamed to what, what `-r` does, where `.tox` lives — because the
 config surface is a finite list and easy to quiz. That is the least useful half. The real gap is `bloom::understand` on
 the two ideas that justify the tool at all: that tox tests a *built distribution* rather than the working tree, and that
-the environment is *scrubbed* rather than inherited. Someone who has not internalised those two writes a config that runs
+the environment is *scrubbed* rather than inherited. Someone who has not internalized those two writes a config that runs
 green and proves nothing. `bloom::apply` is where the work is — a matrix with factor-conditional dependencies, a coverage
 env that combines under parallel execution, a CI workflow that builds once and installs everywhere. `bloom::analyze` is
 the diagnosis skill and the sharpest gap of all, because tox's characteristic failure is silent: the suite passed, but

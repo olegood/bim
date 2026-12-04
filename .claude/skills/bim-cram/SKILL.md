@@ -151,7 +151,7 @@ Sort the tags into three groups, judged against **this goal**:
 - For an exam: follow the domains and weights of the guide. Heavier domains, and the hands-on tasks within them, go to
   tier 1. Every domain should reach the deck through tier 1 or tier 2.
 - For an interview: the fundamentals and trade-offs the role is judged on go to tier 1; the depth around them to tier 2.
-- For a project or task: what the task touches directly goes to tier 1; the neighbouring areas to tier 2.
+- For a project or task: what the task touches directly goes to tier 1; the neighboring areas to tier 2.
 - For **Core of the topic**: what you can't work with the subject without goes to tier 1; regular use to tier 2.
 
 **Selectors.** Write each group as a list of `topic::` tags from the files. A tag includes its subtree, the way

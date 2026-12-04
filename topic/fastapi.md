@@ -7,8 +7,8 @@ Tag taxonomy for FastAPI — the Python framework for building HTTP APIs from ty
 find every card in the ecosystem.
 
 **Scope:** Covers FastAPI as the framework you actually build and operate services with: the application object and
-routers, path operations, every flavour of parameter (path, query, header, cookie, body, form, file), Pydantic models
-as the validation and serialisation layer, response models and status codes, the dependency injection system, `async
+routers, path operations, every flavor of parameter (path, query, header, cookie, body, form, file), Pydantic models
+as the validation and serialization layer, response models and status codes, the dependency injection system, `async
 def` versus `def` and what each does to the event loop, error handling, middleware and CORS, authentication, database
 session management, lifespan and background work, the generated OpenAPI schema, testing, project structure, deployment
 behind a proxy, observability, WebSockets and streaming, the Starlette and Pydantic layers underneath, and the
@@ -22,7 +22,7 @@ manager (since 0.93, replacing `@app.on_event`), OpenAPI **3.1** output (since 0
 (recommended since 0.95), and the `fastapi` CLI shipped in the `fastapi[standard]` extra. FastAPI is still **0.x**:
 minor releases have deprecated APIs and changed defaults, so pin it. Older material is easy to spot and will mislead —
 Pydantic v1 (`@validator`, `.dict()`, `orm_mode`), `@app.on_event("startup")`, and the pre-`Annotated` `q: str =
-Query(None)` style. Where behaviour changed across releases (dependency teardown moving after the response, form and
+Query(None)` style. Where behavior changed across releases (dependency teardown moving after the response, form and
 query models) it is called out on the card it affects.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `deps::*`, `security::*`,
@@ -32,7 +32,7 @@ rather than growing a fourth level.
 **Related files:**
 
 - `python.md` — `topic::python::*` — owns the language and its web substrate: `asyncio`, ASGI/WSGI as specifications (`topic::python::server::asgi`), `uvicorn` and `gunicorn`, Pydantic as a library, Flask and Django; if a fact would still be true in Litestar or Starlette it belongs there (search both with `tag:topic::fastapi* or tag:topic::python::server*`)
-- `rest.md` — `topic::rest::*` — resource modelling and API design; FastAPI implements it, it does not teach it
+- `rest.md` — `topic::rest::*` — resource modeling and API design; FastAPI implements it, it does not teach it
 - `oauth2.md` — `topic::oauth2::*` (including `oauth2::oidc::*`) — the protocols behind `security::*`; FastAPI only wires them up
 - `sql.md` — `topic::sql::*` — the queries behind `db::*`
 - `pydantic.md` — `topic::pydantic::*` — owns the library facts (`model_dump`, `ConfigDict`, aliases, unions, schema generation); this file keeps the framework's use of a model
@@ -75,7 +75,7 @@ rather than growing a fourth level.
 
 ```
 topic::fastapi::concepts::what-is         # FastAPI: Python framework for building HTTP APIs from type hints; by Sebastián Ramírez (tiangolo), also the author of Typer and SQLModel
-topic::fastapi::concepts::type-hints      # type hints drive everything: parsing, validation, serialisation, documentation, and editor completion all come from one declaration
+topic::fastapi::concepts::type-hints      # type hints drive everything: parsing, validation, serialization, documentation, and editor completion all come from one declaration
 topic::fastapi::concepts::two-shoulders   # built on two libraries: Starlette for the ASGI web layer, Pydantic for the data layer — FastAPI is the glue, the DI system, and the schema generator
 topic::fastapi::concepts::asgi            # ASGI, not WSGI: async-native handling, long-lived connections, and WebSockets — the reason async endpoints exist at all
 topic::fastapi::concepts::docs-are-code   # the OpenAPI schema is generated from the signatures, so documentation cannot drift from the implementation — the framework's strongest single claim
@@ -184,7 +184,7 @@ topic::fastapi::validation::numeric       # numeric constraints: gt, ge, lt, le,
 topic::fastapi::validation::string        # string constraints: min_length, max_length, pattern (regex) — cheap input hardening that also documents itself
 topic::fastapi::validation::field-validator # @field_validator("x"): custom per-field logic; mode="before" sees the raw input, mode="after" the parsed value
 topic::fastapi::validation::model-validator # @model_validator(mode="after"): cross-field rules — "end must be after start" belongs here, not in the endpoint
-topic::fastapi::validation::computed      # @computed_field: a derived property included in the serialised output and in the response schema
+topic::fastapi::validation::computed      # @computed_field: a derived property included in the serialized output and in the response schema
 topic::fastapi::validation::annotated-validator # Annotated[int, AfterValidator(fn)]: reusable validated types shared across models without inheritance
 topic::fastapi::validation::enum          # Enum fields: a closed set of values, rendered as an enum in the schema and as a dropdown in the docs
 topic::fastapi::validation::special-types # datetime, date, UUID, Decimal, Path, EmailStr: parsed and validated from strings; EmailStr needs `email-validator` installed
@@ -211,14 +211,14 @@ topic::fastapi::response::status-code     # status_code on the decorator sets th
 topic::fastapi::response::status-constants # `from fastapi import status` then status.HTTP_201_CREATED — readable and greppable instead of bare integers
 topic::fastapi::response::no-content      # 204 No Content must have an empty body — return None; returning a value produces a malformed response
 topic::fastapi::response::classes         # Response classes: JSONResponse, PlainTextResponse, HTMLResponse, RedirectResponse, FileResponse, StreamingResponse
-topic::fastapi::response::orjson          # ORJSONResponse / UJSONResponse: faster serialisers for large payloads; each needs its own dependency installed
+topic::fastapi::response::orjson          # ORJSONResponse / UJSONResponse: faster serializers for large payloads; each needs its own dependency installed
 topic::fastapi::response::streaming       # StreamingResponse(generator): stream a body that is not fully in memory — exports, proxied downloads, token streams
 topic::fastapi::response::file            # FileResponse(path): send a file with correct headers; the reverse proxy or object storage usually does this better
-topic::fastapi::response::direct          # returning a Response object BYPASSES the response model and serialisation entirely — fast, and a silent way to leak fields
+topic::fastapi::response::direct          # returning a Response object BYPASSES the response model and serialization entirely — fast, and a silent way to leak fields
 topic::fastapi::response::response-param  # `response: Response` parameter: set status_code, headers, or cookies while still returning a normal model
 topic::fastapi::response::headers-cookies # headers= / set_cookie(): response headers and cookies; cookies need Secure, HttpOnly, and SameSite set deliberately
 topic::fastapi::response::extra-responses # responses={404: {"model": Error}}: document error responses so generated clients and consumers know what to expect
-topic::fastapi::response::default-class   # default_response_class on the app or router: change the serialiser once instead of per route
+topic::fastapi::response::default-class   # default_response_class on the app or router: change the serializer once instead of per route
 topic::fastapi::response::jsonable-encoder # jsonable_encoder(obj): convert models, datetimes, and UUIDs to JSON-safe primitives — needed when writing JSON yourself
 ```
 
@@ -252,7 +252,7 @@ topic::fastapi::deps::not-a-container     # not a general-purpose IoC container:
 ## Async, Threads, and the Event Loop
 
 ```
-topic::fastapi::async::def-vs-async-def   # `def` path operations run in an anyio THREADPOOL; `async def` ones run directly on the event loop — the single most important behavioural fact
+topic::fastapi::async::def-vs-async-def   # `def` path operations run in an anyio THREADPOOL; `async def` ones run directly on the event loop — the single most important behavioral fact
 topic::fastapi::async::blocking-call      # a blocking call inside `async def` (requests, time.sleep, a sync DB driver) stalls the whole loop and every concurrent request with it
 topic::fastapi::async::choose             # the rule: pure async I/O → `async def`; blocking library with no async version → plain `def` and let the threadpool absorb it
 topic::fastapi::async::threadpool-limit   # the threadpool is bounded (anyio defaults to 40 workers): enough `def` endpoints under load and requests queue behind it
@@ -272,8 +272,8 @@ topic::fastapi::async::event-loop-metrics # measure it: event-loop lag and threa
 
 ```
 topic::fastapi::errors::http-exception    # raise HTTPException(status_code=404, detail="Not found"): the standard way to fail a request
-topic::fastapi::errors::raise-not-return  # HTTPException must be RAISED — returning it serialises the exception object as a 200 response body
-topic::fastapi::errors::detail            # detail accepts any JSON-serialisable value, not just a string — a dict gives clients a structured error
+topic::fastapi::errors::raise-not-return  # HTTPException must be RAISED — returning it serializes the exception object as a 200 response body
+topic::fastapi::errors::detail            # detail accepts any JSON-serializable value, not just a string — a dict gives clients a structured error
 topic::fastapi::errors::headers           # HTTPException(headers={"WWW-Authenticate": "Bearer"}): required for correct 401s, and useful for Retry-After on 429
 topic::fastapi::errors::validation-error  # RequestValidationError: what a failed input validation raises; the default handler renders it as a 422
 topic::fastapi::errors::custom-handler    # @app.exception_handler(MyError): map a domain exception to a response once, so endpoints raise domain errors and stay HTTP-free
@@ -281,7 +281,7 @@ topic::fastapi::errors::override-validation # override the RequestValidationErro
 topic::fastapi::errors::starlette-exc     # StarletteHTTPException vs fastapi.HTTPException: FastAPI subclasses it, so a handler must be registered on the Starlette class to catch both
 topic::fastapi::errors::unhandled         # an unhandled exception becomes a 500 with no detail, logged with a traceback by ServerErrorMiddleware — clients never see internals
 topic::fastapi::errors::envelope          # error envelope: pick one shape for every failure and stick to it; the default `detail` and a validation array are already two shapes
-topic::fastapi::errors::problem-details   # RFC 9457 problem+json is the standardised alternative to a bespoke envelope, worth adopting for public APIs
+topic::fastapi::errors::problem-details   # RFC 9457 problem+json is the standardized alternative to a bespoke envelope, worth adopting for public APIs
 topic::fastapi::errors::leak              # never put exception text, SQL, or stack frames in `detail` — it is client-visible and gets indexed by log aggregators
 topic::fastapi::errors::background        # exceptions in a BackgroundTask happen after the response: handlers do not run and the client already saw 200 — log them yourself
 ```
@@ -303,10 +303,10 @@ topic::fastapi::middleware::cors-origins  # allow_origins must be an explicit li
 topic::fastapi::middleware::cors-creds    # allow_credentials=True with allow_origins=["*"] is silently invalid — browsers reject the combination, so echo the origin instead
 topic::fastapi::middleware::cors-preflight # preflight: the browser sends OPTIONS first; allow_methods and allow_headers must cover what the real request will send
 topic::fastapi::middleware::gzip          # GZipMiddleware(minimum_size=...): response compression; skip it when the proxy or CDN already compresses
-topic::fastapi::middleware::trusted-host  # TrustedHostMiddleware: reject requests with an unexpected Host header — cheap defence against host-header attacks
+topic::fastapi::middleware::trusted-host  # TrustedHostMiddleware: reject requests with an unexpected Host header — cheap defense against host-header attacks
 topic::fastapi::middleware::https-redirect # HTTPSRedirectMiddleware: only correct when the app terminates TLS itself; behind a proxy it causes redirect loops
 topic::fastapi::middleware::request-id    # request ID middleware: read or generate a correlation ID, bind it to a contextvar, echo it in the response header
-topic::fastapi::middleware::timing        # timing middleware: measure the handler, emit the duration as a metric labelled by route template — not by raw path
+topic::fastapi::middleware::timing        # timing middleware: measure the handler, emit the duration as a metric labeled by route template — not by raw path
 ```
 
 ---
@@ -320,15 +320,15 @@ topic::fastapi::security::hashing         # never store passwords: hash with bcr
 topic::fastapi::security::jwt-issue       # issuing a JWT: sign claims (sub, exp, iat, and scopes) with a server-side secret or private key — PyJWT or python-jose
 topic::fastapi::security::jwt-verify      # verifying: decode with the expected algorithm, audience, and issuer — an unpinned algorithm is the classic JWT vulnerability
 topic::fastapi::security::current-user    # get_current_user dependency: token in, User out; every protected endpoint declares it and gets 401 handling for free
-topic::fastapi::security::active-user     # layered dependencies: get_current_user → get_current_active_user → require_role — authorisation composed from small checks
-topic::fastapi::security::scopes          # Security() + SecurityScopes: per-endpoint scope requirements that also appear in the docs' authorise dialog
+topic::fastapi::security::active-user     # layered dependencies: get_current_user → get_current_active_user → require_role — authorization composed from small checks
+topic::fastapi::security::scopes          # Security() + SecurityScopes: per-endpoint scope requirements that also appear in the docs' authorize dialog
 topic::fastapi::security::http-bearer     # HTTPBearer: a scheme-only alternative when tokens are not OAuth2-issued; HTTPAuthorizationCredentials in, verification yours
 topic::fastapi::security::http-basic      # HTTPBasic: for internal tooling only, and compare credentials with secrets.compare_digest to avoid timing leaks
 topic::fastapi::security::api-key         # APIKeyHeader / APIKeyQuery / APIKeyCookie: service-to-service keys; a key in a query string ends up in access logs
 topic::fastapi::security::oidc-jwks       # third-party IdP: validate the token against the provider's JWKS with caching and rotation — do not implement an OAuth2 server
 topic::fastapi::security::401-vs-403      # 401 means "not authenticated" and requires WWW-Authenticate; 403 means "authenticated but not allowed" — conflating them breaks clients
-topic::fastapi::security::authz-in-deps   # authorisation belongs in dependencies, not in handler bodies: a forgotten `if` in one handler is an open endpoint
-topic::fastapi::security::cors-not-auth   # CORS is not authorisation: it constrains browsers only, and any non-browser client ignores it entirely
+topic::fastapi::security::authz-in-deps   # authorization belongs in dependencies, not in handler bodies: a forgotten `if` in one handler is an open endpoint
+topic::fastapi::security::cors-not-auth   # CORS is not authorization: it constrains browsers only, and any non-browser client ignores it entirely
 topic::fastapi::security::secrets         # secrets come from the environment via pydantic-settings, typed as SecretStr so they do not print in logs or tracebacks
 topic::fastapi::security::rate-limiting   # rate limiting is NOT built in: the gateway, a Redis-backed middleware, or slowapi — an unprotected token endpoint is a brute-force target
 topic::fastapi::security::docs-exposure   # /docs and /openapi.json describe every endpoint and shape — gate or disable them on internet-facing production deployments
@@ -380,14 +380,14 @@ topic::fastapi::lifecycle::readiness      # do not serve traffic before startup 
 
 ```
 topic::fastapi::openapi::schema-endpoint  # /openapi.json: the generated document; everything else — docs UIs, clients, contract tests — is downstream of it
-topic::fastapi::openapi::swagger-ui       # /docs: Swagger UI with an interactive "Try it out" client, authorisation dialog included
-topic::fastapi::openapi::redoc            # /redoc: ReDoc, a read-optimised rendering of the same schema — better for handing to consumers
+topic::fastapi::openapi::swagger-ui       # /docs: Swagger UI with an interactive "Try it out" client, authorization dialog included
+topic::fastapi::openapi::redoc            # /redoc: ReDoc, a read-optimized rendering of the same schema — better for handing to consumers
 topic::fastapi::openapi::version-31       # FastAPI emits OpenAPI 3.1 with JSON Schema 2020-12 (since 0.99) — older tooling that only reads 3.0 will choke
 topic::fastapi::openapi::tags-metadata    # openapi_tags: descriptions and display order for tag groups, so a large API's docs have structure
 topic::fastapi::openapi::examples         # Field(examples=[...]) and openapi_examples on parameters: named request examples that show up in the docs UI
 topic::fastapi::openapi::extra-responses  # responses={}: document the error responses an operation can return, with models — otherwise clients only see the happy path
 topic::fastapi::openapi::customise        # override app.openapi() to post-process the generated dict: add servers, vendor extensions, or shared security schemes
-topic::fastapi::openapi::operation-ids    # generated operation IDs include the path and method and are ugly; set operation_id or normalise them once for stable client method names
+topic::fastapi::openapi::operation-ids    # generated operation IDs include the path and method and are ugly; set operation_id or normalize them once for stable client method names
 topic::fastapi::openapi::client-gen       # generate typed clients from the schema (openapi-generator, openapi-ts, hey-api) — the frontend contract stops being hand-written
 topic::fastapi::openapi::export           # export the schema in CI (`app.openapi()` dumped to a file) and diff it: an unintended breaking change becomes a failing check
 topic::fastapi::openapi::disable          # docs_url=None, redoc_url=None, openapi_url=None: turn the documentation off per environment
@@ -499,11 +499,11 @@ topic::fastapi::starlette::request        # Request: the raw request object — 
 topic::fastapi::starlette::request-state  # request.state: per-request scratch space, the correct place for middleware to stash a correlation ID or a tenant
 topic::fastapi::starlette::responses      # every Response class is Starlette's — FastAPI adds the response MODEL layer on top, not the responses themselves
 topic::fastapi::starlette::middleware     # the middleware stack, CORS, GZip, and TrustedHost are Starlette's; FastAPI re-exports them unchanged
-topic::fastapi::starlette::test-client    # TestClient is Starlette's httpx-based client — its behaviour and quirks are documented there, not in the FastAPI docs
+topic::fastapi::starlette::test-client    # TestClient is Starlette's httpx-based client — its behavior and quirks are documented there, not in the FastAPI docs
 topic::fastapi::starlette::static         # StaticFiles and Jinja2Templates come from Starlette: FastAPI can render HTML, it just is not what it is for
 topic::fastapi::starlette::background     # starlette.background.BackgroundTask attached to a Response, versus FastAPI's injected BackgroundTasks — two APIs, same mechanism
 topic::fastapi::starlette::mount-asgi     # mount(): any ASGI app under a path, and WSGIMiddleware for a Flask or Django app — the incremental migration route
-topic::fastapi::starlette::version-couple # FastAPI pins a Starlette range: an unexpected Starlette upgrade changes middleware and TestClient behaviour under you
+topic::fastapi::starlette::version-couple # FastAPI pins a Starlette range: an unexpected Starlette upgrade changes middleware and TestClient behavior under you
 ```
 
 ---
@@ -584,7 +584,7 @@ topic::fastapi::tools::typer-companion    # Typer for the service's admin CLI: s
 ## Real-World Patterns
 
 ```
-topic::fastapi::patterns::thin-endpoints  # thin endpoints: parse, authorise, delegate, return — business logic in service functions that are testable without HTTP
+topic::fastapi::patterns::thin-endpoints  # thin endpoints: parse, authorize, delegate, return — business logic in service functions that are testable without HTTP
 topic::fastapi::patterns::current-user    # CurrentUser = Annotated[User, Depends(get_current_user)] imported everywhere: authentication as a type
 topic::fastapi::patterns::pagination      # pagination as a dependency: limit/offset (or cursor) validated once, injected into every list endpoint
 topic::fastapi::patterns::cursor          # cursor pagination for large or mutating collections — offset pagination drifts and gets slower as the offset grows
@@ -616,7 +616,7 @@ response model should have stripped appears in the payload; the docs 404 behind 
 `TestClient` was never used as a context manager. `bloom::apply` is the next gap — building a service with routers, a
 session dependency, an auth dependency, an error envelope, and tests, which is where copying the tutorial stops
 working. `bloom::understand` is narrower but load-bearing: knowing that `def` means threadpool and `async def` means
-event loop explains most of the framework's production behaviour. `bloom::evaluate` shows up in the choices FastAPI
+event loop explains most of the framework's production behavior. `bloom::evaluate` shows up in the choices FastAPI
 deliberately leaves open — session strategy, background tasks versus a real queue, SQLModel versus separate schemas,
 and how much of the response shape belongs in the type system.
 

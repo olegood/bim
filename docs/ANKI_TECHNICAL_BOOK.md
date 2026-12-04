@@ -284,9 +284,9 @@ Short margin text helps where a symbol alone is ambiguous: `? durability` (the t
 
 ### Digital Books
 
-Map the symbols to highlight colours for one-tap annotation:
+Map the symbols to highlight colors for one-tap annotation:
 
-| Colour   | Symbol    | Meaning                             |
+| Color    | Symbol    | Meaning                             |
 |----------|-----------|-------------------------------------|
 | 🟡 Yellow | `★`       | Core concept — will become a card   |
 | 🔵 Blue   | `?`       | Don't understand — needs resolution |

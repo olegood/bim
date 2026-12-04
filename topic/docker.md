@@ -53,7 +53,7 @@ topic::docker::concepts::union-fs      # overlay filesystem, layer stacking, cop
 topic::docker::images::dockerfile      # FROM, RUN, COPY, ADD, CMD, ENTRYPOINT, ENV, ARG, EXPOSE, WORKDIR
 topic::docker::images::layers          # layer caching, cache invalidation order, layer reuse
 topic::docker::images::build           # docker build, -t, --build-arg, build context, .dockerignore
-topic::docker::images::multistage      # multi-stage builds: builder stage, --from, minimising final image
+topic::docker::images::multistage      # multi-stage builds: builder stage, --from, minimizing final image
 topic::docker::images::cmd-entrypoint  # CMD vs ENTRYPOINT: exec vs shell form, override rules, combination
 topic::docker::images::best-practices  # minimal base, non-root user, pin versions, one process per container
 topic::docker::images::inspect         # docker inspect, docker history, docker image ls, image digest

@@ -104,7 +104,7 @@ topic::langchain::lcel::bind               # .bind(**kwargs): partially bind par
 topic::langchain::lcel::configurable-fields # .configurable_fields(): make certain parameters configurable at runtime via config
 topic::langchain::lcel::configurable-alternatives # .configurable_alternatives(): swap entire Runnable at runtime (e.g., model selection)
 topic::langchain::lcel::input-output-schema # .input_schema, .output_schema: Pydantic models describing expected types
-topic::langchain::lcel::get-graph          # .get_graph(): returns a Graph object; visualise chain topology
+topic::langchain::lcel::get-graph          # .get_graph(): returns a Graph object; visualize chain topology
 ```
 
 ---
@@ -285,7 +285,7 @@ topic::langchain::agents::max-iterations     # max_iterations / max_execution_ti
 topic::langchain::agents::handle-errors      # handle_parsing_errors=True: re-prompts agent on output parse failure
 topic::langchain::agents::early-stopping     # early_stopping_method: "force" (generate final answer) vs "generate" (free-form stop)
 topic::langchain::agents::structured-chat    # create_structured_chat_agent: for models without native tool calling (older)
-topic::langchain::agents::openai-functions   # create_openai_functions_agent: uses OpenAI function-calling; deprecated in favour of tool-calling agent
+topic::langchain::agents::openai-functions   # create_openai_functions_agent: uses OpenAI function-calling; deprecated in favor of tool-calling agent
 topic::langchain::agents::self-ask           # Self-Ask with Search: decomposes multi-hop questions; uses search tool for sub-questions
 topic::langchain::agents::plan-and-execute   # Plan-and-Execute agent: separate planner and executor; better for long-horizon tasks
 ```
@@ -308,7 +308,7 @@ topic::langchain::memory::runnablewithhistory # RunnableWithMessageHistory: wrap
 topic::langchain::memory::get-session-history # get_session_history(session_id) factory: callable passed to RunnableWithMessageHistory
 topic::langchain::memory::buffer-memory      # ConversationBufferMemory (legacy): keeps full history; grows unbounded
 topic::langchain::memory::window-memory      # ConversationBufferWindowMemory (legacy): keeps last k turns; simple truncation
-topic::langchain::memory::summary-memory     # ConversationSummaryMemory (legacy): LLM summarises old history; reduces tokens
+topic::langchain::memory::summary-memory     # ConversationSummaryMemory (legacy): LLM summarizes old history; reduces tokens
 topic::langchain::memory::trim-messages      # trim_messages(messages, max_tokens): LCEL-native trimming; token-aware history pruning
 topic::langchain::memory::filter-messages    # filter_messages(messages, include_types): keep only human/ai messages; strip system
 ```
@@ -349,7 +349,7 @@ topic::langchain::langserve::deployment      # deployment: Docker + uvicorn; clo
 ## LangSmith — Tracing and Observability
 
 LangSmith is framework-agnostic: these leaves apply equally to plain OpenAI or Anthropic SDK code traced with
-`@traceable`. Cards favour the mechanism over quota, retention, or pricing numbers.
+`@traceable`. Cards favor the mechanism over quota, retention, or pricing numbers.
 
 Core concepts — what LangSmith is for and why it is shaped this way:
 
@@ -361,7 +361,7 @@ topic::langchain::langsmith::concepts::why-tracing        # LLM failures are pro
 topic::langchain::langsmith::concepts::run                # run: one traced unit of work — an LLM call, a chain step, a tool invocation, a retriever query
 topic::langchain::langsmith::concepts::trace              # trace: the tree of runs produced by one top-level invocation; the unit you actually debug
 topic::langchain::langsmith::concepts::project            # tracing project: the bucket traces are written to; the axis for separating dev, staging, and prod
-topic::langchain::langsmith::concepts::dataset-experiment # dataset + experiment: the test-suite analogue — fixed inputs, a target under test, and scored outputs
+topic::langchain::langsmith::concepts::dataset-experiment # dataset + experiment: the test-suite analog — fixed inputs, a target under test, and scored outputs
 topic::langchain::langsmith::concepts::feedback           # feedback: any score or comment attached to a run — from a human, an evaluator, or an end user
 topic::langchain::langsmith::concepts::inner-outer-loop   # inner loop: prompt → playground → eval; outer loop: production traces → dataset → regression test
 topic::langchain::langsmith::concepts::vs-apm             # vs classic APM: same trace tree, but the payload (prompt and completion text) is the point, not just latency
@@ -434,12 +434,12 @@ Projects, workspaces, and access:
 topic::langchain::langsmith::org::organization   # organization: the billing and identity boundary; contains workspaces and members
 topic::langchain::langsmith::org::workspace      # workspace: the isolation unit for projects, datasets, prompts, and API keys — the natural per-team or per-env boundary
 topic::langchain::langsmith::org::project-scope  # tracing projects live inside a workspace; separate prod from dev by project, and tenants by workspace
-topic::langchain::langsmith::org::project-naming # name projects by service + environment (`checkout-agent-prod`); an unrecognised name silently creates a new project
+topic::langchain::langsmith::org::project-naming # name projects by service + environment (`checkout-agent-prod`); an unrecognized name silently creates a new project
 topic::langchain::langsmith::org::api-key        # workspace API key (`lsv2_pt_…`) — scoped to one workspace; the right credential for a deployed service
 topic::langchain::langsmith::org::pat            # personal access token — carries the user's own access across workspaces; for scripts and local work, not for services
 topic::langchain::langsmith::org::rbac           # role-based access control: admin/editor/viewer-style roles per workspace, with custom roles on enterprise plans
 topic::langchain::langsmith::org::sso            # SSO/SAML and SCIM provisioning on enterprise plans; the usual identity-integration path
-topic::langchain::langsmith::org::resource-tags  # resource tags group projects and datasets for organisation-wide filtering and billing attribution
+topic::langchain::langsmith::org::resource-tags  # resource tags group projects and datasets for organization-wide filtering and billing attribution
 topic::langchain::langsmith::org::secrets        # workspace secrets store model-provider keys so the Playground and online evaluators can call models
 ```
 
@@ -478,7 +478,7 @@ topic::langchain::langsmith::monitor::drift               # comparing this week'
 Threads and conversations:
 
 ```
-topic::langchain::langsmith::thread::concept      # thread: several traces grouped as one conversation, so multi-turn behaviour can be read end to end
+topic::langchain::langsmith::thread::concept      # thread: several traces grouped as one conversation, so multi-turn behavior can be read end to end
 topic::langchain::langsmith::thread::metadata-key # grouping is by a metadata key (`session_id` / `thread_id` / `conversation_id`) set on the root run
 topic::langchain::langsmith::thread::view         # the thread view replays turns in order — the only sane way to debug "the bot forgot what I said three turns ago"
 topic::langchain::langsmith::thread::langgraph    # LangGraph's thread id maps onto LangSmith threads, linking checkpointed state to the traces that produced it
@@ -604,7 +604,7 @@ topic::langchain::langsmith::prompt::include-model # `include_model=True` return
 topic::langchain::langsmith::prompt::hub           # the public Prompt Hub hosts shared prompts as `owner/prompt`; private prompts live in your workspace
 topic::langchain::langsmith::prompt::canvas        # prompt canvas / editor: iterate on a prompt in the UI with diffing against previous commits
 topic::langchain::langsmith::prompt::metadata-link # record the prompt commit in run metadata, so any trace can be traced back to the exact prompt that produced it
-topic::langchain::langsmith::prompt::tradeoff      # the tradeoff: prompt-as-config enables fast iteration but moves behaviour outside code review — compensate with evals on merge
+topic::langchain::langsmith::prompt::tradeoff      # the tradeoff: prompt-as-config enables fast iteration but moves behavior outside code review — compensate with evals on merge
 ```
 
 Playground:
@@ -616,8 +616,8 @@ topic::langchain::langsmith::playground::compare-models # side-by-side compariso
 topic::langchain::langsmith::playground::over-dataset   # run a playground prompt over an entire dataset to produce a real experiment without writing code
 topic::langchain::langsmith::playground::secrets        # provider keys come from workspace secrets; nothing runs until the workspace can authenticate to the model
 topic::langchain::langsmith::playground::custom-model   # custom/self-hosted models via an OpenAI-compatible endpoint — covers local Ollama/vLLM deployments
-topic::langchain::langsmith::playground::tools          # define tool schemas in the playground to test tool-calling behaviour before wiring it into the app
-topic::langchain::langsmith::playground::save-back      # save a tuned prompt back as a new commit — the loop from debugging to a versioned artefact stays inside the tool
+topic::langchain::langsmith::playground::tools          # define tool schemas in the playground to test tool-calling behavior before wiring it into the app
+topic::langchain::langsmith::playground::save-back      # save a tuned prompt back as a new commit — the loop from debugging to a versioned artifact stays inside the tool
 ```
 
 SDK and API:
@@ -655,13 +655,13 @@ Deployment and data governance:
 ```
 topic::langchain::langsmith::deploy::cloud              # SaaS at smith.langchain.com — the default; nothing to operate, data lives in LangChain's cloud
 topic::langchain::langsmith::deploy::eu-region          # EU region with a separate endpoint and separate accounts; data does not move between regions
-topic::langchain::langsmith::deploy::self-hosted        # self-hosted (Kubernetes/Helm or Docker) on an enterprise licence — for regulated and air-gapped environments
+topic::langchain::langsmith::deploy::self-hosted        # self-hosted (Kubernetes/Helm or Docker) on an enterprise license — for regulated and air-gapped environments
 topic::langchain::langsmith::deploy::hybrid             # hybrid: control plane in the cloud, trace data in your own infrastructure — a middle option on enterprise plans
 topic::langchain::langsmith::deploy::dependencies       # self-hosted needs Postgres, Redis, ClickHouse, and blob storage; running it is real operational work
 topic::langchain::langsmith::deploy::retention          # retention tiers: a short base window versus long extended retention, priced differently — check current numbers before designing
 topic::langchain::langsmith::deploy::retention-strategy # keep everything briefly, keep curated datasets and feedback forever — datasets are the durable asset, raw traces are not
 topic::langchain::langsmith::deploy::hide-io            # `hide_inputs` / `hide_outputs` on the Client, or the matching env vars — redact payloads before they leave the process
-topic::langchain::langsmith::deploy::anonymizer         # a custom anonymiser/redactor lets you strip PII field by field instead of dropping the whole payload
+topic::langchain::langsmith::deploy::anonymizer         # a custom anonymizer/redactor lets you strip PII field by field instead of dropping the whole payload
 topic::langchain::langsmith::deploy::pii-risk           # traces contain raw user text by construction — treat a tracing project as a data store subject to your PII policy
 topic::langchain::langsmith::deploy::compliance         # SOC 2 and enterprise compliance posture; self-hosting is the answer when data cannot leave your boundary at all
 topic::langchain::langsmith::deploy::pricing-model      # priced on traces ingested (with a retention multiplier) plus seats — sampling and retention are the two cost levers
@@ -682,7 +682,7 @@ topic::langchain::langsmith::pitfall::judge-unvalidated     # shipping an LLM ju
 topic::langchain::langsmith::pitfall::judge-self-preference # a judge from the same model family tends to prefer its own style; cross-check with a different model or humans
 topic::langchain::langsmith::pitfall::tiny-dataset          # a 5-example dataset makes every change look significant; a bad small dataset is worse than no dataset
 topic::langchain::langsmith::pitfall::dataset-drift         # editing a dataset mid-comparison invalidates it — pin a version tag when comparing experiments over time
-topic::langchain::langsmith::pitfall::mean-score-blindness  # optimising the average score while a critical example regresses; always read the per-example diff
+topic::langchain::langsmith::pitfall::mean-score-blindness  # optimizing the average score while a critical example regresses; always read the per-example diff
 topic::langchain::langsmith::pitfall::no-repetitions        # single-run experiments on a temperature>0 system measure luck; use repetitions before declaring a winner
 topic::langchain::langsmith::pitfall::eval-in-prod-only     # relying solely on online evaluation means users find your regressions first — keep an offline gate before deploy
 topic::langchain::langsmith::pitfall::prompt-latest         # pulling prompts by `latest` in production: an edit in the UI becomes an unreviewed production deploy

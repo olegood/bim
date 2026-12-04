@@ -11,8 +11,8 @@ in the ecosystem.
 and feature engineering, deep learning, neural network architectures, classical NLP, large language models (training,
 alignment, inference), retrieval-augmented generation, prompt engineering, fine-tuning, AI agents,
 Hugging Face libraries, vector databases, evaluation, safety and responsible AI, and applied AI system design. The
-PyTorch framework lives under `ai::pytorch`: tensors, autograd, `nn` modules, losses, optimisers, the training loop,
-data loading, devices, serialisation, PyTorch Lightning, distributed training, and deployment — the code-level API,
+PyTorch framework lives under `ai::pytorch`: tensors, autograd, `nn` modules, losses, optimizers, the training loop,
+data loading, devices, serialization, PyTorch Lightning, distributed training, and deployment — the code-level API,
 while the theory behind it (why batch norm works, what attention computes) stays in the general areas. It also covers
 the hardware side: vendor-neutral GPU and parallelism concepts, and NVIDIA's AI stack (CUDA, NeMo, Triton, TensorRT,
 RAPIDS) under `ai::nvidia`. Cloud ML services live in `aws.md`.
@@ -27,7 +27,7 @@ level.
 - `spring.md` — `topic::spring::ai::*` owns Spring AI integration; this file keeps the vendor-neutral concepts behind it
 - `python.md` — `topic::python::*` owns the Python language and its `python::ai::*` and `python::nn::*` overviews (`nn::pytorch-intro`, `nn::transfer-learning`); this file owns the AI concepts, the LLM library APIs, and PyTorch depth under `ai::pytorch::*`
 - `langchain.md`, `langgraph.md` — `topic::langchain::*` owns the LangChain library in depth (models, loaders, splitters, vector stores, retrievers), `topic::langgraph::*` owns LangGraph; this file keeps vendor-neutral RAG and agent architecture
-- `docker.md` — `topic::docker::*` owns containers and the Docker CLI; this file keeps NVIDIA's GPU-optimised NGC images
+- `docker.md` — `topic::docker::*` owns containers and the Docker CLI; this file keeps NVIDIA's GPU-optimized NGC images
 
 ---
 
@@ -41,11 +41,11 @@ level.
 - [Deep Learning Fundamentals](#deep-learning-fundamentals)
 - [Neural Network Architectures](#neural-network-architectures)
 - [Training Dynamics](#training-dynamics)
-- [Regularisation and Generalisation](#regularisation-and-generalisation)
+- [Regularization and Generalization](#regularization-and-generalization)
 - [Large Language Models — Architecture](#large-language-models--architecture)
 - [Large Language Models — Training](#large-language-models--training)
 - [Large Language Models — Inference](#large-language-models--inference)
-- [Tokenisation](#tokenisation)
+- [Tokenization](#tokenization)
 - [Classical NLP and Text Preprocessing](#classical-nlp-and-text-preprocessing)
 - [Embeddings](#embeddings)
 - [Prompt Engineering](#prompt-engineering)
@@ -55,8 +55,8 @@ level.
 - [AI Agents](#ai-agents)
 - [PyTorch — Tensors and Autograd](#pytorch--tensors-and-autograd)
 - [PyTorch — Modules, Layers, and Losses](#pytorch--modules-layers-and-losses)
-- [PyTorch — Optimisers and Training Loop](#pytorch--optimisers-and-training-loop)
-- [PyTorch — Data, Devices, and Serialisation](#pytorch--data-devices-and-serialisation)
+- [PyTorch — Optimizers and Training Loop](#pytorch--optimizers-and-training-loop)
+- [PyTorch — Data, Devices, and Serialization](#pytorch--data-devices-and-serialization)
 - [PyTorch — Transfer Learning, Vision, and Sequence Models](#pytorch--transfer-learning-vision-and-sequence-models)
 - [PyTorch — Lightning, Distributed Training, and Deployment](#pytorch--lightning-distributed-training-and-deployment)
 - [Hugging Face Libraries](#hugging-face-libraries)
@@ -73,9 +73,9 @@ level.
 ## Machine Learning Fundamentals
 
 ```
-topic::ai::ml::supervised               # supervised learning: labelled (X, y) pairs, learn f: X → y — classification, regression
+topic::ai::ml::supervised               # supervised learning: labeled (X, y) pairs, learn f: X → y — classification, regression
 topic::ai::ml::unsupervised             # unsupervised learning: no labels, find structure — clustering, dimensionality reduction, density estimation
-topic::ai::ml::semi-supervised          # semi-supervised: few labelled + many unlabelled — self-training, pseudo-labels
+topic::ai::ml::semi-supervised          # semi-supervised: few labeled + many unlabeled — self-training, pseudo-labels
 topic::ai::ml::self-supervised          # self-supervised: labels derived from data itself — masked prediction, contrastive — pretraining paradigm
 topic::ai::ml::reinforcement            # RL: agent, environment, state, action, reward, policy, value function
 topic::ai::ml::bias-variance            # bias-variance tradeoff: high bias = underfitting, high variance = overfitting — irreducible error
@@ -98,17 +98,17 @@ topic::ai::eval::metrics::precision     # precision: TP/(TP+FP) — of all predi
 topic::ai::eval::metrics::recall        # recall (sensitivity): TP/(TP+FN) — of all actual positives, how many found?
 topic::ai::eval::metrics::f1            # F1: harmonic mean of precision and recall — single metric for precision-recall tradeoff
 topic::ai::eval::metrics::auc-roc       # AUC-ROC: area under TPR vs FPR curve — threshold-independent classification quality
-topic::ai::eval::metrics::rmse          # RMSE: root mean squared error — regression, penalises large errors more than MAE
+topic::ai::eval::metrics::rmse          # RMSE: root mean squared error — regression, penalizes large errors more than MAE
 topic::ai::eval::metrics::map           # mAP (mean average precision): information retrieval, object detection evaluation
 topic::ai::eval::metrics::averaging     # multi-class averaging of precision/recall/F1: macro (classes equal), micro (samples equal), weighted
 topic::ai::eval::confusion-matrix       # confusion matrix: TP, TN, FP, FN — full picture of classifier performance
 topic::ai::eval::calibration            # calibration: predicted probability = actual frequency — reliability diagram, Platt scaling, temperature scaling
-topic::ai::eval::hyperparameter-search  # hyperparameter search: grid search, random search, Bayesian optimisation (Optuna)
+topic::ai::eval::hyperparameter-search  # hyperparameter search: grid search, random search, Bayesian optimization (Optuna)
 topic::ai::eval::learning-curve         # learning curve: plot train/val loss vs training size or epochs — diagnose bias/variance
 topic::ai::eval::ablation              # ablation study: remove one component at a time to measure its contribution — required in research
 topic::ai::eval::baseline               # baseline: compare against a simple model or the un-fine-tuned LLM first
 topic::ai::eval::hypothesis             # hypothesis-driven experiments: define a specific, falsifiable question before running
-topic::ai::eval::experiment-tracking    # experiment tracking: MLflow, Weights & Biases — log hyperparameters, metrics, artefacts; compare runs
+topic::ai::eval::experiment-tracking    # experiment tracking: MLflow, Weights & Biases — log hyperparameters, metrics, artifacts; compare runs
 ```
 
 ---
@@ -116,7 +116,7 @@ topic::ai::eval::experiment-tracking    # experiment tracking: MLflow, Weights &
 ## Exploratory Data Analysis
 
 ```
-topic::ai::eda::concept            # EDA: inspect distributions, relationships, and anomalies before modelling
+topic::ai::eda::concept            # EDA: inspect distributions, relationships, and anomalies before modeling
 topic::ai::eda::descriptive-stats  # descriptive statistics: mean, median, mode, std, percentiles — describe() in pandas/cuDF
 topic::ai::eda::correlation        # correlation: Pearson (linear), Spearman (rank) — correlation matrix, multicollinearity check
 topic::ai::eda::histogram          # histogram: distribution of a single feature — bin choice changes the interpretation
@@ -130,13 +130,13 @@ topic::ai::eda::profiling          # ydata-profiling (formerly pandas-profiling)
 ## Feature Engineering
 
 ```
-topic::ai::feat::normalisation          # normalisation: min-max to [0,1]; standardisation (z-score): zero mean, unit variance
+topic::ai::feat::normalisation          # normalization: min-max to [0,1]; standardization (z-score): zero mean, unit variance
 topic::ai::feat::encoding::one-hot      # one-hot encoding: categorical → binary vector, no ordinal relationship assumed
 topic::ai::feat::encoding::ordinal      # ordinal encoding: categorical → integer when order exists (cold=0, warm=1, hot=2)
 topic::ai::feat::encoding::target       # target encoding: replace category with mean target value — leakage risk, use CV
 topic::ai::feat::missing-values         # missing value strategies: drop, mean/median/mode imputation, model-based, flag missing
-topic::ai::feat::feature-selection      # feature selection: filter (correlation), wrapper (RFE), embedded (L1 regularisation)
-topic::ai::feat::dimensionality         # PCA: linear projection maximising variance, eigendecomposition, explained variance ratio
+topic::ai::feat::feature-selection      # feature selection: filter (correlation), wrapper (RFE), embedded (L1 regularization)
+topic::ai::feat::dimensionality         # PCA: linear projection maximizing variance, eigendecomposition, explained variance ratio
 topic::ai::feat::class-imbalance        # class imbalance: oversample minority (SMOTE), undersample majority, class weights, change metric
 topic::ai::feat::preprocessing          # preprocessing: handle missing values and outliers, encode categoricals, scale numerics
 topic::ai::feat::outliers               # outliers: detect with IQR or z-score; clip, remove, or transform
@@ -149,16 +149,16 @@ topic::ai::feat::encoding               # categorical encoding choice: one-hot, 
 
 ```
 topic::ai::classical::linear-reg        # linear regression: OLS, gradient descent, closed form β = (X^T X)^{-1} X^T y
-topic::ai::classical::logistic-reg      # logistic regression: sigmoid, binary cross-entropy, decision boundary, regularisation (C)
+topic::ai::classical::logistic-reg      # logistic regression: sigmoid, binary cross-entropy, decision boundary, regularization (C)
 topic::ai::classical::svm               # SVM: maximum margin hyperplane, kernel trick (RBF, polynomial), soft margin (C), SVR
 topic::ai::classical::decision-tree     # decision tree: information gain (entropy), Gini impurity, max_depth, pruning
 topic::ai::classical::random-forest     # random forest: bagging + feature subset, reduces variance, OOB error, feature importance
 topic::ai::classical::gradient-boosting # gradient boosting: sequential trees on residuals, XGBoost/LightGBM/CatBoost — often best tabular
-topic::ai::classical::knn               # KNN: k nearest neighbours, distance metric, lazy learner, scales poorly
+topic::ai::classical::knn               # KNN: k nearest neighbors, distance metric, lazy learner, scales poorly
 topic::ai::classical::naive-bayes       # Naive Bayes: conditional independence assumption, fast, good baseline for text
 topic::ai::classical::k-means           # k-means clustering: assign → update centroids, k choice (elbow, silhouette), sensitivity to init
 topic::ai::classical::pca               # PCA: principal component analysis, linear dimensionality reduction, orthogonal components
-topic::ai::classical::xgboost           # XGBoost: regularised gradient boosting, tree pruning, second-order gradients, column subsampling
+topic::ai::classical::xgboost           # XGBoost: regularized gradient boosting, tree pruning, second-order gradients, column subsampling
 ```
 
 ---
@@ -175,7 +175,7 @@ topic::ai::dl::sgd-vs-batch             # full batch (stable, slow), mini-batch 
 topic::ai::dl::learning-rate            # learning rate η: most important hyperparameter — too high = diverge, too low = slow
 topic::ai::dl::vanishing-gradient       # vanishing gradient: gradients → 0 in deep nets with sigmoid/tanh — solved by ReLU, BatchNorm, ResNet
 topic::ai::dl::exploding-gradient       # exploding gradient: gradients → ∞ — solved by gradient clipping, careful init
-topic::ai::dl::weight-init              # weight initialisation: Xavier (tanh), He (ReLU) — prevents vanishing/exploding at init
+topic::ai::dl::weight-init              # weight initialization: Xavier (tanh), He (ReLU) — prevents vanishing/exploding at init
 topic::ai::dl::activation-functions     # activations: ReLU, GELU, SiLU (Swish), Mish — GELU standard in Transformers
 topic::ai::dl::activation-functions::relu # ReLU: max(0, x) — dying ReLU problem; fixed by LeakyReLU, ELU, GELU
 topic::ai::dl::activation-functions::gelu # GELU (Gaussian Error Linear Unit): smooth non-linearity — default in Transformers (BERT, GPT)
@@ -195,7 +195,7 @@ topic::ai::arch::lstm                   # LSTM: long short-term memory, forget/i
 topic::ai::arch::transformer            # Transformer: attention is all you need, encoder-decoder, scales with data and compute
 topic::ai::arch::encoder-only           # encoder-only (BERT): bidirectional context, NLU tasks — classification, NER, Q&A
 topic::ai::arch::decoder-only           # decoder-only (GPT): causal/autoregressive, NLG tasks — text generation, LLMs
-topic::ai::arch::encoder-decoder        # encoder-decoder (T5, BART): seq2seq — translation, summarisation, Q&A
+topic::ai::arch::encoder-decoder        # encoder-decoder (T5, BART): seq2seq — translation, summarization, Q&A
 topic::ai::arch::unet                   # U-Net: encoder-decoder with skip connections, segmentation — pixel-level predictions
 topic::ai::arch::gan                    # GAN: generator + discriminator adversarial training, mode collapse problem
 topic::ai::arch::vae                    # VAE: encoder → latent distribution, decoder samples → reconstruction + KL loss
@@ -217,28 +217,28 @@ topic::ai::training::momentum           # momentum: accumulate gradient history,
 topic::ai::training::adaptive-lr        # adaptive LR: Adam, AdaGrad, RMSProp — per-parameter learning rates
 topic::ai::training::lr-schedule        # LR schedules: constant, step decay, cosine annealing, warmup + decay — cosine standard for LLMs
 topic::ai::training::batch-size         # batch size: larger = more stable gradients, less noise, more memory — diminishing returns past ~1024
-topic::ai::training::warmup             # learning rate warmup: start small, ramp up — stabilises Transformer training, prevents early divergence
+topic::ai::training::warmup             # learning rate warmup: start small, ramp up — stabilizes Transformer training, prevents early divergence
 topic::ai::training::gradient-flow      # gradient flow: healthy gradients — neither vanishing nor exploding — monitor via grad norm
 topic::ai::training::loss-curves        # reading loss curves: train/val diverge = overfitting, both high = underfitting, spikes = LR issue
 topic::ai::training::checkpointing      # checkpointing: save model at best val loss, enables resume — essential for long runs
-topic::ai::training::optimisers         # optimisers: SGD, SGD + momentum, Adam, AdamW — update rules, and which is the default where
+topic::ai::training::optimisers         # optimizers: SGD, SGD + momentum, Adam, AdamW — update rules, and which is the default where
 ```
 
 ---
 
-## Regularisation and Generalisation
+## Regularization and Generalization
 
 ```
 topic::ai::reg::l1-l2                   # L1 (sparse weights, feature selection) vs L2 (small weights, weight decay) — L1 = lasso, L2 = ridge
 topic::ai::reg::dropout                 # dropout: randomly zero p fraction of neurons during training — implicit ensemble
 topic::ai::reg::early-stopping          # early stopping: stop when val loss stops improving — patience parameter
 topic::ai::reg::data-augmentation       # data augmentation: random transforms, mixup, cutmix; text: back-translation, paraphrasing — effectively increase dataset size
-topic::ai::reg::batch-normalisation     # batch norm: normalise activations per batch, learnable shift/scale — training stabiliser
-topic::ai::reg::layer-normalisation     # layer norm: normalise per sample over features — preferred in Transformers (no batch dependency)
-topic::ai::reg::weight-decay            # weight decay: L2 penalty in optimiser, AdamW decoupled — shrink weights toward zero
+topic::ai::reg::batch-normalisation     # batch norm: normalize activations per batch, learnable shift/scale — training stabilizer
+topic::ai::reg::layer-normalisation     # layer norm: normalize per sample over features — preferred in Transformers (no batch dependency)
+topic::ai::reg::weight-decay            # weight decay: L2 penalty in optimizer, AdamW decoupled — shrink weights toward zero
 topic::ai::reg::mixup                   # mixup: interpolate (x_a, x_b) and (y_a, y_b) — smooth decision boundaries, reduces overconfidence
-topic::ai::reg::concept                 # regularisation: constrain the model to reduce overfitting — penalties (L1/L2), dropout, normalisation, early stopping
-topic::ai::reg::overfitting             # overfitting: train loss falls while validation loss rises — remedies: more data, regularisation, early stopping, smaller model
+topic::ai::reg::concept                 # regularization: constrain the model to reduce overfitting — penalties (L1/L2), dropout, normalization, early stopping
+topic::ai::reg::overfitting             # overfitting: train loss falls while validation loss rises — remedies: more data, regularization, early stopping, smaller model
 ```
 
 ---
@@ -276,13 +276,13 @@ topic::ai::llm::train::compute-budget   # compute budget: FLOPs ≈ 6 × N × D 
 topic::ai::llm::train::data-quality     # data quality: filtering, deduplication, domain mixing ratios — more important than quantity
 topic::ai::llm::train::instruct-tuning  # instruction tuning (SFT): fine-tune on (instruction, response) pairs — makes model follow instructions
 topic::ai::llm::train::rlhf            # RLHF: SFT → reward model from human preferences → PPO/REINFORCE to align LLM — ChatGPT approach
-topic::ai::llm::train::dpo             # DPO (Direct Preference Optimisation): no reward model, optimise preference pairs directly — simpler than RLHF
-topic::ai::llm::train::constitutional-ai # Constitutional AI (CAI): model critiques itself using a constitution, less human labelling
+topic::ai::llm::train::dpo             # DPO (Direct Preference Optimization): no reward model, optimize preference pairs directly — simpler than RLHF
+topic::ai::llm::train::constitutional-ai # Constitutional AI (CAI): model critiques itself using a constitution, less human labeling
 topic::ai::llm::train::data-mixture    # data mixture: web (CommonCrawl), books, code, Wikipedia — recipe affects capabilities
 topic::ai::llm::train::objectives         # pretraining objectives: causal LM, next-token prediction (GPT) vs masked LM (BERT)
 topic::ai::llm::train::emergent-abilities # emergent abilities: capabilities that appear abruptly at scale (few-shot learning, arithmetic)
 topic::ai::llm::train::reward-model       # reward model: trained on human preference rankings, predicts a scalar reward for a response — RLHF stage 2
-topic::ai::llm::train::ppo                # PPO (Proximal Policy Optimization): RLHF stage 3 — update the policy LLM to maximise reward while staying close to SFT
+topic::ai::llm::train::ppo                # PPO (Proximal Policy Optimization): RLHF stage 3 — update the policy LLM to maximize reward while staying close to SFT
 topic::ai::llm::train::kl-penalty         # KL penalty: divergence from the SFT reference model subtracted from the reward — limits drift and reward hacking
 topic::ai::llm::train::preference-data    # preference data: (prompt, chosen, rejected) responses ranked by humans — its quality caps reward model accuracy
 topic::ai::llm::train::dpo-vs-ppo         # DPO vs PPO: DPO has no reward model or RL loop, simpler and stabler; PPO more expressive but costly to tune
@@ -301,45 +301,45 @@ topic::ai::llm::infer::beam-search     # beam search: keep top-k hypotheses at e
 topic::ai::llm::infer::repetition-penalty # repetition penalty: reduce probability of already-generated tokens — prevents loops
 topic::ai::llm::infer::kv-cache        # KV cache during inference: store past keys/values, only process new token each step — O(1) per step
 topic::ai::llm::infer::speculative     # speculative decoding: small draft model generates tokens, large model verifies in parallel — 2-3× speedup
-topic::ai::llm::infer::quantisation    # quantisation: INT8, INT4 weights — reduce memory/latency, slight quality loss (bitsandbytes, GGUF)
+topic::ai::llm::infer::quantisation    # quantization: INT8, INT4 weights — reduce memory/latency, slight quality loss (bitsandbytes, GGUF)
 topic::ai::llm::infer::batching        # continuous batching (iteration-level): add new requests mid-generation — vLLM's contribution
 topic::ai::llm::infer::vllm            # vLLM: PagedAttention — virtual memory for KV cache, eliminates fragmentation, high throughput
-topic::ai::llm::infer::throughput-vs-latency # throughput (tokens/sec/batch) vs latency (time to first token) — different optimisation targets
+topic::ai::llm::infer::throughput-vs-latency # throughput (tokens/sec/batch) vs latency (time to first token) — different optimization targets
 topic::ai::llm::infer::autoregressive       # autoregressive generation: predict a token, append it, repeat until a stop token or max_new_tokens
 topic::ai::llm::infer::sampling             # choosing a decoding strategy: greedy, beam search, top-k, top-p — quality and determinism vs diversity
-topic::ai::llm::infer::quantisation-methods # quantisation methods: PTQ (post-training) vs QAT (quantisation-aware training); GPTQ, AWQ for LLM weights
+topic::ai::llm::infer::quantisation-methods # quantization methods: PTQ (post-training) vs QAT (quantization-aware training); GPTQ, AWQ for LLM weights
 topic::ai::llm::infer::constrained-decoding # constrained decoding: mask tokens so output follows a grammar or JSON schema (outlines, guidance)
 ```
 
 ---
 
-## Tokenisation
+## Tokenization
 
 ```
-topic::ai::tokenise::subword            # subword tokenisation: balance between character (too long) and word (OOV) — BPE, WordPiece, SentencePiece
-topic::ai::tokenise::bpe                # BPE (Byte Pair Encoding): merge most frequent adjacent pair iteratively — GPT tokeniser
-topic::ai::tokenise::wordpiece          # WordPiece: like BPE but maximises likelihood — BERT tokeniser, ## prefix for subwords
+topic::ai::tokenise::subword            # subword tokenization: balance between character (too long) and word (OOV) — BPE, WordPiece, SentencePiece
+topic::ai::tokenise::bpe                # BPE (Byte Pair Encoding): merge most frequent adjacent pair iteratively — GPT tokenizer
+topic::ai::tokenise::wordpiece          # WordPiece: like BPE but maximizes likelihood — BERT tokenizer, ## prefix for subwords
 topic::ai::tokenise::sentencepiece      # SentencePiece: language-agnostic, treats text as raw bytes — T5, LLaMA
 topic::ai::tokenise::vocab-size         # vocabulary size: 32K-100K tokens typical — tradeoff: large vocab = shorter sequences = more embedding params
 topic::ai::tokenise::special-tokens     # special tokens: [CLS], [SEP], [PAD], [MASK] (BERT), <|im_start|> (ChatML), <eos> — model-specific
-topic::ai::tokenise::tokenisation-issues # tokenisation gotchas: space before word, digits split, non-English inefficiency, adversarial tokens
+topic::ai::tokenise::tokenisation-issues # tokenization gotchas: space before word, digits split, non-English inefficiency, adversarial tokens
 ```
 
 ---
 
 ## Classical NLP and Text Preprocessing
 
-Pre-LLM text processing; subword tokenisation for LLMs is under Tokenisation.
+Pre-LLM text processing; subword tokenization for LLMs is under Tokenization.
 
 ```
-topic::ai::nlp::tokenisation      # word tokenisation: split text into words and punctuation before classical NLP processing (NLTK, spaCy)
+topic::ai::nlp::tokenisation      # word tokenization: split text into words and punctuation before classical NLP processing (NLTK, spaCy)
 topic::ai::nlp::lowercasing       # lowercasing: shrinks the vocabulary, loses case signals (proper nouns, acronyms) — task-dependent
 topic::ai::nlp::stop-words        # stop-word removal: drop high-frequency low-information words (the, is, at)
 topic::ai::nlp::stemming          # stemming: rule-based suffix stripping (Porter, Snowball) — fast but crude (running → run, studies → studi)
-topic::ai::nlp::lemmatisation     # lemmatisation: morphological analysis to the dictionary form (better → good) — slower, more accurate
-topic::ai::nlp::stemming-vs-lemma # stemming vs lemmatisation: stemming for speed and recall, lemmatisation for precision and quality
-topic::ai::nlp::pos-tagging       # POS tagging: part-of-speech labels (noun, verb, adjective) — needed for lemmatisation and parsing
-topic::ai::nlp::ner               # NER (named entity recognition): find people, organisations, dates, locations in text
+topic::ai::nlp::lemmatisation     # lemmatization: morphological analysis to the dictionary form (better → good) — slower, more accurate
+topic::ai::nlp::stemming-vs-lemma # stemming vs lemmatization: stemming for speed and recall, lemmatization for precision and quality
+topic::ai::nlp::pos-tagging       # POS tagging: part-of-speech labels (noun, verb, adjective) — needed for lemmatization and parsing
+topic::ai::nlp::ner               # NER (named entity recognition): find people, organizations, dates, locations in text
 topic::ai::nlp::tfidf             # TF-IDF: term frequency × inverse document frequency — classic sparse feature for text classification
 ```
 
@@ -373,7 +373,7 @@ topic::ai::prompt::role                 # role prompting: "You are an expert in.
 topic::ai::prompt::system-message       # system message: persistent instructions before conversation — personality, constraints, format
 topic::ai::prompt::output-format        # output format: specify JSON/XML/markdown, give schema — improves parsability
 topic::ai::prompt::negative-prompting   # negative instructions: "Do not..." — less reliable than positive framing, better to redirect
-topic::ai::prompt::prompt-injection     # prompt injection: malicious input overrides system prompt — sanitise user input, use delimiters
+topic::ai::prompt::prompt-injection     # prompt injection: malicious input overrides system prompt — sanitize user input, use delimiters
 topic::ai::prompt::jailbreak            # jailbreak: circumvent safety guidelines via roleplay, hypotheticals — adversarial robustness
 topic::ai::prompt::context-stuffing     # context stuffing: fill context window with relevant info — brute-force RAG alternative for short docs
 topic::ai::prompt::delimiters           # delimiters: use XML tags, triple backticks to separate instructions from user input — prevent injection
@@ -389,13 +389,13 @@ topic::ai::prompt::clear-instructions   # clear instructions: action verbs, expl
 ```
 topic::ai::finetune::sft                # Supervised Fine-Tuning (SFT): train on (instruction, response) pairs, low learning rate
 topic::ai::finetune::lora               # LoRA (Low-Rank Adaptation): freeze base model, train small A×B matrices — 90% fewer params
-topic::ai::finetune::qlora              # QLoRA: 4-bit quantised base + LoRA adapters — fine-tune 70B on consumer GPU
+topic::ai::finetune::qlora              # QLoRA: 4-bit quantized base + LoRA adapters — fine-tune 70B on consumer GPU
 topic::ai::finetune::peft               # PEFT (Parameter-Efficient Fine-Tuning): LoRA, prefix tuning, prompt tuning, adapter layers
 topic::ai::finetune::full-finetune      # full fine-tuning: update all weights, expensive, catastrophic forgetting risk
 topic::ai::finetune::catastrophic-forgetting # catastrophic forgetting: fine-tuning erases general capabilities — mix general + specific data
-topic::ai::finetune::when-to-finetune   # when to fine-tune: when prompt engineering + RAG insufficient — format/style/domain specialisation
+topic::ai::finetune::when-to-finetune   # when to fine-tune: when prompt engineering + RAG insufficient — format/style/domain specialization
 topic::ai::finetune::data-requirements  # fine-tuning data: 100s to 1000s examples often sufficient for SFT — quality >> quantity
-topic::ai::finetune::rlhf               # RLHF: Reward Model from human preferences + PPO to maximise reward — alignment technique
+topic::ai::finetune::rlhf               # RLHF: Reward Model from human preferences + PPO to maximize reward — alignment technique
 topic::ai::finetune::dpo                # DPO: chosen/rejected response pairs, implicit reward — simpler, often comparable to RLHF
 topic::ai::finetune::orpo               # ORPO: SFT + preference alignment in single loss — no reference model needed
 topic::ai::finetune::merge              # model merging: merge fine-tuned LoRA into base (merge_and_unload), SLERP for model soup
@@ -437,11 +437,11 @@ topic::ai::rag::hallucination          # hallucination in RAG: model ignores ret
 
 ```
 topic::ai::vectordb::purpose           # vector database: store and similarity-search high-dimensional embeddings efficiently
-topic::ai::vectordb::ann               # ANN (Approximate Nearest Neighbour): exact NN is O(n), ANN trades accuracy for speed
+topic::ai::vectordb::ann               # ANN (Approximate Nearest Neighbor): exact NN is O(n), ANN trades accuracy for speed
 topic::ai::vectordb::hnsw              # HNSW (Hierarchical Navigable Small World): graph-based ANN, high recall, high memory — Qdrant, Weaviate
 topic::ai::vectordb::ivf               # IVF (Inverted File Index): cluster centroids, search nearby clusters — Faiss default
-topic::ai::vectordb::pq                # Product Quantisation: compress vectors, reduces memory significantly, recall tradeoff
-topic::ai::vectordb::similarity-metrics # cosine similarity, dot product (normalised = cosine), Euclidean (L2) — choose at index creation time
+topic::ai::vectordb::pq                # Product Quantization: compress vectors, reduces memory significantly, recall tradeoff
+topic::ai::vectordb::similarity-metrics # cosine similarity, dot product (normalized = cosine), Euclidean (L2) — choose at index creation time
 topic::ai::vectordb::filtering         # metadata filtering: pre-filter (exact, slow on big filter) vs post-filter (may return < k) vs inline
 topic::ai::vectordb::options           # vector DB options: Pinecone (managed), Qdrant (OSS, Rust), Weaviate (hybrid), Milvus, pgvector (Postgres), Chroma (local), FAISS (library)
 topic::ai::vectordb::sparse-dense      # sparse+dense hybrid: BM25 sparse index + dense vectors, reciprocal rank fusion — best retrieval quality
@@ -460,7 +460,7 @@ topic::ai::agent::tool-definition     # tool definition: name, description, JSON
 topic::ai::agent::planning            # planning: task decomposition, subtask sequencing — ReAct, Plan-and-Execute, LLM+P
 topic::ai::agent::memory::types       # agent memory types: in-context (working), external (RAG), episodic (past interactions), semantic (knowledge)
 topic::ai::agent::memory::external    # external memory: store past actions/results in vector DB, retrieve relevant history
-topic::ai::agent::multi-agent         # multi-agent: orchestrator + specialised subagents — parallelism, specialisation, peer review
+topic::ai::agent::multi-agent         # multi-agent: orchestrator + specialized subagents — parallelism, specialization, peer review
 topic::ai::agent::reflection          # reflection: agent reviews its own output, critiques, revises — Reflexion framework
 topic::ai::agent::self-critique       # self-critique prompt: "Review your answer. Is it correct? What could be improved?" — metacognition
 topic::ai::agent::hitl                # Human-in-the-Loop (HITL): pause for human approval on irreversible actions — safe autonomy
@@ -517,8 +517,8 @@ topic::ai::pytorch::nn::hooks               # register_forward_hook, register_ba
 topic::ai::pytorch::layer::linear           # nn.Linear(in, out, bias=True): y = xW^T + b — fully connected layer
 topic::ai::pytorch::layer::conv2d           # nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding) — 2D convolution
 topic::ai::pytorch::layer::convtranspose    # nn.ConvTranspose2d: upsampling convolution, used in decoders/GANs
-topic::ai::pytorch::layer::batchnorm        # nn.BatchNorm1d/2d: normalise over batch, learnable γ/β, different train vs eval behaviour
-topic::ai::pytorch::layer::layernorm        # nn.LayerNorm(normalized_shape): normalise over features — preferred in Transformers
+topic::ai::pytorch::layer::batchnorm        # nn.BatchNorm1d/2d: normalize over batch, learnable γ/β, different train vs eval behavior
+topic::ai::pytorch::layer::layernorm        # nn.LayerNorm(normalized_shape): normalize over features — preferred in Transformers
 topic::ai::pytorch::layer::dropout          # nn.Dropout(p=0.5): randomly zero elements during training, no-op at eval — always use model.eval()
 topic::ai::pytorch::layer::embedding        # nn.Embedding(num_embeddings, embedding_dim): lookup table, used in NLP
 topic::ai::pytorch::layer::rnn-lstm-gru     # nn.RNN, nn.LSTM, nn.GRU: recurrent layers, batch_first param, hidden state
@@ -541,7 +541,7 @@ topic::ai::pytorch::loss::ignore-index      # ignore_index in CrossEntropyLoss: 
 
 ---
 
-## PyTorch — Optimisers and Training Loop
+## PyTorch — Optimizers and Training Loop
 
 ```
 topic::ai::pytorch::optim::sgd              # torch.optim.SGD(lr, momentum, weight_decay, nesterov) — baseline, good with scheduling
@@ -565,7 +565,7 @@ topic::ai::pytorch::reg::gradient-noise     # gradient noise injection: small Ga
 
 ---
 
-## PyTorch — Data, Devices, and Serialisation
+## PyTorch — Data, Devices, and Serialization
 
 ```
 topic::ai::pytorch::data::dataset         # torch.utils.data.Dataset: implement __len__ and __getitem__ — base class
@@ -607,7 +607,7 @@ topic::ai::pytorch::cv::data-transforms        # transforms.Compose: Resize, Cen
 topic::ai::pytorch::cv::imagefolder            # ImageFolder(root, transform): auto-label from directory structure, used with DataLoader
 topic::ai::pytorch::rnn::batch-first           # batch_first=True: input shape (batch, seq, features) vs default (seq, batch, features)
 topic::ai::pytorch::rnn::pack-padded           # pack_padded_sequence + pad_packed_sequence: handle variable-length sequences efficiently
-topic::ai::pytorch::rnn::hidden-init           # hidden state initialisation: zeros by default, detach on each batch to prevent backprop across batches
+topic::ai::pytorch::rnn::hidden-init           # hidden state initialization: zeros by default, detach on each batch to prevent backprop across batches
 topic::ai::pytorch::rnn::bidirectional         # bidirectional=True: doubles hidden size, concatenates forward + backward — output shape changes
 topic::ai::pytorch::attn::mask                 # attention mask: key_padding_mask (ignore padding), attn_mask (causal, prevent future attention)
 topic::ai::pytorch::attn::flash-attention      # FlashAttention: memory-efficient attention, O(n) memory vs O(n²), available via scaled_dot_product_attention
@@ -622,7 +622,7 @@ topic::ai::pytorch::attn::sdpa                 # F.scaled_dot_product_attention(
 topic::ai::pytorch::lightning::module       # LightningModule: training_step, validation_step, configure_optimizers — structured training
 topic::ai::pytorch::lightning::trainer      # Trainer(max_epochs, accelerator, devices, precision, callbacks, logger)
 topic::ai::pytorch::lightning::datamodule   # LightningDataModule: setup(), train_dataloader(), val_dataloader() — portable data pipeline
-topic::ai::pytorch::lightning::callbacks    # ModelCheckpoint, EarlyStopping, LearningRateMonitor — plug-in training behaviours
+topic::ai::pytorch::lightning::callbacks    # ModelCheckpoint, EarlyStopping, LearningRateMonitor — plug-in training behaviors
 topic::ai::pytorch::lightning::logging      # self.log("val_loss", loss, prog_bar=True, on_epoch=True) — automatic aggregation
 topic::ai::pytorch::lightning::accelerator  # accelerator: "cpu", "gpu", "mps", "tpu" — hardware abstraction, devices= count
 topic::ai::pytorch::lightning::precision    # precision="16-mixed" or "bf16-mixed": mixed precision, automatic loss scaling
@@ -630,11 +630,11 @@ topic::ai::pytorch::lightning::cli          # LightningCLI: YAML config + CLI ar
 topic::ai::pytorch::dist::ddp               # DistributedDataParallel: one process per GPU, gradient all-reduce, preferred approach
 topic::ai::pytorch::dist::launch            # torchrun --nproc_per_node=N script.py — replaces deprecated torch.distributed.launch
 topic::ai::pytorch::dist::sampler           # DistributedSampler: ensure each process sees different data — required with DDP
-topic::ai::pytorch::dist::all-reduce        # all-reduce: sum/average gradients across all workers — synchronisation step in DDP
+topic::ai::pytorch::dist::all-reduce        # all-reduce: sum/average gradients across all workers — synchronization step in DDP
 topic::ai::pytorch::dist::fsdp              # FullyShardedDataParallel (FSDP): shard model parameters + gradients — billion-param models
 topic::ai::pytorch::deploy::torchscript     # TorchScript: torch.jit.script(model) or torch.jit.trace(model, example) — static graph, no Python runtime, .pt file
 topic::ai::pytorch::deploy::onnx            # torch.onnx.export(): cross-platform format — ONNX Runtime for CPU inference, TensorRT for NVIDIA
-topic::ai::pytorch::deploy::quantisation    # quantisation: dynamic (weight-only), static (weight+activation), QAT — reduce model size/latency
+topic::ai::pytorch::deploy::quantisation    # quantization: dynamic (weight-only), static (weight+activation), QAT — reduce model size/latency
 topic::ai::pytorch::deploy::compile         # torch.compile(): PyTorch 2.0+, JIT compilation via Triton — 1.5-2× speedup on training
 topic::ai::pytorch::deploy::serve           # TorchServe: model serving, REST API, batching, model versioning
 topic::ai::pytorch::deploy::benchmark       # torch.utils.benchmark.Timer: accurate micro-benchmarks, warm-up, number of runs
@@ -678,7 +678,7 @@ topic::ai::eval-ai::regression         # regression testing: run eval suite on e
 topic::ai::eval-ai::red-teaming        # red teaming: adversarial probing — jailbreaks, prompt injection, harmful outputs
 topic::ai::eval-ai::perplexity         # perplexity: exp(mean negative log-likelihood) on held-out text — lower is better
 topic::ai::eval-ai::bleu               # BLEU: n-gram precision against references — machine translation standard, weak for creative text
-topic::ai::eval-ai::rouge              # ROUGE: recall-oriented n-gram overlap (ROUGE-1, ROUGE-2, ROUGE-L) — summarisation
+topic::ai::eval-ai::rouge              # ROUGE: recall-oriented n-gram overlap (ROUGE-1, ROUGE-2, ROUGE-L) — summarization
 ```
 
 ---
@@ -687,13 +687,13 @@ topic::ai::eval-ai::rouge              # ROUGE: recall-oriented n-gram overlap (
 
 ```
 topic::ai::safety::alignment-problem   # alignment problem: AI systems pursue stated objectives, not intended objectives — specification gaming
-topic::ai::safety::reward-hacking      # reward hacking: optimise proxy metric in unintended way — Goodhart's Law: measure becomes the target
+topic::ai::safety::reward-hacking      # reward hacking: optimize proxy metric in unintended way — Goodhart's Law: measure becomes the target
 topic::ai::safety::hallucination       # hallucination: confident generation of false information — causes: data gaps, no grounding; mitigation: RAG, citation, calibration
-topic::ai::safety::bias-fairness       # bias: models reflect training data biases — demographic parity, equalised odds, individual fairness
-topic::ai::safety::interpretability    # interpretability: attention visualisation, probing classifiers, SHAP, LIME — partial understanding only
+topic::ai::safety::bias-fairness       # bias: models reflect training data biases — demographic parity, equalized odds, individual fairness
+topic::ai::safety::interpretability    # interpretability: attention visualization, probing classifiers, SHAP, LIME — partial understanding only
 topic::ai::safety::adversarial         # adversarial examples: imperceptible input perturbations fool models — FGSM, PGD attack
 topic::ai::safety::content-moderation  # content moderation: classifiers for harmful content — OpenAI Moderation API, custom classifiers
-topic::ai::safety::privacy             # privacy: training data memorisation, PII leakage, differential privacy, federated learning
+topic::ai::safety::privacy             # privacy: training data memorization, PII leakage, differential privacy, federated learning
 topic::ai::safety::red-team            # red teaming: systematic adversarial testing before deployment — required for production LLM apps
 topic::ai::safety::guardrails          # guardrails: output filtering, topic restriction, PII detection — NeMo Guardrails, Guardrails AI
 topic::ai::safety::hallucination-types # hallucination types: factual (wrong world facts) vs faithfulness (contradicts the input or context)
@@ -711,10 +711,10 @@ topic::ai::sysdesign::self-hosted       # self-hosted LLMs: Ollama, vLLM, LMDepl
 topic::ai::sysdesign::caching          # LLM response caching: semantic cache (GPTCache, Redis), exact match — cost reduction
 topic::ai::sysdesign::streaming        # streaming responses: token-by-token via SSE — improves perceived latency, UX
 topic::ai::sysdesign::cost-estimation  # cost estimation: input tokens + output tokens × price — context window dominates cost
-topic::ai::sysdesign::context-management # context management: summarise old turns, sliding window, compress — fit in context window
+topic::ai::sysdesign::context-management # context management: summarize old turns, sliding window, compress — fit in context window
 topic::ai::sysdesign::observability    # AI observability: trace LLM calls, token usage, latency, prompt versions — LangSmith, Langfuse
 topic::ai::sysdesign::prompt-versioning # prompt versioning: treat prompts as code, version control, A/B test — LangSmith Hub
-topic::ai::sysdesign::model-selection  # model selection: capability vs cost vs latency vs context size — start with best, optimise down
+topic::ai::sysdesign::model-selection  # model selection: capability vs cost vs latency vs context size — start with best, optimize down
 topic::ai::sysdesign::fallback         # fallback strategy: primary model fails → retry → cheaper model → cached response — resilience
 topic::ai::sysdesign::feedback-loop    # feedback loop: user thumbs up/down → dataset → improve retrieval or prompts — continuous improvement
 topic::ai::llm-gateways                # LLM gateway: a proxy in front of model providers (LiteLLM, Portkey) for routing, fallback, key management, rate limits, caching, and cost tracking
@@ -746,12 +746,12 @@ Vendor-neutral GPU, numeric-format, and multi-GPU concepts; NVIDIA products are 
 
 ```
 topic::ai::compute::gpu-vs-cpu          # GPU vs CPU: thousands of small cores vs dozens of large ones — massive parallelism for matrix ops
-topic::ai::compute::memory-hierarchy    # GPU memory: HBM (data-centre GPUs) vs GDDR (consumer) — bandwidth vs capacity tradeoff
+topic::ai::compute::memory-hierarchy    # GPU memory: HBM (data-center GPUs) vs GDDR (consumer) — bandwidth vs capacity tradeoff
 topic::ai::compute::bfloat16            # BF16 (Brain Float 16): FP32's exponent range in 16 bits — more stable training than FP16
 topic::ai::compute::parallelism         # parallelism: data (split the batch), tensor (split weight matrices), pipeline (split layers across devices)
 topic::ai::compute::tensor-parallel     # tensor parallelism: split weight matrices across GPUs (Megatron) — reduces per-GPU memory
 topic::ai::compute::pipeline-parallel   # pipeline parallelism: layer groups on different GPUs, micro-batch pipelining
-topic::ai::compute::memory-optimisation # memory optimisation: gradient checkpointing, mixed precision (BF16/FP16), offloading to CPU/NVMe
+topic::ai::compute::memory-optimisation # memory optimization: gradient checkpointing, mixed precision (BF16/FP16), offloading to CPU/NVMe
 ```
 
 ---
@@ -766,18 +766,18 @@ topic::ai::nvidia::tensor-cores          # Tensor Cores: matrix multiply-accumul
 topic::ai::nvidia::nvlink                # NVLink: high-bandwidth GPU-to-GPU interconnect, faster than PCIe — critical for multi-GPU training
 topic::ai::nvidia::dgx                   # DGX systems: NVIDIA reference AI servers (DGX A100, DGX H100) — multiple GPUs, NVLink, NVMe
 topic::ai::nvidia::nvaie                 # NVIDIA AI Enterprise (NVAIE): supported, security-maintained software stack for NeMo, Triton, RAPIDS
-topic::ai::nvidia::ngc                   # NGC (NVIDIA GPU Cloud): container registry of GPU-optimised images per CUDA version
-topic::ai::nvidia::nemo::framework       # NeMo Framework: LLM training and customisation (Megatron) — pretraining, SFT, LoRA, RLHF
+topic::ai::nvidia::ngc                   # NGC (NVIDIA GPU Cloud): container registry of GPU-optimized images per CUDA version
+topic::ai::nvidia::nemo::framework       # NeMo Framework: LLM training and customization (Megatron) — pretraining, SFT, LoRA, RLHF
 topic::ai::nvidia::nemo::sft             # NeMo SFT: YAML-configured supervised fine-tuning, multi-GPU through Megatron
 topic::ai::nvidia::nemo::rlhf            # NeMo RLHF: reward model and PPO trainer components, multi-GPU through Megatron
 topic::ai::nvidia::nemo::guardrails      # NeMo Guardrails: programmable topical, safety, and jailbreak rails around an LLM
 topic::ai::nvidia::nemo::colang          # Colang: NeMo Guardrails scripting language — dialogue flows and canonical forms
 topic::ai::nvidia::triton                # Triton Inference Server: model serving over HTTP/gRPC — multiple backends, dynamic batching
 topic::ai::nvidia::triton::backends      # Triton backends: TensorRT, PyTorch, ONNX Runtime, Python — one server, many model types
-topic::ai::nvidia::triton::batching      # Triton dynamic batching: queue requests and batch them for higher GPU utilisation
+topic::ai::nvidia::triton::batching      # Triton dynamic batching: queue requests and batch them for higher GPU utilization
 topic::ai::nvidia::triton::client        # tritonclient: Python HTTP/gRPC client — InferInput, InferRequestedOutput
-topic::ai::nvidia::tensorrt              # TensorRT: inference optimiser — layer fusion, kernel auto-tuning, quantisation
-topic::ai::nvidia::tensorrt-llm          # TensorRT-LLM: optimised LLM inference library — in-flight batching, FP8/INT8 quantisation
+topic::ai::nvidia::tensorrt              # TensorRT: inference optimizer — layer fusion, kernel auto-tuning, quantization
+topic::ai::nvidia::tensorrt-llm          # TensorRT-LLM: optimized LLM inference library — in-flight batching, FP8/INT8 quantization
 topic::ai::nvidia::langchain-endpoints   # langchain-nvidia-ai-endpoints: ChatNVIDIA, NVIDIAEmbeddings for NVIDIA-hosted models
 topic::ai::nvidia::rapids::concept       # RAPIDS: GPU-accelerated data science — drop-in counterparts of pandas, scikit-learn, NetworkX
 topic::ai::nvidia::rapids::cudf          # cuDF: GPU DataFrame library — pandas-like API, columnar storage in GPU memory
@@ -810,4 +810,4 @@ another for a deployment.
 | `bloom::understand` | Why does LoRA require far less GPU memory than full fine-tuning, and what trade-off does it make?                                                                                          |
 | `bloom::apply`      | A team wants to fine-tune a 13B model on a single 80 GB GPU with 5,000 instruction–response pairs. Which fine-tuning strategy should they choose, and why?                                 |
 | `bloom::analyze`    | A RAG system has high context relevance but low faithfulness scores. Diagnose why and propose two fixes.                                                                                   |
-| `bloom::evaluate`   | A team must add domain-specific product knowledge to an LLM assistant. Compare (A) fine-tuning, (B) RAG, (C) few-shot prompting. Choose one for a 10,000-product catalogue updated weekly. |
+| `bloom::evaluate`   | A team must add domain-specific product knowledge to an LLM assistant. Compare (A) fine-tuning, (B) RAG, (C) few-shot prompting. Choose one for a 10,000-product catalog updated weekly.   |

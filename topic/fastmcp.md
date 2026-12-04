@@ -14,15 +14,15 @@ transports and ASGI deployment, authentication providers, middleware, server com
 servers from OpenAPI and FastAPI, the client library and its in-memory testing transport, the `fastmcp` CLI and
 `fastmcp.json`, and the pitfalls that break a server in production. **The MCP protocol itself is not in this file** —
 see `mcp.md` in Related files. MCP is the integration surface between LLM hosts and internal systems, so the
-choices FastMCP forces (tool versus resource, docstrings that shape model behaviour, statelessness behind a load
+choices FastMCP forces (tool versus resource, docstrings that shape model behavior, statelessness behind a load
 balancer, auth) are API-design decisions.
 
 **Version:** This taxonomy targets **FastMCP 2.x** (`jlowin/fastmcp`, `pip install fastmcp`). FastMCP **1.0 was
 donated to the official MCP Python SDK** and still ships there as `mcp.server.fastmcp` — that copy has only the server
 decorators, none of the v2 client, auth, middleware, proxying, or OpenAPI features. Material that imports `from
 mcp.server.fastmcp import FastMCP` is v1; v2 is `from fastmcp import FastMCP`. The project moves fast and pre-2.0
-material is frequently stale — SSE is legacy in favour of Streamable HTTP, and the auth provider API has been
-reorganised more than once.
+material is frequently stale — SSE is legacy in favor of Streamable HTTP, and the auth provider API has been
+reorganized more than once.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. Tools, the client, and auth each
 justify a third level; most areas stay at two.
@@ -74,7 +74,7 @@ topic::fastmcp::concepts::three-primitives  # FastMCP exposes MCP's three primit
 topic::fastmcp::concepts::server-and-client # symmetric library: the same package builds servers *and* consumes them, which is what makes testing cheap
 topic::fastmcp::concepts::docstring-is-api  # the docstring is read by the model, not by humans first — prompt engineering happens in your source code
 topic::fastmcp::concepts::async-first       # built on async Python and ASGI; sync functions are supported but the runtime is async underneath
-topic::fastmcp::concepts::pydantic          # Pydantic underpins validation and serialisation on both sides of every call
+topic::fastmcp::concepts::pydantic          # Pydantic underpins validation and serialization on both sides of every call
 topic::fastmcp::concepts::when-to-use       # use MCP when a *host application* should discover your capability; a plain REST API is still right for code-to-code calls
 ```
 
@@ -108,13 +108,13 @@ topic::fastmcp::tools::decorator                # `@mcp.tool` — turn a functio
 topic::fastmcp::tools::naming                   # tool name defaults to the function name; override with `name=` — this string is what the model reasons about
 topic::fastmcp::tools::description              # description comes from the docstring unless `description=` overrides it; both are sent to the model
 topic::fastmcp::tools::async                    # async tools are first-class — use them for any I/O so one slow call doesn't stall the server
-topic::fastmcp::tools::return-values            # return anything serialisable: str, dict, Pydantic model, dataclass, list — FastMCP handles the content encoding
+topic::fastmcp::tools::return-values            # return anything serializable: str, dict, Pydantic model, dataclass, list — FastMCP handles the content encoding
 topic::fastmcp::tools::structured-output        # structured results: modern MCP returns both human-readable content and a machine-readable structured payload
 topic::fastmcp::tools::output-schema            # `output_schema=` declares the result shape so clients can validate and destructure it
 topic::fastmcp::tools::media-types              # `Image`, `Audio`, and `File` helpers wrap binary returns with the right MIME handling
 topic::fastmcp::tools::tool-result              # `ToolResult` — return content and structured data explicitly when the automatic mapping isn't what you want
 topic::fastmcp::tools::error                    # raise `ToolError` to send a deliberate, client-visible failure message; other exceptions are masked when configured
-topic::fastmcp::tools::annotations              # tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, `title`) — behavioural hints for the host UI
+topic::fastmcp::tools::annotations              # tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, `title`) — behavioral hints for the host UI
 topic::fastmcp::tools::annotations-not-security # annotations are *hints*, not enforcement — a client may ignore them; never rely on them for safety
 topic::fastmcp::tools::exclude-args             # `exclude_args=` hides a parameter from the model's schema while your code still receives it (e.g. injected ids)
 topic::fastmcp::tools::from-function            # `Tool.from_function(...)` — build a tool object directly for dynamic registration
@@ -163,8 +163,8 @@ topic::fastmcp::resources::decorator       # `@mcp.resource("uri://path")` — e
 topic::fastmcp::resources::uri-scheme      # you choose the URI scheme (`data://`, `config://`, `file://`) — it is an identifier, not a network address
 topic::fastmcp::resources::template        # templated resources: `@mcp.resource("users://{user_id}/profile")` turns URI segments into function parameters
 topic::fastmcp::resources::wildcard        # a trailing wildcard segment captures a whole path, which is how file-tree style resources are exposed
-topic::fastmcp::resources::mime-type       # `mime_type=` tells the client how to render the payload; dicts are serialised to JSON by default
-topic::fastmcp::resources::return-types    # return str, bytes, or any JSON-serialisable object; large payloads are exactly what resources are for
+topic::fastmcp::resources::mime-type       # `mime_type=` tells the client how to render the payload; dicts are serialized to JSON by default
+topic::fastmcp::resources::return-types    # return str, bytes, or any JSON-serializable object; large payloads are exactly what resources are for
 topic::fastmcp::resources::lazy            # resource functions run on read, not at registration — listing a resource is cheap even if producing it is not
 topic::fastmcp::resources::builtin-classes # prebuilt resource classes wrap files, directories, static text, and HTTP endpoints without writing a function
 topic::fastmcp::resources::vs-tool         # resource vs tool: resources are app-controlled context the host chooses to load; tools are model-controlled actions
@@ -176,7 +176,7 @@ topic::fastmcp::resources::discovery-gap   # many hosts surface resources weakly
 ## Prompts
 
 ```
-topic::fastmcp::prompts::decorator       # `@mcp.prompt` — expose a reusable, parameterised prompt template the user can invoke
+topic::fastmcp::prompts::decorator       # `@mcp.prompt` — expose a reusable, parameterized prompt template the user can invoke
 topic::fastmcp::prompts::arguments       # prompt parameters become declared arguments the host collects from the user before rendering
 topic::fastmcp::prompts::return-types    # return a string, a single message, or a list of messages to seed a multi-turn conversation
 topic::fastmcp::prompts::message-helper  # message helpers set the role explicitly when a bare string's default role isn't what you want
@@ -196,7 +196,7 @@ topic::fastmcp::context::request-metadata     # the context exposes request id, 
 topic::fastmcp::context::state                # per-request state (`get_state`/`set_state`) passes data from middleware into a tool without global variables
 topic::fastmcp::context::read-resource        # `ctx.read_resource(uri)` lets a tool consume the server's own resources instead of duplicating the loading logic
 topic::fastmcp::context::server-access        # the context exposes the `FastMCP` instance, which is how a tool reaches server-level configuration
-topic::fastmcp::context::http-request         # in HTTP deployments the underlying request (headers, auth) is reachable — the bridge to per-user behaviour
+topic::fastmcp::context::http-request         # in HTTP deployments the underlying request (headers, auth) is reachable — the bridge to per-user behavior
 ```
 
 ---
@@ -244,7 +244,7 @@ topic::fastmcp::deploy::uvicorn         # run the ASGI app under uvicorn like an
 topic::fastmcp::deploy::mount-fastapi   # mounting into FastAPI/Starlette puts MCP on a sub-path beside your REST API, sharing middleware and TLS termination
 topic::fastmcp::deploy::lifespan-wiring # when mounting, the MCP app's lifespan must be passed to the parent app or sessions fail at runtime — the classic mounting bug
 topic::fastmcp::deploy::path-prefix     # mounting under a prefix changes the client's endpoint URL; keep it in the server's published connection instructions
-topic::fastmcp::deploy::docker          # containerising: bind `0.0.0.0`, expose the port, and prefer stateless HTTP unless you have sticky sessions
+topic::fastmcp::deploy::docker          # containerizing: bind `0.0.0.0`, expose the port, and prefer stateless HTTP unless you have sticky sessions
 topic::fastmcp::deploy::scaling         # horizontal scaling needs either stateless HTTP or session affinity at the load balancer; there is no third option
 topic::fastmcp::deploy::health-check    # expose a plain HTTP health route so orchestrators can probe the process without speaking MCP
 topic::fastmcp::deploy::env-config      # `FASTMCP_*` environment variables configure host, port, log level, and error masking without touching code
@@ -278,14 +278,14 @@ topic::fastmcp::auth::least-privilege   # scope the server's own downstream cred
 ## Middleware
 
 ```
-topic::fastmcp::middleware::concept        # middleware wraps every MCP message, giving one place for cross-cutting behaviour instead of per-tool boilerplate
+topic::fastmcp::middleware::concept        # middleware wraps every MCP message, giving one place for cross-cutting behavior instead of per-tool boilerplate
 topic::fastmcp::middleware::hooks          # hooks target message classes: all messages, tool calls, resource reads, listing operations — override only what you need
 topic::fastmcp::middleware::call-next      # each hook receives the context and a `call_next` continuation; the chain is an onion, exactly like ASGI middleware
 topic::fastmcp::middleware::add            # `mcp.add_middleware(...)` registers it; registration order defines the nesting order of the onion
 topic::fastmcp::middleware::builtin        # built-ins cover timing, logging, error handling, and rate limiting — read them before writing your own
 topic::fastmcp::middleware::listing-filter # listing hooks can filter what a caller sees, which is how per-user or per-tenant tool visibility is implemented
 topic::fastmcp::middleware::state-handoff  # middleware writes to per-request state; the tool reads it — the clean way to pass an authenticated identity inward
-topic::fastmcp::middleware::use-cases      # use cases: audit logging every tool call, enforcing quotas, injecting tenant context, normalising errors
+topic::fastmcp::middleware::use-cases      # use cases: audit logging every tool call, enforcing quotas, injecting tenant context, normalizing errors
 ```
 
 ---
@@ -343,7 +343,7 @@ topic::fastmcp::client::async-context       # used as an async context manager; 
 topic::fastmcp::client::transport-inference # the transport is inferred from what you pass: a URL, a script path, a config dict, or a `FastMCP` object
 topic::fastmcp::client::in-memory           # passing a server instance connects in memory — no subprocess, no sockets; the foundation of fast tests
 topic::fastmcp::client::call-tool           # `call_tool(name, arguments)` — invoke a tool and get a result object back
-topic::fastmcp::client::result-data         # the result exposes both the raw content blocks and a deserialised `.data` view; prefer `.data` for typed access
+topic::fastmcp::client::result-data         # the result exposes both the raw content blocks and a deserialized `.data` view; prefer `.data` for typed access
 topic::fastmcp::client::error-handling      # tool failures raise by default; `raise_on_error=False` returns the error result instead, which tests need
 topic::fastmcp::client::discovery           # `list_tools`, `list_resources`, `list_prompts` — discovery is a protocol operation, not documentation you write
 topic::fastmcp::client::read-resource       # `read_resource(uri)` and `get_prompt(name, args)` complete the client's coverage of the three primitives
@@ -367,7 +367,7 @@ topic::fastmcp::testing::assert-schema  # assert on `list_tools` output — sche
 topic::fastmcp::testing::assert-errors  # assert failure paths with `raise_on_error=False`, checking the error result rather than catching an exception
 topic::fastmcp::testing::fixtures       # a session-scoped server fixture plus a per-test client keeps suites fast without leaking state between tests
 topic::fastmcp::testing::mock-handlers  # supply stub sampling/elicitation handlers so tools that call back into the client are testable in isolation
-topic::fastmcp::testing::integration    # keep a thin integration test over a real transport — in-memory tests never exercise serialisation or session setup
+topic::fastmcp::testing::integration    # keep a thin integration test over a real transport — in-memory tests never exercise serialization or session setup
 topic::fastmcp::testing::inspector      # the MCP Inspector gives an interactive browser UI for manual exploration when a test is not what you want
 topic::fastmcp::testing::prompt-testing # the docstring is part of the contract: review description changes as carefully as signature changes
 ```
@@ -443,7 +443,7 @@ hand-curated, and how much authority to hand a model-callable interface at all.
 
 | Level               | Example card type                                                                                                               |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `bloom::remember`   | Which decorator exposes model-callable behaviour, and what is the default transport?                                            |
+| `bloom::remember`   | Which decorator exposes model-callable behavior, and what is the default transport?                                             |
 | `bloom::understand` | Why does setting `stateless_http=True` break `ctx.sample` and `ctx.elicit`?                                                     |
 | `bloom::apply`      | Mount an MCP server into an existing FastAPI app under `/mcp`, with the lifespan wired and a health route for the load balancer |
 | `bloom::analyze`    | A host shows the server as failed immediately after launch, with a JSON parse error. Diagnose the cause                         |

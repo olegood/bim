@@ -215,13 +215,13 @@ recall must be fluent (not just correct), and you may be building the deck from 
 
 Interview cards follow the same card rules as every other card ([`ANKI_SYSTEM.md` › Card Design
 Rules](ANKI_SYSTEM.md#card-design-rules)): one fact, one correct answer, a short back. Interviews test explanation, but
-the explanation is practised out loud, not stored on the card.
+the explanation is practiced out loud, not stored on the card.
 
 - **Ask why, when, and what separates.** "Why does X beat Y under high write load?" or "What one property separates X
   from Y?" makes an interview-grade card with a short answer. An open "Explain X" front has no single answer; split it
   into the facts the explanation rests on.
 - **Behavioral stories and your own CV need a taxonomy first.** No file in `topic/` covers them, so `bim-write`
-  can't tag such cards. Create one with `/bim-topic` before writing them, or practise the stories out loud instead.
+  can't tag such cards. Create one with `/bim-topic` before writing them, or practice the stories out loud instead.
 
 ### Fluency Over Accuracy
 
@@ -312,7 +312,7 @@ gets tested. Keep every tier 1 card, at all levels:
 <tier 1 search>
 ```
 
-Do not suspend or skip the cards you leave out permanently — simply deprioritise them during the cram window. After the
+Do not suspend or skip the cards you leave out permanently — simply deprioritize them during the cram window. After the
 exam, restore normal review order.
 
 For the full Bloom's integration, see [`ANKI_BLOOMS.md` › When to Write Each

@@ -72,7 +72,7 @@ topic::uv::concepts::two-interfaces     # two layers: the high-level project int
 topic::uv::concepts::three-workflows    # three ways to work: projects (pyproject.toml), scripts (PEP 723 inline metadata), tools (uvx)
 topic::uv::concepts::project            # project: a directory with pyproject.toml, a uv.lock, and a managed .venv that uv keeps in sync
 topic::uv::concepts::declarative        # declarative model: pyproject.toml states intent, uv.lock records the resolution, .venv is derived and disposable
-topic::uv::concepts::not-a-pip-wrapper  # uv is a reimplementation, not a pip wrapper — pip is never invoked; behaviour is compatible, not identical
+topic::uv::concepts::not-a-pip-wrapper  # uv is a reimplementation, not a pip wrapper — pip is never invoked; behavior is compatible, not identical
 topic::uv::concepts::universal-lock     # uv resolves for all platforms at once (universal resolution), unlike pip-tools' per-platform requirements.txt
 topic::uv::concepts::speed-claim        # 10–100× faster than pip in Astral's benchmarks; the practical effect is that installs stop being a build stage
 topic::uv::concepts::pre-one-zero       # pre-1.0: breaking changes land in minor releases; pin uv's own version in CI and Docker images
@@ -131,7 +131,7 @@ topic::uv::pyproject::project-table     # `[project]` (PEP 621): name, version, 
 topic::uv::pyproject::requires-python   # `requires-python = ">=3.11"` — drives both interpreter discovery and the resolution's lower bound; set it deliberately
 topic::uv::pyproject::groups-vs-extras  # extras are for consumers of your package; groups are for you and CI — the split pip/Poetry blurred
 topic::uv::pyproject::dev-group         # `dev` is the default group: `uv add --dev` targets it and `uv sync` includes it unless `--no-dev` is passed
-topic::uv::pyproject::tool-uv           # `[tool.uv]` — uv-specific settings that other tools ignore: sources, index config, resolution knobs, build behaviour
+topic::uv::pyproject::tool-uv           # `[tool.uv]` — uv-specific settings that other tools ignore: sources, index config, resolution knobs, build behavior
 topic::uv::pyproject::package-false     # `[tool.uv] package = false` — treat the project as a virtual/non-installable app; skip building and installing itself
 topic::uv::pyproject::build-system      # `[build-system]` presence decides whether the project is installed into its own venv; absent ⇒ virtual project
 topic::uv::pyproject::scripts-entry     # `[project.scripts]` — console entry points; installed into .venv/bin and runnable via `uv run <name>`
@@ -321,7 +321,7 @@ topic::uv::script::use-case             # the sweet spot: automation, one-off an
 ## Workspaces
 
 ```
-topic::uv::workspace::concept           # workspace: several packages in one repo sharing one lockfile and one virtual environment — modelled on Cargo
+topic::uv::workspace::concept           # workspace: several packages in one repo sharing one lockfile and one virtual environment — modeled on Cargo
 topic::uv::workspace::members           # `[tool.uv.workspace] members = ["packages/*"]`, `exclude = [...]` — glob-declared membership from the root pyproject.toml
 topic::uv::workspace::root              # the root may be a real package or a virtual project (`package = false`) that exists only to hold members together
 topic::uv::workspace::single-lock       # one uv.lock for the whole workspace: every member resolves against the same versions, so drift is impossible
@@ -381,7 +381,7 @@ topic::uv::config::hierarchy            # precedence: CLI flags > environment va
 topic::uv::config::no-config            # `--no-config` / `UV_NO_CONFIG` — ignore all config files; the way to reproduce a clean-machine failure
 topic::uv::config::env-prefix           # `UV_*` environment variables mirror most settings — the mechanism for configuring uv in CI without files
 topic::uv::config::env-common           # common vars: `UV_PYTHON`, `UV_CACHE_DIR`, `UV_LINK_MODE`, `UV_FROZEN`, `UV_NO_SYNC`, `UV_SYSTEM_PYTHON`, `UV_INDEX`
-topic::uv::config::verbosity            # `-v` / `-vv` and `UV_LOG` — see resolution decisions, index requests, and cache hits when diagnosing behaviour
+topic::uv::config::verbosity            # `-v` / `-vv` and `UV_LOG` — see resolution decisions, index requests, and cache hits when diagnosing behavior
 topic::uv::config::no-progress          # `--no-progress` / `UV_NO_PROGRESS` — clean, non-interactive output for CI logs
 topic::uv::config::managed-flag         # `[tool.uv] managed = false` — tell uv not to manage this project's environment (e.g. it's a conda-managed repo)
 ```
@@ -432,7 +432,7 @@ topic::uv::migrate::adoption-risk       # adoption risks to weigh: pre-1.0 veloc
 topic::uv::pitfall::pip-in-uv-venv      # running plain `pip install` inside a uv-managed venv adds a package the lock doesn't know about; the next `uv sync` deletes it
 topic::uv::pitfall::sync-removes        # `uv sync` uninstalls anything not in the lock — surprising the first time it wipes a hand-installed debugging package
 topic::uv::pitfall::frozen-drift        # `--frozen` in CI hides an out-of-date lock; use `--locked` where correctness matters and `--frozen` only for speed
-topic::uv::pitfall::uv-pip-ignores-lock # `uv pip install` does not read or update uv.lock — mixing the two interfaces silently desynchronises the project
+topic::uv::pitfall::uv-pip-ignores-lock # `uv pip install` does not read or update uv.lock — mixing the two interfaces silently desynchronizes the project
 topic::uv::pitfall::requires-python-wide # a too-broad `requires-python` (e.g. `>=3.8`) forces the resolver to satisfy ancient interpreters and downgrades everything
 topic::uv::pitfall::no-upper-bound      # uv doesn't add upper bounds for you; `uv add` writes only what you typed, so unbounded deps stay unbounded
 topic::uv::pitfall::lock-not-committed  # forgetting to commit uv.lock after `uv add` — CI resolves fresh and reproducibility is gone; enforce with `--locked`

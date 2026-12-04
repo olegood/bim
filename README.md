@@ -1,4 +1,4 @@
-# bim — bare in mind
+# bim — bear in mind
 
 Personal Anki knowledge system: conventions, tag taxonomies, card-generation prompts, and note type templates.
 
@@ -121,7 +121,7 @@ template editor: `front.html`, `back.html`, and `styling.css`.
 |           |                     | Green top edge and label on `anchor` cards                          |
 |           |                     | "NEEDS WORK" label on any card with a `meta::` tag                  |
 |           |                     | Light and warm dark themes; font file `_JetBrainsMono.ttf` in media |
-| `gio/`    | `Number`, `Picture` | Large centred number on the front, picture on the back              |
+| `gio/`    | `Number`, `Picture` | Large centered number on the front, picture on the back             |
 
 **Repo → Anki:** `Tools → Manage Note Types → select type → Cards` → paste each file into its pane → Save.
 

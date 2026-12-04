@@ -102,8 +102,8 @@ is:flagged              Any flagged card
 flag:1 … flag:7         Red, orange, green, blue, pink, turquoise, purple
 ```
 
-Flag a card during review (`More → Flag Card` → a colour) to deal with it later without breaking the session, then
-search `is:flagged`. Give each colour one meaning and keep it. Red (`flag:1`) is taken: it marks deletion candidates
+Flag a card during review (`More → Flag Card` → a color) to deal with it later without breaking the session, then
+search `is:flagged`. Give each color one meaning and keep it. Red (`flag:1`) is taken: it marks deletion candidates
 ([`ANKI_SYSTEM.md` › Deleting Cards](ANKI_SYSTEM.md#deleting-cards)).
 
 ---
@@ -116,7 +116,7 @@ Anki parses left to right. Use parentheses to group explicitly:
 (tag:leech or tag:meta::not-sure) -is:suspended
 ```
 
-Without parentheses, `or` may bind differently than expected. When in doubt, parenthesise.
+Without parentheses, `or` may bind differently than expected. When in doubt, parenthesize.
 
 ---
 

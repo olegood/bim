@@ -135,7 +135,7 @@ topic::sdkman::ci::docker-alternative      # Docker with pre-baked JDK vs SDKMAN
 topic::sdkman::config::file                # config file: ~/.sdkman/etc/config — all sdkman_* settings live here
 topic::sdkman::config::auto-answer         # sdkman_auto_answer=true — answer yes to all prompts (CI, scripted installs)
 topic::sdkman::config::auto-env            # sdkman_auto_env=true — automatically load .sdkmanrc on directory change (cd hook)
-topic::sdkman::config::colour-enable       # sdkman_colour_enable=true/false — disable ANSI colours in log-unfriendly terminals
+topic::sdkman::config::colour-enable       # sdkman_colour_enable=true/false — disable ANSI colors in log-unfriendly terminals
 topic::sdkman::config::rosetta             # sdkman_rosetta2_compatible=true — macOS: force x86_64 candidates under Rosetta 2
 topic::sdkman::internals::directory-layout # layout: ~/.sdkman/candidates/<candidate>/<version>/; current/ symlink → active version
 topic::sdkman::internals::current-symlink  # current symlink: ~/.sdkman/candidates/java/current → active version path; JAVA_HOME source

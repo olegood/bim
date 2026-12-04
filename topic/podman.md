@@ -12,12 +12,12 @@ rootless networking (netavark / pasta / slirp4netns), volumes, systemd
 integration via Quadlet, Kubernetes YAML generation, `podman machine` on
 macOS/Windows, the sibling tools (Buildah, Skopeo), and migration from Docker.
 The emphasis is on what makes Podman **different from Docker** — the same CLI
-surface is assumed known via `docker.md` and only re-stated where behaviour
+surface is assumed known via `docker.md` and only re-stated where behavior
 diverges.
 
 **Version:** Tags target **Podman 4.x / 5.x** (netavark + aardvark-dns
 default, `pasta` as the 5.x rootless network default, Quadlet GA). Where 3.x
-behaviour differs (CNI networking, `podman generate systemd`) it is noted.
+behavior differs (CNI networking, `podman generate systemd`) it is noted.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Pods, rootless, and systemd integration each justify a third level; the
@@ -72,7 +72,7 @@ topic::podman::concepts::libpod        # libpod: the library underneath; Podman,
 topic::podman::images::containerfile   # Containerfile: Podman's name for a Dockerfile — identical syntax (FROM, RUN, COPY, CMD, ENTRYPOINT); both names accepted
 topic::podman::images::build           # `podman build -t name .`: uses Buildah under the hood; no daemon, builds run as your user
 topic::podman::images::buildah         # Buildah: standalone image-build tool; `buildah bud` ≈ podman build, plus scriptable `buildah from`/`run`/`commit` without a Dockerfile
-topic::podman::images::pull-policy     # `--pull=newer|always|missing|never`: control re-pull behaviour; short-name resolution may prompt for the registry
+topic::podman::images::pull-policy     # `--pull=newer|always|missing|never`: control re-pull behavior; short-name resolution may prompt for the registry
 topic::podman::images::short-names     # short-name aliases: unqualified `alpine` resolves via registries.conf; can prompt interactively or be locked to a registry
 topic::podman::images::list-trees      # `podman images --tree`: show layer/parent relationships
 topic::podman::images::mount           # `podman image mount img`: mount an image's rootfs on the host (rootless via unshare) for inspection or patching
@@ -88,7 +88,7 @@ topic::podman::containers::run         # `podman run` flags mirror Docker: -d, -
 topic::podman::containers::lifecycle   # create/start/stop/kill/pause/unpause/restart/rm — identical verbs to Docker
 topic::podman::containers::logs        # `podman logs --follow --tail`: conmon writes the logs; k8s-file or journald log drivers
 topic::podman::containers::resources   # `--memory`, `--cpus`, `--pids-limit`: rootless resource limits require cgroups v2 + systemd
-topic::podman::containers::restart     # `--restart=always|on-failure|unless-stopped`: honoured only while podman/conmon runs — for boot persistence use systemd/Quadlet
+topic::podman::containers::restart     # `--restart=always|on-failure|unless-stopped`: honored only while podman/conmon runs — for boot persistence use systemd/Quadlet
 topic::podman::containers::healthcheck # `--health-cmd`, `--health-interval`; `podman healthcheck run` — health state visible in `podman ps`
 topic::podman::containers::auto-update # `--label io.containers.autoupdate=registry`: enables `podman auto-update` to pull+restart on new image digests
 topic::podman::containers::checkpoint  # `podman container checkpoint/restore` (CRIU): live-migrate or snapshot a running container's memory state
@@ -163,10 +163,10 @@ topic::podman::rootless::unshare      # `podman unshare`: enter the rootless use
 ```
 topic::podman::systemd::quadlet       # Quadlet: declarative `.container`/`.pod`/`.volume`/`.network` unit files in ~/.config/containers/systemd; generated into systemd services
 topic::podman::systemd::quadlet-container # a `.container` Quadlet file ([Container] Image=, PublishPort=, Volume=) becomes a managed systemd service at daemon-reload
-topic::podman::systemd::generate-legacy # `podman generate systemd`: the pre-Quadlet way to emit a .service unit; deprecated in 5.x in favour of Quadlet
+topic::podman::systemd::generate-legacy # `podman generate systemd`: the pre-Quadlet way to emit a .service unit; deprecated in 5.x in favor of Quadlet
 topic::podman::systemd::user-service  # `systemctl --user` runs rootless containers as services; needs `loginctl enable-linger` to survive logout
 topic::podman::systemd::linger        # `loginctl enable-linger $USER`: keep the user manager (and thus rootless services) running without an active login session
-topic::podman::systemd::auto-update   # `podman-auto-update.timer`: systemd timer that runs `podman auto-update` to pull+restart labelled containers
+topic::podman::systemd::auto-update   # `podman-auto-update.timer`: systemd timer that runs `podman auto-update` to pull+restart labeled containers
 topic::podman::systemd::sdnotify      # `--sdnotify=conmon|container`: integrate with systemd Type=notify so the unit is "ready" only when the container is
 topic::podman::systemd::boot-persist  # for "start on boot" prefer a Quadlet/systemd unit over `--restart=always` — daemonless Podman has nothing running at boot otherwise
 ```
@@ -236,7 +236,7 @@ topic::podman::security::rootless     # rootless is the headline security win: a
 topic::podman::security::no-socket    # no always-on root socket: removes the `/var/run/docker.sock`-as-root privilege-escalation path Docker has
 topic::podman::security::userns-keep  # `--userns=keep-id`: map your host UID into the container so bind-mounted files keep correct ownership
 topic::podman::security::capabilities # `--cap-add`/`--cap-drop`: rootless starts with a reduced capability set; some caps simply cannot be added without root
-topic::podman::security::seccomp      # default seccomp profile filters dangerous syscalls; `--security-opt seccomp=profile.json` to customise
+topic::podman::security::seccomp      # default seccomp profile filters dangerous syscalls; `--security-opt seccomp=profile.json` to customize
 topic::podman::security::selinux      # SELinux confinement (container_t); `:z`/`:Z` volume relabels and `--security-opt label=disable` escape hatch
 topic::podman::security::secrets      # `podman secret create/ls`; `--secret` mounts at /run/secrets — not baked into the image or visible in `inspect`
 topic::podman::security::read-only    # `--read-only` root fs + `--tmpfs` for writable paths: immutable-container hardening pattern

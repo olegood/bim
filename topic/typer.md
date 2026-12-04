@@ -18,7 +18,7 @@ stresses where that layer leaks.
 **Version:** Typer is **pre-1.0** and still moving. Tags target the **0.1x line (0.15+)**, where `Annotated` is the
 recommended parameter style, and the `typer` package ships Rich and shellingham by default (`typer-slim` is the
 minimal install). Older material shows the default-value style (`name: str = typer.Option(...)`) — still supported, no
-longer recommended. Behaviour that changed across minor releases (dashed command names, Click 8.x stderr handling) is
+longer recommended. Behavior that changed across minor releases (dashed command names, Click 8.x stderr handling) is
 called out explicitly on the cards it affects.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `topic::typer::opt::*` and
@@ -71,7 +71,7 @@ topic::typer::concepts::typer-run         # typer.run(func): one-shot helper tha
 topic::typer::concepts::app-object        # app object: `app = typer.Typer()` then `@app.command()` — the form every non-trivial CLI uses
 topic::typer::concepts::help-generated    # help is generated, not written: docstring → command help, type + default → parameter help, all for free
 topic::typer::concepts::packages          # packages: `typer` bundles Rich and shellingham; `typer-slim` is the dependency-minimal build for constrained installs
-topic::typer::concepts::pre-one-zero      # pre-1.0: 0.x versions have shipped behaviour changes (command naming, Click majors) — pin the version in real tools
+topic::typer::concepts::pre-one-zero      # pre-1.0: 0.x versions have shipped behavior changes (command naming, Click majors) — pin the version in real tools
 ```
 
 ---
@@ -88,7 +88,7 @@ topic::typer::app::no-args-is-help        # no_args_is_help=True: print help ins
 topic::typer::app::context-settings       # context_settings={"help_option_names": ["-h", "--help"]}: pass Click settings through, e.g. to add -h
 topic::typer::app::add-completion-false   # add_completion=False: hide --install-completion / --show-completion from help for tools that don't need them
 topic::typer::app::rich-markup-mode       # rich_markup_mode="rich" | "markdown" | None: how help strings are rendered; controls whether [bold] is markup or text
-topic::typer::app::pretty-exceptions      # pretty_exceptions_enable / _show_locals / _short: constructor flags controlling Typer's Rich traceback behaviour
+topic::typer::app::pretty-exceptions      # pretty_exceptions_enable / _show_locals / _short: constructor flags controlling Typer's Rich traceback behavior
 topic::typer::app::typer-cli-run          # `typer app.py run`: run any Typer app without an entry guard; handy during development
 ```
 
@@ -143,7 +143,7 @@ topic::typer::opt::short-flag             # short flags: "-v"; several boolean s
 topic::typer::opt::count                  # count=True with an int parameter: -vvv gives 3 — the standard verbosity dial
 topic::typer::opt::multiple               # repeatable option: `List[str]` collects every occurrence — `--tag a --tag b` becomes ["a", "b"]
 topic::typer::opt::tuple                  # multi-value option: `Tuple[str, int]` consumes two values per flag — `--user alice 30`
-topic::typer::opt::prompt                 # prompt=True: ask interactively when the flag is missing; prompt="Your name" customises the question
+topic::typer::opt::prompt                 # prompt=True: ask interactively when the flag is missing; prompt="Your name" customizes the question
 topic::typer::opt::password               # secret input: hide_input=True and confirmation_prompt=True for password-style entry
 topic::typer::opt::envvar                 # envvar: environment fallback; precedence is CLI flag > environment variable > default
 topic::typer::opt::show-envvar            # show_envvar=True: document the environment variable in --help so users can discover it
@@ -206,8 +206,8 @@ topic::typer::ctx::app-callback           # @app.callback(): a function that run
 topic::typer::ctx::global-options         # global options: --verbose, --config, --profile declared on the callback apply to every subcommand
 topic::typer::ctx::callback-docstring     # the callback's docstring becomes the app's help text, replacing typer.Typer(help=...)
 topic::typer::ctx::forces-subcommand      # adding a callback to a single-command app makes the command name REQUIRED — a breaking change for users
-topic::typer::ctx::invoke-without-command # invoke_without_command=True: let the callback run when no subcommand was given (default behaviour, e.g. a status view)
-topic::typer::ctx::invoked-subcommand     # ctx.invoked_subcommand: None when no subcommand ran — the branch point for default behaviour
+topic::typer::ctx::invoke-without-command # invoke_without_command=True: let the callback run when no subcommand was given (default behavior, e.g. a status view)
+topic::typer::ctx::invoked-subcommand     # ctx.invoked_subcommand: None when no subcommand ran — the branch point for default behavior
 topic::typer::ctx::typer-context          # typer.Context: declare a `ctx: typer.Context` parameter to receive Click's context object
 topic::typer::ctx::obj-state              # ctx.obj: the canonical place to hand parsed global state from the callback down to subcommands
 topic::typer::ctx::module-state           # module-state alternative: a module-level dict or dataclass set in the callback — simpler, but global and harder to test
@@ -221,10 +221,10 @@ topic::typer::ctx::param-order            # execution order: eager parameter cal
 ## Output, Prompts, and Rich
 
 ```
-topic::typer::out::echo                   # typer.echo(): Click's print — handles encoding and strips colour when the stream is not a terminal
+topic::typer::out::echo                   # typer.echo(): Click's print — handles encoding and strips color when the stream is not a terminal
 topic::typer::out::secho                  # typer.secho("done", fg=typer.colors.GREEN, bold=True): style and print in one call
 topic::typer::out::style                  # typer.style(): return a styled string to compose into a larger message
-topic::typer::out::colors                 # typer.colors: the named colour constants (GREEN, RED, BRIGHT_BLUE, ...) accepted by style/secho
+topic::typer::out::colors                 # typer.colors: the named color constants (GREEN, RED, BRIGHT_BLUE, ...) accepted by style/secho
 topic::typer::out::stderr                 # err=True: send the message to stderr — diagnostics there, data on stdout, so pipes stay usable
 topic::typer::out::prompt                 # typer.prompt("Name", default="x", type=int): interactive input with parsing and re-ask on failure
 topic::typer::out::confirm                # typer.confirm("Delete?", abort=True): yes/no gate; abort=True raises typer.Abort on "no"
@@ -232,11 +232,11 @@ topic::typer::out::progressbar            # typer.progressbar(items, label="..."
 topic::typer::out::pager                  # typer.echo_via_pager(): page long output through the user's PAGER
 topic::typer::out::misc-helpers           # typer.clear(), typer.launch(url), typer.edit(text): screen clear, open in browser, open in $EDITOR
 topic::typer::out::app-dir                # typer.get_app_dir("myapp"): the platform-correct config directory — do not hand-roll ~/.myapp
-topic::typer::out::rich-print             # rich.print: colours, markup, and pretty containers; the usual companion for anything more than a line of text
+topic::typer::out::rich-print             # rich.print: colors, markup, and pretty containers; the usual companion for anything more than a line of text
 topic::typer::out::rich-table             # rich.table.Table: the standard way to render list output; keep a plain or --json mode alongside it
 topic::typer::out::rich-progress          # rich.progress: multi-task progress with spinners and ETA, beyond typer.progressbar
 topic::typer::out::rich-markup-help       # Rich markup in help: with rich_markup_mode set, docstrings may use [bold] and Markdown formatting
-topic::typer::out::no-color               # colour discipline: respect NO_COLOR and non-TTY output; Click already strips styles when piping
+topic::typer::out::no-color               # color discipline: respect NO_COLOR and non-TTY output; Click already strips styles when piping
 ```
 
 ---
@@ -284,7 +284,7 @@ topic::typer::test::cli-runner            # typer.testing.CliRunner: invokes the
 topic::typer::test::invoke                # runner.invoke(app, ["users", "create", "--name", "a"]): arguments as a LIST of strings, exactly as argv would hold them
 topic::typer::test::exit-code             # assert result.exit_code == 0 first: it catches failures that a stdout assertion would silently pass
 topic::typer::test::stdout                # result.stdout / result.output: captured text; assert on stable fragments, not on full Rich-formatted layout
-topic::typer::test::stderr                # stderr capture: separated from stdout in recent Click versions — check the behaviour for your pinned Click major
+topic::typer::test::stderr                # stderr capture: separated from stdout in recent Click versions — check the behavior for your pinned Click major
 topic::typer::test::input                 # input="y\n": drive interactive prompts and confirmations from a test
 topic::typer::test::env                   # env={"APP_TOKEN": "x"}: exercise envvar-backed options without touching the real environment
 topic::typer::test::exception             # result.exception and result.exc_info: inspect what actually blew up when exit_code is unexpectedly 1
@@ -369,7 +369,7 @@ topic::typer::gotchas::callback-required  # adding @app.callback() to a one-comm
 topic::typer::gotchas::enum-name-value    # enum member NAME vs VALUE: users type the value; a non-str Enum makes comparisons in the body surprising
 topic::typer::gotchas::bool-negative      # bool flags get an auto-generated --no-x; overriding names with a plain "--force" removes it unless you write "--force/--no-force"
 topic::typer::gotchas::optional-required  # Optional[str] does NOT mean optional on the CLI — without a default it is still required; the annotation only allows None
-topic::typer::gotchas::list-default       # list-valued parameters: default to None and normalise inside the body; a mutable [] default is a lint error and a shared-state trap
+topic::typer::gotchas::list-default       # list-valued parameters: default to None and normalize inside the body; a mutable [] default is a lint error and a shared-state trap
 topic::typer::gotchas::underscore-rename  # command name churn: underscore-to-dash conversion changed across 0.x releases — always pass an explicit command name
 topic::typer::gotchas::prompt-in-ci       # prompt=True hangs or fails in CI: always pair an interactive option with an envvar and a non-interactive flag
 topic::typer::gotchas::locals-leak        # Rich tracebacks with show_locals print variable contents — including tokens — into logs; disable before shipping
@@ -429,14 +429,14 @@ app with a group callback, shared state, an exit-code contract, and tests — th
 working. Next is `bloom::analyze`, which for Typer is almost always **structural** diagnosis: adding a second command
 reshaped the CLI, a callback made the command name mandatory, an option never appears because it was declared in the
 wrong function, completion works locally but not for users. The `bloom::understand` gap is narrower but load-bearing —
-knowing that Typer *is* Click explains exit code 2, the CliRunner, and half the behaviour changes between releases.
+knowing that Typer *is* Click explains exit code 2, the CliRunner, and half the behavior changes between releases.
 `bloom::evaluate` shows up when choosing Typer over argparse or Click at all, and when deciding how much Rich output a
 tool that will be piped and scripted should have.
 
 | Level               | Example card type                                                                                                                                        |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `bloom::remember`   | What is the difference between raising `typer.Exit()` and raising `typer.Abort()`?                                                                       |
-| `bloom::understand` | Why does a bad flag exit with code 2 rather than 1, and where does that behaviour come from?                                                             |
+| `bloom::understand` | Why does a bad flag exit with code 2 rather than 1, and where does that behavior come from?                                                              |
 | `bloom::apply`      | Build a two-group CLI with a `--verbose` callback option, a `--dry-run` flag on the destructive command, and a `--version` eager option                  |
 | `bloom::analyze`    | A tool invoked as `mytool --name x` broke for every user after a release, though no command was renamed. Explain what changed and how to detect it in CI |
 | `bloom::evaluate`   | A team ships a CLI consumed mostly by scripts. Evaluate Rich-formatted output versus plain output and recommend a policy with criteria                   |

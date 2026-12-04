@@ -6,15 +6,15 @@ Tag taxonomy for Pydantic — the Python data validation library built on standa
 **Root:** `topic::pydantic` — all Pydantic knowledge lives under this single root. Search with `tag:topic::pydantic*`
 to find every card in the ecosystem.
 
-**Scope:** Covers Pydantic as the library you actually validate and serialise data with: models and fields, coercion
-and strict mode, the type system it understands, constraints, validators in all four modes, serialisation and its
+**Scope:** Covers Pydantic as the library you actually validate and serialize data with: models and fields, coercion
+and strict mode, the type system it understands, constraints, validators in all four modes, serialization and its
 filters, model configuration, nested models, unions and discriminated unions, generic models, aliases, JSON Schema
 generation, the error model, `TypeAdapter` and the non-model APIs, custom types, `pydantic-settings`, performance, the
 v1→v2 migration, testing, and the failures that produce wrong data instead of an exception. The Python type system
 itself, JSON Schema as a specification, and FastAPI's request/response machinery are out of scope — see related files.
 Pydantic is where untrusted data becomes typed data and its characteristic failure is silence (a dropped field, lax
 coercion, a missing `by_alias`) rather than an exception, so the file stresses which layer — annotation, config,
-validator, or serialiser — decided the outcome. A fact that is still true in a script with no web framework belongs
+validator, or serializer — decided the outcome. A fact that is still true in a script with no web framework belongs
 here rather than to `fastapi.md`.
 
 **Version:** Tags target **Pydantic v2** — `model_validate` / `model_dump`, `@field_validator` and `@model_validator`,
@@ -22,7 +22,7 @@ here rather than to `fastapi.md`.
 different library wearing the same import: `.dict()`, `@validator`, `class Config`, `Optional` implying a default, and
 `str` accepting an `int`. It is still everywhere in tutorials and answers, the code imports cleanly under v2, and it
 behaves differently — which is the worst kind of incompatibility. Features added mid-2.x are flagged on the cards that
-carry them (callable discriminators in 2.5, `Field(deprecated=)` and serialisation context in 2.7, data-aware
+carry them (callable discriminators in 2.5, `Field(deprecated=)` and serialization context in 2.7, data-aware
 `default_factory` in 2.10, `validate_by_name` in 2.11). `pydantic-settings` is versioned separately and ships its own
 release cadence.
 
@@ -46,7 +46,7 @@ growing a fourth level.
 - [The Type System](#the-type-system)
 - [Constraints](#constraints)
 - [Validators](#validators)
-- [Serialisation](#serialisation)
+- [Serialization](#serialization)
 - [Model Configuration](#model-configuration)
 - [Nested Models and Composition](#nested-models-and-composition)
 - [Unions and Discriminated Unions](#unions-and-discriminated-unions)
@@ -71,7 +71,7 @@ growing a fourth level.
 ## Core Concepts
 
 ```
-topic::pydantic::concepts::what-is             # Pydantic: runtime validation and serialisation driven by standard type hints — the annotation IS the schema, not a comment on one
+topic::pydantic::concepts::what-is             # Pydantic: runtime validation and serialization driven by standard type hints — the annotation IS the schema, not a comment on one
 topic::pydantic::concepts::parse-dont-validate # a model is a parser: untrusted input goes in, a typed object comes out — after construction the types are guaranteed, not hoped for
 topic::pydantic::concepts::core                # v2's engine is pydantic-core, written in Rust — the validation loop runs outside Python, which is where the order-of-magnitude speedup came from
 topic::pydantic::concepts::compiled-once       # the schema is compiled at class creation, not per call: defining models is the expensive step, validating with them is the cheap one
@@ -102,8 +102,8 @@ topic::pydantic::model::fields           # model_fields (the FieldInfo map) and 
 topic::pydantic::model::post-init        # model_post_init(): the hook that runs after validation completes — where derived values and private attributes get set
 topic::pydantic::model::equality         # two models are equal when their class and field values match, which turns most test assertions into a single ==
 topic::pydantic::model::frozen           # model_config frozen=True: assignment raises and instances become hashable — immutability that stops at the first mutable field
-topic::pydantic::model::private-attrs    # PrivateAttr and underscore-prefixed attributes: per-instance state that is not a field — invisible to validation, serialisation, and the schema
-topic::pydantic::model::computed-field   # @computed_field on a property: appears in model_dump and in the serialisation schema, and can never be supplied as input
+topic::pydantic::model::private-attrs    # PrivateAttr and underscore-prefixed attributes: per-instance state that is not a field — invisible to validation, serialization, and the schema
+topic::pydantic::model::computed-field   # @computed_field on a property: appears in model_dump and in the serialization schema, and can never be supplied as input
 topic::pydantic::model::inheritance      # subclassing adds and overrides fields; config, validators, and field order are inherited and merged along the MRO
 topic::pydantic::model::rebuild          # model_rebuild(): resolve forward references that were not importable at class creation — the fix for "class is not fully defined"
 topic::pydantic::model::rootmodel        # RootModel[list[Item]]: a model whose entire body is one value — v2's replacement for v1's __root__
@@ -123,12 +123,12 @@ topic::pydantic::fields::default-copied      # a plain mutable default is deep-c
 topic::pydantic::fields::default-unvalidated # defaults are NOT validated: a default that violates its own constraints passes silently until validate_default=True
 topic::pydantic::fields::description         # description and title feed the JSON Schema, and therefore the API docs and the LLM tool schema — documentation with a runtime consumer
 topic::pydantic::fields::examples            # examples=[...] and json_schema_extra: everything the contract needs that the type cannot express
-topic::pydantic::fields::exclude             # Field(exclude=True): validated and held in memory, never serialised — the internal-only attribute
+topic::pydantic::fields::exclude             # Field(exclude=True): validated and held in memory, never serialized — the internal-only attribute
 topic::pydantic::fields::repr                # Field(repr=False): keep tokens and blobs out of the repr, which is the path by which secrets reach logs and tracebacks
 topic::pydantic::fields::frozen-field        # Field(frozen=True) on one field: an immutable id on an otherwise mutable model
 topic::pydantic::fields::strict-field        # Field(strict=True): per-field strictness, so one identifier refuses coercion while the rest of the model stays lax
 topic::pydantic::fields::deprecated          # Field(deprecated="use x instead") (2.7+): a DeprecationWarning on access and a deprecated flag in the generated schema
-topic::pydantic::fields::ordering            # field order is declaration order — it decides serialisation order and what earlier validators can see in info.data
+topic::pydantic::fields::ordering            # field order is declaration order — it decides serialization order and what earlier validators can see in info.data
 ```
 
 ---
@@ -166,11 +166,11 @@ topic::pydantic::types::containers         # list[T], dict[K, V], tuple[int, str
 topic::pydantic::types::sequence-iterable  # Sequence is not list and Iterable stays lazy: a lazily validated field raises when it is consumed, not when the model was built
 topic::pydantic::types::any-skip           # Any accepts anything unchecked; SkipValidation[T] keeps the annotation and the schema for readers while skipping the runtime check
 topic::pydantic::types::json-type          # Json[Model]: the field arrives as a JSON *string* and is parsed then validated — the double-encoded payload handled declaratively
-topic::pydantic::types::url                # AnyUrl / HttpUrl / PostgresDsn are parsed Url objects, NOT str — str(url) to get text back, and expect a normalising trailing slash
+topic::pydantic::types::url                # AnyUrl / HttpUrl / PostgresDsn are parsed Url objects, NOT str — str(url) to get text back, and expect a normalizing trailing slash
 topic::pydantic::types::email              # EmailStr and NameEmail require the email-validator extra; they check syntax, and syntax is not deliverability
 topic::pydantic::types::secret             # SecretStr / SecretBytes: repr and dumps show '**********', and get_secret_value() is the only way out — so every leak is deliberate
 topic::pydantic::types::shortcuts          # PositiveInt, NonNegativeInt, and the legacy conint/constr callables — Annotated constraints are the form to write today
-topic::pydantic::types::string-constraints # Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, pattern=...)]: normalisation carried by the type itself
+topic::pydantic::types::string-constraints # Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, pattern=...)]: normalization carried by the type itself
 topic::pydantic::types::bytesize           # ByteSize parses "2GiB" into an int and formats it back — the config-file type nobody should write twice
 topic::pydantic::types::network            # IPvAnyAddress, IPvAnyNetwork, and MacAddress for infrastructure-shaped configuration that is usually validated by hand
 topic::pydantic::types::extra-types        # pydantic-extra-types: Color, PhoneNumber, CountryAlpha2, PaymentCardNumber — deliberately kept out of the core package
@@ -183,7 +183,7 @@ topic::pydantic::types::arbitrary          # arbitrary_types_allowed with Instan
 
 ```
 topic::pydantic::constraints::numeric               # gt, ge, lt, le, multiple_of — numeric bounds enforced in Rust and reflected in the generated JSON Schema
-topic::pydantic::constraints::length                # min_length and max_length on strings and collections; a bounded string is an input-size defence, not only documentation
+topic::pydantic::constraints::length                # min_length and max_length on strings and collections; a bounded string is an input-size defense, not only documentation
 topic::pydantic::constraints::pattern               # pattern=r"...": the regex runs in Rust, and catastrophic backtracking on hostile input is still a real denial-of-service risk
 topic::pydantic::constraints::decimal               # max_digits and decimal_places for Decimal — the constraint that mirrors the column definition instead of drifting from it
 topic::pydantic::constraints::inner-vs-outer        # Annotated[list[Annotated[int, Field(gt=0)]], Field(max_length=10)]: item constraints and container constraints live in different positions
@@ -201,7 +201,7 @@ topic::pydantic::constraints::reusable              # UserId = Annotated[int, Fi
 topic::pydantic::validators::field-validator # @field_validator("x"): a classmethod running for one or more named fields — v2's replacement for @validator
 topic::pydantic::validators::modes           # four modes: "after" (typed value, the default), "before" (raw input), "plain" (replaces validation entirely), "wrap" (both sides, with a handler)
 topic::pydantic::validators::after           # an after validator receives a value that already matches the annotation — the place for business rules, never for parsing
-topic::pydantic::validators::before          # a before validator receives whatever arrived — the place to normalise, rename, unwrap, or repair a legacy payload shape
+topic::pydantic::validators::before          # a before validator receives whatever arrived — the place to normalize, rename, unwrap, or repair a legacy payload shape
 topic::pydantic::validators::wrap            # mode="wrap": call handler(value) inside a try to substitute a fallback or re-raise with a message that names the domain concept
 topic::pydantic::validators::must-return     # a validator MUST return the value; forgetting the return sets the field to None and nothing warns
 topic::pydantic::validators::raise-what      # raise ValueError or AssertionError to produce a ValidationError — any other exception propagates raw and escapes the error report
@@ -210,7 +210,7 @@ topic::pydantic::validators::model-after     # @model_validator(mode="after"): a
 topic::pydantic::validators::info            # ValidationInfo carries info.data (fields validated so far), info.field_name, and info.context — and info.data depends on declaration order
 topic::pydantic::validators::context         # model_validate(data, context={...}): pass request-scoped facts into validators without a global or a thread local
 topic::pydantic::validators::annotated       # AfterValidator / BeforeValidator / WrapValidator / PlainValidator inside Annotated: reusable across models with no class involved
-topic::pydantic::validators::all-fields      # @field_validator("*"): one rule across every field, for normalisation passes such as trimming or empty-string-to-None
+topic::pydantic::validators::all-fields      # @field_validator("*"): one rule across every field, for normalization passes such as trimming or empty-string-to-None
 topic::pydantic::validators::assignment      # validators re-run on assignment only when validate_assignment=True — off by default, so a valid model can be made invalid afterwards
 topic::pydantic::validators::defaults        # validate_default=True makes validators run on defaults too; it is off because defaults come from the developer, not the caller
 topic::pydantic::validators::no-io           # no database or HTTP calls inside a validator: validation must stay pure, fast, and reproducible — uniqueness is the service layer's job
@@ -219,25 +219,25 @@ topic::pydantic::validators::decorator-order # @field_validator goes above @clas
 
 ---
 
-## Serialisation
+## Serialization
 
 ```
 topic::pydantic::serialize::model-dump           # model_dump(): a dict of PYTHON objects — datetime stays datetime and Decimal stays Decimal, so the result is not JSON-safe
 topic::pydantic::serialize::mode-json            # model_dump(mode="json"): the same structure with JSON-safe primitives — the version that can be handed to json.dumps or a driver
-topic::pydantic::serialize::dump-json            # model_dump_json(): serialise directly in Rust with no intermediate dict — the fastest path, and the one that honours every serialiser
+topic::pydantic::serialize::dump-json            # model_dump_json(): serialize directly in Rust with no intermediate dict — the fastest path, and the one that honors every serializer
 topic::pydantic::serialize::filters              # include and exclude select fields; exclude_unset, exclude_defaults, and exclude_none shrink the payload by different rules
 topic::pydantic::serialize::exclude-unset        # exclude_unset=True is the PATCH idiom: only the fields the client actually sent are emitted, so "absent" and "null" stay distinct
 topic::pydantic::serialize::by-alias             # aliases apply on output ONLY with by_alias=True — forgetting it is why a camelCase contract silently ships in snake_case
 topic::pydantic::serialize::field-serializer     # @field_serializer("x"): custom output for one field — money as a string, an enum as its label, a datetime in a legacy format
 topic::pydantic::serialize::model-serializer     # @model_serializer: take over the whole output shape, with mode="wrap" to post-process the default result rather than replace it
-topic::pydantic::serialize::annotated-serializer # PlainSerializer and WrapSerializer inside Annotated: the serialisation half of a reusable domain type
-topic::pydantic::serialize::subclass-dropped     # a field annotated as the parent serialises ONLY the parent's fields even when the value is a subclass — v1 duck-typed here, v2 does not
-topic::pydantic::serialize::serialize-as-any     # SerializeAsAny[T] opts back into duck-typed serialisation for the cases where the subclass's extra fields really are the payload
-topic::pydantic::serialize::warnings             # a value that does not match its declared type serialises with a UserWarning rather than an error — treat those warnings as bugs and fail on them
-topic::pydantic::serialize::round-trip           # round_trip=True keeps the output re-validatable, which matters for unions and custom serialisers that would otherwise be lossy
-topic::pydantic::serialize::context              # serialisation context (2.7+): pass a flag such as "redact PII" into serialisers instead of maintaining a second model
-topic::pydantic::serialize::secrets              # SecretStr serialises as '**********', which is what makes dumping a settings object into a log safe by construction
-topic::pydantic::serialize::computed             # computed fields appear in the output and in the serialisation schema — a derived value that never needs a place in the input contract
+topic::pydantic::serialize::annotated-serializer # PlainSerializer and WrapSerializer inside Annotated: the serialization half of a reusable domain type
+topic::pydantic::serialize::subclass-dropped     # a field annotated as the parent serializes ONLY the parent's fields even when the value is a subclass — v1 duck-typed here, v2 does not
+topic::pydantic::serialize::serialize-as-any     # SerializeAsAny[T] opts back into duck-typed serialization for the cases where the subclass's extra fields really are the payload
+topic::pydantic::serialize::warnings             # a value that does not match its declared type serializes with a UserWarning rather than an error — treat those warnings as bugs and fail on them
+topic::pydantic::serialize::round-trip           # round_trip=True keeps the output re-validatable, which matters for unions and custom serializers that would otherwise be lossy
+topic::pydantic::serialize::context              # serialization context (2.7+): pass a flag such as "redact PII" into serializers instead of maintaining a second model
+topic::pydantic::serialize::secrets              # SecretStr serializes as '**********', which is what makes dumping a settings object into a log safe by construction
+topic::pydantic::serialize::computed             # computed fields appear in the output and in the serialization schema — a derived value that never needs a place in the input contract
 ```
 
 ---
@@ -252,7 +252,7 @@ topic::pydantic::config::validate-assignment  # validate_assignment=True runs va
 topic::pydantic::config::from-attributes      # from_attributes=True builds from any object's attributes — the ORM-to-wire bridge, and what v1 called orm_mode
 topic::pydantic::config::populate-by-name     # populate_by_name (joined by validate_by_name / validate_by_alias in 2.11) accepts the field name as well as its alias
 topic::pydantic::config::alias-generator      # alias_generator=to_camel: a whole model's wire casing in one line instead of an alias on every field
-topic::pydantic::config::str-config           # str_strip_whitespace, str_to_lower, str_max_length: normalisation applied to every string field on the model at once
+topic::pydantic::config::str-config           # str_strip_whitespace, str_to_lower, str_max_length: normalization applied to every string field on the model at once
 topic::pydantic::config::use-enum-values      # use_enum_values=True stores the raw value instead of the Enum member — convenient for dumps, and it changes what your code holds
 topic::pydantic::config::arbitrary-types      # arbitrary_types_allowed=True to hold objects Pydantic cannot describe; they are isinstance-checked and cannot appear in a schema
 topic::pydantic::config::strict               # strict=True at model level: every field refuses coercion unless it opts back out — the right default for internal service-to-service messages
@@ -260,7 +260,7 @@ topic::pydantic::config::revalidate           # revalidate_instances="never" is 
 topic::pydantic::config::protected-namespaces # fields starting with model_ collide with the API surface and warn — configure protected_namespaces when the domain genuinely uses that prefix
 topic::pydantic::config::defer-build          # defer_build=True postpones schema construction until first use, which is how a large model package stops dominating import time
 topic::pydantic::config::hide-input           # hide_input_in_errors=True keeps the offending value out of the error report — the switch to flip before any error crosses a boundary
-topic::pydantic::config::json-encoders        # json_encoders survives from v1 as a legacy hook; field serialisers and Annotated serialisers are the v2 answer
+topic::pydantic::config::json-encoders        # json_encoders survives from v1 as a legacy hook; field serializers and Annotated serializers are the v2 answer
 ```
 
 ---
@@ -274,7 +274,7 @@ topic::pydantic::nested::forward-refs               # forward references and sel
 topic::pydantic::nested::recursive                  # recursive structures (a tree, an expression node) are ordinary models; the recursion limit is the only thing standing between you and a hostile payload
 topic::pydantic::nested::from-attributes            # from_attributes traverses nested attributes too — an ORM object graph becomes a wire model in one call, lazy loads and all
 topic::pydantic::nested::instance-trusted           # an already-built model instance passed in as a nested value skips validation entirely unless revalidate_instances says otherwise
-topic::pydantic::nested::composition                # compose small models instead of writing one wide one: the sub-model is reusable, and errors localise to it
+topic::pydantic::nested::composition                # compose small models instead of writing one wide one: the sub-model is reusable, and errors localize to it
 topic::pydantic::nested::inheritance-vs-composition # inheritance shares fields and config, composition shares shape — inheritance between wire models tends to leak fields into the public schema
 topic::pydantic::nested::partial-update             # a PATCH model of all-optional fields plus exclude_unset is the standard way to express "only what was sent"
 topic::pydantic::nested::circular-imports           # models split across modules with TYPE_CHECKING imports produce unresolved refs; model_rebuild() at the bottom of the module is the fix
@@ -286,12 +286,12 @@ topic::pydantic::nested::circular-imports           # models split across module
 
 ```
 topic::pydantic::unions::smart                  # smart mode (the v2 default): try every member strictly, then leniently, and prefer an exact type match over the leftmost one
-topic::pydantic::unions::left-to-right          # union_mode="left_to_right" restores v1's first-match-wins behaviour, for the cases where member order encodes intent
+topic::pydantic::unions::left-to-right          # union_mode="left_to_right" restores v1's first-match-wins behavior, for the cases where member order encodes intent
 topic::pydantic::unions::discriminated          # Field(discriminator="type") with a Literal tag on each member: one dispatch instead of N attempts, and one error instead of N
 topic::pydantic::unions::literal-tag            # every member needs a distinct Literal tag field — that is what makes the union tagged rather than guessed
 topic::pydantic::unions::callable-discriminator # Discriminator with a callable plus Tag (2.5+): dispatch on a shape that is not a single literal field
 topic::pydantic::unions::errors                 # an untagged union reports every member's failure, so one bad field produces a wall of errors — the strongest practical argument for tagging
-topic::pydantic::unions::optional               # T | None is just a union with NoneType, and it is the one union whose smart-mode behaviour never surprises anyone
+topic::pydantic::unions::optional               # T | None is just a union with NoneType, and it is the one union whose smart-mode behavior never surprises anyone
 topic::pydantic::unions::perf                   # discriminated unions are dramatically faster on large payloads: no speculative validation and no error accumulation
 topic::pydantic::unions::envelope               # event and message envelopes are the canonical use — one Annotated union type validates every kind and version of message on the topic
 ```
@@ -302,9 +302,9 @@ topic::pydantic::unions::envelope               # event and message envelopes ar
 
 ```
 topic::pydantic::generics::model        # class Page(BaseModel, Generic[T]): the pagination or envelope wrapper written once instead of once per payload type
-topic::pydantic::generics::parametrise  # Page[User] builds a real, distinct, cached model class — repeated parametrisation does not repeat the schema-building work
+topic::pydantic::generics::parametrise  # Page[User] builds a real, distinct, cached model class — repeated parametrization does not repeat the schema-building work
 topic::pydantic::generics::bounds       # a TypeVar bound constrains what can be substituted, and the bound is enforced at validation, not only by the type checker
-topic::pydantic::generics::schema-names # the generated schema title is derived from the parametrisation (Page_User_) — rename it when it is part of a published contract
+topic::pydantic::generics::schema-names # the generated schema title is derived from the parametrization (Page_User_) — rename it when it is part of a published contract
 topic::pydantic::generics::nested       # generics compose: Page[Response[User]] works, and every layer keeps its own validation and its own schema
 topic::pydantic::generics::when         # a generic model earns its place when the wrapper repeats across many payload types; two uses is not yet a pattern
 ```
@@ -318,9 +318,9 @@ topic::pydantic::alias::alias                    # Field(alias="userId"): the wi
 topic::pydantic::alias::validation-serialization # validation_alias and serialization_alias split the two directions: read one name, write another
 topic::pydantic::alias::populate-by-name         # populate_by_name accepts both the field name and the alias, which is nearly always what tests and internal callers need
 topic::pydantic::alias::choices                  # AliasChoices("user_id", "userId", "id"): accept several historical spellings on input while emitting exactly one
-topic::pydantic::alias::path                     # AliasPath("data", 0, "id"): pull a field out of a nested payload without modelling the wrapper you do not care about
+topic::pydantic::alias::path                     # AliasPath("data", 0, "id"): pull a field out of a nested payload without modeling the wrapper you do not care about
 topic::pydantic::alias::generator                # alias_generator on the config applies a naming function to the whole model — camelCase in, snake_case internally, one line of code
-topic::pydantic::alias::by-alias-dump            # the asymmetry to memorise: aliases are automatic on input and opt-in on output, which is how camelCase bugs survive to integration
+topic::pydantic::alias::by-alias-dump            # the asymmetry to memorize: aliases are automatic on input and opt-in on output, which is how camelCase bugs survive to integration
 topic::pydantic::alias::priority                 # alias_priority decides whether an explicit per-field alias or the model's generator wins when both are present
 ```
 
@@ -329,7 +329,7 @@ topic::pydantic::alias::priority                 # alias_priority decides whethe
 ## JSON Schema
 
 ```
-topic::pydantic::schema::generate     # model_json_schema(): JSON Schema 2020-12 generated from the model — the artefact OpenAPI 3.1, form builders, and LLM tool calls consume
+topic::pydantic::schema::generate     # model_json_schema(): JSON Schema 2020-12 generated from the model — the artifact OpenAPI 3.1, form builders, and LLM tool calls consume
 topic::pydantic::schema::two-modes    # mode="validation" and mode="serialization" produce DIFFERENT schemas: computed fields, defaults, and read-only fields do not appear on both sides
 topic::pydantic::schema::defs-refs    # nested models become $defs entries referenced by $ref — the reason a generated schema looks flatter than the models that produced it
 topic::pydantic::schema::ref-template # ref_template rewrites those references, which is how FastAPI relocates them to #/components/schemas/…
@@ -350,7 +350,7 @@ topic::pydantic::errors::validation-error # ValidationError collects EVERY failu
 topic::pydantic::errors::errors-list      # .errors() returns dicts with type, loc, msg, input, ctx, and url — the structured form to map onto an API error payload
 topic::pydantic::errors::loc              # loc is a tuple path such as ("items", 0, "price") — the field pointer that lets a UI highlight the input that failed
 topic::pydantic::errors::type-codes       # error type codes (missing, int_parsing, string_too_short) are stable identifiers; msg is prose and changes between releases — branch on type
-topic::pydantic::errors::json-output      # .json() and error_count(): the exception serialises itself, which is enough for most 422 responses without a translation layer
+topic::pydantic::errors::json-output      # .json() and error_count(): the exception serializes itself, which is enough for most 422 responses without a translation layer
 topic::pydantic::errors::input-leak       # the offending input is included by default, so a bad password field puts the password in the error and then in the log
 topic::pydantic::errors::custom-error     # PydanticCustomError gives a custom rule a stable type code and a templated message, so clients can branch on it like a built-in
 topic::pydantic::errors::messages         # user-facing wording belongs in the client or a message table keyed by type code — not inside the validator that raised it
@@ -363,7 +363,7 @@ topic::pydantic::errors::union-noise      # a union multiplies errors by member 
 ## TypeAdapter and Non-Model Validation
 
 ```
-topic::pydantic::adapter::type-adapter     # TypeAdapter(T): validation, serialisation, and JSON Schema for ANY type — list[User], dict[str, int], a TypedDict, an Annotated alias
+topic::pydantic::adapter::type-adapter     # TypeAdapter(T): validation, serialization, and JSON Schema for ANY type — list[User], dict[str, int], a TypedDict, an Annotated alias
 topic::pydantic::adapter::reuse            # build the adapter once at module level: construction compiles a schema, and rebuilding it per call throws away the reason to use Pydantic
 topic::pydantic::adapter::api              # .validate_python(), .validate_json(), .dump_python(), .dump_json(), .json_schema() — the model API without a model class
 topic::pydantic::adapter::when             # reach for it when the shape is not yours to own: a bare list of items, a third-party TypedDict, a function's return type
@@ -380,14 +380,14 @@ topic::pydantic::adapter::model-vs-adapter # a model when the shape has an ident
 ## Custom Types and Extension
 
 ```
-topic::pydantic::custom::annotated-alias   # the primary extension point is a named Annotated alias: type, constraints, validators, and serialiser bundled and imported everywhere
-topic::pydantic::custom::after-validator   # Annotated[str, AfterValidator(normalise)]: attach behaviour to the TYPE rather than to every model that happens to use it
+topic::pydantic::custom::annotated-alias   # the primary extension point is a named Annotated alias: type, constraints, validators, and serializer bundled and imported everywhere
+topic::pydantic::custom::after-validator   # Annotated[str, AfterValidator(normalize)]: attach behavior to the TYPE rather than to every model that happens to use it
 topic::pydantic::custom::core-schema       # __get_pydantic_core_schema__ on your own class: teach Pydantic how to validate a type it has never seen, including third-party ones
 topic::pydantic::custom::json-schema-hook  # __get_pydantic_json_schema__ and WithJsonSchema: the schema half of the same job, so a custom type does not break OpenAPI generation
 topic::pydantic::custom::instance-of       # InstanceOf[T]: accept an existing object by isinstance with no attempt to coerce or construct it
 topic::pydantic::custom::skip-validation   # SkipValidation[T]: keep the annotation and the schema, pay nothing at runtime — a targeted escape hatch, not a default
 topic::pydantic::custom::wrap-handler      # a wrap validator receives the handler: run the standard validation, then extend it, replace it, or recover from its failure
-topic::pydantic::custom::generic-container # a custom generic container needs a core schema per parametrisation — usually the point at which a plain model is the better answer
+topic::pydantic::custom::generic-container # a custom generic container needs a core schema per parametrization — usually the point at which a plain model is the better answer
 topic::pydantic::custom::core-internals    # __pydantic_core_schema__ is inspectable: the compiled description of a model, and the thing every plugin and code generator reads
 ```
 
@@ -438,7 +438,7 @@ topic::pydantic::v1v2::rename        # .dict()→model_dump(), .json()→model_d
 topic::pydantic::v1v2::config        # class Config → model_config = ConfigDict(...), with keys renamed along the way (orm_mode → from_attributes, allow_mutation → frozen)
 topic::pydantic::v1v2::validators    # @validator → @field_validator, @root_validator → @model_validator, pre=True → mode="before", and allow_reuse is gone
 topic::pydantic::v1v2::optional      # Optional[int] no longer implies a None default — the change that quietly turns previously optional fields into required ones
-topic::pydantic::v1v2::str-coercion  # str no longer accepts int, and several other lax coercions were removed: a behaviour change, not an import error
+topic::pydantic::v1v2::str-coercion  # str no longer accepts int, and several other lax coercions were removed: a behavior change, not an import error
 topic::pydantic::v1v2::unions        # smart union is the default; v1's left-to-right first match must now be requested explicitly
 topic::pydantic::v1v2::root          # __root__ → RootModel[T], with a different API for getting the value back out
 topic::pydantic::v1v2::errors        # .errors() entries changed shape: type is a string code, ctx replaced ad-hoc keys, and every message was rewritten
@@ -456,7 +456,7 @@ topic::pydantic::v1v2::tutorial-lag  # most tutorials and answers online are sti
 topic::pydantic::test::what-to-test       # test YOUR constraints and validators, not the library — a test asserting that "3" becomes 3 is a test of Pydantic
 topic::pydantic::test::raises             # pytest.raises(ValidationError) plus an assertion on errors()[0]["type"] and ["loc"] — assert the code, never the prose
 topic::pydantic::test::boundary-cases     # every constraint deserves the value at the boundary and the value just past it; that is exactly where gt versus ge lives
-topic::pydantic::test::round-trip         # validate → dump → validate must return an equal model, which catches alias, serialiser, and union mistakes in a single assertion
+topic::pydantic::test::round-trip         # validate → dump → validate must return an equal model, which catches alias, serializer, and union mistakes in a single assertion
 topic::pydantic::test::equality           # model equality collapses an assertion to one line: assert result == Expected(...) instead of comparing field by field
 topic::pydantic::test::factories          # polyfactory builds valid instances from the model itself, so adding a required field does not break fifty hand-written fixtures
 topic::pydantic::test::hypothesis         # property-based testing over a model: generated input either validates or raises ValidationError, and never anything else
@@ -470,7 +470,7 @@ topic::pydantic::test::warnings-as-errors # promote serializer and deprecation w
 ## Pydantic vs the Alternatives
 
 ```
-topic::pydantic::vs::dataclasses             # dataclasses give you __init__ and __eq__ and nothing else: no coercion, no validation, no schema, no serialisation rules
+topic::pydantic::vs::dataclasses             # dataclasses give you __init__ and __eq__ and nothing else: no coercion, no validation, no schema, no serialization rules
 topic::pydantic::vs::attrs                   # attrs has converters and validators but no type-driven parsing and no schema generation — a class builder, not a boundary
 topic::pydantic::vs::marshmallow             # marshmallow keeps the schema separate from the class: more explicit, more duplication, slower, and largely superseded by v2
 topic::pydantic::vs::msgspec                 # msgspec is faster and stricter with a far smaller surface — the right call for raw throughput, the wrong one for rich validation
@@ -478,7 +478,7 @@ topic::pydantic::vs::typeddict-static        # TypedDict plus mypy checks code, 
 topic::pydantic::vs::cattrs                  # cattrs structures and unstructures with converters — the mental model is transformation, not validation
 topic::pydantic::vs::jsonschema-lib          # the jsonschema library validates data against a schema document; Pydantic generates the document from code — opposite directions of authority
 topic::pydantic::vs::jackson-bean-validation # Java splits the job: Jackson binds, Bean Validation constrains — Pydantic merges both into one type declaration
-topic::pydantic::vs::zod                     # Zod is the closest analogue in TypeScript: declare the schema, infer the type from it, validate at the edge
+topic::pydantic::vs::zod                     # Zod is the closest analog in TypeScript: declare the schema, infer the type from it, validate at the edge
 topic::pydantic::vs::when-not                # not for internal-only data structures, not inside a tight loop, and not as a domain model whose invariants have outgrown field validation
 ```
 
@@ -492,7 +492,7 @@ topic::pydantic::gotchas::validator-return         # a validator that forgets to
 topic::pydantic::gotchas::extra-ignored            # extra="ignore" is the default: a misspelled key is dropped in silence and the caller believes it was applied
 topic::pydantic::gotchas::no-assignment-validation # assignment is unvalidated by default, so a model can end up holding values it could never have been constructed with
 topic::pydantic::gotchas::instance-not-revalidated # a nested model instance is trusted: mutate it after construction and the parent will never notice
-topic::pydantic::gotchas::subclass-fields-lost     # returning a subclass where the parent is annotated silently drops the extra fields at serialisation time
+topic::pydantic::gotchas::subclass-fields-lost     # returning a subclass where the parent is annotated silently drops the extra fields at serialization time
 topic::pydantic::gotchas::dump-not-json            # model_dump() leaves datetime, UUID, and Decimal as Python objects, so json.dumps fails on output you assumed was JSON
 topic::pydantic::gotchas::url-not-str              # HttpUrl is a Url object, not a str: comparisons, .startswith, and driver calls all need str(url)
 topic::pydantic::gotchas::timestamp-int            # an int in a datetime field is read as a Unix timestamp — a stray 1 becomes 1970-01-01 instead of an error
@@ -507,7 +507,7 @@ topic::pydantic::gotchas::alias-blocks-name        # setting alias without popul
 topic::pydantic::gotchas::use-enum-values          # use_enum_values changes the attribute's runtime type to the raw value, so downstream isinstance and .name checks stop working
 topic::pydantic::gotchas::mutable-default-copied   # Pydantic deep-copies mutable defaults per instance, so the dataclass rule does not apply — knowing which library you are in matters
 topic::pydantic::gotchas::model-in-loop            # defining a model or a TypeAdapter inside a function recompiles the schema on every call, which is invisible until it is the profile
-topic::pydantic::gotchas::validation-is-not-authz  # validation is not authorisation: a perfectly well-formed payload from the wrong caller is still valid
+topic::pydantic::gotchas::validation-is-not-authz  # validation is not authorization: a perfectly well-formed payload from the wrong caller is still valid
 topic::pydantic::gotchas::iterable-lazy            # an Iterable field validates lazily, so its errors surface when it is consumed — long after the try/except that wrapped construction
 ```
 
@@ -518,7 +518,7 @@ topic::pydantic::gotchas::iterable-lazy            # an Iterable field validates
 ```
 topic::pydantic::tools::mypy-pyright      # v2 models are understood natively by pyright and by mypy with the bundled plugin — static and runtime types finally agree
 topic::pydantic::tools::pydantic-settings # pydantic-settings: typed configuration from environment, dotenv, secrets files, TOML/YAML, and the command line
-topic::pydantic::tools::extra-types       # pydantic-extra-types: the domain types (phone number, colour, country, payment card) kept out of the core package on purpose
+topic::pydantic::tools::extra-types       # pydantic-extra-types: the domain types (phone number, color, country, payment card) kept out of the core package on purpose
 topic::pydantic::tools::datamodel-codegen # datamodel-code-generator turns an OpenAPI spec or a JSON Schema into models — the client half of a schema-first workflow
 topic::pydantic::tools::bump-pydantic     # bump-pydantic: the v1→v2 codemod, and the only sane way to start on a large codebase
 topic::pydantic::tools::polyfactory       # polyfactory generates valid instances from a model, for tests and for load data
@@ -539,13 +539,13 @@ topic::pydantic::patterns::edge-validation       # one validation boundary per p
 topic::pydantic::patterns::wire-vs-domain        # keep wire models separate from domain and database models — they change for different reasons and on different schedules
 topic::pydantic::patterns::in-out-pair           # UserCreate / UserUpdate / UserPublic: the input and output shapes of one resource are different types, not one type with optional flags
 topic::pydantic::patterns::domain-types          # domain types as Annotated aliases (Email, UserId, Money): the constraint is declared once and enforced in every model that uses it
-topic::pydantic::patterns::normalise-early       # normalise in a before validator (trim, empty→None, uppercase the code) so that no caller has to remember to do it
+topic::pydantic::patterns::normalise-early       # normalize in a before validator (trim, empty→None, uppercase the code) so that no caller has to remember to do it
 topic::pydantic::patterns::settings-object       # one Settings model built at startup and injected — no os.environ reads scattered through the code, and no untyped strings
 topic::pydantic::patterns::error-mapping         # map ValidationError.errors() onto the API's error format once, in one handler, keyed by loc and type code
 topic::pydantic::patterns::message-contract      # a queue or event payload as a model with a Literal version tag; its JSON Schema is the contract you publish to producers
 topic::pydantic::patterns::llm-structured-output # send model_json_schema() as the tool schema, validate the reply with model_validate_json, and retry with the errors as feedback
 topic::pydantic::patterns::etl-partition         # validate rows one at a time and partition good from bad, collecting the errors — a bad batch loses one row rather than the whole file
-topic::pydantic::patterns::orm-boundary          # from_attributes at the ORM-to-wire seam with an explicit response model, so a lazy relationship never serialises itself by accident
+topic::pydantic::patterns::orm-boundary          # from_attributes at the ORM-to-wire seam with an explicit response model, so a lazy relationship never serializes itself by accident
 topic::pydantic::patterns::schema-in-ci          # export the schema in CI and diff it against the committed copy: contract drift becomes a failing build instead of a support ticket
 topic::pydantic::patterns::versioned-models      # API versions as separate model modules with adapters between them, rather than optional fields accumulating forever in one class
 ```
@@ -563,11 +563,11 @@ Pydantic's characteristic failure raises nothing at all. A key was dropped becau
 string became an integer because lax mode is the default. An alias was declared and `by_alias` was never passed. A
 subclass was returned where the parent was annotated and half the payload disappeared on the way out. A validator forgot
 its `return` and the field is now `None`. There is no traceback to read, so diagnosing it means reasoning about *which
-layer decided* — the annotation, the model config, the validator, or the serialiser — and in which direction data was
+layer decided* — the annotation, the model config, the validator, or the serializer — and in which direction data was
 moving at the time. `bloom::apply` is the next gap: designing the model set for a real boundary, with input and output
 shapes that differ, reusable constrained types, a tagged union for the polymorphic payload, and errors mapped onto the
 API's own format. `bloom::understand` is narrow but load-bearing — lax coercion, and the fact that validation happens at
-construction and nowhere else, explain most of the surprising behaviour above it.
+construction and nowhere else, explain most of the surprising behavior above it.
 `bloom::evaluate` shows up in the choices the library deliberately leaves open: strict or lax, `forbid` or `ignore`, one
 model or a pair, validate again at the next layer or trust what was already parsed.
 

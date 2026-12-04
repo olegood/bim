@@ -33,7 +33,7 @@ Most knowledge sits at three levels; mint a fourth level only inside a group tag
 - `docker.md`, `podman.md` — `topic::docker::*`, `topic::podman::*` own engine-specific detail behind `cont::*`;
   this file owns the engine-neutral layer (namespaces, cgroups, OCI image and runtime specs, rootless user namespaces)
 - `regex.md` — `topic::regex::*` owns regex theory; the grep, sed, and awk subtrees hold only tool-specific regex
-  behaviour
+  behavior
 - `http.md` — `topic::http::*` owns protocol-level HTTP behind `curl`, `httpie`, and `proxy`
 - `http.md` — `topic::http::tls::*` owns PKI and TLS background behind `openssl::*` and `sec::pki::*`
 - `kubernetes.md` — `topic::k8s::workloads::cronjob` owns the CronJob resource (`concurrencyPolicy`,
@@ -41,7 +41,7 @@ Most knowledge sits at three levels; mint a fourth level only inside a group tag
 - `aws.md` — `topic::aws::eventbridge` owns event buses, rules, and targets; this file keeps the `cron(...)` and
   `rate(...)` schedule expression syntax under `cron::impl::*`
 - `python.md` — `topic::python::scheduling::*` owns scheduling from Python (APScheduler, `schedule`); this file keeps
-  cron expression syntax and crontab behaviour under `cron::*` and `crontab::*`
+  cron expression syntax and crontab behavior under `cron::*` and `crontab::*`
 
 ---
 
@@ -132,7 +132,7 @@ topic::linux::boot::bios-vs-uefi          # legacy BIOS (MBR, INT 13h) vs UEFI (
 topic::linux::boot::mbr                   # MBR layout: 446-byte boot code + 64-byte partition table + 2-byte signature; 4 primary partitions
 topic::linux::boot::gpt                   # GPT: GUID partition table, redundant headers, no 4-partition limit, required for >2TB disks
 topic::linux::boot::efi-system-partition  # ESP (FAT32, /boot/efi), holds bootloader binaries; efibootmgr manages EFI variables
-topic::linux::boot::secure-boot           # Secure Boot, signed bootloader chain (shim → grub → kernel); MOK enrolment for custom keys
+topic::linux::boot::secure-boot           # Secure Boot, signed bootloader chain (shim → grub → kernel); MOK enrollment for custom keys
 topic::linux::boot::bootloader-stages     # firmware → bootloader (GRUB) → kernel + initramfs → init/systemd → targets/runlevels
 topic::linux::boot::grub2                 # GRUB2 config (/etc/default/grub, /etc/grub.d/, update-grub / grub2-mkconfig), grub.cfg generation
 topic::linux::boot::grub-rescue           # GRUB rescue prompt: ls, set root=, linux, initrd, boot — recover unbootable system
@@ -347,10 +347,10 @@ topic::linux::proc::orphan-zombie         # orphan: parent died, adopted by PID 
 topic::linux::proc::fork-exec             # fork() clones the process, exec() replaces its image — how every command starts
 topic::linux::proc::sessions-pgroups      # sessions and process groups — what a terminal hangup (SIGHUP) propagates to; setsid
 topic::linux::proc::pidof                 # pidof name — PID of named process (exact name match, not regex)
-topic::linux::proc::pstree                # pstree -p — process tree with PIDs; visualise parent-child relationships
+topic::linux::proc::pstree                # pstree -p — process tree with PIDs; visualize parent-child relationships
 topic::linux::proc::proc-pid              # /proc/PID/: cmdline, environ, status, fd/, maps, limits, cgroup — per-process info
 topic::linux::proc::cgroups-v1-v2         # cgroups v1: per-controller hierarchies; v2: unified hierarchy (default on modern distros)
-topic::linux::proc::systemd-cgls          # systemd-cgls — process tree organised by cgroup/slice/scope/service
+topic::linux::proc::systemd-cgls          # systemd-cgls — process tree organized by cgroup/slice/scope/service
 topic::linux::proc::systemd-cgtop         # systemd-cgtop — top-like view of CPU/memory/IO by cgroup
 topic::linux::proc::oom-basics            # kernel OOM killer picks victim by oom_score; see perf::oom-killer for diagnosis
 ```
@@ -1083,7 +1083,7 @@ topic::linux::cron::domdow::or-semantics     # when BOTH DoM and DoW are restric
 topic::linux::cron::domdow::classic-trap     # `0 0 13 * 5` does NOT mean "Friday the 13th" — it means "the 13th OR any Friday"; both fire independently
 topic::linux::cron::domdow::one-wildcard     # if EITHER field is `*`, the OR quirk disappears — only the restricted field constrains the schedule (the common, intuitive case)
 topic::linux::cron::domdow::intersection-fix # to require "the 13th AND a Friday", cron cannot do it directly — gate inside the command: `[ "$(date +\%u)" = 5 ] && job`
-topic::linux::cron::domdow::posix-mandated   # this OR behaviour is specified by POSIX — it is a feature, not a bug, and is consistent across Vixie/cronie
+topic::linux::cron::domdow::posix-mandated   # this OR behavior is specified by POSIX — it is a feature, not a bug, and is consistent across Vixie/cronie
 topic::linux::cron::domdow::quartz-differs   # Quartz/Spring sidestep the quirk entirely by requiring `?` in one of the two fields — you never restrict both
 topic::linux::cron::domdow::mental-check     # rule of thumb: if you've restricted both DoM and DoW, stop and ask whether you meant OR — you almost certainly meant AND
 ```
@@ -1105,7 +1105,7 @@ topic::linux::cron::macro::monthly              # `@monthly` = `0 0 1 * *` — m
 topic::linux::cron::macro::weekly               # `@weekly` = `0 0 * * 0` — midnight every Sunday
 topic::linux::cron::macro::daily                # `@daily` (alias `@midnight`) = `0 0 * * *` — every day at midnight
 topic::linux::cron::macro::hourly               # `@hourly` = `0 * * * *` — the top of every hour
-topic::linux::cron::macro::reboot               # `@reboot` — run once when the cron daemon starts (typically at boot); NOT time-based; unsupported in some cron flavours
+topic::linux::cron::macro::reboot               # `@reboot` — run once when the cron daemon starts (typically at boot); NOT time-based; unsupported in some cron flavors
 topic::linux::cron::macro::reboot-caveats       # `@reboot` timing depends on when crond starts in the boot sequence; not guaranteed early, not re-run on daemon reload
 topic::linux::cron::macro::readability-tradeoff # macros are self-documenting but hide the exact time; use them for the common cases, explicit fields when the minute matters
 topic::linux::cron::macro::flavour-support      # macros are a Vixie/cronie extension; Quartz doesn't support them, Spring added `@yearly`/`@daily` etc. in 5.3
@@ -1143,7 +1143,7 @@ Execution environment details under `cron::env` — the "works in my shell, fail
 topic::linux::cron::env::absolute-paths    # safest habit: use absolute paths for every binary and file in a cron command; don't rely on inherited PATH
 topic::linux::cron::env::shell             # SHELL defaults to `/bin/sh` (often dash, not bash); bashisms fail — set `SHELL=/bin/bash` or write POSIX sh
 topic::linux::cron::env::home              # HOME is set from the user's passwd entry; other vars you rely on interactively (from .bashrc) are absent — .bashrc is NOT sourced
-topic::linux::cron::env::no-tty            # jobs run with no controlling terminal; anything expecting a TTY (prompts, `less`, colours) misbehaves
+topic::linux::cron::env::no-tty            # jobs run with no controlling terminal; anything expecting a TTY (prompts, `less`, colors) misbehaves
 topic::linux::cron::env::mailto            # `MAILTO=you@example.com` — where stdout/stderr of jobs is emailed; unset defaults to the crontab owner
 topic::linux::cron::env::mailto-empty      # `MAILTO=""` — disable all job email; use when jobs are noisy and you rely on logs instead
 topic::linux::cron::env::silent-failure    # if no mail is configured and output is redirected to /dev/null, a failing job is invisible — log or alert explicitly
@@ -1157,7 +1157,7 @@ topic::linux::cron::tz::system-local       # by default cron matches against the
 topic::linux::cron::tz::cron-tz-var        # `CRON_TZ=UTC` (Vixie/cronie) at the top of a crontab sets the timezone for entries BELOW it — per-crontab tz control
 topic::linux::cron::tz::prefer-utc         # scheduling in UTC avoids DST ambiguity entirely; a strong default for servers and anything cross-region
 topic::linux::cron::tz::dst-spring-forward # spring-forward skips an hour (e.g. 2:00→3:00): a job at 2:30 may NOT run that day because the wall-clock time never occurs
-topic::linux::cron::tz::dst-fall-back      # fall-back repeats an hour: a job in the repeated hour may run TWICE; cronie has special handling but behaviour varies
+topic::linux::cron::tz::dst-fall-back      # fall-back repeats an hour: a job in the repeated hour may run TWICE; cronie has special handling but behavior varies
 topic::linux::cron::tz::avoid-dst-window   # practical rule: don't schedule critical jobs between ~01:00 and 03:00 local time to sidestep DST edge cases
 topic::linux::cron::tz::cloud-utc-only     # many managed schedulers (GitHub Actions, some AWS) run in UTC only — you convert to local yourself
 topic::linux::cron::tz::daemon-restart     # changing the system timezone may require restarting crond for the change to take effect on schedule matching
@@ -1326,7 +1326,7 @@ topic::linux::proxy::concepts::l4-vs-l7   # L4 vs L7 proxy: L4 = TCP routing (fa
 topic::linux::proxy::concepts::tls-termination # TLS termination: decrypt at proxy, re-encrypt or plain to backend (TLS offload)
 topic::linux::proxy::concepts::tls-passthrough # TLS passthrough: proxy forwards encrypted TCP, no inspection — L4 only
 topic::linux::proxy::concepts::sni-routing # SNI routing: route based on TLS hostname before decryption
-topic::linux::proxy::concepts::connection-pool # connection pool to upstream: proxy maintains persistent connections, amortises handshake
+topic::linux::proxy::concepts::connection-pool # connection pool to upstream: proxy maintains persistent connections, amortizes handshake
 topic::linux::proxy::concepts::health-checks # upstream health checks: active (HTTP probe) and passive (error rate) — remove bad backends
 topic::linux::proxy::concepts::sidecar    # sidecar proxy: per-pod proxy in service mesh, intercepts all traffic transparently
 ```
@@ -1566,7 +1566,7 @@ topic::linux::perf::load-avg              # uptime / w / cat /proc/loadavg — 1
 topic::linux::perf::top-summary           # top: load avg, tasks, %Cpu(s) (us/sy/ni/id/wa/hi/si/st), Mem, Swap — read first
 topic::linux::perf::vmstat                # vmstat 1 — procs (r b), memory, swap (si so), io (bi bo), system (in cs), cpu (us sy id wa st)
 topic::linux::perf::iostat                # iostat -xz 1 — per-device: %util, await, r/s w/s — disk saturation
-topic::linux::perf::mpstat                # mpstat -P ALL 1 — per-CPU utilisation; spot single-thread bottlenecks invisible in top average
+topic::linux::perf::mpstat                # mpstat -P ALL 1 — per-CPU utilization; spot single-thread bottlenecks invisible in top average
 topic::linux::perf::sar                   # sysstat sar — historical metrics; /var/log/sysstat/; sar -u (cpu), -r (mem), -d (disk), -n DEV
 topic::linux::perf::free                  # free -h — total/used/free/shared/buff/cache/available; "available" is the realistic free
 topic::linux::perf::cache-vs-free         # Linux uses free RAM as page cache aggressively — high "used" with low "available" is the real warning
@@ -1625,7 +1625,7 @@ topic::linux::cat::tac-rev                # tac — reverse line order; rev — 
 topic::linux::less::navigate              # Space/b page, g/G start/end, NG go to line N, q quit; less is the default pager for man/journalctl
 topic::linux::less::search                # /pattern forward, ?pattern backward, n/N repeat; & pattern shows only matching lines (filter mode)
 topic::linux::less::follow                # F — follow like tail -f from inside less; Ctrl-C to stop following, F to resume
-topic::linux::less::flag                  # leaves: ::flag::raw-color (-R ANSI colours), ::flag::chop (-S no wrap), ::flag::line-numbers (-N), ::flag::ignore-case (-i), ::flag::no-init (-X)
+topic::linux::less::flag                  # leaves: ::flag::raw-color (-R ANSI colors), ::flag::chop (-S no wrap), ::flag::line-numbers (-N), ::flag::ignore-case (-i), ::flag::no-init (-X)
 topic::linux::less::env                   # LESS env var for default flags; PAGER/MANPAGER select less system-wide
 topic::linux::less::to-editor             # v inside less — open current file at current line in $EDITOR
 topic::linux::bat::what                   # bat — cat clone: syntax highlighting, git diff markers, line numbers, automatic paging
@@ -1646,9 +1646,9 @@ topic::linux::ls::long-format             # ls -l fields: perms, link count, own
 topic::linux::ls::flag                    # leaves: ::flag::all (-a/-A dotfiles), ::flag::human (-h), ::flag::sort-time (-t), ::flag::sort-size (-S), ::flag::reverse (-r), ::flag::one (-1)
 topic::linux::ls::dirs-inodes             # ls -d */ — the directories themselves (not contents); ls -i — inode numbers
 topic::linux::ls::recursive               # ls -R — recursive listing; usually find or tree is the better tool
-topic::linux::ls::color-classify          # --color=auto and -F — type at a glance; LS_COLORS/dircolors customisation
+topic::linux::ls::color-classify          # --color=auto and -F — type at a glance; LS_COLORS/dircolors customization
 topic::linux::ls::parsing-hazard          # never parse ls output in scripts — filenames may contain spaces/newlines; use glob or find -print0
-topic::linux::eza::what                   # eza (exa successor) — modern ls: colours, git status column, tree mode, icons
+topic::linux::eza::what                   # eza (exa successor) — modern ls: colors, git status column, tree mode, icons
 topic::linux::eza::git                    # eza -l --git — per-file git modified/staged markers in the listing
 topic::linux::eza::tree                   # eza --tree --level=2 — built-in tree view; replaces ls -R and tree for quick looks
 topic::linux::eza::vs-ls                  # eza differences: sane defaults, no -1 needed in pipes? it detects TTY; not POSIX — scripts still use ls/find
@@ -1672,7 +1672,7 @@ topic::linux::find::logic                 # -a AND (implicit), -o OR, ! NOT, par
 topic::linux::find::depth                 # -maxdepth 1 (this dir only), -mindepth, -depth (post-order); -maxdepth must come first
 topic::linux::find::xargs-pairing         # find ... -print0 | xargs -0 cmd — the null-safe bulk pipeline; or -exec {} + for built-in batching
 topic::linux::find::recipe                # leaves: ::recipe::cleanup-old (-mtime +30 -delete), ::recipe::suid-audit (-perm -4000), ::recipe::empty (-empty), ::recipe::newer (-newer ref)
-topic::linux::fd::what                    # fd — modern find: regex by default, gitignore-aware, coloured, fast; fd PATTERN [path]
+topic::linux::fd::what                    # fd — modern find: regex by default, gitignore-aware, colored, fast; fd PATTERN [path]
 topic::linux::fd::flag                    # leaves: ::flag::extension (-e md), ::flag::type (-t f/d), ::flag::hidden (-H), ::flag::no-ignore (-I), ::flag::exec (-x cmd {})
 topic::linux::fd::vs-find                 # fd for interactive speed; find for POSIX scripts, complex logic (-prune, -newer), guaranteed presence
 topic::linux::locate::db                  # locate/plocate query a prebuilt index — instant but stale; updatedb refreshes (cron/timer)
@@ -1684,9 +1684,9 @@ topic::linux::locate::vs-find             # locate = fast filename lookup across
 
 ## grep
 
-POSIX grep, GNU extensions, the BRE/ERE/PCRE flavours, all flag groups,
+POSIX grep, GNU extensions, the BRE/ERE/PCRE flavors, all flag groups,
 recursive search, performance, and pipeline patterns. Regex *theory*
-lives in `regex.md`; this subtree holds grep-specific behaviour.
+lives in `regex.md`; this subtree holds grep-specific behavior.
 
 ### Mental Model
 
@@ -1713,7 +1713,7 @@ topic::linux::grep::invoke::egrep-fgrep   # egrep = grep -E; fgrep = grep -F —
 
 ---
 
-### Regex Flavours
+### Regex Flavors
 
 ```
 topic::linux::grep::flavour::bre          # BRE (Basic): default; + ? | ( ) { } must be escaped: \+ \? \| \( \) \{ \}
@@ -1826,7 +1826,7 @@ topic::linux::grep::context::after        # -A N / --after-context=N — print N
 topic::linux::grep::context::before       # -B N / --before-context=N — print N lines before each match
 topic::linux::grep::context::around       # -C N / --context=N — print N lines before and after (both)
 topic::linux::grep::context::separator    # -- separator printed between non-contiguous context groups (default --)
-topic::linux::grep::context::group-separator # --group-separator=SEP — customise the -- separator string
+topic::linux::grep::context::group-separator # --group-separator=SEP — customize the -- separator string
 topic::linux::grep::context::no-group-separator # --no-group-separator — suppress the -- between groups entirely
 ```
 
@@ -2289,7 +2289,7 @@ topic::linux::awk::concepts::vs-cut       # awk vs cut: cut splits on fixed deli
 topic::linux::awk::structure::inline      # inline program: awk 'program' file — single-quoted to protect from shell
 topic::linux::awk::structure::program-file # program file: awk -f script.awk file — read program from file; preferred for long programs
 topic::linux::awk::structure::multiple-rules # multiple rules: awk 'pat1{act1} pat2{act2}' — each tested against every record
-topic::linux::awk::structure::begin       # BEGIN { }: runs once before any input is read; initialise variables, print headers
+topic::linux::awk::structure::begin       # BEGIN { }: runs once before any input is read; initialize variables, print headers
 topic::linux::awk::structure::end         # END { }: runs once after all input is consumed; print summaries, totals, reports
 topic::linux::awk::structure::begin-end-only # BEGIN/END without input: awk 'BEGIN{print "hello"}' — no file needed
 topic::linux::awk::structure::multiple-begin # multiple BEGIN blocks: executed in order; legal in gawk, portable in POSIX
@@ -2567,7 +2567,7 @@ topic::linux::awk::gawk::load             # @load "lib": load gawk extension lib
 topic::linux::awk::gawk::time             # systime(): current Unix timestamp; mktime(), strftime() for date formatting
 topic::linux::awk::gawk::strftime         # strftime(fmt, timestamp): format Unix time; fmt like C strftime
 topic::linux::awk::gawk::asort-asorti     # asort(arr): sort values in place; asorti(arr): sort keys; both return count
-topic::linux::awk::gawk::array-delete-for # safe delete during for-in: collect keys first, then delete — avoid undefined behaviour
+topic::linux::awk::gawk::array-delete-for # safe delete during for-in: collect keys first, then delete — avoid undefined behavior
 topic::linux::awk::gawk::FPAT             # FPAT: regex matching field content (not separator); handles quoted CSV fields
 topic::linux::awk::gawk::csv-fpat         # CSV with quoted fields: FPAT='([^,]+)|(\"[^\"]+\")' — field-by-content splitting
 topic::linux::awk::gawk::profiling        # gawk --profile=file: output execution profile; identify hot rules
@@ -2671,7 +2671,7 @@ topic::linux::tr::flags::complement-c-vs-uppc # -c complements by byte values; -
 topic::linux::tr::flags::delete-complement # `tr -dc SET1`: delete everything EXCEPT SET1 — a whitelist filter (e.g. keep only digits)
 topic::linux::tr::flags::squeeze-after-translate # `tr SET1 SET2 -s`: with both sets, -s squeezes repeats in SET2's output (translate then squeeze)
 topic::linux::tr::flags::squeeze-with-translate # order of operations with -s: translate via SET1→SET2, then squeeze runs of SET2 characters
-topic::linux::tr::flags::truncate         # -t / --truncate-set1 (GNU): truncate SET1 to SET2's length instead of extending SET2 — changes mismatch behaviour
+topic::linux::tr::flags::truncate         # -t / --truncate-set1 (GNU): truncate SET1 to SET2's length instead of extending SET2 — changes mismatch behavior
 ```
 
 ---
@@ -2712,7 +2712,7 @@ topic::linux::tr::length::set2-longer     # SET2 longer than SET1: the extra tra
 topic::linux::tr::length::truncate-flag   # `-t`: instead of padding SET2, truncate SET1 to SET2's length — only the first matching chars are translated
 topic::linux::tr::length::delete-ignores-set2 # with -d, SET2 is ignored entirely (and usually an error if given alongside without -s)
 topic::linux::tr::length::delete-and-squeeze # `tr -ds SET1 SET2`: delete SET1 chars AND squeeze SET2 runs — the one case where -d takes two sets
-topic::linux::tr::length::posix-vs-gnu-pad # padding behaviour (repeat last char) is the GNU/BSD norm; relying on it is fragile — make sets equal length explicitly
+topic::linux::tr::length::posix-vs-gnu-pad # padding behavior (repeat last char) is the GNU/BSD norm; relying on it is fragile — make sets equal length explicitly
 ```
 
 ---
@@ -2722,9 +2722,9 @@ topic::linux::tr::length::posix-vs-gnu-pad # padding behaviour (repeat last char
 ```
 topic::linux::tr::patterns::uppercase     # `echo hi | tr a-z A-Z`: quick case conversion in a pipeline
 topic::linux::tr::patterns::strip-cr      # `tr -d '\r' < dos.txt`: strip carriage returns — a minimal dos2unix
-topic::linux::tr::patterns::squeeze-spaces # `tr -s ' '`: collapse runs of spaces to one — normalise spacing before cut/awk
+topic::linux::tr::patterns::squeeze-spaces # `tr -s ' '`: collapse runs of spaces to one — normalize spacing before cut/awk
 topic::linux::tr::patterns::squeeze-blank-lines # `tr -s '\n'`: collapse blank lines (runs of newlines) to a single newline
-topic::linux::tr::patterns::delete-nonprint # `tr -cd '[:print:]\n'`: delete non-printable bytes, keeping printable chars and newlines — sanitise text
+topic::linux::tr::patterns::delete-nonprint # `tr -cd '[:print:]\n'`: delete non-printable bytes, keeping printable chars and newlines — sanitize text
 topic::linux::tr::patterns::keep-digits   # `tr -dc '0-9'`: keep only digits (whitelist) — extract a numeric string from noisy input
 topic::linux::tr::patterns::words-per-line # `tr -s ' ' '\n' < file`: split on spaces into one word per line — feed `sort | uniq -c` word frequency
 topic::linux::tr::patterns::spaces-to-newlines # `tr ' ' '\n'`: turn a space-separated list into a newline-separated list
@@ -2740,8 +2740,8 @@ topic::linux::tr::patterns::trailing-newline # tr alone won't add a final newlin
 ```
 topic::linux::tr::platform::gnu-vs-bsd    # GNU tr (Linux) vs BSD tr (macOS): GNU has -C, -t, long options, and `[x*n]`; BSD syntax and class handling differ
 topic::linux::tr::platform::bsd-ranges    # BSD/macOS tr: bracket-expression and range handling differs subtly; `[:class:]` is supported but test before relying on it
-topic::linux::tr::platform::macos-brew    # GNU coreutils on macOS: `brew install coreutils` installs GNU tr as `gtr` for portable GNU behaviour
-topic::linux::tr::platform::locale-effect # LC_CTYPE / LC_COLLATE affect classes, ranges, and equivalence; set `LC_ALL=C` for deterministic byte-wise behaviour
+topic::linux::tr::platform::macos-brew    # GNU coreutils on macOS: `brew install coreutils` installs GNU tr as `gtr` for portable GNU behavior
+topic::linux::tr::platform::locale-effect # LC_CTYPE / LC_COLLATE affect classes, ranges, and equivalence; set `LC_ALL=C` for deterministic byte-wise behavior
 topic::linux::tr::platform::c-locale-bytes # `LC_ALL=C tr ...`: treat input as raw bytes — avoids "Illegal byte sequence" errors on invalid UTF-8 (common on macOS)
 ```
 
@@ -2756,7 +2756,7 @@ topic::linux::tr::alt::awk-functions      # awk `toupper()`, `tolower()`, `gsub(
 topic::linux::tr::alt::bash-case          # bash `${var^^}` / `${var,,}`: shell-native upper/lowercase — no subprocess, but bash 4+ only
 topic::linux::tr::alt::dos2unix           # `dos2unix` / `tr -d '\r'`: dedicated CRLF tool vs the tr one-liner; dos2unix also handles BOM and modes
 topic::linux::tr::alt::iconv              # `iconv -f .. -t ..`: character-ENCODING conversion (UTF-8↔Latin-1); tr maps code points, not encodings
-topic::linux::tr::alt::cut                # `cut`/`paste`: field extraction by delimiter — often paired with `tr -s` to normalise delimiters first
+topic::linux::tr::alt::cut                # `cut`/`paste`: field extraction by delimiter — often paired with `tr -s` to normalize delimiters first
 ```
 
 ---
@@ -2842,7 +2842,7 @@ topic::linux::wc::patterns::pipeline-words # count words in output: some-cmd | w
 topic::linux::wc::platform::gnu-vs-bsd    # GNU wc (Linux) vs BSD wc (macOS): GNU has long options; BSD output has leading spaces; minor format differences
 topic::linux::wc::platform::macos-output  # macOS/BSD output: counts padded with leading spaces (e.g., "      42"); GNU trims to minimal width
 topic::linux::wc::platform::long-options  # long options GNU-only: --lines, --words, --bytes, --chars, --max-line-length; not available on macOS by default
-topic::linux::wc::platform::macos-brew    # GNU coreutils on macOS: brew install coreutils; installs as gwc; provides GNU behaviour
+topic::linux::wc::platform::macos-brew    # GNU coreutils on macOS: brew install coreutils; installs as gwc; provides GNU behavior
 topic::linux::wc::platform::files0-from-gnu # --files0-from: GNU only; no BSD equivalent; use xargs -0 wc as portable alternative
 ```
 
@@ -2935,7 +2935,7 @@ topic::linux::top::usage                  # top — live, sorted view of process
 topic::linux::top::interactive            # keys: k kill, r renice, 1 per-CPU, M/P sort mem/cpu, c full cmdline, e/E units, W save config
 topic::linux::top::header                 # read top-down: load avg → tasks → %Cpu us/sy/ni/id/wa/st → Mem/Swap; wa high = disk-bound
 topic::linux::top::batch                  # top -b -n1 — batch mode for scripts/logging; -p PID watch specific processes
-topic::linux::htop::usage                 # htop — scrollable, coloured top; F3 search, F4 filter, F5 tree, F9 kill, F2 setup, Space tag multiple
+topic::linux::htop::usage                 # htop — scrollable, colored top; F3 search, F4 filter, F5 tree, F9 kill, F2 setup, Space tag multiple
 topic::linux::btop::usage                 # btop — modern TUI monitor: CPU/mem/net/disk graphs, mouse support, themes; htop's flashier successor
 topic::linux::free::usage                 # free -h — memory and swap totals in human units; read the available column, not free; -s N repeat
 topic::linux::kill::signals               # kill = send signal, not "kill": default TERM (15); -9 KILL uncatchable last resort; -HUP reload daemons; -l list
@@ -3065,7 +3065,7 @@ topic::linux::tmux::window::renumber      # renumber-windows on: auto-renumber r
 ### Panes
 
 ```
-topic::linux::tmux::pane::split-horizontal # split-window -h (Prefix %): split left/right (side-by-side); -h means the divider is vertical, panes are horizontal neighbours
+topic::linux::tmux::pane::split-horizontal # split-window -h (Prefix %): split left/right (side-by-side); -h means the divider is vertical, panes are horizontal neighbors
 topic::linux::tmux::pane::split-vertical  # split-window -v (Prefix "): split top/bottom (stacked); default direction if neither -h nor -v is given
 topic::linux::tmux::pane::navigate        # select-pane (Prefix arrow / Prefix o): move focus between panes; Prefix ; toggles to the last-active pane
 topic::linux::tmux::pane::navigate-vim    # vim-style navigation: bind h/j/k/l to select-pane -L/-D/-U/-R; a near-universal custom binding
@@ -3142,7 +3142,7 @@ topic::linux::tmux::script::tmuxinator    # tmuxinator / tmuxp: YAML-defined pro
 topic::linux::tmux::script::has-session   # has-session (-t name): exit status tells whether a session exists; guard scripts to attach-or-create idempotently
 topic::linux::tmux::script::control-mode  # control mode (-CC): machine-readable protocol for programs (e.g. iTerm2 tmux integration) to drive tmux as a backend
 topic::linux::tmux::script::hooks         # hooks: set-hook runs commands on events (session-created, pane-exited, client-attached); automate reactions to lifecycle events
-topic::linux::tmux::script::wait-for      # wait-for: signal/lock primitive to synchronise shell and tmux in scripts; block until another command signals a channel
+topic::linux::tmux::script::wait-for      # wait-for: signal/lock primitive to synchronize shell and tmux in scripts; block until another command signals a channel
 ```
 
 ---
@@ -3159,8 +3159,8 @@ topic::linux::tmux::config::mouse         # mouse: set -g mouse on (tmux 2.1+) e
 topic::linux::tmux::config::base-index    # base-index / pane-base-index: start window and pane numbering at 1 to match keyboard layout (set -g base-index 1)
 topic::linux::tmux::config::vi-mode       # setw -g mode-keys vi and status-keys vi: use vi bindings in copy mode and the command prompt
 topic::linux::tmux::config::escape-time   # set -sg escape-time 0: remove the delay tmux waits after Escape; fixes laggy Esc in Vim inside tmux
-topic::linux::tmux::config::term-256color # set -g default-terminal "tmux-256color" (or screen-256color): correct TERM and colour support; add RGB via terminal-overrides
-topic::linux::tmux::config::truecolor     # true colour: terminal-overrides ",*:Tc" (or set-option -sa terminal-features) enables 24-bit colour passthrough for editors
+topic::linux::tmux::config::term-256color # set -g default-terminal "tmux-256color" (or screen-256color): correct TERM and color support; add RGB via terminal-overrides
+topic::linux::tmux::config::truecolor     # true color: terminal-overrides ",*:Tc" (or set-option -sa terminal-features) enables 24-bit color passthrough for editors
 ```
 
 ---
@@ -3171,7 +3171,7 @@ topic::linux::tmux::config::truecolor     # true colour: terminal-overrides ",*:
 topic::linux::tmux::options::scopes       # option scopes: server (-s), session/global (-g), window (-w), and pane options; more specific scopes override broader ones
 topic::linux::tmux::options::show         # show-options (show -g) / show-window-options: inspect current option values for debugging config
 topic::linux::tmux::options::status-interval # status-interval: how often (seconds) the status line refreshes; lower for live clocks, higher to save resources
-topic::linux::tmux::options::renumber     # renumber-windows / automatic-rename / allow-rename: window-naming behaviour toggles commonly set in config
+topic::linux::tmux::options::renumber     # renumber-windows / automatic-rename / allow-rename: window-naming behavior toggles commonly set in config
 topic::linux::tmux::options::destroy-unattached # destroy-unattached / detach-on-destroy: control whether sessions/clients survive when the last window or session goes away
 topic::linux::tmux::options::aggressive-resize # aggressive-resize: resize a window to the smallest attached client viewing it, not the whole session; helps multi-client
 topic::linux::tmux::options::focus-events # focus-events on: forward terminal focus in/out events to programs (Vim autoread, etc.) running inside panes
@@ -3183,14 +3183,14 @@ topic::linux::tmux::options::set-titles   # set-titles / set-titles-string: upda
 ### Status Line
 
 ```
-topic::linux::tmux::status::concept       # status line: the bar (default bottom) showing session name, window list, and left/right widgets; fully customisable
+topic::linux::tmux::status::concept       # status line: the bar (default bottom) showing session name, window list, and left/right widgets; fully customizable
 topic::linux::tmux::status::position      # status-position top|bottom and status on|off|2 (multi-row): where and whether the status bar appears
 topic::linux::tmux::status::left-right    # status-left / status-right: format strings for the corners; commonly session name on the left, clock/host/load on the right
 topic::linux::tmux::status::window-format # window-status-format / window-status-current-format: how each window entry renders; highlight the active window
 topic::linux::tmux::status::formats       # format interpolation: #S session, #I window index, #W window name, #P pane, #H host — expanded inside status strings
 topic::linux::tmux::status::shell-interp  # shell in status: #(command) runs a shell command and inserts its output; refreshed on status-interval (e.g. battery, git branch)
-topic::linux::tmux::status::colors        # styling: status-style, window-status-current-style, and #[fg=…,bg=…,bold] inline style directives set colours and attributes
-topic::linux::tmux::status::justify       # status-justify left|centre|right: alignment of the window list within the status bar
+topic::linux::tmux::status::colors        # styling: status-style, window-status-current-style, and #[fg=…,bg=…,bold] inline style directives set colors and attributes
+topic::linux::tmux::status::justify       # status-justify left|center|right: alignment of the window list within the status bar
 ```
 
 ---
@@ -3252,7 +3252,7 @@ topic::linux::parallel::usage             # GNU parallel — job engine: paralle
 topic::linux::parallel::placeholders      # {} input, {.} strip extension, {/} basename, {//} dirname, {#} job number — richer than xargs -I
 topic::linux::parallel::control           # --dry-run print commands, --halt now,fail=1, --joblog log, --retries N, --bar progress
 topic::linux::parallel::remote            # -S server1,server2 — distribute jobs over SSH; --transferfile/--return for data movement
-topic::linux::parallel::vs-xargs          # parallel: per-job placeholders, remote, job control, output serialisation; xargs: POSIX, always installed
+topic::linux::parallel::vs-xargs          # parallel: per-job placeholders, remote, job control, output serialization; xargs: POSIX, always installed
 ```
 
 ---
@@ -3294,7 +3294,7 @@ topic::linux::ping::pmtu                  # ping -M do -s 1472 host — don't-fr
 topic::linux::traceroute::mechanics       # increments TTL, each hop returns ICMP time-exceeded — maps the path; * = filtered/ratelimited hop
 topic::linux::traceroute::modes           # default UDP; -I ICMP, -T TCP (traces like real traffic through firewalls); tracepath = no-root MTU-aware cousin
 topic::linux::mtr::usage                  # mtr host — live traceroute+ping per hop; -r -c100 report mode for tickets
-topic::linux::mtr::interpret              # loss at intermediate hop but not at destination = router deprioritising ICMP, NOT path loss — read the last hop
+topic::linux::mtr::interpret              # loss at intermediate hop but not at destination = router deprioritizing ICMP, NOT path loss — read the last hop
 topic::linux::ss::listening               # ss -tulpn — TCP+UDP listeners with PIDs; THE "what is on this port" command (replaces netstat)
 topic::linux::ss::filters                 # ss -t state established '( dport = :443 )' — state and address/port filter language
 topic::linux::ss::stats                   # ss -s socket summary; ss -tin per-connection TCP internals (rtt, cwnd, retrans) — network perf triage
@@ -3303,7 +3303,7 @@ topic::linux::nc::listen                  # nc -l -p 8080 — ad-hoc listener: t
 topic::linux::nc::variants                # openbsd-nc vs traditional (-e exec) vs ncat (nmap, TLS + access control); flags differ — check which nc you have
 topic::linux::tcpdump::capture            # tcpdump -i eth0 -nn — sniff (no DNS/port resolution); -c 100 stop after count; needs root/CAP_NET_RAW
 topic::linux::tcpdump::bpf                # filters: host 10.0.0.5 and port 443, not port 22, tcp[tcpflags] & tcp-syn != 0 — cut noise at capture time
-topic::linux::tcpdump::files              # -w cap.pcap write, -r read back, -s0 full packets — capture on server, analyse in Wireshark locally
+topic::linux::tcpdump::files              # -w cap.pcap write, -r read back, -s0 full packets — capture on server, analyze in Wireshark locally
 topic::linux::tcpdump::payload            # -A ASCII / -X hex+ASCII payload view — read plaintext protocols (HTTP, SMTP) on the wire
 ```
 
@@ -3457,7 +3457,7 @@ topic::linux::curl::tls::ciphers          # --ciphers LIST: restrict allowed TLS
 topic::linux::curl::tls::alpn             # --no-alpn: disable ALPN; --alpn: re-enable; controls HTTP/2 negotiation
 topic::linux::curl::tls::resolve          # --resolve host:port:addr: override DNS for a specific host — test with specific IP without DNS
 topic::linux::curl::tls::doh              # --doh-url URL: use DNS-over-HTTPS for name resolution (curl 7.62+)
-topic::linux::curl::tls::hsts             # --hsts file: maintain HSTS list; honour Strict-Transport-Security (curl 7.74+)
+topic::linux::curl::tls::hsts             # --hsts file: maintain HSTS list; honor Strict-Transport-Security (curl 7.74+)
 ```
 
 ---
@@ -3564,7 +3564,7 @@ topic::linux::curl::parallel::flag        # -Z / --parallel: fetch all listed UR
 topic::linux::curl::parallel::max         # --parallel-max N: maximum concurrent connections in parallel mode (default 50)
 topic::linux::curl::parallel::immediate   # --parallel-immediate: don't wait for slow connections before starting next (curl 7.68+)
 topic::linux::curl::parallel::url-glob    # URL glob {1..100}: curl generates N URLs; combine with -o "file_#1.html"
-topic::linux::curl::parallel::xargs       # xargs -P N: parallelise multiple curl invocations via shell (classic approach pre-Z)
+topic::linux::curl::parallel::xargs       # xargs -P N: parallelize multiple curl invocations via shell (classic approach pre-Z)
 topic::linux::curl::parallel::loop-shell  # for loop + &: background curl calls; wait at end — simple parallel without xargs
 ```
 
@@ -3596,7 +3596,7 @@ topic::linux::curl::output::trace-ascii   # --trace-ascii file: ASCII-only trace
 topic::linux::curl::output::trace-time    # --trace-time: prepend timestamp to each trace line
 topic::linux::curl::output::stderr-file   # --stderr file: redirect stderr output to a file
 topic::linux::curl::output::jq-pipe       # curl ... | jq '.field': pipe JSON response to jq for extraction/filtering
-topic::linux::curl::output::color         # --color / --no-color: control ANSI colour in output (curl 8.3+)
+topic::linux::curl::output::color         # --color / --no-color: control ANSI color in output (curl 8.3+)
 topic::linux::curl::output::head-response # -i: include HTTP response headers before body in stdout stream
 ```
 
@@ -3668,14 +3668,14 @@ Targets HTTPie 3.x. Pairs with `curl::concepts::vs-httpie` above.
 ### Core Concepts
 
 ```
-topic::linux::httpie::concepts::what      # HTTPie: human-friendly HTTP CLI; sensible JSON defaults; coloured, formatted output
+topic::linux::httpie::concepts::what      # HTTPie: human-friendly HTTP CLI; sensible JSON defaults; colored, formatted output
 topic::linux::httpie::concepts::commands  # two binaries: `http` (defaults to http://) and `https` (defaults to https://)
 topic::linux::httpie::concepts::philosophy # design philosophy: API testing first; readable defaults over scriptability
 topic::linux::httpie::concepts::positional-args # positional args: [METHOD] URL [REQUEST_ITEM ...] — method is optional
 topic::linux::httpie::concepts::implicit-method # implicit method: GET if no body items, POST if any body items present
 topic::linux::httpie::concepts::default-content-type # default Content-Type: application/json when JSON body items used; auto-set Accept: application/json
 topic::linux::httpie::concepts::output-default # default output: pretty-printed, syntax-highlighted, headers + body when stdout is a TTY
-topic::linux::httpie::concepts::piped-default # piped output: no colour, no formatting, body only — automatic when stdout is not a TTY
+topic::linux::httpie::concepts::piped-default # piped output: no color, no formatting, body only — automatic when stdout is not a TTY
 topic::linux::httpie::concepts::exit-codes # exit codes: 0 success; 1 generic; 2 timeout; 3 too-many-redirects; 4 HTTP 3xx; 5 HTTP 4xx; 6 HTTP 5xx (with --check-status)
 topic::linux::httpie::concepts::python    # built on Python `requests`; cross-platform; install via pip / brew / apt / choco
 topic::linux::httpie::concepts::vs-curl   # HTTPie vs curl: HTTPie ergonomic and JSON-first; curl ubiquitous and protocol-broad
@@ -3879,7 +3879,7 @@ topic::linux::httpie::tls::cert-key-password # --cert-key-pass=PASSPHRASE: passp
 topic::linux::httpie::tls::ssl            # --ssl=auto|tls1|tls1.1|tls1.2|tls1.3: pin minimum TLS version
 topic::linux::httpie::tls::ciphers        # --ciphers='HIGH:!aNULL:!MD5': restrict TLS cipher suites
 topic::linux::httpie::tls::sni            # SNI is sent automatically; cannot be disabled via flag (use curl if you need SNI control)
-topic::linux::httpie::tls::env-cabundle   # REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE env vars: alternate CA bundle path; honoured by HTTPie
+topic::linux::httpie::tls::env-cabundle   # REQUESTS_CA_BUNDLE / CURL_CA_BUNDLE env vars: alternate CA bundle path; honored by HTTPie
 ```
 
 ---
@@ -3891,7 +3891,7 @@ topic::linux::httpie::redirect::follow    # --follow / -F: follow 3xx redirects 
 topic::linux::httpie::redirect::max       # --max-redirects=N: cap on redirect chain (default 30)
 topic::linux::httpie::redirect::all       # --all: print intermediate request/response pairs along the redirect chain
 topic::linux::httpie::redirect::history-print # --history-print=HBhb: control which parts of intermediate redirects to print
-topic::linux::httpie::redirect::no-follow # default behaviour: HTTPie shows the 3xx response; combine with --check-status for exit code
+topic::linux::httpie::redirect::no-follow # default behavior: HTTPie shows the 3xx response; combine with --check-status for exit code
 ```
 
 ---
@@ -3933,16 +3933,16 @@ topic::linux::httpie::output::ignore-stdin # --ignore-stdin: do not read body fr
 
 ```
 topic::linux::httpie::pretty::flag        # --pretty=all|colors|format|none: control pretty-printing
-topic::linux::httpie::pretty::all         # --pretty=all: colour + reformat (default on TTY)
+topic::linux::httpie::pretty::all         # --pretty=all: color + reformat (default on TTY)
 topic::linux::httpie::pretty::colors      # --pretty=colors: syntax-highlight, no whitespace reformatting
-topic::linux::httpie::pretty::format      # --pretty=format: reformat (indent JSON, sort headers), no colour
+topic::linux::httpie::pretty::format      # --pretty=format: reformat (indent JSON, sort headers), no color
 topic::linux::httpie::pretty::none        # --pretty=none: raw byte stream; default when piped
-topic::linux::httpie::pretty::style       # --style=monokai|solarized|dracula|...: colour theme; `httpie cli plugins list` shows available
+topic::linux::httpie::pretty::style       # --style=monokai|solarized|dracula|...: color theme; `httpie cli plugins list` shows available
 topic::linux::httpie::pretty::format-options # --format-options=json.sort_keys:true,xml.format:true: per-formatter tuning
 topic::linux::httpie::pretty::sort-headers # default formatting sorts headers; disable with --format-options=headers.sort:false
 topic::linux::httpie::pretty::json-indent # --format-options=json.indent:4: control JSON indentation width
 topic::linux::httpie::pretty::xml-format  # XML pretty-printing supported automatically when Content-Type indicates XML
-topic::linux::httpie::pretty::pager       # --output | less is awkward; use --pretty=none or pipe through less -R for ANSI colour
+topic::linux::httpie::pretty::pager       # --output | less is awkward; use --pretty=none or pipe through less -R for ANSI color
 ```
 
 ---
@@ -4019,7 +4019,7 @@ topic::linux::httpie::scripting::no-history # read -rs PASS; http -a "user:$PASS
 ### HTTPie vs curl Decision Guide
 
 ```
-topic::linux::httpie::vs-curl::interactive # HTTPie wins for interactive API exploration: defaults, colour, JSON-first
+topic::linux::httpie::vs-curl::interactive # HTTPie wins for interactive API exploration: defaults, color, JSON-first
 topic::linux::httpie::vs-curl::scripting  # curl wins for production scripts: ubiquitous, stable, no Python runtime, broader protocol support
 topic::linux::httpie::vs-curl::ci         # curl preferred in CI: pre-installed, deterministic; HTTPie needs install + Python
 topic::linux::httpie::vs-curl::json-body  # HTTPie's = / := syntax much faster than curl's -d '{"key":"value"}' with manual quoting
@@ -4042,7 +4042,7 @@ topic::linux::httpie::debug::print-request # --print=HB: print request headers a
 topic::linux::httpie::debug::print-status # --print=h: response headers + status line — quick confirmation of routing
 topic::linux::httpie::debug::traceback    # --traceback / --debug: full Python traceback on error — diagnose plugin issues
 topic::linux::httpie::debug::check-status # --check-status: maps HTTP class → exit code; combine with set -e for fail-fast scripts
-topic::linux::httpie::debug::no-pretty-binary # --pretty=none for binary responses: avoid corrupting bytes with format/colour
+topic::linux::httpie::debug::no-pretty-binary # --pretty=none for binary responses: avoid corrupting bytes with format/color
 topic::linux::httpie::debug::ssl-issue    # SSL errors: try --verify=no first to confirm it IS the cert; then fix with --verify=/ca.pem
 topic::linux::httpie::debug::resolve-curl # HTTPie has no --resolve equivalent; for IP-pinning fall back to curl --resolve
 topic::linux::httpie::debug::http2-not-default # HTTPie 3.x uses HTTP/1.1 by default; HTTP/2 support is plugin-based; check curl for HTTP/2 issues
@@ -4307,7 +4307,7 @@ in `sec::pki::*`.
 topic::linux::openssl::concepts::what     # OpenSSL: toolkit + libraries (libssl, libcrypto) for TLS and general-purpose cryptography; CLI is the `openssl` command
 topic::linux::openssl::concepts::subcommands # command structure: `openssl <subcommand> [options]` e.g. genpkey, req, x509, s_client, dgst, enc
 topic::linux::openssl::concepts::help     # `openssl help` lists subcommands; `openssl <cmd> -help` shows options for one; `openssl list -commands`
-topic::linux::openssl::concepts::version  # `openssl version`; -a shows build flags, OPENSSLDIR, platform; 3.x vs 1.1.1 behaviour differs
+topic::linux::openssl::concepts::version  # `openssl version`; -a shows build flags, OPENSSLDIR, platform; 3.x vs 1.1.1 behavior differs
 topic::linux::openssl::concepts::pem-vs-der # PEM: Base64 with -----BEGIN/END----- headers (text); DER: raw binary ASN.1 — same data, different encoding
 topic::linux::openssl::concepts::providers # OpenSSL 3.x providers: default, fips, legacy; legacy needed for old algos (RC4, MD5-based, 3DES in PKCS#12)
 topic::linux::openssl::concepts::engine-vs-provider # 3.x replaces ENGINE with the provider API; -provider legacy enables deprecated algorithms
@@ -4448,7 +4448,7 @@ topic::linux::openssl::sclient::verify-hostname # `-verify_hostname host`: fail 
 topic::linux::openssl::sclient::starttls  # `-starttls smtp|imap|pop3|ftp|xmpp`: negotiate STARTTLS before the TLS handshake on protocol ports
 topic::linux::openssl::sclient::client-cert # `-cert client.pem -key client.key`: present a client certificate for mTLS testing
 topic::linux::openssl::sclient::close     # feed input via `</dev/null` or send `QUIT`; otherwise s_client stays open waiting for stdin
-topic::linux::openssl::sclient::quiet     # `-quiet` / `-brief`: reduce noise; -brief summarises the connection (3.x)
+topic::linux::openssl::sclient::quiet     # `-quiet` / `-brief`: reduce noise; -brief summarizes the connection (3.x)
 topic::linux::openssl::sclient::sni-mismatch # diagnose wrong-cert returns by adding -servername — missing SNI is a classic "got the default vhost cert" cause
 topic::linux::openssl::sserver::run       # `openssl s_server -accept 4433 -cert cert.pem -key key.pem -www`: spin up a throwaway TLS server for testing
 ```
@@ -4478,7 +4478,7 @@ topic::linux::openssl::enc::decrypt       # `openssl enc -d -aes-256-cbc -in cip
 topic::linux::openssl::enc::pbkdf2        # `-pbkdf2 -iter 100000`: derive the key with PBKDF2 instead of the weak legacy MD5 KDF — always use this
 topic::linux::openssl::enc::base64        # `-a` / `-base64`: also Base64-encode/decode the output for text-safe transport
 topic::linux::openssl::enc::pass-arg      # `-pass pass:secret` / `-pass file:pw.txt` / `-pass env:VAR`: supply the password non-interactively
-topic::linux::openssl::enc::salt          # `-salt` (default in 3.x) randomises output; the salt is stored in the `Salted__` header
+topic::linux::openssl::enc::salt          # `-salt` (default in 3.x) randomizes output; the salt is stored in the `Salted__` header
 topic::linux::openssl::enc::list-ciphers  # `openssl enc -ciphers` / `openssl list -cipher-algorithms`: list available symmetric ciphers
 topic::linux::openssl::enc::gcm-caveat    # `openssl enc` does not handle AEAD tags well — prefer a real tool for AES-GCM; enc suits CBC/CTR file crypto
 topic::linux::openssl::enc::interop-warning # `openssl enc` is an OpenSSL-specific container (Salted__ header); not a portable standard like CMS/age/gpg
@@ -4623,7 +4623,7 @@ topic::linux::jq::compose::comma          # , (comma): runs both filters on the 
 topic::linux::jq::compose::parentheses    # (): grouping; controls precedence; e.g., (.a, .b) | .c vs .a, (.b | .c)
 topic::linux::jq::compose::array-constructor # [f]: collects all outputs of filter f into a single array; e.g., [.[] | select(.x > 0)]
 topic::linux::jq::compose::object-constructor # {key: value}: construct a new object; {a, b} = {a: .a, b: .b}; keys can be computed with parentheses
-topic::linux::jq::compose::object-key-expr # {("k"): v}: parenthesise key to use an expression as the key name; e.g., {(.name): .value}
+topic::linux::jq::compose::object-key-expr # {("k"): v}: parenthesize key to use an expression as the key name; e.g., {(.name): .value}
 topic::linux::jq::compose::empty          # empty: produces no output; useful in conditionals to suppress a branch; not null, but absence of output
 ```
 
@@ -4836,8 +4836,8 @@ topic::linux::jq::functions::def          # def name: body; — define a zero-ar
 topic::linux::jq::functions::args         # def name(arg): body; — one argument; arg is a filter (thunk), not a value; call with name(f)
 topic::linux::jq::functions::semicolons   # multiple args: def name(a; b): body; — semicolons separate parameters; e.g., pow(x; y)
 topic::linux::jq::functions::recursive    # def name: …def name…; — recursive self-reference; jq supports recursion via def
-topic::linux::jq::functions::tail-call    # tail call optimisation: jq optimises self-recursive calls in tail position; avoids stack overflow
-topic::linux::jq::functions::local        # local functions: def inside def; visible only in enclosing body; organise complex logic
+topic::linux::jq::functions::tail-call    # tail call optimization: jq optimizes self-recursive calls in tail position; avoids stack overflow
+topic::linux::jq::functions::local        # local functions: def inside def; visible only in enclosing body; organize complex logic
 topic::linux::jq::functions::library      # --from-file (-f): load a jq program from a file; enables function libraries across scripts
 topic::linux::jq::functions::module       # module system: import "path" as name; include "path"; separate reusable jq modules
 ```
@@ -5024,8 +5024,8 @@ topic::linux::yq::yaml::comment-head      # ... comments="head": access leading 
 topic::linux::yq::yaml::comment-line      # ... comments="line": inline comment (to the right of the value)
 topic::linux::yq::yaml::comment-foot      # ... comments="foot": trailing comment below a node
 topic::linux::yq::yaml::comment-style     # comment operators: .foo head_comment = "# text"; preserves comments in output by default
-topic::linux::yq::yaml::null-types        # null representations: null, ~, and empty value are all YAML nulls; yq normalises to null
-topic::linux::yq::yaml::bool-types        # boolean representations: true/false/yes/no/on/off; yq normalises to true/false in output
+topic::linux::yq::yaml::null-types        # null representations: null, ~, and empty value are all YAML nulls; yq normalizes to null
+topic::linux::yq::yaml::bool-types        # boolean representations: true/false/yes/no/on/off; yq normalizes to true/false in output
 topic::linux::yq::yaml::block-flow        # block vs flow style: yq -P forces block; -o json forces flow (JSON); style preserved by default
 topic::linux::yq::yaml::multi-doc-separator # --- (document separator): each --- starts a new document in the stream
 ```
@@ -5148,7 +5148,7 @@ topic::linux::tldr::usage                 # tldr tar — community example-first
 topic::linux::man::sections               # sections: 1 user cmds, 2 syscalls, 3 libc, 4 devices, 5 file formats (fstab!), 7 misc (regex!), 8 admin; man 5 crontab vs man 1 crontab
 topic::linux::man::search                 # man -k keyword (= apropos) search summaries; man -f name (= whatis) one-liner; man -K full-text
 topic::linux::man::synopsis               # reading SYNOPSIS: [optional], <required>, ... repeatable, | alternatives; bold literal, italic replaceable
-topic::linux::man::navigation             # man uses less: / search, n next, g/G, q; MANPAGER=bat for colour; man N name selects section
+topic::linux::man::navigation             # man uses less: / search, n next, g/G, q; MANPAGER=bat for color; man N name selects section
 topic::linux::info::usage                 # info coreutils — GNU hypertext manuals, often DEEPER than man for GNU tools; n/p/u node navigation, or pinfo
 topic::linux::cheat::usage                # cheat tar — personal + community cheatsheets; cheat -e tar edits YOUR sheet — an Anki-adjacent memory prosthetic
 topic::linux::navi::usage                 # navi — interactive cheat widget (Ctrl-G): browse .cheat snippets with fzf, fill placeholders, execute
@@ -5179,7 +5179,7 @@ substitution, windows/buffers, configuration, and Neovim extensions.
 
 ```
 topic::linux::vim::model::modal-editing   # the core insight: Normal is the default, Insert is the exception
-topic::linux::vim::model::operator-motion # Vim grammar: [count] operator [count] motion — compose rather than memorise
+topic::linux::vim::model::operator-motion # Vim grammar: [count] operator [count] motion — compose rather than memorize
 topic::linux::vim::model::dot-repeat      # . repeats the last change — design edits to be repeatable
 topic::linux::vim::model::text-object-thinking # think in text objects (word, sentence, block) not character positions
 topic::linux::vim::modes::normal          # Normal mode: navigation, operators, commands — home position
@@ -5254,7 +5254,7 @@ topic::linux::vim::edit::delete-motion    # d{motion} — delete over any motion
 topic::linux::vim::insert::enter          # i I a A o O — six entry points, each places cursor differently
 topic::linux::vim::insert::ctrl-r         # Ctrl+r {register} — paste register content without leaving Insert
 topic::linux::vim::insert::ctrl-o         # Ctrl+o — execute one Normal command then return to Insert
-topic::linux::vim::insert::completion     # Ctrl+n / Ctrl+p — keyword completion; Ctrl+x submode for specialised
+topic::linux::vim::insert::completion     # Ctrl+n / Ctrl+p — keyword completion; Ctrl+x submode for specialized
 topic::linux::vim::insert::ctrl-w-u       # Ctrl+w delete word back; Ctrl+u delete to line start
 topic::linux::vim::insert::ctrl-t-d       # Ctrl+t indent; Ctrl+d dedent (in Insert mode)
 topic::linux::vim::insert::abbreviations  # :iabbrev — Insert-mode abbreviation expansion
@@ -5357,7 +5357,7 @@ topic::linux::vim::buffers::delete        # :bd close buffer; :bd! force; keep v
 topic::linux::vim::buffers::arglist       # :args :argdo — operate on argument list
 topic::linux::vim::windows::split         # :sp :vsp Ctrl+w s Ctrl+w v — horizontal and vertical splits
 topic::linux::vim::windows::navigate      # Ctrl+w h/j/k/l move between windows; Ctrl+w w cycle
-topic::linux::vim::windows::resize        # Ctrl+w = equalise; Ctrl+w _ max height; Ctrl+w | max width
+topic::linux::vim::windows::resize        # Ctrl+w = equalize; Ctrl+w _ max height; Ctrl+w | max width
 topic::linux::vim::windows::move          # Ctrl+w H/J/K/L move window to edge; Ctrl+w T to new tab
 topic::linux::vim::tabs::basics           # :tabnew :tabn :tabp gt gT — create and navigate tabs
 topic::linux::vim::quickfix::basics       # :copen :cn :cp :cclose — quickfix list
@@ -5576,7 +5576,7 @@ topic::linux::script::var::positional     # $1 $2 ... $9 ${10} — positional pa
 topic::linux::script::var::special        # $0 script name, $# argc, $@ args, $* args joined, $? last exit, $$ PID, $! bg PID, $_ last arg
 topic::linux::script::var::at-vs-star     # "$@" → separate quoted args; "$*" → single string joined by IFS[0] — always "$@" for forwarding args
 topic::linux::script::var::bashpid-vs-dollardollar # $$ is parent PID even in subshells; $BASHPID is the actual subshell PID
-topic::linux::script::var::default-empty  # uninitialised variables expand to empty string unless `set -u` / `nounset` is on
+topic::linux::script::var::default-empty  # uninitialized variables expand to empty string unless `set -u` / `nounset` is on
 topic::linux::script::var::dynamic-scope  # bash uses dynamic scoping — `local` in caller is visible to callee; surprising vs lexical-scoped languages
 ```
 
@@ -5842,7 +5842,7 @@ topic::linux::script::error::subshell-exit # errexit in ( ) subshell exits only 
 topic::linux::script::debug::xtrace       # set -x / bash -x — print each command before execution with PS4 prefix; set +x to disable
 topic::linux::script::debug::verbose      # set -v / bash -v — print each line as read (before expansion); less useful than -x
 topic::linux::script::debug::noexec       # bash -n script.sh — parse but don't execute; syntax check only
-topic::linux::script::debug::ps4          # PS4='+${BASH_SOURCE}:${LINENO}:${FUNCNAME[0]:-main}: ' — customise xtrace prefix for useful debug output
+topic::linux::script::debug::ps4          # PS4='+${BASH_SOURCE}:${LINENO}:${FUNCNAME[0]:-main}: ' — customize xtrace prefix for useful debug output
 topic::linux::script::debug::bash-xtracefd # exec {BASH_XTRACEFD}>debug.log — redirect set -x output to a file, not stderr
 topic::linux::script::debug::lineno       # $LINENO — current line number in script or function; useful in error messages
 topic::linux::script::debug::funcname     # ${FUNCNAME[@]} — call stack as array; FUNCNAME[0] is current function, [1] caller, etc.
@@ -5894,7 +5894,7 @@ topic::linux::script::args::required-check # : "${REQ:?REQ must be set}" — fai
 ### Built-in Commands
 
 ```
-topic::linux::script::builtin::echo       # echo — prints args separated by space + newline; -n no newline, -e interpret escapes; behaviour differs across shells
+topic::linux::script::builtin::echo       # echo — prints args separated by space + newline; -n no newline, -e interpret escapes; behavior differs across shells
 topic::linux::script::builtin::printf     # printf — POSIX, portable, format-string driven; ALWAYS prefer over echo for anything non-trivial
 topic::linux::script::builtin::printf-format # printf '%s\n' "$var" — safest echo replacement; %s string, %d int, %q shell-quoted, %b with escapes
 topic::linux::script::builtin::printf-reuse # printf '%s\n' "${arr[@]}" — format string reused for each arg; handy for printing arrays one-per-line

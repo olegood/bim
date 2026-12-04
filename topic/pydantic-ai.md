@@ -72,7 +72,7 @@ growing a fourth level.
 ## Core Concepts
 
 ```
-topic::pydantic-ai::concepts::what-is             # Pydantic AI: an agent framework from the Pydantic team — typed LLM applications with the validation library at the centre
+topic::pydantic-ai::concepts::what-is             # Pydantic AI: an agent framework from the Pydantic team — typed LLM applications with the validation library at the center
 topic::pydantic-ai::concepts::fastapi-feeling     # the stated goal is "FastAPI for GenAI": type hints, dependency injection, editor support, and a small surface that stays out of the way
 topic::pydantic-ai::concepts::model-agnostic      # one Agent API across OpenAI, Anthropic, Google, Groq, Bedrock, Mistral, Cohere, and local models — the provider is a string, not an architecture
 topic::pydantic-ai::concepts::validation-core     # the model's answer is validated by Pydantic: it becomes a typed object or a retry, never a raw dict you hope is right
@@ -85,7 +85,7 @@ topic::pydantic-ai::concepts::v1                  # v1 (2025) froze the API afte
 topic::pydantic-ai::concepts::packages            # pydantic-ai bundles everything; pydantic-ai-slim takes per-provider extras — plus pydantic-graph, pydantic-evals, and the clai CLI
 topic::pydantic-ai::concepts::durable-story       # the same agent code runs under Temporal, DBOS, Prefect, or Restate when a run must survive a process dying
 topic::pydantic-ai::concepts::observability-first # instrumentation is part of the framework, not an add-on: an agent you cannot trace is an agent you cannot improve
-topic::pydantic-ai::concepts::when-to-use         # right when you want typed outputs, real tools, and plain Python; wrong when you need a visual workflow runtime or a huge prebuilt-chain catalogue
+topic::pydantic-ai::concepts::when-to-use         # right when you want typed outputs, real tools, and plain Python; wrong when you need a visual workflow runtime or a huge prebuilt-chain catalog
 ```
 
 ---
@@ -105,7 +105,7 @@ topic::pydantic-ai::agent::override           # agent.override(model=..., deps=.
 topic::pydantic-ai::agent::name               # name= appears in traces and logs; an unnamed agent produces spans nobody can attribute
 topic::pydantic-ai::agent::retries            # retries= sets the default retry budget shared by tools and output validation
 topic::pydantic-ai::agent::toolsets           # toolsets= attaches whole collections of tools, including MCP servers, alongside the decorated ones
-topic::pydantic-ai::agent::history-processors # history_processors= runs before every model call to trim, summarise, or redact the conversation
+topic::pydantic-ai::agent::history-processors # history_processors= runs before every model call to trim, summarize, or redact the conversation
 topic::pydantic-ai::agent::instrument         # instrument=True per agent, or Agent.instrument_all() globally, emits OpenTelemetry spans
 topic::pydantic-ai::agent::context-manager    # use the agent as an async context manager when it owns MCP subprocesses or pooled clients, so they start and stop once
 topic::pydantic-ai::agent::narrow-agents      # one agent per task with tight instructions and a short tool list beats a general-purpose agent with thirty tools
@@ -131,7 +131,7 @@ topic::pydantic-ai::models::multimodal          # ImageUrl, AudioUrl, VideoUrl, 
 topic::pydantic-ai::models::direct              # pydantic_ai.direct.model_request(): one typed model call with no agent, no tools, and no loop
 topic::pydantic-ai::models::test-models         # TestModel and FunctionModel replace the provider entirely: no network, no key, no non-determinism
 topic::pydantic-ai::models::choosing            # pick per task — a small fast model for routing and extraction, a large one for reasoning; the agent makes the swap a one-line change
-topic::pydantic-ai::models::pin-versions        # pin model versions in production: a moving "latest" alias changes cost, latency, and tool-calling behaviour without a deploy
+topic::pydantic-ai::models::pin-versions        # pin model versions in production: a moving "latest" alias changes cost, latency, and tool-calling behavior without a deploy
 ```
 
 ---
@@ -148,7 +148,7 @@ topic::pydantic-ai::prompt::volatile-facts         # today's date, the user's ti
 topic::pydantic-ai::prompt::docstrings-are-prompt  # tool docstrings and output-model field descriptions are part of what the model reads: write them for the model, not only for colleagues
 topic::pydantic-ai::prompt::schema-over-prose      # describe the shape in the output model, not in prose — the schema is enforced, the prose is a suggestion
 topic::pydantic-ai::prompt::not-a-boundary         # instructions are not a security boundary: any text a tool returns can attempt to override them
-topic::pydantic-ai::prompt::versioned-with-code    # keep prompts in the module beside the agent: a prompt edit is a behaviour change and deserves review and an eval run
+topic::pydantic-ai::prompt::versioned-with-code    # keep prompts in the module beside the agent: a prompt edit is a behavior change and deserves review and an eval run
 ```
 
 ---
@@ -165,7 +165,7 @@ topic::pydantic-ai::deps::not-globals        # injecting dependencies instead of
 topic::pydantic-ai::deps::override           # agent.override(deps=FakeDeps(...)) replaces the entire dependency graph inside a with block
 topic::pydantic-ai::deps::lifespan-resources # create clients and pools in the application lifespan and pass them in; opening a connection inside a tool is a per-call cost
 topic::pydantic-ai::deps::request-scope      # in a web service the deps object is request-scoped — usually the very object the framework already builds per request
-topic::pydantic-ai::deps::authz-carrier      # deps carry the caller's identity and permissions, which is how a tool can authorise before it acts
+topic::pydantic-ai::deps::authz-carrier      # deps carry the caller's identity and permissions, which is how a tool can authorize before it acts
 ```
 
 ---
@@ -176,7 +176,7 @@ topic::pydantic-ai::deps::authz-carrier      # deps carry the caller's identity 
 topic::pydantic-ai::tools::decorator             # @agent.tool for a tool that needs RunContext; @agent.tool_plain for one that does not
 topic::pydantic-ai::tools::schema-from-signature # the signature becomes the JSON Schema, and arguments are validated by Pydantic before your function body runs
 topic::pydantic-ai::tools::docstring-args        # the docstring's summary and argument descriptions are extracted into the schema the model reads when deciding what to call
-topic::pydantic-ai::tools::return-values         # return anything serialisable; returning a Pydantic model gives the next model call structure instead of prose
+topic::pydantic-ai::tools::return-values         # return anything serializable; returning a Pydantic model gives the next model call structure instead of prose
 topic::pydantic-ai::tools::tools-arg             # tools=[...] and Tool(...) objects for tools defined elsewhere and shared between agents
 topic::pydantic-ai::tools::prepare               # prepare= decides per step whether a tool is offered and with what schema — the hook for permissions and staged workflows
 topic::pydantic-ai::tools::prepare-tools         # prepare_tools= filters or rewrites the entire tool list before each model request
@@ -187,7 +187,7 @@ topic::pydantic-ai::tools::async                 # async tools run on the event 
 topic::pydantic-ai::tools::parallel              # a model can request several tool calls in one step and they execute concurrently — tools must be safe to run in parallel
 topic::pydantic-ai::tools::granularity           # few coarse, well-named tools beat many fine-grained ones: every description competes for attention in the context window
 topic::pydantic-ai::tools::naming                # the tool name and description ARE the documentation the model reads; vague naming produces confidently wrong calls
-topic::pydantic-ai::tools::output-size           # a tool returning 50k tokens of JSON poisons the context — paginate, summarise, or return an identifier the model can look up
+topic::pydantic-ai::tools::output-size           # a tool returning 50k tokens of JSON poisons the context — paginate, summarize, or return an identifier the model can look up
 topic::pydantic-ai::tools::side-effects          # a writing tool must be idempotent or guarded: the model may call it twice, and a retry will call it again
 topic::pydantic-ai::tools::builtin-vs-own        # provider built-in tools run server-side with the provider's access; your tools run in your process with your credentials
 topic::pydantic-ai::tools::deferred              # deferred tools hand a call back to the caller — how a tool runs in the frontend, or waits for a human, without blocking the process
@@ -205,9 +205,9 @@ topic::pydantic-ai::toolsets::adapters            # FilteredToolset, PrefixedToo
 topic::pydantic-ai::toolsets::wrapper             # WrapperToolset intercepts every call: logging, metrics, caching, and rate limiting in one place instead of per tool
 topic::pydantic-ai::toolsets::approval            # an approval-requiring toolset pauses on a dangerous call and resumes once a human has decided
 topic::pydantic-ai::toolsets::external            # an external toolset describes tools executed somewhere else, so the schema and the execution can live in different processes
-topic::pydantic-ai::toolsets::mcp                 # an MCP server is just another toolset, which is what makes a third-party tool catalogue a one-line addition
+topic::pydantic-ai::toolsets::mcp                 # an MCP server is just another toolset, which is what makes a third-party tool catalog a one-line addition
 topic::pydantic-ai::toolsets::scope               # scope toolsets per agent instead of giving every agent everything: a shorter tool list measurably improves tool choice
-topic::pydantic-ai::toolsets::dynamic-composition # build the toolset from the caller's permissions at run time, so authorisation happens before the model can even see the tool
+topic::pydantic-ai::toolsets::dynamic-composition # build the toolset from the caller's permissions at run time, so authorization happens before the model can even see the tool
 ```
 
 ---
@@ -278,9 +278,9 @@ topic::pydantic-ai::messages::parts               # a message is a list of parts
 topic::pydantic-ai::messages::request-response    # ModelRequest and ModelResponse alternate — the provider-independent shape every vendor API is mapped onto
 topic::pydantic-ai::messages::serialise           # ModelMessagesTypeAdapter dumps and loads history as JSON, which is how a conversation reaches a database and comes back
 topic::pydantic-ai::messages::storage             # store the typed messages rather than a rendered transcript: the tool calls and retries are the part you will need when debugging
-topic::pydantic-ai::messages::processors          # history processors run before each model call — summarise, drop old turns, or redact before anything leaves the process
+topic::pydantic-ai::messages::processors          # history processors run before each model call — summarize, drop old turns, or redact before anything leaves the process
 topic::pydantic-ai::messages::window              # tool results fill a context window far faster than user turns do, so a trimming policy is a design decision, not an afterthought
-topic::pydantic-ai::messages::summarise           # summarising older turns with a cheap model keeps a long thread coherent at a fraction of the token cost
+topic::pydantic-ai::messages::summarise           # summarizing older turns with a cheap model keeps a long thread coherent at a fraction of the token cost
 topic::pydantic-ai::messages::capture             # capture_run_messages() records everything a run sent and received — the first thing to reach for when an answer makes no sense
 topic::pydantic-ai::messages::instructions-absent # instructions are re-applied per run and never stored, so editing them silently changes how every old conversation continues
 topic::pydantic-ai::messages::cross-agent         # history is provider-independent and can be handed from one agent to another, which is what makes hand-off possible at all
@@ -310,7 +310,7 @@ topic::pydantic-ai::usage::as-control   # a usage limit is a safety control as m
 ```
 topic::pydantic-ai::errors::model-retry             # ModelRetry is the framework's cooperative failure: your message goes to the model and the loop continues
 topic::pydantic-ai::errors::unexpected              # UnexpectedModelBehavior is raised when the model cannot produce a usable answer within the retry budget
-topic::pydantic-ai::errors::user-error              # UserError points at your agent definition — a bad output type, a malformed tool — not at the model's behaviour
+topic::pydantic-ai::errors::user-error              # UserError points at your agent definition — a bad output type, a malformed tool — not at the model's behavior
 topic::pydantic-ai::errors::http                    # ModelHTTPError carries the provider's status and body: rate limits, overload, and authentication failures all arrive here
 topic::pydantic-ai::errors::rate-limits             # 429s need backoff and ideally a FallbackModel; an immediate retry storm makes a rate limit strictly worse
 topic::pydantic-ai::errors::transport-retries       # HTTP-level retries with backoff belong in the client transport, underneath the agent, where they cannot multiply with tool retries
@@ -331,7 +331,7 @@ topic::pydantic-ai::multi::usage-passing   # pass usage=ctx.usage when delegatin
 topic::pydantic-ai::multi::deps-passing    # the child agent has its own deps type: give it what it needs rather than handing over the parent's entire dependency object
 topic::pydantic-ai::multi::handoff         # programmatic hand-off: ordinary Python decides which agent runs next, which is usually clearer than letting a model route
 topic::pydantic-ai::multi::history-sharing # pass message history when the next agent needs the conversation, and a summary when it only needs the conclusion
-topic::pydantic-ai::multi::specialisation  # agents specialise by instructions, tools, and output type — a router choosing between them is just a classification problem
+topic::pydantic-ai::multi::specialisation  # agents specialize by instructions, tools, and output type — a router choosing between them is just a classification problem
 topic::pydantic-ai::multi::graph-when      # once the flow becomes a state machine with cycles, persistence, and pauses, that is pydantic-graph's job rather than nested calls
 topic::pydantic-ai::multi::cost-multiplies # every extra agent is another model call: a three-agent chain triples latency and cost before it improves a single answer
 topic::pydantic-ai::multi::observability   # name and instrument every agent, or a multi-agent failure is an unreadable trace with no idea which step went wrong
@@ -365,7 +365,7 @@ topic::pydantic-ai::durable::why           # an agent run lasts seconds to minut
 topic::pydantic-ai::durable::integrations  # Temporal, DBOS, Prefect, and Restate integrations wrap an existing agent rather than requiring it to be rewritten
 topic::pydantic-ai::durable::determinism   # the workflow half must be deterministic, so model calls and tool I/O run as activities whose results are recorded and replayed
 topic::pydantic-ai::durable::boundaries    # deciding what is workflow code and what is activity code is the real design work the integration forces into the open
-topic::pydantic-ai::durable::serialisation # everything crossing that boundary must serialise, which makes deps and outputs part of a durable contract you cannot casually change
+topic::pydantic-ai::durable::serialisation # everything crossing that boundary must serialize, which makes deps and outputs part of a durable contract you cannot casually change
 topic::pydantic-ai::durable::retries       # the platform's retry policy sits above the agent's own retries — two retry layers need one owner and one budget
 topic::pydantic-ai::durable::human-in-loop # a durable run can wait days for an approval without holding a process, a connection, or a container open
 topic::pydantic-ai::durable::observability # durable runs emit the same OpenTelemetry spans, correlated by workflow id, so the trace survives the replay
@@ -379,7 +379,7 @@ topic::pydantic-ai::durable::alternative   # a queue plus idempotent handlers is
 
 ```
 topic::pydantic-ai::test::test-model           # TestModel calls every available tool with generated arguments and returns a canned output — a wiring smoke test with no network
-topic::pydantic-ai::test::function-model       # FunctionModel takes a function that decides the response: scripted, deterministic model behaviour for the case you actually care about
+topic::pydantic-ai::test::function-model       # FunctionModel takes a function that decides the response: scripted, deterministic model behavior for the case you actually care about
 topic::pydantic-ai::test::allow-model-requests # set models.ALLOW_MODEL_REQUESTS = False so a stray real call fails the suite instead of quietly billing you
 topic::pydantic-ai::test::override             # agent.override(model=..., deps=...) swaps the model and the whole dependency graph inside a with block
 topic::pydantic-ai::test::assert-messages      # assert on the message list — this tool was called, with these arguments, in this order — never on the model's prose
@@ -389,7 +389,7 @@ topic::pydantic-ai::test::tools-directly       # tools are ordinary functions: t
 topic::pydantic-ai::test::unit-vs-eval         # deterministic tests check wiring and code paths; whether the agent is any GOOD is an evaluation, and no amount of unit tests answers it
 topic::pydantic-ai::test::live-tests           # a small marked set of live-model tests, excluded from the default run, catches schema and provider drift that fakes cannot
 topic::pydantic-ai::test::fixtures             # build deps as fixtures so one set of fakes serves every agent test in the suite
-topic::pydantic-ai::test::flakiness            # never assert on exact wording: assert on structure, types, and tool behaviour, which is what you actually depend on
+topic::pydantic-ai::test::flakiness            # never assert on exact wording: assert on structure, types, and tool behavior, which is what you actually depend on
 ```
 
 ---
@@ -402,13 +402,13 @@ topic::pydantic-ai::evals::dataset-case    # a Dataset of Cases: inputs, optiona
 topic::pydantic-ai::evals::evaluators      # built-in evaluators (IsInstance, EqualsExpected, Contains) plus your own subclass for the domain rules that actually matter
 topic::pydantic-ai::evals::llm-judge       # LLMJudge scores an answer against a rubric with a model: useful, noisy, and itself a thing that needs validating
 topic::pydantic-ai::evals::custom          # a custom evaluator is a class with an evaluate() method; a deterministic check beats a judged one wherever one exists
-topic::pydantic-ai::evals::report          # evaluate() produces a report of per-case results, scores, assertions, and durations — the artefact you compare between runs
+topic::pydantic-ai::evals::report          # evaluate() produces a report of per-case results, scores, assertions, and durations — the artifact you compare between runs
 topic::pydantic-ai::evals::ci              # run a small fixed dataset in CI so a prompt, model, or tool change that degrades quality fails the build
 topic::pydantic-ai::evals::from-production # build cases from real traffic and especially from real failures; a dataset assembled from imagination measures imagination
 topic::pydantic-ai::evals::metrics         # increment_eval_metric() records custom numbers — retries, tool calls, cost — alongside correctness
 topic::pydantic-ai::evals::baseline        # compare against a baseline: a score with nothing to compare it to is a number, not a signal
 topic::pydantic-ai::evals::variance        # run each case more than once when the model is non-deterministic, and report variance rather than a single flattering number
-topic::pydantic-ai::evals::vs-monitoring   # evals measure a candidate before release; observability measures behaviour after it — a serious system needs both
+topic::pydantic-ai::evals::vs-monitoring   # evals measure a candidate before release; observability measures behavior after it — a serious system needs both
 ```
 
 ---
@@ -442,7 +442,7 @@ topic::pydantic-ai::deploy::a2a          # agent.to_a2a() exposes the agent over
 topic::pydantic-ai::deploy::ag-ui        # the AG-UI integration wires an agent to a compatible frontend, including streamed tool and state events
 topic::pydantic-ai::deploy::mcp-server   # exposing the agent as an MCP server makes it callable from any MCP client, editors and other agents included
 topic::pydantic-ai::deploy::config       # model names, API keys, and limits are configuration: a settings model validated at startup, not strings read at call time
-topic::pydantic-ai::deploy::gateway      # an LLM gateway in front of the providers centralises keys, quotas, caching, and fallback for a fleet of services
+topic::pydantic-ai::deploy::gateway      # an LLM gateway in front of the providers centralizes keys, quotas, caching, and fallback for a fleet of services
 ```
 
 ---
@@ -452,7 +452,7 @@ topic::pydantic-ai::deploy::gateway      # an LLM gateway in front of the provid
 ```
 topic::pydantic-ai::safety::injection         # prompt injection is the core threat: tool results, retrieved documents, and MCP servers all inject text the model will read as instruction
 topic::pydantic-ai::safety::untrusted-output  # treat every model output and every tool result as untrusted input to whatever consumes it next
-topic::pydantic-ai::safety::authz-outside     # authorisation lives in the tool's code and in the deps, never in the instructions — the model is not an access-control layer
+topic::pydantic-ai::safety::authz-outside     # authorization lives in the tool's code and in the deps, never in the instructions — the model is not an access-control layer
 topic::pydantic-ai::safety::least-privilege   # the agent's credentials get the narrowest scope that works: the model decides when to call, so the tool decides what is permitted
 topic::pydantic-ai::safety::approval          # human approval on destructive actions, implemented as a deferred tool — not as a prompt asking the model to be careful
 topic::pydantic-ai::safety::sandbox           # code execution and shell tools need a sandbox, resource limits, and no production credentials anywhere near them
@@ -467,13 +467,13 @@ topic::pydantic-ai::safety::logs              # prompts and traces contain every
 ## Pydantic AI vs the Alternatives
 
 ```
-topic::pydantic-ai::vs::langchain       # LangChain is a large catalogue of components with its own abstractions; this is a small typed core plus plain Python
+topic::pydantic-ai::vs::langchain       # LangChain is a large catalog of components with its own abstractions; this is a small typed core plus plain Python
 topic::pydantic-ai::vs::langgraph       # LangGraph asks you to model the workflow as a graph up front; here control flow stays in Python, with pydantic-graph available when you want one
 topic::pydantic-ai::vs::provider-sdk    # a provider SDK alone is fine for a single call; the agent adds tools, retries, validation, observability, and portability
 topic::pydantic-ai::vs::instructor      # instructor also validates LLM output with Pydantic, with a narrower scope: no agent loop, no tools, no toolsets
-topic::pydantic-ai::vs::crew-autogen    # role-playing multi-agent frameworks optimise for autonomy and emergent collaboration; this one optimises for control and types
-topic::pydantic-ai::vs::dspy            # DSPy optimises prompts programmatically — a different axis, and complementary rather than competing
-topic::pydantic-ai::vs::llamaindex      # LlamaIndex centres on retrieval and indexing; this framework has no opinion about your data layer and expects a tool
+topic::pydantic-ai::vs::crew-autogen    # role-playing multi-agent frameworks optimize for autonomy and emergent collaboration; this one optimizes for control and types
+topic::pydantic-ai::vs::dspy            # DSPy optimizes prompts programmatically — a different axis, and complementary rather than competing
+topic::pydantic-ai::vs::llamaindex      # LlamaIndex centers on retrieval and indexing; this framework has no opinion about your data layer and expects a tool
 topic::pydantic-ai::vs::mcp             # MCP is a protocol, not a competitor: any framework can speak it, and this one is a client and a server
 topic::pydantic-ai::vs::fastapi-analogy # the pitch mirrors FastAPI's — type hints, dependency injection, editor support, a surface that stays out of the way
 topic::pydantic-ai::vs::when-not        # not for a single-shot classification, not for a UI-first workflow builder, and not worth a rewrite for a team already deep in another stack
@@ -498,7 +498,7 @@ topic::pydantic-ai::gotchas::stream-unconsumed  # leaving a stream unconsumed lo
 topic::pydantic-ai::gotchas::parallel-state     # tools can execute concurrently within one step, so shared mutable state in deps is a race waiting for load
 topic::pydantic-ai::gotchas::mcp-lifecycle      # MCP servers started per run leave subprocesses behind; enter the agent's context manager once instead
 topic::pydantic-ai::gotchas::thinking-tokens    # reasoning tokens are billed and count toward limits even when you never display a single one of them
-topic::pydantic-ai::gotchas::provider-drift     # a model version change alters tool-calling behaviour and answer quality — pin versions and keep an eval set to notice
+topic::pydantic-ai::gotchas::provider-drift     # a model version change alters tool-calling behavior and answer quality — pin versions and keep an eval set to notice
 topic::pydantic-ai::gotchas::tests-hit-network  # without ALLOW_MODEL_REQUESTS = False, a test suite can quietly make real provider calls with real money
 ```
 
@@ -513,7 +513,7 @@ topic::pydantic-ai::ecosystem::graph-package  # pydantic-graph stands alone: a t
 topic::pydantic-ai::ecosystem::evals-package  # pydantic-evals also stands alone and can evaluate anything callable, not only agents from this library
 topic::pydantic-ai::ecosystem::fastmcp        # FastMCP for writing the MCP servers an agent consumes as toolsets
 topic::pydantic-ai::ecosystem::clai           # clai as a terminal client, and to_cli() to give your own agent the same interface for free
-topic::pydantic-ai::ecosystem::mcp-catalogue  # the growing catalogue of third-party MCP servers is, in practice, the tool ecosystem
+topic::pydantic-ai::ecosystem::mcp-catalogue  # the growing catalog of third-party MCP servers is, in practice, the tool ecosystem
 topic::pydantic-ai::ecosystem::otel-backends  # any OpenTelemetry backend works — Logfire, Grafana Tempo, Honeycomb, Datadog — because the spans are standard
 topic::pydantic-ai::ecosystem::deps-libraries # httpx, SQLAlchemy, and a settings model are the usual contents of a real deps object
 topic::pydantic-ai::ecosystem::examples       # the documented examples (bank support, SQL generation, RAG, chat app) are reference implementations worth reading before writing your own
@@ -530,7 +530,7 @@ topic::pydantic-ai::patterns::rag-tool          # retrieval as a tool the model 
 topic::pydantic-ai::patterns::sql-generation    # generate a query, validate it against the real schema in an output validator, and execute it read-only — the validator is the gate
 topic::pydantic-ai::patterns::support-agent     # the bank-support shape: deps for the customer and systems, tools for the lookups, a structured answer carrying a risk field
 topic::pydantic-ai::patterns::propose-approve   # the agent returns a proposed action object, a human approves it, and the effect happens outside the model loop
-topic::pydantic-ai::patterns::chat-service      # a chat endpoint that stores serialised message history per conversation and streams the reply back to the client
+topic::pydantic-ai::patterns::chat-service      # a chat endpoint that stores serialized message history per conversation and streams the reply back to the client
 topic::pydantic-ai::patterns::background-job    # long agent work in a queue with a durable runner, writing the result somewhere the user can come back to
 topic::pydantic-ai::patterns::fallback-chain    # FallbackModel plus a typed error output, so a provider outage degrades the answer instead of failing the request
 topic::pydantic-ai::patterns::eval-loop         # ship, collect failures, turn them into eval cases, change the prompt or the tools, re-run the evals — the actual development loop
@@ -568,4 +568,4 @@ result is just more text the model may or may not believe.
 | `bloom::understand` | Why does an agent "forget" the previous turn unless `message_history` is passed back in?                                                                              |
 | `bloom::apply`      | Build a support agent: typed deps, two tools, a structured output with a risk field, an output validator, and a usage limit                                           |
 | `bloom::analyze`    | The agent answers a question correctly in tests and wrongly in production. Enumerate everything that differs between the two runs and how to tell which one caused it |
-| `bloom::evaluate`   | A workflow could be three specialised agents or one agent with six tools. Choose, using cost, latency, and failure-mode criteria                                      |
+| `bloom::evaluate`   | A workflow could be three specialized agents or one agent with six tools. Choose, using cost, latency, and failure-mode criteria                                      |

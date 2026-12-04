@@ -160,7 +160,7 @@ topic::kafka::storage::zero-copy           # sendfile() zero-copy: data path fro
 topic::kafka::streams::concepts             # Kafka Streams: client library, stream processing without separate cluster
 topic::kafka::streams::topology            # StreamsBuilder, topology: sources, processors, sinks
 topic::kafka::streams::kstream             # KStream: unbounded stream of records, stateless and stateful ops
-topic::kafka::streams::ktable              # KTable: changelog stream, materialised view of latest value per key
+topic::kafka::streams::ktable              # KTable: changelog stream, materialized view of latest value per key
 topic::kafka::streams::globalktable        # GlobalKTable: fully replicated on every instance, used for lookups
 topic::kafka::streams::operations          # map, filter, flatMap, peek, groupBy, aggregate, reduce, count
 topic::kafka::streams::joins               # stream-stream, stream-table, table-table joins, windowed joins
@@ -194,7 +194,7 @@ topic::kafka::connect::popular-connectors  # Debezium (CDC), JDBC source/sink, S
 ## Schema Registry
 
 ```
-topic::kafka::schema::concepts             # Schema Registry: centralised schema store, schema evolution
+topic::kafka::schema::concepts             # Schema Registry: centralized schema store, schema evolution
 topic::kafka::schema::avro                 # Avro: binary format, schema embedded as ID reference in message
 topic::kafka::schema::compatibility        # compatibility modes: BACKWARD, FORWARD, FULL, NONE — semantics
 topic::kafka::schema::compatibility::rules # what each allows: adding/removing fields, changing types

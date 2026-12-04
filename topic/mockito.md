@@ -202,5 +202,5 @@ the way it is, and what the mocking choices reveal about the production code.
 | `bloom::evaluate`   | This test mocks a `List` — is that appropriate? What does it signal about the design?    |
 
 The `bloom::analyze` gap is most acute in `patterns::*` and `strict::*` — knowing
-the rules of Mockito is much easier than recognising what a failing strict-mode
+the rules of Mockito is much easier than recognizing what a failing strict-mode
 exception tells you about your test structure.

@@ -98,18 +98,18 @@ topic::claude::cert::out-of-scope-arf  # CCAR-F excludes fine-tuning, auth/billi
 
 ## LLM Foundations
 
-Claude-flavoured model mechanics. Vendor-neutral theory lives in `ai.md`.
+Claude-flavored model mechanics. Vendor-neutral theory lives in `ai.md`.
 
 ```
 topic::claude::genai::definition             # generative AI: models that produce novel text, code, images from learned patterns
 topic::claude::genai::llm-basics             # next-token prediction; transformer; weights fixed at inference
 topic::claude::genai::training-vs-inference  # what training shapes vs what the application layer must enforce at runtime
 topic::claude::genai::four-properties        # "four properties of generative AI" used to split work between Claude, systems, and humans
-topic::claude::genai::capabilities           # summarise, draft, analyse, code, reason, translate, extract
+topic::claude::genai::capabilities           # summarize, draft, analyze, code, reason, translate, extract
 topic::claude::genai::limitations            # hallucination, knowledge cutoff, no live state, context limits, sycophancy
 topic::claude::genai::hallucination          # confident fabrication; why fluent citations and self-rated confidence are not evidence
 topic::claude::genai::knowledge-cutoff       # training cutoff vs reliable-knowledge date; web search to bridge it
-topic::claude::genai::tokens                 # tokenisation; cost and limits are in tokens; 4.7+ tokenizer yields ~30% more tokens for the same text
+topic::claude::genai::tokens                 # tokenization; cost and limits are in tokens; 4.7+ tokenizer yields ~30% more tokens for the same text
 topic::claude::genai::context-window         # fixed token budget for input + output; 1M on 4.6+ models and Haiku 5.5, 200K on Haiku 4.5
 topic::claude::genai::non-determinism        # same prompt, different outputs; consequences for testing and evals
 topic::claude::genai::sampling               # temperature, top-p, top-k as concepts — and that 4.7+ models reject non-default values
@@ -132,7 +132,7 @@ topic::claude::fluency::delegation::workflow-map  # label each workflow step AI-
 topic::claude::fluency::delegation::handover      # hand an AI-assisted workflow to the colleague who will own it: instructions, sources, review points written down
 topic::claude::fluency::description               # product, process, and performance description in prompts
 topic::claude::fluency::description::loop         # the Description–Discernment iterative loop
-topic::claude::fluency::discernment               # critically evaluating outputs, process, and behaviour
+topic::claude::fluency::discernment               # critically evaluating outputs, process, and behavior
 topic::claude::fluency::discernment::loop         # feeding discernment back into better descriptions
 topic::claude::fluency::discernment::triage       # classify an output as ready, needs revision, or needs human correction
 topic::claude::fluency::discernment::standards    # internal draft vs external delivery: verification depth, tone, attribution
@@ -163,7 +163,7 @@ topic::claude::product::exact-computation         # code execution for exact fig
 topic::claude::product::memory                    # chat search and memory; categorized memory (2026); import/export; when memory persists
 topic::claude::product::memory::controls          # view, edit, and delete memory entries; pause or reset memory
 topic::claude::product::memory::scoping           # project-scoped memory keeps work streams and clients apart
-topic::claude::product::context-management        # when to restart, summarise, or persist context in a long chat
+topic::claude::product::context-management        # when to restart, summarize, or persist context in a long chat
 topic::claude::product::web-search                # web search for current info vs model knowledge
 topic::claude::product::research-mode             # Research: multi-step agentic research with citations; vs web search vs extended thinking
 topic::claude::product::extended-thinking-toggle  # the thinking/effort toggle in the app; when deeper reasoning helps
@@ -171,7 +171,7 @@ topic::claude::product::skills                    # Skills in claude.ai: enablin
 topic::claude::product::connectors                # connectors: Google Drive, Gmail, Calendar, M365, GitHub, Slack; directory vs custom remote MCP
 topic::claude::product::mcp-tunnels               # MCP tunnels to private servers (preview 2026)
 topic::claude::product::upload-vs-connector       # uploaded snapshot vs live connector: freshness, permissions, what Claude can reach
-topic::claude::product::config-choice             # instruction vs knowledge source vs Skill: standing behaviour, reference material, repeatable procedure
+topic::claude::product::config-choice             # instruction vs knowledge source vs Skill: standing behavior, reference material, repeatable procedure
 topic::claude::product::plugins                   # plugins bundle skills, connectors, commands; unified directory (2026)
 topic::claude::product::enterprise-search         # search across connected org knowledge
 topic::claude::product::cowork                    # Cowork: agentic task execution on files and apps; desktop, web, mobile (2026)
@@ -200,10 +200,10 @@ Org-level controls in claude.ai, from the member's and the admin's view.
 ```
 topic::claude::org::roles-and-rbac             # roles, custom roles, RBAC groups (2026)
 topic::claude::org::sso-scim                   # SSO, JIT and SCIM provisioning; domain claim
-topic::claude::org::org-instructions           # organisation-wide instructions and default model
+topic::claude::org::org-instructions           # organization-wide instructions and default model
 topic::claude::org::model-entitlements         # restricting which models members can use (2026)
 topic::claude::org::spend-limits               # group and pooled spend limits; usage bundles
-topic::claude::org::connector-governance       # org-wide connector authorisation; connector permissions in custom roles
+topic::claude::org::connector-governance       # org-wide connector authorization; connector permissions in custom roles
 topic::claude::org::skill-plugin-provisioning  # provisioned skills and plugins; security scanning (2026)
 topic::claude::org::analytics                  # usage analytics, smart reports, Analytics API
 topic::claude::org::audit-and-compliance       # audit logs, Compliance API, data export
@@ -228,7 +228,7 @@ topic::claude::models::combining           # advisor and orchestrator patterns: 
 topic::claude::models::pricing             # per-MTok input/output; Haiku $1/$5 … Fable $10/$50; batch −50%
 topic::claude::models::fast-mode           # speed:"fast" up to 2.5× output speed at a premium; Opus only; API only
 topic::claude::models::lifecycle           # Active → Legacy → Deprecated → Retired; ≥60 days notice
-topic::claude::models::version-pinning     # pin model IDs in prod; migration guides; breaking behaviour changes between releases
+topic::claude::models::version-pinning     # pin model IDs in prod; migration guides; breaking behavior changes between releases
 topic::claude::models::breaking-changes    # 2026 models: forced tool_choice and prefill return 400; sampling params rejected
 topic::claude::models::knowledge-cutoff    # per-model training cutoffs and reliable knowledge dates
 topic::claude::models::model-cards         # system cards, model cards, published app system prompts
@@ -284,7 +284,7 @@ topic::claude::output::validation-retry    # retry with the document, failed out
 topic::claude::output::retry-limits        # retries can't recover information absent from the source
 topic::claude::output::self-checks         # calculated_total vs stated_total; conflict_detected flags
 topic::claude::output::defensive-parsing   # validate every response; never trust confident output
-topic::claude::output::normalization       # format-normalisation rules in the prompt (dates, units, codes)
+topic::claude::output::normalization       # format-normalization rules in the prompt (dates, units, codes)
 topic::claude::output::citations-conflict  # structured outputs are incompatible with citations
 ```
 
@@ -298,8 +298,8 @@ How information enters, persists, and leaves the window across long runs.
 topic::claude::context::budget                  # context as a fixed budget shared by instructions, history, tools, output
 topic::claude::context::drift-and-bloat         # instructions decay as tool output accumulates
 topic::claude::context::tool-output-trimming    # return only relevant fields (5 of 40)
-topic::claude::context::summarization-loss      # progressive summarisation drops numbers, dates, commitments
-topic::claude::context::case-facts-block        # persistent facts block kept outside summarised history
+topic::claude::context::summarization-loss      # progressive summarization drops numbers, dates, commitments
+topic::claude::context::case-facts-block        # persistent facts block kept outside summarized history
 topic::claude::context::compaction              # server-side compaction: threshold (compact_20260112) and on-demand (2026)
 topic::claude::context::context-editing         # clear_tool_uses and clear_thinking edits; trigger, keep, exclude_tools
 topic::claude::context::subagent-isolation      # delegate verbose work to subagents; return a summary
@@ -477,7 +477,7 @@ topic::claude::rag::reranking             # reranker over candidate chunks
 topic::claude::rag::contextual-retrieval  # prepend chunk context before embedding
 topic::claude::rag::grounding             # restrict answers to provided sources; allow "I don't know"
 topic::claude::rag::debugging             # confident wrong answers after refresh → check retrieval and index first
-topic::claude::rag::stage-diagnosis       # localise a failure: query rewrite, chunking, embedding, recall@k, reranking, context assembly, generation
+topic::claude::rag::stage-diagnosis       # localize a failure: query rewrite, chunking, embedding, recall@k, reranking, context assembly, generation
 topic::claude::rag::agentic-search        # Claude searches iteratively with tools (grep, search APIs) vs a precomputed vector index: freshness, cost, latency
 topic::claude::rag::full-context          # whole corpus in a 1M context with caching vs retrieval: corpus size, cost per query, freshness
 topic::claude::rag::confidence-signals    # retrieval scores, citation coverage, an explicit not_found answer; declare uncertainty instead of guessing
@@ -496,7 +496,7 @@ topic::claude::agents::vs-workflows              # predefined code paths vs mode
 topic::claude::agents::agentic-loop              # send → check stop_reason → run tools → append results → repeat
 topic::claude::agents::loop-anti-patterns        # parsing text for "done", iteration caps as primary stop, text as completion signal
 topic::claude::agents::chaining                  # fixed sequential steps
-topic::claude::agents::routing                   # classify then dispatch to specialised handlers
+topic::claude::agents::routing                   # classify then dispatch to specialized handlers
 topic::claude::agents::parallelization           # sectioning and voting; parallel subagents
 topic::claude::agents::orchestrator-workers      # coordinator decomposes, delegates, aggregates
 topic::claude::agents::evaluator-optimizer       # generator + critic loop
@@ -505,7 +505,7 @@ topic::claude::agents::subagents                 # isolated context; no inherite
 topic::claude::agents::decomposition             # dynamic vs fixed decomposition; overly narrow splits leave gaps
 topic::claude::agents::context-passing           # full prior findings + metadata (sources, dates) in the subagent prompt
 topic::claude::agents::coordinator-prompts       # state goals and quality criteria, not step-by-step procedures
-topic::claude::agents::iterative-refinement      # evaluate synthesis for gaps, re-delegate, re-synthesise
+topic::claude::agents::iterative-refinement      # evaluate synthesis for gaps, re-delegate, re-synthesize
 topic::claude::agents::multi-pass-review         # per-file passes + cross-file integration pass
 topic::claude::agents::independent-review        # a separate instance reviews better than self-review
 topic::claude::agents::enforcement               # deterministic gates (hooks, prerequisites) vs probabilistic prompt guidance
@@ -591,7 +591,7 @@ topic::claude::code::install         # native installer (recommended), Homebrew,
 topic::claude::code::auth            # /login subscription vs API key vs cloud provider; credential precedence
 topic::claude::code::config-files    # settings.json levels: managed > CLI > local > project > user
 topic::claude::code::settings-merge  # arrays (permissions, hooks) merge across levels
-topic::claude::code::project-setup   # /init generates CLAUDE.md; repository initialisation
+topic::claude::code::project-setup   # /init generates CLAUDE.md; repository initialization
 ```
 
 ### Memory and context
@@ -625,7 +625,7 @@ topic::claude::code::explore-plan-code           # explore → plan → code →
 topic::claude::code::workflows::tdd              # write tests first, then iterate on failures
 topic::claude::code::workflows::io-examples      # 2–3 concrete input/output examples beat prose
 topic::claude::code::workflows::batching-issues  # interacting issues in one message; independent ones in sequence
-topic::claude::code::workflows::large-codebases  # subagents for focused questions; scratchpads; summarise per phase
+topic::claude::code::workflows::large-codebases  # subagents for focused questions; scratchpads; summarize per phase
 topic::claude::code::calibrated-trust            # review gates for AI-generated code
 topic::claude::code::accountability              # a named human owns AI-generated code: review, attribution, responsibility for what merges
 topic::claude::code::parallelizing               # worktrees and multiple sessions in parallel
@@ -671,7 +671,7 @@ topic::claude::code::hooks::matchers             # exact names, | lists, or rege
 topic::claude::code::hooks::exit-codes           # 0 success; 2 blocks and feeds stderr to Claude; other = non-blocking error
 topic::claude::code::hooks::json-output          # permissionDecision allow/deny/ask; updatedInput; additionalContext
 topic::claude::code::hooks::guardrails           # block destructive commands; enforce policy deterministically
-topic::claude::code::hooks::post-tool-transform  # PostToolUse normalises tool output before the model sees it
+topic::claude::code::hooks::post-tool-transform  # PostToolUse normalizes tool output before the model sees it
 topic::claude::code::hooks::handler-types        # command, http, prompt, agent, mcp_tool
 topic::claude::code::hooks::gotchas              # blocking all tools; stdout vs stderr; slow hooks
 ```
@@ -760,7 +760,7 @@ topic::claude::skills::invocation-control      # disable-model-invocation; user-
 topic::claude::skills::scripts                 # scripts run outside context; only output costs tokens
 topic::claude::skills::locations               # enterprise > personal ~/.claude/skills > project .claude/skills; plugin skills
 topic::claude::skills::vs-claude-md            # skills on demand vs CLAUDE.md always on vs commands vs subagents vs hooks vs MCP
-topic::claude::skills::as-architecture         # one general agent plus a Skill library instead of many specialised agents; loaded on demand
+topic::claude::skills::as-architecture         # one general agent plus a Skill library instead of many specialized agents; loaded on demand
 topic::claude::skills::api                     # skills in the API: container.skills; Anthropic skills pptx/xlsx/docx/pdf; needs code execution
 topic::claude::skills::best-practices          # concise, under 500 lines, concrete examples, evaluate before sharing
 topic::claude::skills::sharing                 # commit to the repo; distribute via plugins
@@ -782,7 +782,7 @@ topic::claude::eval::golden-sets              # curated, versioned input/expecte
 topic::claude::eval::from-business-process    # derive cases and metrics from the business process: SOP steps, acceptance criteria, cost of each error
 topic::claude::eval::code-based-grading       # exact match, string checks, schema checks — fastest and most reliable
 topic::claude::eval::model-based-grading      # LLM-as-judge with rubric; thinking on for graders
-topic::claude::eval::judge-calibration        # calibrate LLM judges against human-labelled cases
+topic::claude::eval::judge-calibration        # calibrate LLM judges against human-labeled cases
 topic::claude::eval::judge-bias               # position, verbosity, and self-preference bias; swap answer order, control length, use a different judge model
 topic::claude::eval::judge-drift              # judge–human agreement (Cohen's kappa); recalibrate when the judge model or rubric changes
 topic::claude::eval::human-grading            # slowest; reserve for calibration and high-stakes
@@ -798,11 +798,11 @@ topic::claude::eval::ab-testing               # hypothesis, metrics, sample size
 topic::claude::eval::test-pyramid             # unit, functional, integration, E2E tests plus tracing
 topic::claude::eval::segment-accuracy         # aggregate accuracy hides weak document types or fields
 topic::claude::eval::stratified-sampling      # sample high-confidence outputs for verification
-topic::claude::eval::confidence-calibration   # field-level confidence calibrated on labelled sets
+topic::claude::eval::confidence-calibration   # field-level confidence calibrated on labeled sets
 topic::claude::eval::review-routing           # route low-confidence or contradictory items to humans
 topic::claude::eval::production-monitoring    # logging, drift detection, ongoing quality checks
 topic::claude::eval::online-eval              # score sampled live traffic asynchronously with graders; metrics per task type
-topic::claude::eval::user-feedback            # thumbs, edits, retries, escalations as signals; labelled failures feed back into golden sets
+topic::claude::eval::user-feedback            # thumbs, edits, retries, escalations as signals; labeled failures feed back into golden sets
 topic::claude::eval::iterative-improvement    # systematic prompt refinement from results
 ```
 
@@ -872,10 +872,10 @@ topic::claude::reliability::durable-execution     # persist loop state after eac
 ## Scale, Latency, and Capacity
 
 ```
-topic::claude::scale::binding-constraint  # find the limit that binds first (RPM, ITPM, OTPM, latency, cost) before optimising
+topic::claude::scale::binding-constraint  # find the limit that binds first (RPM, ITPM, OTPM, latency, cost) before optimizing
 topic::claude::scale::capacity-planning   # peak RPM/ITPM/OTPM vs tier limits; cache-aware ITPM; limit increases; batch to flatten peaks
 topic::claude::scale::queueing            # request queues and worker pools; backpressure as 429s rise; interactive work ahead of background work
-topic::claude::scale::multi-tenancy       # per-tenant quotas and rate limits; noisy-neighbour protection; tenant data never mixed in prompts, memory, or indexes
+topic::claude::scale::multi-tenancy       # per-tenant quotas and rate limits; noisy-neighbor protection; tenant data never mixed in prompts, memory, or indexes
 topic::claude::scale::latency             # TTFT vs total latency; output length dominates; streaming, caching, smaller model, lower effort, fast mode, parallel tools
 ```
 
@@ -900,17 +900,17 @@ Application security for systems that use Claude.
 topic::claude::security::prompt-injection      # direct and indirect injection; hidden text in web pages or documents
 topic::claude::security::untrusted-content     # keep retrieved content separate from instructions; treat it as data
 topic::claude::security::injection-non-fixes   # temperature, polite system prompts, bigger models don't stop injection
-topic::claude::security::jailbreaks            # jailbreak defence; harmlessness screens
+topic::claude::security::jailbreaks            # jailbreak defense; harmlessness screens
 topic::claude::security::prompt-leak           # reducing system-prompt leakage
 topic::claude::security::data-leakage          # preventing sensitive data exfiltration
-topic::claude::security::pii                   # anonymise before upload; asking Claude not to retain it is not a control
+topic::claude::security::pii                   # anonymize before upload; asking Claude not to retain it is not a control
 topic::claude::security::least-privilege       # remove tools an agent doesn't need; logging is only compensating
-topic::claude::security::guardrail-layering    # input screening, output screening, tool-call authorisation
+topic::claude::security::guardrail-layering    # input screening, output screening, tool-call authorization
 topic::claude::security::deterministic-checks  # deterministic vs model-based checks; fail closed
 topic::claude::security::destructive-actions   # hooks and approvals block destructive actions
 topic::claude::security::secrets               # API keys out of code and prompts; env vars, vaults, rotation
 topic::claude::security::identity              # authn/authz; scoped identity; access approval and monitoring
-topic::claude::security::auth-gaps             # analyse authn/authz requirements for gaps
+topic::claude::security::auth-gaps             # analyze authn/authz requirements for gaps
 topic::claude::security::sandboxing            # isolate code execution and agent environments
 topic::claude::security::threat-modeling       # entry points, tools, data stores, trust boundaries; rank threats by likelihood × impact
 topic::claude::security::owasp-llm-top10       # OWASP Top 10 for LLM Applications (2025): prompt injection, excessive agency, improper output handling, unbounded consumption, …
@@ -919,7 +919,7 @@ topic::claude::security::memory-poisoning      # injected content saved to memor
 topic::claude::security::supply-chain          # third-party Skills, plugins, and connectors in Claude products: provenance, pinned versions, review, allowlists
 topic::claude::security::resource-exhaustion   # token and quota exhaustion: oversized inputs, runaway loops; max_tokens, per-user limits, loop budgets
 topic::claude::security::pii-redaction         # redact before sending or logging: patterns plus NER, free-text fields included, reversible tokens
-topic::claude::security::filter-tuning         # false positives vs false negatives in input and output screens; thresholds set per risk on labelled sets
+topic::claude::security::filter-tuning         # false positives vs false negatives in input and output screens; thresholds set per risk on labeled sets
 topic::claude::security::red-team-exercises    # plan an exercise: threat model, attack library (direct and indirect injection, tool abuse), success criteria, findings → evals
 topic::claude::security::agent-audit-logs      # log every agent action: identity, tool, arguments, approval, result; tamper-evident and retained
 topic::claude::security::key-architecture      # server-side proxy, never keys in client apps; workspace keys vs Admin API keys; a key per environment; usage monitoring
@@ -931,7 +931,7 @@ topic::claude::security::key-architecture      # server-side proxy, never keys i
 
 ```
 topic::claude::governance::use-case-fit           # classify a use case: appropriate, appropriate with safeguards, inappropriate
-topic::claude::governance::org-policy             # following organisational AI policies
+topic::claude::governance::org-policy             # following organizational AI policies
 topic::claude::governance::data-sensitivity       # what can be shared with Claude; data classification
 topic::claude::governance::regulation             # privacy and regulatory constraints
 topic::claude::governance::compliance-frameworks  # GDPR, HIPAA, FedRAMP implications
@@ -1015,7 +1015,7 @@ topic::claude::solution::work-split                      # what Claude does, wha
 topic::claude::solution::value-pillars                   # efficiency, transformation, productivity, cost, SLAs
 topic::claude::solution::end-to-end                      # input → processing → output → feedback loop
 topic::claude::solution::pattern-choice                  # augmented call vs workflow vs agent — each costs more
-topic::claude::solution::entry-points                    # claude.ai, API, SDK, Claude Code, MCP — which layer to customise
+topic::claude::solution::entry-points                    # claude.ai, API, SDK, Claude Code, MCP — which layer to customize
 topic::claude::solution::interpretation-across-surfaces  # how instructions apply across Claude Code, Desktop, claude.ai, API
 topic::claude::solution::requirements                    # functional and infrastructure requirements
 topic::claude::solution::sdlc                            # lifecycle frameworks; version control; code review

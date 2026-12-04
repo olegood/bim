@@ -16,7 +16,7 @@ and Kafka use Spring Retry stays with those projects. The libraries and specs Sp
 their own files.
 
 **Version:** no single version for the ecosystem. The `retry::*` tags target Spring Retry 2.x (Java 17 baseline,
-`jakarta.*` namespace); where 1.x behaviour differs (Java 8 baseline, `javax.*`), the tag notes the divergence.
+`jakarta.*` namespace); where 1.x behavior differs (Java 8 baseline, `javax.*`), the tag notes the divergence.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
 Spring Security's filter chain, authentication, and authorization each justify
@@ -174,7 +174,7 @@ Four-level depth justified by 10+ cards per subtree.
 
 ### Architecture
 
-The mental model layer — understand this before memorising any configuration.
+The mental model layer — understand this before memorizing any configuration.
 
 ```
 topic::spring::security::architecture::filter-chain    # SecurityFilterChain, DelegatingFilterProxy, filter ordering
@@ -291,7 +291,7 @@ topic::spring::tx::declarative            # @Transactional, @EnableTransactionMa
 topic::spring::tx::propagation            # REQUIRED, REQUIRES_NEW, SUPPORTS, NOT_SUPPORTED, MANDATORY, NEVER, NESTED
 topic::spring::tx::isolation              # READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE
 topic::spring::tx::rollback               # rollback rules: unchecked by default, rollbackFor / noRollbackFor
-topic::spring::tx::readOnly               # readOnly=true: hint for optimization, flushing behaviour in JPA
+topic::spring::tx::readOnly               # readOnly=true: hint for optimization, flushing behavior in JPA
 topic::spring::tx::testing                # @Transactional on test: automatic rollback, @Commit to override
 ```
 
@@ -607,7 +607,7 @@ topic::spring::retry::test::no-backoff-policy    # configure NoBackOffPolicy in 
 topic::spring::retry::test::listener-spy         # attach a recording RetryListener to assert exact open/close/onError sequences
 topic::spring::retry::test::recover-routing      # assert @Recover is selected for the right exception type by overload-resolution rules
 topic::spring::retry::test::aop-self-invocation  # write at least one test that calls the method through the bean (not this) to verify advice fires
-topic::spring::retry::test::wiremock             # for HTTP retries: WireMock + controlled-failure scenarios drive policy behaviour end-to-end
+topic::spring::retry::test::wiremock             # for HTTP retries: WireMock + controlled-failure scenarios drive policy behavior end-to-end
 topic::spring::retry::test::time-control         # for TimeoutRetryPolicy / CircuitBreakerRetryPolicy: virtual clock or fixed-clock injection
 ```
 

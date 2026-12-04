@@ -393,7 +393,7 @@ pre code {
     display: none;
 }
 
-/* A small square in the tag's colour, then its name. */
+/* A small square in the tag's color, then its name. */
 .pill::before {
     content: "";
     display: inline-block;

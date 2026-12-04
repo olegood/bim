@@ -10,7 +10,7 @@ single root. Search with `tag:topic::http*` to find every card in the ecosystem.
 **Scope:** The HTTP protocol stack from the wire up: URI structure, message format, methods, status codes, header
 semantics, content negotiation, caching, conditional and range requests, compression, redirects, authentication
 schemes, cookies, CORS, security headers, connection management, HTTP/0.9 through HTTP/3 (binary framing,
-multiplexing, HPACK / QPACK, server push and its deprecation), proxy behaviour, performance tuning, and debugging on
+multiplexing, HPACK / QPACK, server push and its deprecation), proxy behavior, performance tuning, and debugging on
 the wire. The file also owns TLS under `tls::*`: the HTTPS-facing side (HTTPS, ALPN, HSTS, mixed content, 0-RTT) and
 TLS itself — what it guarantees, cipher suites and forward secrecy, the TLS 1.2 and 1.3 handshakes, session resumption
 and mutual TLS, X.509 certificates and PKI, revocation, server configuration, and the classic attacks. The file is
@@ -101,9 +101,9 @@ topic::http::uri::query                     # query string: key=value pairs join
 topic::http::uri::fragment                  # fragment (#...): never sent to server; client-side anchor / SPA route
 topic::http::uri::percent-encoding          # %-encoding: %XX hex; reserved characters delimited per component
 topic::http::uri::reserved                  # reserved set: gen-delims (:/?#[]@) + sub-delims (!$&'()*+,;=)
-topic::http::uri::idn                       # internationalised domain names: Punycode (xn--) on the wire
+topic::http::uri::idn                       # internationalized domain names: Punycode (xn--) on the wire
 topic::http::uri::iri                       # IRI (RFC 3987): allows Unicode; converted to URI for HTTP transport
-topic::http::uri::normalisation             # case normalisation, percent-encoding normalisation, path /./ and /../ resolution
+topic::http::uri::normalisation             # case normalization, percent-encoding normalization, path /./ and /../ resolution
 topic::http::uri::relative-vs-absolute      # absolute (https://host/path) vs relative (/path or ../path) reference resolution
 topic::http::uri::vs-uri-vs-url-vs-urn      # URI is the umbrella; URL = URI with locator; URN = URI with name (urn:isbn:...)
 topic::http::uri::length-limit              # no spec limit but practical limits: 8 KiB common server cap; browser limits ~2000 bytes
@@ -122,7 +122,7 @@ topic::http::msg::crlf                      # line endings are CRLF (\r\n); stri
 topic::http::msg::body-framing              # how the body is delimited: Content-Length, Transfer-Encoding: chunked, or close
 topic::http::msg::content-length            # Content-Length: byte length of body; required when chunked not used and body present
 topic::http::msg::chunked                   # Transfer-Encoding: chunked — size-prefixed chunks, terminated by 0-length chunk + trailers
-topic::http::msg::trailers                  # trailer fields after chunked body; signalled via TE: trailers and Trailer header
+topic::http::msg::trailers                  # trailer fields after chunked body; signaled via TE: trailers and Trailer header
 topic::http::msg::field-folding             # obsolete header line folding (CR LF SP/HTAB); rejected by modern parsers
 topic::http::msg::request-target            # forms: origin-form (/path), absolute-form (full URL — proxies), authority-form (CONNECT), asterisk-form (OPTIONS *)
 topic::http::msg::reason-phrase             # reason-phrase is informational only; HTTP/2 and HTTP/3 omit it entirely
@@ -172,7 +172,7 @@ topic::http::status::304                    # 304 Not Modified: response to cond
 topic::http::status::4xx                    # client errors: 400, 401, 403, 404, 405, 406, 408, 409, 410, 411, 413, 414, 415, 422, 425, 428, 429, 431, 451
 topic::http::status::400                    # 400 Bad Request: malformed request; catch-all when nothing more specific applies
 topic::http::status::401                    # 401 Unauthorized (misnamed): authentication required or failed; WWW-Authenticate header required
-topic::http::status::403                    # 403 Forbidden: authenticated but not authorised; do not invite re-authentication
+topic::http::status::403                    # 403 Forbidden: authenticated but not authorized; do not invite re-authentication
 topic::http::status::404                    # 404 Not Found: resource does not exist (or is hidden by 403/401 leakage policy)
 topic::http::status::405                    # 405 Method Not Allowed: method not supported on this resource; Allow header required
 topic::http::status::406                    # 406 Not Acceptable: cannot satisfy Accept-* preferences; rare in practice
@@ -345,7 +345,7 @@ topic::http::redirect::301-vs-308           # 301 Moved Permanently (legacy, may
 topic::http::redirect::302-vs-307           # 302 Found vs 307 Temporary Redirect — same distinction
 topic::http::redirect::303-prg              # 303 See Other: POST → 303 → GET — Post-Redirect-Get pattern avoids re-submission
 topic::http::redirect::loop                 # redirect loop detection: clients limit follow count (typically 20)
-topic::http::redirect::cross-origin         # cross-origin redirect: cookies, Authorization, Referer behaviour
+topic::http::redirect::cross-origin         # cross-origin redirect: cookies, Authorization, Referer behavior
 topic::http::redirect::open-redirect        # open redirect vulnerability: untrusted Location → phishing vector
 topic::http::redirect::http-to-https        # HTTP→HTTPS redirect via 301/308; combine with HSTS to prevent downgrade
 ```
@@ -369,7 +369,7 @@ topic::http::auth::dpop                     # DPoP (RFC 9449): proof-of-possessi
 topic::http::auth::mutual-tls               # mutual TLS: certificate-based authentication at the TLS layer; below HTTP
 topic::http::auth::api-key                  # API keys: convention not in HTTP spec; pass via Authorization or custom header (not query string)
 topic::http::auth::session-cookie           # session cookie: server stores state; HttpOnly + Secure + SameSite mandatory
-topic::http::auth::401-vs-403               # 401: missing/invalid credentials (challenge follows); 403: authorised user denied
+topic::http::auth::401-vs-403               # 401: missing/invalid credentials (challenge follows); 403: authorized user denied
 topic::http::auth::credential-leak          # never log Authorization header; redact in observability tools and proxies
 ```
 
@@ -499,7 +499,7 @@ topic::http::v2::streams                    # stream: bidirectional sequence of 
 topic::http::v2::multiplexing               # multiplex many streams on one connection; eliminates HTTP/1.1 HOL at app layer
 topic::http::v2::stream-states              # idle, reserved (local/remote), open, half-closed, closed — per-stream state machine
 topic::http::v2::flow-control               # WINDOW_UPDATE per stream and per connection; default initial window 65 535 bytes
-topic::http::v2::priority                   # original priority (PRIORITY frame) deprecated; replaced by RFC 9218 priority signalling header
+topic::http::v2::priority                   # original priority (PRIORITY frame) deprecated; replaced by RFC 9218 priority signaling header
 topic::http::v2::settings                   # SETTINGS frame: HEADER_TABLE_SIZE, MAX_CONCURRENT_STREAMS, INITIAL_WINDOW_SIZE, MAX_FRAME_SIZE
 topic::http::v2::hpack                      # HPACK (RFC 7541): header compression; static + dynamic table + Huffman
 topic::http::v2::pseudo-headers             # :method, :scheme, :authority, :path (request); :status (response) — must precede regular headers
@@ -530,7 +530,7 @@ topic::http::v3::qpack                      # QPACK (RFC 9204): header compressi
 topic::http::v3::streams                    # bidirectional and unidirectional streams; control / push / encoder / decoder unidirectional streams
 topic::http::v3::alt-svc                    # Alt-Svc header (RFC 7838): server advertises HTTP/3 endpoint; client upgrades on next request
 topic::http::v3::happy-eyeballs             # Happy Eyeballs v2: race HTTP/3 against HTTP/2 for first-time connections
-topic::http::v3::masque                     # MASQUE working group: tunnelling other protocols over HTTP/3 (CONNECT-UDP, CONNECT-IP)
+topic::http::v3::masque                     # MASQUE working group: tunneling other protocols over HTTP/3 (CONNECT-UDP, CONNECT-IP)
 topic::http::v3::deployment                 # deployment: requires UDP allowed in path, server cert valid, 443/UDP open; firewall risk
 topic::http::v3::server-push                # server push exists in spec but disabled in major browsers (Chrome); use 103 Early Hints
 topic::http::v3::vs-http2                   # HTTP/3 vs HTTP/2: QUIC vs TCP; eliminates TCP HOL; faster handshake; better mobility
@@ -540,7 +540,7 @@ topic::http::v3::vs-http2                   # HTTP/3 vs HTTP/2: QUIC vs TCP; eli
 
 ## HTTPS and TLS
 
-HTTPS-facing behaviour first, then TLS itself: what it guarantees, the handshake, certificates and PKI, server
+HTTPS-facing behavior first, then TLS itself: what it guarantees, the handshake, certificates and PKI, server
 configuration, and the classic attacks. The `openssl` command that inspects all of this lives in `linux.md`.
 
 ### HTTPS
@@ -627,12 +627,12 @@ topic::http::proxy::tunnel                  # tunnel via CONNECT: opaque byte st
 topic::http::proxy::hop-by-hop              # hop-by-hop headers: Connection, Keep-Alive, Transfer-Encoding, TE, Trailer, Upgrade, Proxy-Authenticate, Proxy-Authorization — stripped at each hop
 topic::http::proxy::end-to-end              # end-to-end headers: forwarded through every proxy unchanged
 topic::http::proxy::via                     # Via header: each proxy appends a token; trace request path through chain
-topic::http::proxy::forwarded-spec          # Forwarded (RFC 7239): standardised replacement for X-Forwarded-*
+topic::http::proxy::forwarded-spec          # Forwarded (RFC 7239): standardized replacement for X-Forwarded-*
 topic::http::proxy::x-forwarded             # X-Forwarded-For/-Proto/-Host: legacy non-standard; trust only from known proxies
 topic::http::proxy::trust-boundary          # only trust forwarded info from your own proxies; spoofed by clients otherwise
 topic::http::proxy::tls-termination         # TLS termination at proxy: re-encrypt to backend or plain HTTP inside trust zone
 topic::http::proxy::request-smuggling       # CL.TE / TE.CL: front-end and back-end framing disagreement → request smuggling
-topic::http::proxy::caching                 # shared HTTP caches at proxies; honour Cache-Control: public/private/no-store
+topic::http::proxy::caching                 # shared HTTP caches at proxies; honor Cache-Control: public/private/no-store
 ```
 
 ---
@@ -640,17 +640,17 @@ topic::http::proxy::caching                 # shared HTTP caches at proxies; hon
 ## Performance
 
 ```
-topic::http::perf::rtt                      # latency dominated by RTT × handshake count; HTTP/3 minimises RTT
+topic::http::perf::rtt                      # latency dominated by RTT × handshake count; HTTP/3 minimizes RTT
 topic::http::perf::tls-handshake            # TLS 1.2: 2 RTT; TLS 1.3: 1 RTT; resumed: 0 RTT (early data)
-topic::http::perf::keep-alive               # persistent connections amortise TCP/TLS handshake across requests
+topic::http::perf::keep-alive               # persistent connections amortize TCP/TLS handshake across requests
 topic::http::perf::multiplexing             # HTTP/2/3 multiplexing eliminates per-connection limits; one connection per origin
 topic::http::perf::compression-cost         # CPU vs bytes-on-wire; small bodies often hurt; pre-compressed assets cheap
-topic::http::perf::caching-impact           # 304 Not Modified saves body transfer; immutable / long max-age maximises hit rate
+topic::http::perf::caching-impact           # 304 Not Modified saves body transfer; immutable / long max-age maximizes hit rate
 topic::http::perf::preload                  # 103 Early Hints + Link: preload — start subresource fetches before main response
 topic::http::perf::resource-hints           # browser resource hints: preconnect, dns-prefetch, prefetch, preload — Link header equivalents
 topic::http::perf::warmup                   # connection warmup: keep-alive ping, slow-start congestion window growth
 topic::http::perf::server-push-deprecated   # H2 server push deprecated — measured to harm performance more than help
-topic::http::perf::happy-eyeballs           # racing connection attempts (IPv4 vs IPv6, HTTP/3 vs HTTP/2) — minimise tail latency
+topic::http::perf::happy-eyeballs           # racing connection attempts (IPv4 vs IPv6, HTTP/3 vs HTTP/2) — minimize tail latency
 topic::http::perf::tail-latency             # p99 latency dominated by retries, congestion, slow paths; not by mean
 ```
 
@@ -681,7 +681,7 @@ HTTP and TLS decks accumulate at `bloom::remember` (status code numerics, header
 shallow `bloom::understand` (what is keep-alive? what is the TLS 1.3 handshake sequence?). The practitioner gap is at
 `bloom::analyze`, sharpest in `cache::*`, `cors::*`, `cookie::*`, `proxy::*`, `v2::*`, and `tls::*`: explaining why a
 response was cached or not under Vary + Authorization, why a CORS preflight failed despite seemingly correct headers,
-why an HTTP/2 reset triggered a 502, why a redirect downgraded the method, recognising a request smuggling vector,
+why an HTTP/2 reset triggered a 502, why a redirect downgraded the method, recognizing a request smuggling vector,
 reading a Wireshark HTTPS trace with `SSLKEYLOGFILE`, or locating the broken step of a failed TLS handshake. The
 hardest `bloom::evaluate` cards weigh tradeoffs: HTTP/2 vs HTTP/3 in a given deployment, server push vs 103 Early
 Hints, ETag vs Last-Modified validators, cookie SameSite settings under cross-site requirements, Bearer vs DPoP vs mTLS

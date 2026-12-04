@@ -81,7 +81,7 @@ The AssertJ entry point and fluent chain, then object, string, numeric, and bool
 topic::junit::assertj::core::entry-point            # assertThat(actual): overloaded factory method; returns typed Assert object
 topic::junit::assertj::core::fluent-chain           # fluent API: each assertion method returns this; chain multiple checks on one line
 topic::junit::assertj::core::as-description         # as("description"): label the assertion; message shown on failure; call before the assertion
-topic::junit::assertj::core::described-as           # describedAs() alias for as(); same behaviour
+topic::junit::assertj::core::described-as           # describedAs() alias for as(); same behavior
 topic::junit::assertj::core::overriding-error       # withFailMessage("msg"): override default failure message; lazy form: withFailMessage(() -> …)
 topic::junit::assertj::core::import-style           # static import: import static org.assertj.core.api.Assertions.*; or BDDAssertions.*
 

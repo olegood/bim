@@ -8,7 +8,7 @@ find every card in the ecosystem.
 
 **Scope:** Covers asyncio as the runtime you actually write concurrent I/O against: coroutines and awaitables, the
 event loop and its entry points, tasks and futures, task groups and structured concurrency, cancellation, timeouts,
-the waiting combinators, exception groups, synchronisation primitives, queues, streams, transports and protocols,
+the waiting combinators, exception groups, synchronization primitives, queues, streams, transports and protocols,
 subprocesses, the thread and process escape hatches, async iteration and context managers, context variables, graceful
 shutdown, debugging and introspection, testing, performance, the third-party ecosystem, the version history that
 decides which idioms are available, the patterns that recur in real services, and the failures that make an async
@@ -83,7 +83,7 @@ topic::asyncio::concepts::single-thread      # one loop per thread, and everythi
 topic::asyncio::concepts::await-is-a-yield   # `await` is a suspension point: control returns to the loop and other tasks run — the only place interleaving happens
 topic::asyncio::concepts::colored-functions  # async is infectious: an async call needs an async caller, so the split propagates up through the whole call graph
 topic::asyncio::concepts::vs-threads         # vs threads: no preemption and no locks for between-await invariants, but also no protection from a blocking call
-topic::asyncio::concepts::vs-multiprocessing # vs multiprocessing: shared memory and one core, against real parallelism paid for with IPC and serialisation
+topic::asyncio::concepts::vs-multiprocessing # vs multiprocessing: shared memory and one core, against real parallelism paid for with IPC and serialization
 topic::asyncio::concepts::layers             # two layers: the high-level API (run, tasks, streams, queues) for applications, the loop API for framework authors
 topic::asyncio::concepts::when-not           # not worth it for a script making ten requests, for CPU-heavy work, or in a codebase whose libraries are all blocking
 ```
@@ -269,7 +269,7 @@ topic::asyncio::sync::condition         # `asyncio.Condition` — a lock plus `w
 topic::asyncio::sync::semaphore         # `asyncio.Semaphore(n)` bounds concurrency — the standard way to cap in-flight requests to a dependency
 topic::asyncio::sync::bounded-semaphore # BoundedSemaphore raises when released more often than acquired, catching an imbalance instead of silently widening the limit
 topic::asyncio::sync::barrier           # `asyncio.Barrier` (3.11) releases its waiters only once a fixed number of them have arrived
-topic::asyncio::sync::fairness          # waiters wake in arrival order; a lock held across a slow await serialises the whole service behind that one operation
+topic::asyncio::sync::fairness          # waiters wake in arrival order; a lock held across a slow await serializes the whole service behind that one operation
 topic::asyncio::sync::deadlock          # two coroutines taking the same locks in opposite orders deadlock exactly as threads do — cooperative scheduling does not save you
 ```
 
@@ -363,7 +363,7 @@ topic::asyncio::agen::async-generator     # an `async def` containing `yield` is
 topic::asyncio::agen::async-with          # `async with` drives `__aenter__`/`__aexit__` — connections, transactions, and locks that must await to acquire or release
 topic::asyncio::agen::asynccontextmanager # `@contextlib.asynccontextmanager` turns a one-yield async generator into a context manager
 topic::asyncio::agen::asyncexitstack      # `contextlib.AsyncExitStack` composes a number of async context managers decided at runtime
-topic::asyncio::agen::finalisation        # async generators need explicit finalisation: `asyncio.run` shuts them down at exit, and `contextlib.aclosing` does it per use
+topic::asyncio::agen::finalisation        # async generators need explicit finalization: `asyncio.run` shuts them down at exit, and `contextlib.aclosing` does it per use
 topic::asyncio::agen::comprehension       # `[x async for x in agen()]` and `await` inside comprehensions are concise, but they still run one item at a time
 topic::asyncio::agen::no-sharing          # an async generator serves one consumer at a time; fanning it out to several tasks needs a queue, not a shared generator
 ```
@@ -438,7 +438,7 @@ topic::asyncio::perf::latency-vs-throughput # asyncio raises throughput per proc
 topic::asyncio::perf::uvloop                # uvloop replaces the loop with a libuv implementation — commonly 2–4× on socket-heavy workloads, and one line to adopt
 topic::asyncio::perf::eager-tasks           # the eager task factory removes a loop iteration per task, which matters when most tasks finish without ever suspending
 topic::asyncio::perf::batching              # per-item awaits dominate at scale — batch database and network calls rather than gathering thousands of tiny ones
-topic::asyncio::perf::pooling               # one connection pool per process, created inside the loop: pools amortise handshakes and bound concurrency at the same time
+topic::asyncio::perf::pooling               # one connection pool per process, created inside the loop: pools amortize handshakes and bound concurrency at the same time
 topic::asyncio::perf::backpressure          # without a bounded queue or a semaphore, load becomes memory — the loop accepts work faster than it can finish it
 topic::asyncio::perf::cpu-work              # every CPU-bound stretch is a stall for every other task; move it to a process pool or out of the service entirely
 topic::asyncio::perf::scale-out             # one loop uses one core — scale with a process per core behind a load balancer, not by creating more tasks
@@ -522,7 +522,7 @@ topic::asyncio::pitfall::thread-unsafe     # calling loop or queue methods from 
 topic::asyncio::pitfall::no-drain          # writing without `await writer.drain()` buffers without bound as soon as the peer is slower than the producer
 topic::asyncio::pitfall::async-init        # `__init__` cannot await — use a classmethod factory or an async context manager instead of a half-built object
 topic::asyncio::pitfall::nest-asyncio      # `nest_asyncio` makes re-entrancy appear to work by patching CPython internals; it is a workaround, not a design
-topic::asyncio::pitfall::async-everywhere  # marking every function `async def` when nothing awaits adds overhead and colour without adding concurrency
+topic::asyncio::pitfall::async-everywhere  # marking every function `async def` when nothing awaits adds overhead and color without adding concurrency
 topic::asyncio::pitfall::assumed-atomic    # "single-threaded, so it is safe" holds only between awaits — a read-modify-write spanning an await is a race
 ```
 
@@ -536,8 +536,8 @@ asyncio decks fill with `bloom::remember` cards — what `gather` returns, which
 order of `wait_for` — because the API surface is large and easy to quiz. That is the least useful half. The real gap is
 `bloom::understand` on the two ideas that make the whole model work: that **`await` is the only place anything else
 runs**, and that **cancellation is a request delivered at a suspension point**, not an interruption. Someone who has not
-internalised the first writes a coroutine with a blocking call in it and cannot explain why throughput collapsed under
-load; someone who has not internalised the second writes cleanup that never runs and a service that will not shut down.
+internalized the first writes a coroutine with a blocking call in it and cannot explain why throughput collapsed under
+load; someone who has not internalized the second writes cleanup that never runs and a service that will not shut down.
 
 `bloom::apply` is where most of the work lives: bounding fan-out, wiring a worker pool with real backpressure, splitting
 a deadline across downstream calls, moving blocking code to a thread without leaking the executor. `bloom::analyze` is

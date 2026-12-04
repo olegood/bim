@@ -9,7 +9,7 @@ every card in the ecosystem.
 **Scope:** Python the language and its ecosystem: the core language, standard library, typing, conventions, testing
 (pytest, unittest, mock, doctest), packaging, design patterns, concurrency and IPC, networking, databases, debugging
 and profiling, and the applied areas built on Python: data analysis, machine learning and AI, security, automation,
-and web development (Django, Flask, FastAPI). It is organised by topic area, not by exam. Libraries and theory with their own files keep their depth there (see Related files);
+and web development (Django, Flask, FastAPI). It is organized by topic area, not by exam. Libraries and theory with their own files keep their depth there (see Related files);
 this file holds the Python-side view.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
@@ -600,7 +600,7 @@ topic::python::perf::cprofile         # cProfile / profile: call counts and cumu
 topic::python::perf::pstats           # pstats.Stats: sort_stats, print_stats; reading profiler output
 topic::python::perf::timeit           # timeit micro-benchmarking; -n/-r control; wall vs CPU time
 topic::python::perf::tracemalloc      # tracemalloc: memory allocation tracking and snapshots
-topic::python::perf::optimization     # optimise by measurement: data-structure choice, hotspots
+topic::python::perf::optimization     # optimize by measurement: data-structure choice, hotspots
 ```
 
 ---
@@ -614,13 +614,13 @@ topic::python::testing::definition               # testing verifies software mee
 topic::python::testing::error-defect-failure     # chain: error (human mistake) → defect/bug (code) → failure (runtime)
 topic::python::testing::principles               # seven testing principles (defect presence, exhaustive impossible, early testing, clustering, pesticide paradox, context-dependent, absence-of-errors fallacy)
 topic::python::testing::in-sdlc                  # testing across Waterfall vs Agile vs DevOps; shift-left; continuous testing
-topic::python::testing::risk-based               # risk-based prioritisation; cost of early vs late defect detection
+topic::python::testing::risk-based               # risk-based prioritization; cost of early vs late defect detection
 topic::python::testing::start-stop               # test entry/start and exit/stop criteria; "done enough"
 topic::python::testing::manual-vs-auto           # manual (exploratory) vs automated (regression) testing; selection criteria
 topic::python::testing::functional-nonfunctional # functional vs non-functional testing distinction
 topic::python::testing::process-phases           # test process: planning, design, environment, execution, reporting, closure
 topic::python::testing::documentation            # test plan, test case, test scenario, test report; steps/expected/actual
-topic::python::testing::blackbox                 # black-box: verify behaviour without knowledge of internals
+topic::python::testing::blackbox                 # black-box: verify behavior without knowledge of internals
 topic::python::testing::whitebox                 # white-box/glass-box: test internal logic and structure
 topic::python::testing::coverage-statement       # statement/line coverage: every line executed at least once
 topic::python::testing::coverage-branch          # branch/decision coverage: each branch taken true and false
@@ -632,13 +632,13 @@ topic::python::testing::dynamic-testing          # dynamic testing: validate fun
 topic::python::testing::linters                  # pylint / flake8 find syntax errors, dead code, PEP 8 issues (see tooling::linting)
 topic::python::testing::static-analysis          # static-analysis workflow: run tool → interpret → refactor
 topic::python::testing::coverage-tools           # coverage.py: line/branch coverage, HTML/term reports, .coveragerc (see pytest::coverage)
-topic::python::testing::refactoring              # refactoring: improve internal structure without changing behaviour
+topic::python::testing::refactoring              # refactoring: improve internal structure without changing behavior
 topic::python::testing::dry-kiss                 # DRY and KISS applied to test and production code
 topic::python::testing::debugging                # debugging methodology: print vs debugger, isolate & fix (see debug::pdb)
 topic::python::testing::automation               # test-automation purpose/benefits: speed, regression safety, repeatability
 topic::python::testing::tox                      # tox: multi-env test matrix, tox.ini envlist, isolated virtualenvs
 topic::python::testing::nox                      # nox: Python-configured sessions; imperative tox alternative
-topic::python::testing::ci                       # CI: run suite in pipeline, coverage gates, JUnit-XML artefacts
+topic::python::testing::ci                       # CI: run suite in pipeline, coverage gates, JUnit-XML artifacts
 topic::python::testing::page-object              # Page Object Model: encapsulate UI interaction for maintainable E2E
 topic::python::testing::architecture             # test architecture: layering, test-data management, fixture strategy, flaky-test control
 ```
@@ -661,15 +661,15 @@ topic::python::unittest::setup-teardown        # setUp / tearDown per-test metho
 topic::python::unittest::class-module-fixtures # setUpClass/tearDownClass, setUpModule/tearDownModule
 topic::python::unittest::addcleanup            # addCleanup() / doCleanups(); cleanup stack vs tearDown ordering
 topic::python::unittest::skipping              # @skip, @skipIf, @skipUnless, @expectedFailure
-topic::python::unittest::subtests              # subTest() context manager: parameterised assertions in one method
+topic::python::unittest::subtests              # subTest() context manager: parameterized assertions in one method
 topic::python::unittest::parameterized         # data-driven tests via loop + subTest (see pytest::parametrize)
 topic::python::unittest::suite                 # TestSuite, TestLoader.loadTestsFromTestCase, addTest
 topic::python::unittest::runner                # TextTestRunner, TestResult, verbosity; running programmatically
 topic::python::unittest::discovery             # test discovery: python -m unittest discover; test_*.py naming
 topic::python::unittest::cli                   # python -m unittest by module/class/method; selective runs
-topic::python::unittest::as-docs               # unit tests as living documentation of expected behaviour
+topic::python::unittest::as-docs               # unit tests as living documentation of expected behavior
 topic::python::mock::basics                    # unittest.mock basics: replacing a dependency with a Mock to isolate the unit under test
-topic::python::mock::mock                      # Mock: auto-created attributes, call recording, configuring behaviour
+topic::python::mock::mock                      # Mock: auto-created attributes, call recording, configuring behavior
 topic::python::mock::magicmock                 # MagicMock: Mock plus dunder support; when it's required
 topic::python::mock::return-value              # return_value: canned value returned when the mock is called
 topic::python::mock::side-effect               # side_effect: raise, iterate a sequence, or delegate to a callable
@@ -871,11 +871,11 @@ topic::python::ai::ml::unsupervised               # unlabeled, clustering & dim-
 topic::python::ai::ml::reinforcement              # agent, reward, environment
 topic::python::ai::ml::workflow                   # collect→clean→train→evaluate→infer lifecycle
 topic::python::ai::ml::train-test-split           # hold-out train/validation/test partition
-topic::python::ai::ml::overfitting                # memorising noise, poor generalisation
+topic::python::ai::ml::overfitting                # memorizing noise, poor generalization
 topic::python::ai::ml::underfitting               # model too simple, high error
 topic::python::ai::ml::algorithm-families         # linear/trees/kNN/clustering/naive-bayes map
 topic::python::ai::ml::from-scratch               # rule-based & kNN-style classifiers in pure Python
-topic::python::ai::data-prep::feature-scaling     # standardisation (z-score) vs min-max for models
+topic::python::ai::data-prep::feature-scaling     # standardization (z-score) vs min-max for models
 topic::python::ai::data-prep::feature-selection   # choosing relevant features
 topic::python::ai::data-prep::feature-extraction  # deriving new features vs selection
 topic::python::ai::data-prep::feature-engineering # constructing/transforming features (see data::encoding, data::binning)
@@ -937,7 +937,7 @@ topic::python::nn::layers               # input/hidden/output, dense layers
 topic::python::nn::activation-functions # relu, sigmoid, tanh, softmax
 topic::python::nn::feedforward          # forward signal propagation
 topic::python::nn::backpropagation      # weight update to reduce error
-topic::python::nn::gradient-descent     # optimisation, learning rate
+topic::python::nn::gradient-descent     # optimization, learning rate
 topic::python::nn::loss-functions       # MSE, cross-entropy
 topic::python::nn::shallow-vs-deep      # network depth distinction
 topic::python::nn::ml-vs-dl             # classical ML vs DL, data/compute cost
@@ -957,11 +957,11 @@ NLP, computer vision, and generative AI at concept level.
 ```
 topic::python::ai::nlp::tokenization         # splitting text into tokens/sequences
 topic::python::ai::nlp::embeddings           # vector text representation (see ai.md)
-topic::python::ai::nlp::tasks                # sentiment, translation, summarisation
+topic::python::ai::nlp::tasks                # sentiment, translation, summarization
 topic::python::ai::nlp::context              # context influences language output
 topic::python::ai::nlp::rule-vs-ml           # rule-based vs learned approaches
 topic::python::ai::nlp::transformers         # attention/transformer (see ai.md)
-topic::python::ai::cv::image-arrays          # pixels & colour channels as arrays
+topic::python::ai::cv::image-arrays          # pixels & color channels as arrays
 topic::python::ai::cv::tasks                 # classification, detection, segmentation
 topic::python::ai::cv::cnn                   # convolution basics (see ai.md)
 topic::python::ai::cv::applications          # face recognition, OCR, autonomous
@@ -1011,10 +1011,10 @@ topic::python::sec::fundamentals::authenticity       # authenticity: proof data/
 topic::python::sec::fundamentals::accountability     # accountability: actions traceable to an actor (non-repudiation)
 topic::python::sec::fundamentals::security-usability # security-vs-usability trade-off
 topic::python::sec::fundamentals::least-privilege    # grant minimum permissions needed, always
-topic::python::sec::fundamentals::defence-in-depth   # layered defence: multiple independent controls
+topic::python::sec::fundamentals::defence-in-depth   # layered defense: multiple independent controls
 topic::python::sec::fundamentals::limited-trust      # limited/zero-trust model reduces insider threat
-topic::python::sec::fundamentals::attack-surface     # attack surface: minimise exposed entry points
-topic::python::sec::fundamentals::threat-modeling    # threat modelling (e.g. STRIDE) before implementation
+topic::python::sec::fundamentals::attack-surface     # attack surface: minimize exposed entry points
+topic::python::sec::fundamentals::threat-modeling    # threat modeling (e.g. STRIDE) before implementation
 topic::python::sec::fundamentals::risk               # risk = likelihood x impact; classify threats and risks
 topic::python::sec::fundamentals::continuous-process # security is a continuous process, not one-off
 topic::python::sec::fundamentals::env-isolation      # isolate production from testing environments
@@ -1447,7 +1447,7 @@ Most Python decks are overweight on `bloom::remember` (syntax facts, what a func
 | Level               | Example card type                                              |
 |---------------------|----------------------------------------------------------------|
 | `bloom::remember`   | What does `dict.setdefault(k, v)` return?                      |
-| `bloom::understand` | Why does `list` use amortised O(1) append?                     |
+| `bloom::understand` | Why does `list` use amortized O(1) append?                     |
 | `bloom::apply`      | Write a decorator that retries a function N times on exception |
 | `bloom::analyze`    | Given this queryset, how many SQL queries does it produce?     |
 | `bloom::evaluate`   | When would you use `select_related` vs `prefetch_related`?     |

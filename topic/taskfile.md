@@ -14,11 +14,11 @@ templating, dependency graph (`deps`, `cmds`, `defer`), up-to-date checks
 namespacing, environment and dotenv integration, special/built-in variables,
 watch mode, looping (`for`), wildcard and matrix tasks, the CLI and its flags,
 and common automation patterns for CI/CD, Docker, and polyglot repos. Where
-Task's behaviour deliberately parallels or diverges from GNU make, comments
+Task's behavior deliberately parallels or diverges from GNU make, comments
 note the comparison. The target audience is a developer who uses Task daily as
 a cross-platform project task runner.
 
-**Version:** Task v3 (current stable), schema declared with `version: '3'`. Behaviours new in later v3 minor releases
+**Version:** Task v3 (current stable), schema declared with `version: '3'`. Behaviors new in later v3 minor releases
 (`for` loops, `matrix`, `defer`, `requires`, watchable `sources`) are noted where relevant. Task ships as a single static
 Go binary, which is its main advantage over make for cross-platform teams.
 
@@ -69,7 +69,7 @@ topic::taskfile::concepts::default-file    # default file discovered: Taskfile.y
 topic::taskfile::concepts::version-key     # `version: '3'` required at top of every Taskfile; declares schema version; v3 is current
 topic::taskfile::concepts::invocation      # `task <name>` runs a task; `task` with no args runs the `default` task if defined
 topic::taskfile::concepts::vs-make         # positioned as a make alternative: no tab traps, real variables, built-in up-to-date checks, cross-platform
-topic::taskfile::concepts::idempotent-default # by default a task with up-to-date `sources`/`generates` is skipped; make-like incremental behaviour, opt-in
+topic::taskfile::concepts::idempotent-default # by default a task with up-to-date `sources`/`generates` is skipped; make-like incremental behavior, opt-in
 topic::taskfile::install::homebrew         # install via Homebrew: `brew install go-task`; other routes are a Go install, npm, a script, or a release binary
 ```
 
@@ -240,7 +240,7 @@ topic::taskfile::include::flatten          # include without a namespace (advanc
 topic::taskfile::include::optional         # `optional: true` — don't error if the included Taskfile is missing; for conditional modules
 topic::taskfile::include::internal         # `internal: true` on an include — its tasks are callable internally but hidden from --list
 topic::taskfile::include::dir              # `dir:` on an include — set the working directory for that namespace's tasks (their own folder)
-topic::taskfile::include::vars             # pass `vars:` into an include to parameterise a reusable Taskfile across namespaces
+topic::taskfile::include::vars             # pass `vars:` into an include to parameterize a reusable Taskfile across namespaces
 topic::taskfile::include::aliases          # `aliases:` on an include — shorter namespace prefixes (e.g. `d:build` for docker)
 topic::taskfile::include::remote           # remote Taskfiles: include via http(s)/git URL (experimental) — share standard task modules across repos
 topic::taskfile::include::taskfile-var     # `TASKFILE_DIR` / `ROOT_DIR` / `TASKFILE` specials help included tasks resolve their own location
@@ -305,7 +305,7 @@ topic::taskfile::loop::for-parallel        # combine `for` with deps-style paral
 topic::taskfile::watch::flag               # `task --watch <name>` / `-w` — re-run the task when its `sources:` change
 topic::taskfile::watch::sources-required   # watch keys off `sources:` globs; a task with no sources has nothing to watch
 topic::taskfile::watch::interval           # `--interval 500ms` or `interval:` — debounce window to coalesce rapid file changes
-topic::taskfile::watch::task-watch-key     # `watch: true` on a task — make watching its default behaviour without the CLI flag
+topic::taskfile::watch::task-watch-key     # `watch: true` on a task — make watching its default behavior without the CLI flag
 topic::taskfile::watch::use-cases          # use cases: live test re-run, asset rebuild, hot reload of generated code or docs
 topic::taskfile::watch::vs-entr            # built-in watch replaces external `entr`/`fswatch`/`nodemon` wiring you'd need with make
 ```
@@ -321,7 +321,7 @@ topic::taskfile::cli::list                 # `task --list` / `-l` — list tasks
 topic::taskfile::cli::list-all             # `task --list-all` / `-a` — list ALL tasks including those without a description
 topic::taskfile::cli::summary              # `task --summary <name>` — show the long `summary:` for a task
 topic::taskfile::cli::force                # `task --force` / `-f` — ignore up-to-date checks and run anyway
-topic::taskfile::cli::dry                  # `task --dry` / `-n` — print what would run without executing; make's `-n` analogue
+topic::taskfile::cli::dry                  # `task --dry` / `-n` — print what would run without executing; make's `-n` analog
 topic::taskfile::cli::watch                # `task --watch` / `-w` — re-run on source changes
 topic::taskfile::cli::parallel             # `task --parallel` / `-p` — run the named tasks concurrently instead of sequentially
 topic::taskfile::cli::concurrency          # `task --concurrency N` / `-C N` — cap the number of concurrently running tasks
@@ -395,12 +395,12 @@ topic::taskfile::pitfall::status-vs-precond # `status:` success SKIPS the task; 
 topic::taskfile::pitfall::checksum-dir     # forgetting to gitignore `.task/` commits machine-specific checksums; add `.task/` to .gitignore
 topic::taskfile::pitfall::sources-missing  # a task with `generates` but no `sources` may always re-run or never skip as expected; declare both for incremental builds
 topic::taskfile::pitfall::dynamic-var-cost # `{{.X}}` from a `sh:` dynamic var runs a command each invocation; expensive in hot/looped tasks — cache or simplify
-topic::taskfile::pitfall::cli-args-quoting # `CLI_ARGS` is a raw string; complex args may need careful quoting or `splitArgs` to tokenise correctly
+topic::taskfile::pitfall::cli-args-quoting # `CLI_ARGS` is a raw string; complex args may need careful quoting or `splitArgs` to tokenize correctly
 topic::taskfile::pitfall::run-once-scope    # `run: once` dedupes within a SINGLE `task` invocation, not across separate CLI runs; not a persistent cache
 topic::taskfile::pitfall::include-cwd      # included tasks run relative to the root unless `dir:` is set on the include; surprising path bugs otherwise
 topic::taskfile::pitfall::yaml-coercion    # YAML coerces `yes/no/on/off` to booleans and bare numbers to ints; quote string values that look like those
 topic::taskfile::pitfall::silent-debugging # over-using `silent: true` hides the commands; drop it (or `--verbose`) when debugging why a task misbehaves
-topic::taskfile::pitfall::not-make-replacement # Task is a task runner, not a full build system — large C/C++ DAGs with header deps still favour make/ninja
+topic::taskfile::pitfall::not-make-replacement # Task is a task runner, not a full build system — large C/C++ DAGs with header deps still favor make/ninja
 ```
 
 ---
@@ -426,7 +426,7 @@ Taskfile decks over-index on `bloom::remember` (which key declares
 dependencies? what does `silent:` do?) and shallow `bloom::understand` (why are
 `deps` parallel?). The practitioner gap is at `bloom::apply` — wiring a real
 task with `sources`/`generates` checksum skipping, a `requires` guard on a
-required variable, and a `defer` for teardown, all parameterised through
+required variable, and a `defer` for teardown, all parameterized through
 templating. The most underrepresented area is the **up-to-date model**: most
 users treat Task as a plain command launcher and never configure
 `sources`/`generates`/`status`, missing the incremental-build feature that
@@ -448,4 +448,4 @@ The `bloom::analyze` gap is sharpest across `uptodate::*`, `precond::*`, and
 the templating-timing family (`tmpl::*`, `pitfall::dollar-timing`) — incorrect
 mental models of when `{{...}}` expands versus when the shell runs produce
 subtle bugs. The `bloom::evaluate` gap peaks in `compare::*` and `alt::*` —
-choosing Task over make/just/mage for a codebase is a multi-year judgement.
+choosing Task over make/just/mage for a codebase is a multi-year judgment.

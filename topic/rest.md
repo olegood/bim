@@ -232,4 +232,4 @@ the hardest to write but the most valuable.
 | `bloom::understand` | Why does REST's stateless constraint make horizontal scaling easier?                                                           |
 | `bloom::apply`      | Design the URL structure, verbs, and status codes for a REST API that manages Orders with line items                           |
 | `bloom::analyze`    | This API stores the user's shopping cart in a server-side session. Which REST constraint does it violate, and what is the fix? |
-| `bloom::evaluate`   | Should this "cancel order" operation be modelled as DELETE /orders/{id} or POST /orders/{id}/cancellations? Argue both sides   |
+| `bloom::evaluate`   | Should this "cancel order" operation be modeled as DELETE /orders/{id} or POST /orders/{id}/cancellations? Argue both sides    |

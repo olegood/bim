@@ -18,7 +18,7 @@ mentioned only as contrast. Most `pyproject.toml` breakage is TOML breakage (an 
 a header the tool ignores, a mangled Windows path), so knowing the format's rules turns "the config is not being
 picked up" into a short diagnosis.
 
-**Version:** Tags target **TOML v1.0.0** (released January 2021, the current stable spec). Where v0.5.0 behaviour
+**Version:** Tags target **TOML v1.0.0** (released January 2021, the current stable spec). Where v0.5.0 behavior
 differs — homogeneous-only arrays being the big one — it is called out explicitly, because older parsers and old Stack
 Overflow answers still describe it. The Python layer targets **`tomllib` in CPython 3.11+**; the `tomli` backport is
 the 3.10-and-below path.
@@ -30,7 +30,7 @@ the 3.10-and-below path.
 **Related files:**
 
 - `python.md` — `topic::python::io::toml`, `topic::python::tooling::packaging`, `topic::python::dist::*` the language and packaging layer
-- `uv.md` — `topic::uv::pyproject::*` and `topic::uv::config::uv-toml` own uv's behaviour (`[tool.uv]`, default
+- `uv.md` — `topic::uv::pyproject::*` and `topic::uv::config::uv-toml` own uv's behavior (`[tool.uv]`, default
   groups, virtual projects); this file owns the standard `pyproject.toml` schema (`[project]`, extras,
   `[dependency-groups]`, `[build-system]`, `[project.scripts]`)
 - `linux.md` — `topic::linux::yq::format::toml-in` yq's experimental TOML input/output
@@ -233,7 +233,7 @@ topic::toml::python::rtoml                # rtoml / tomli-w alternatives: Rust-b
 ## Python — Writing and Editing TOML
 
 ```
-topic::toml::python::no-stdlib-writer     # no writer in the stdlib: PEP 680 deliberately shipped reading only; serialising requires a third-party package
+topic::toml::python::no-stdlib-writer     # no writer in the stdlib: PEP 680 deliberately shipped reading only; serializing requires a third-party package
 topic::toml::python::tomli-w              # tomli-w: minimal writer; tomli_w.dumps(obj) → str, tomli_w.dump(obj, fp) with fp opened "wb"
 topic::toml::python::tomli-w-binary       # tomli_w.dump also wants BINARY mode — the same "rb"/"wb" rule as tomllib, for the same encoding reason
 topic::toml::python::tomli-w-options      # tomli_w options: multiline_strings=True to emit """ blocks; output formatting is otherwise not configurable
@@ -269,7 +269,7 @@ topic::toml::pytypes::keys-are-str        # keys are always str, even numeric-lo
 ```
 topic::toml::pyproject::purpose           # pyproject.toml: the standard, tool-agnostic config file of a Python project — build config, metadata, and tool settings in one place
 topic::toml::pyproject::three-tables      # three top-level tables: [build-system] (how to build), [project] (what it is), [tool.*] (per-tool settings); plus [dependency-groups]
-topic::toml::pyproject::project-table     # [project] (PEP 621): standardised static metadata — name and version are the minimum for a buildable package
+topic::toml::pyproject::project-table     # [project] (PEP 621): standardized static metadata — name and version are the minimum for a buildable package
 topic::toml::pyproject::requires-python   # requires-python = ">=3.11" — a quoted specifier string; controls which interpreters resolvers and installers accept
 topic::toml::pyproject::dependencies      # dependencies = ["httpx>=0.27", "rich"] — an array of PEP 508 requirement STRINGS, not tables
 topic::toml::pyproject::optional-deps     # [project.optional-dependencies]: each key is an extra name mapping to an array — installed via package[extra]; published in metadata
@@ -291,7 +291,7 @@ topic::toml::pyproject::dynamic           # dynamic = ["version"]: declares a fi
 ```
 topic::toml::pyproject::build-system      # [build-system] (PEP 518): requires = [...] build dependencies, build-backend = "..." the PEP 517 entry point
 topic::toml::pyproject::backends          # common backends: setuptools.build_meta, hatchling.build, flit_core.buildapi, poetry.core.masonry.api, uv_build
-topic::toml::pyproject::missing-build     # no [build-system]: tools fall back to legacy setuptools behaviour — always declare it explicitly
+topic::toml::pyproject::missing-build     # no [build-system]: tools fall back to legacy setuptools behavior — always declare it explicitly
 topic::toml::pyproject::setuptools-find   # [tool.setuptools.packages.find] where = ["src"] — the src-layout discovery block
 topic::toml::pyproject::dynamic-version   # [tool.setuptools.dynamic] version = {attr = "pkg.__version__"} — the backend half of dynamic = ["version"]
 topic::toml::pyproject::pep-lineage       # PEP lineage: 518 [build-system] → 517 backends → 621 [project] → 660 editables → 735 dependency groups → 639 SPDX license
@@ -311,7 +311,7 @@ topic::toml::toolcfg::mypy-overrides      # [[tool.mypy.overrides]]: an array of
 topic::toml::toolcfg::pytest              # [tool.pytest.ini_options]: pytest reads ONLY this table name — [tool.pytest] alone is silently ignored
 topic::toml::toolcfg::pytest-types        # pytest key types: addopts = "-q" (string), testpaths = ["tests"] (array), minversion = "7.0" (string, not float)
 topic::toml::toolcfg::coverage            # [tool.coverage.run] branch = true, source = ["src"]; [tool.coverage.report] exclude_lines = [...]
-topic::toml::toolcfg::uv                  # [tool.uv]: uv's project-scoped settings (index config, sources, dev groups) travelling with the repo — see uv.md
+topic::toml::toolcfg::uv                  # [tool.uv]: uv's project-scoped settings (index config, sources, dev groups) traveling with the repo — see uv.md
 topic::toml::toolcfg::poetry              # [tool.poetry]: Poetry's own metadata format; Poetry 2.x also reads standard [project], so both shapes exist in the wild
 topic::toml::toolcfg::standalone-files    # standalone alternatives: ruff.toml, uv.toml, hatch.toml — same keys WITHOUT the [tool.x] prefix, and they take precedence
 topic::toml::toolcfg::no-pyproject-support # holdouts: flake8 still refuses pyproject.toml (setup.cfg or tox.ini only) — a live reason legacy INI files persist
@@ -361,7 +361,7 @@ topic::toml::gotchas::leading-zero        # file modes and zero-padded numbers: 
 
 ```
 topic::toml::tools::taplo                 # Taplo: the general-purpose TOML toolkit — `taplo fmt`, `taplo lint`, `taplo check` with JSON Schema, plus an LSP for editors
-topic::toml::tools::pyproject-fmt         # pyproject-fmt: normalises and sorts pyproject.toml (table order, dependency sorting); available as a pre-commit hook
+topic::toml::tools::pyproject-fmt         # pyproject-fmt: normalizes and sorts pyproject.toml (table order, dependency sorting); available as a pre-commit hook
 topic::toml::tools::validate-pyproject    # validate-pyproject: validates [build-system]/[project] against the packaging standards; catches invalid classifiers and bad specifiers
 topic::toml::tools::precommit-check-toml  # pre-commit `check-toml` hook (pre-commit-hooks): parses every .toml file so syntax errors never reach main
 topic::toml::tools::python-oneliner       # quick validation: `python -c "import tomllib,sys;tomllib.load(open(sys.argv[1],'rb'))" pyproject.toml`
@@ -402,7 +402,7 @@ pytest never reads, a pair that drifted under the wrong header, an inline table 
 `bloom::apply` on the **Python API**, where the binary-mode requirement, the missing writer, and the tomllib-vs-tomlkit
 choice decide whether a config-editing script corrupts a user's file. The third is
 `bloom::evaluate` at the format boundary: TOML's refusal to offer anchors, interpolation, or deep nesting is a design
-position, and choosing TOML over YAML for a given config is a judgement with real consequences.
+position, and choosing TOML over YAML for a given config is a judgment with real consequences.
 
 | Level               | Example card type                                                                                                                                             |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|

@@ -26,7 +26,7 @@ the only card of the day, and check:
   when the query is on the card.
 - **Every term is known or explained:** a term the reader wouldn't know cold (a book's toy example, a variable from the
   source, a project's own name) is replaced by a generic one or explained on the card.
-- **Told apart from its neighbours:** when another card asks a parallel question (Groovy vs Kotlin DSL, `--soft` vs
+- **Told apart from its neighbors:** when another card asks a parallel question (Groovy vs Kotlin DSL, `--soft` vs
   `--mixed`, Kafka vs RabbitMQ retention), the front states the detail that tells them apart. Otherwise the two
   interfere in mixed reviews. Look at the rest of the batch, and at the cards in Anki when you can search them.
 - **The back stands alone too:** no "see above", "same as card 3", or "yes, as before"; a hint reads without the batch.
@@ -47,7 +47,7 @@ last thing to cut, and each card of a split carries its own: the original's open
 - Say what kind of answer is expected: "which subcommand", "which exact flag", "which XML element", "which three
   states", "what exact command".
 - Never put the answer, or an obvious part of it, on the front. If the answer is `--dry-run`, don't write "do a dry
-  run"; if the answer is `git stash`, don't write "stash". Describe the purpose or behaviour instead.
+  run"; if the answer is `git stash`, don't write "stash". Describe the purpose or behavior instead.
 - Disambiguate overloaded words: "container image", not "image", when a disk image could be meant; "Kubernetes
   Service", not "service", when a systemd unit could be meant.
 - Prefer plain words over jargon the reader would have to guess ("keeps running after you close the terminal", not
@@ -93,7 +93,7 @@ last thing to cut, and each card of a split carries its own: the original's open
 
 ## Batch shape
 
-- Cover the topic from several angles: what it is, its exact name or syntax, how it differs from its nearest neighbour,
+- Cover the topic from several angles: what it is, its exact name or syntax, how it differs from its nearest neighbor,
   and when to use it.
 - For exam or interview topics, add one or two scenario cards per batch, at the level the format tests
   ([`docs/ANKI_BLOOMS.md` › Which Levels Matter](../../../../docs/ANKI_BLOOMS.md#which-levels-matter)), since
@@ -101,7 +101,7 @@ last thing to cut, and each card of a split carries its own: the original's open
     - **Hands-on exam** (CKAD, CKA, RHCSA): `bloom::apply`, a task on the front, the one command or value on the back.
     - **Scenario-based exam or interview** (system design): `bloom::analyze` or `bloom::evaluate`, a symptom or
       requirement on the front, the best fix on the back.
-    - Favour the fix the official exam guide or docs recommend, and a fix that removes the cause over one that works
+    - Favor the fix the official exam guide or docs recommend, and a fix that removes the cause over one that works
       around it.
 - Keep most cards at `bloom::remember` or `bloom::understand`.
 

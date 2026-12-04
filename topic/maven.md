@@ -113,7 +113,7 @@ topic::maven::plugins::custom         # writing a plugin: Mojo, @Parameter, Abst
 ```
 topic::maven::multimodule::structure  # flat vs nested layout, parent-child POM relationship
 topic::maven::multimodule::reactor    # reactor build order, topological sort, --pl, --am, --amd
-topic::maven::multimodule::dep-mgmt   # centralising versions in parent <dependencyManagement>
+topic::maven::multimodule::dep-mgmt   # centralizing versions in parent <dependencyManagement>
 topic::maven::multimodule::bom-module # dedicated BOM module pattern, releasing BOM independently
 topic::maven::multimodule::profiles   # activating profiles per module, profile inheritance
 ```

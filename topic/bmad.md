@@ -135,7 +135,7 @@ topic::bmad::install::skills-dirs        # skills land per tool: `.claude/skills
 topic::bmad::install::output-folder      # documents and tickets go to `_bmad-output/` by default (`output_folder`), inside the active initiative's folder when one is set
 topic::bmad::install::bmad-dir           # `_bmad/` holds shared config and scripts; `_bmad/custom/` holds team and personal overrides that survive every setup refresh
 topic::bmad::install::workspace-root     # for work spanning repositories, install at the workspace root so one session reaches the output folder and every repo
-topic::bmad::install::security-scan      # scanner risk ratings flag deliberate behaviour — uv scripts, custom activation steps, reading tickets and PR text — so add only trusted customizations
+topic::bmad::install::security-scan      # scanner risk ratings flag deliberate behavior — uv scripts, custom activation steps, reading tickets and PR text — so add only trusted customizations
 topic::bmad::install::stale-skills       # the installer never deletes old skill directories; remove stale ones by hand or reinstall into a clean skills directory
 topic::bmad::install::restart            # some tools need a restart, window reload, or a settings toggle before newly installed skills appear
 ```
@@ -228,7 +228,7 @@ topic::bmad::explore::deep-recon         # `bmad-deep-recon`: decision-grade res
 topic::bmad::explore::recon-modes        # three modes: Draft (prompt for your own deep-research tool), Process (file and check a finished report), Run (research here, in session)
 topic::bmad::explore::recon-types        # types: `market`, `domain`, `technical`, `competitive`, `user-voice`, `academic-lit`; Explore (default) builds understanding, Select chooses between candidates
 topic::bmad::explore::recon-effort       # Run effort `quick` / `standard` / `deep` and verification `normal` / `high` / `max`; one plan gate before it proceeds
-topic::bmad::explore::recon-freshness    # every claim carries publisher, date, citation; a figure past its freshness window is history — Refresh re-checks fast-ageing claims, Deepen drills one area
+topic::bmad::explore::recon-freshness    # every claim carries publisher, date, citation; a figure past its freshness window is history — Refresh re-checks fast-aging claims, Deepen drills one area
 topic::bmad::explore::recon-codebase     # codebase recon turns your ask into intent-free factual questions you approve; researchers never see the goal, so they report what the code does, citing file:line
 topic::bmad::explore::recon-adr          # when git history shows an unrecorded, hard-to-reverse trade-off, recon proposes an ADR written beside the code it governs
 ```
@@ -328,7 +328,7 @@ topic::bmad::arch::brownfield       # on an existing system the architect reads 
 topic::bmad::arch::starter          # for a new project it recommends a current, well-known starter — a good one already decides much of the architecture
 topic::bmad::arch::mistakes         # three failure modes: deciding API style "as we go", documenting every minor choice, writing the spine once and never updating it
 topic::bmad::ux::two-docs           # `bmad-ux` writes two peer documents — `DESIGN.md` (how it looks) and `EXPERIENCE.md` (IA, states, accessibility, flows) — which win over any mock
-topic::bmad::ux::records-vision     # the UX facilitator records your vision; it never volunteers colours, patterns, or design directions
+topic::bmad::ux::records-vision     # the UX facilitator records your vision; it never volunteers colors, patterns, or design directions
 topic::bmad::ux::modes              # three UX modes: Fast path, Coaching path (themes, directions, wireframes, mocks), or a handoff prompt for an external design tool
 topic::bmad::ux::skip               # skip UX for back-end work, internal tools with no real interface, and changes to UIs whose patterns are already established
 ```
@@ -395,7 +395,7 @@ topic::bmad::review::non-interactive      # for bots and CI say "don't ask quest
 topic::bmad::review::appends-plan         # with a plan, each run appends a dated `## Code Review` block; review never changes a ticket's status
 topic::bmad::review::lenses               # `bmad-review` lenses: Adversarial, Edge case, Verification gap (code), Structure and Prose (documents)
 topic::bmad::review::zero-findings        # zero findings is a valid outcome — the old minimum-issue rule caused infinite review loops and hallucinated findings
-topic::bmad::review::editorial-sacrosanct # editorial lenses hold content sacrosanct: they critique organisation and expression only, and propose rather than apply
+topic::bmad::review::editorial-sacrosanct # editorial lenses hold content sacrosanct: they critique organization and expression only, and propose rather than apply
 topic::bmad::review::custom-lenses        # add, replace, or disable lenses — or run one on another model — through `bmad-customize`
 topic::bmad::review::why-slow             # slow reviews: exhaustive by design, too many `AGENTS.md` rules or huge files, or a platform running lenses serially
 topic::bmad::review::walkthrough          # `bmad-walkthrough`: guided *human* review — a narrative in blocks (intent, broad strokes, concern slices, periphery); a block ends only when you say so
@@ -423,7 +423,7 @@ topic::bmad::testing::atdd           # ATDD is for features that don't exist yet
 ```
 topic::bmad::retro::what-it-is     # `bmad-retrospective` closes an epic by reading what it left — epic file, plans, diff, commits — instead of anyone's recollection
 topic::bmad::retro::why            # every ticket passed review in isolation; the bugs left are the ones isolation hides — a twice-written helper, drifted architecture, a file grown every session
-topic::bmad::retro::checks         # it checks aggregate defects, the diff at ticket seams, spec reconciliation, end-to-end behaviour, last epic's action items, and acceptance
+topic::bmad::retro::checks         # it checks aggregate defects, the diff at ticket seams, spec reconciliation, end-to-end behavior, last epic's action items, and acceptance
 topic::bmad::retro::verdict        # verdict `accepted`, `accepted-with-open-items`, or `rejected` in frontmatter; unfinished tickets mean `rejected` unless a human overrides
 topic::bmad::retro::source-refs    # every finding carries a source reference — a claim it can't point at doesn't make the report
 topic::bmad::retro::proposes-only  # it proposes; it writes only the retro document and approved ADRs, never marks anything done, never edits specs
@@ -440,7 +440,7 @@ topic::bmad::context::what-it-is           # `bmad-project-context` writes a sma
 topic::bmad::context::intents              # intents: Setup, Adopt (keep and improve existing instructions), Refresh (code changed), Record (an agent just erred), Audit (stale or bloated)
 topic::bmad::context::what-earns           # a line earns its place for policy, catches config can't express, non-default conventions, observed pitfalls, cross-component rules, versions, pointers
 topic::bmad::context::left-out             # left out: what code already says, repo trees, overviews, ecosystem defaults, linter-enforceable style, history narration, aspirational state
-topic::bmad::context::removal-test         # the test for every line: would removing it change agent behaviour?
+topic::bmad::context::removal-test         # the test for every line: would removing it change agent behavior?
 topic::bmad::context::evidence             # derivable `AGENTS.md` content showed no success gain and ~20% more inference cost; an in-context docs index for unknown APIs reached 100%
 topic::bmad::context::skipped-retrieval    # agents often skip retrieval they must choose — what must be followed goes in `AGENTS.md`, and pointers need observable triggers
 topic::bmad::context::working-rule-stays   # a rule leaves only when its subject is gone, a tool enforces it, or a human removes it — "nothing broke lately" is never grounds
@@ -478,7 +478,7 @@ topic::bmad::customize::no-edit-installed  # never edit installed files — writ
 topic::bmad::customize::skill              # `bmad-customize` writes and verifies per-skill overrides from a plain-language request; central config is hand-authored
 topic::bmad::customize::three-layers       # per-skill priority: `<skill>.user.toml` (personal, gitignored) > `<skill>.toml` (team, committed) > the shipped `customize.toml`
 topic::bmad::customize::merge-rules        # merge by shape: scalar → override wins; table → deep merge; array of tables keyed by `code` or `id` → merge by key; other arrays → append
-topic::bmad::customize::no-removal         # an override cannot delete a base item — neutralise a menu item by its `code`, or fork the skill
+topic::bmad::customize::no-removal         # an override cannot delete a base item — neutralize a menu item by its `code`, or fork the skill
 topic::bmad::customize::sparse             # never copy the whole `customize.toml` — a full copy freezes today's defaults and silently shadows every later update
 topic::bmad::customize::persistent-facts   # `persistent_facts`: literal sentences, `file:` references (globs allowed), or `skill:` references loaded as context for the whole run
 topic::bmad::customize::activation-hooks   # `activation_steps_prepend` runs before the greeting; `activation_steps_append` after the greeting, before the menu
@@ -607,4 +607,4 @@ erases the fix.
 The `bloom::analyze` gap is sharpest across `review::*`, `auto::*`, and `tickets::*` — triage routes, blocked-status
 semantics, and where status actually lives are where mental models fail silently. The `bloom::evaluate` gap peaks in
 `path::*`, `org::*`, and `context::*`: how much planning a change deserves, where sign-off belongs, and which lines an
-`AGENTS.md` should hold are judgement calls with real reversal costs.
+`AGENTS.md` should hold are judgment calls with real reversal costs.
