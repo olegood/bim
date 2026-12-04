@@ -28,7 +28,7 @@ duplicate ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.
 note**. Everything else goes to the skill that owns it:
 
 - the card text → `meta::` tag now, then `/bim-fix`, which writes the fix under `bim-write`' rules;
-- `topic::`, `bloom::`, and priority tags → `/bim-tag nid:<ids>`;
+- `topic::` and `bloom::` tags → `/bim-tag nid:<ids>`;
 - a missing taxonomy leaf → `/bim-topic`;
 - missing foundation cards (a leech's missing prerequisite) → `bim-write`.
 
@@ -111,7 +111,6 @@ Never guess from keywords across a batch. A finding you can't settle from the ca
 | `meta-unknown` with no clear match                                 | Name the intent you infer and the tag that expresses it; the user decides                      |
 | `missing-topic`, `too-many-topics`, `bloom-count`, `bloom-unknown` | Recommend `/bim-tag nid:<ids>` (it is user-invoked); change nothing here                       |
 | `topic-undefined`                                                  | Recommend `/bim-tag nid:<ids>`, or `/bim-topic` when the topic file lacks a needed leaf        |
-| `priority-tag`                                                     | Recommend `/bim-tag nid:<ids>`: it removes the tag (cards carry no priority)                   |
 | `note-type`                                                        | Add `meta::needs-rewrite`; `bim-fix` asks whether to keep the fact, then writes `xbasic` cards |
 | `delete-not-parked`, `delete-multi-reason`                         | Finish the soft delete (red flag, suspend) or keep one reason, as the user decides             |
 | `delete-anchor`                                                    | List on its own and ask: keep the `anchor`, or confirm the deletion separately                 |

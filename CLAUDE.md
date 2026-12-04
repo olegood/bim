@@ -41,7 +41,7 @@ Run the linter after every edit to a file in `topic/`.
   these required namespaces: `topic::` (1–3 tags), `source::`, and `bloom::` (exactly one). `meta::` (card health) and
   the standalone `anchor` tag are optional. See `docs/ANKI_SYSTEM.md` › Required Tag Namespaces for the `source::`
   patterns and slugs.
-- **No priorities anywhere.** There is no `cram::` namespace, no tiers, no exam or purpose notes, neither on cards nor
+- **No priorities anywhere.** No priority tags, no tiers, no exam or purpose notes, neither on cards nor
   in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
   only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material, and the linter
   rejects it.

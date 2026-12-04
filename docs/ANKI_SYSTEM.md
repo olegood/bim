@@ -115,7 +115,7 @@ bloom::evaluate      Level 5 — judge under competing criteria
 
 ### No priority tags
 
-Cards carry **no priority** tag (there is no `cram::` namespace). The collection is a knowledge base, and what matters in
+Cards carry **no priority** tag. The collection is a knowledge base, and what matters in
 it depends on the goal of the moment: an exam, an interview, a project, a recovery after a break. `bim-cram` works out
 the priorities for each goal when you drill, from the `topic::` knowledge maps in `topic/`, and stores them only in the
 filtered deck's search. A new goal never means retagging cards.

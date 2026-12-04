@@ -97,7 +97,7 @@ is still in your context. The rules that matter most:
 Every card gets all three namespaces on one `Tags:` line, chosen under
 [`bim-tag`'s tag rules › Choose the tags](../bim-tag/references/tag-rules.md#choose-the-tags): 1–3 `topic::` tags
 from the files you read, one `source::` tag (a user-supplied `source::…` tag applied verbatim to the whole batch), and
-exactly one `bloom::` tag. Never a `cram::` or other priority tag, and never a `Source:` line on the card.
+exactly one `bloom::` tag. Never a priority tag, and never a `Source:` line on the card.
 
 ## 6. Output
 
@@ -131,7 +131,7 @@ When the Anki MCP server is reachable, Anki is running locally and the cards can
 ## Before you send
 
 Quickly check the batch:
-- Every tag exists in a file you read, and every card has all three namespaces and no `cram::` tag.
+- Every tag exists in a file you read, and every card has all three namespaces and no priority tag.
 - No front contains its answer.
 - Every card passes the [Stand-alone test](references/card-rules.md#stand-alone-test): read alone, among unrelated
   cards, its setting is named, it points to nothing outside itself, and parallel cards differ on the front.

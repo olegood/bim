@@ -70,8 +70,7 @@ the batch.
   ([`docs/ANKI_BLOOMS.md` › Tagging Rules](../../../../docs/ANKI_BLOOMS.md#tagging-rules)). On a first pass most cards
   are `bloom::remember` or `bloom::understand`; use `apply`, `analyze`, and `evaluate` sparingly. The level follows the
   question: a deeper understanding gets a new card, not a retagged old one.
-- **No priority tags**: never add a `cram::` tag or any other priority. Cards carry no priority; `bim-cram` works it
-  out per goal. A `cram::` tag found on a note is removed in the same change, and the preview says so.
+- **No priority tags**: never add a priority tag. Cards carry no priority; `bim-cram` works it out per goal.
 
 ### Tags that stay
 

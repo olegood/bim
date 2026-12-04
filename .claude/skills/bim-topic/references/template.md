@@ -7,7 +7,7 @@ wording or fixed layout. [`topic/kubernetes.md`](../../../../topic/kubernetes.md
 ## A knowledge map, nothing else
 
 A file describes the subject itself: the `topic::` tree, the same whoever is learning it and why. Cards are tagged
-only from it. It holds **no priorities**: no `cram::` tiers, no exams, no study purposes. A goal changes from one review
+only from it. It holds **no priorities**: no tiers, no exams, no study purposes. A goal changes from one review
 to the next, so `bim-cram` works out the priorities for each goal from the tag comments when the user drills.
 
 So tag comments describe content only: no exam codes, no "Relevant to" notes, no importance ratings.

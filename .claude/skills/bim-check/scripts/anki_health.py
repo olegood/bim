@@ -52,7 +52,6 @@ CHECKS = {
     "missing-source":      ("error", "no source:: tag"),
     "bloom-count":         ("error", "not exactly one bloom:: tag"),
     "bloom-unknown":       ("error", "bloom:: tag outside the five levels"),
-    "priority-tag":        ("error", "cram:: or other priority tag (cards carry no priority)"),
     "meta-unknown":        ("error", "meta:: tag that docs/ANKI_SYSTEM.md doesn't define (typo or invented)"),
     "meta-legacy":         ("info",  "legacy meta:: tag (no new card gets these)"),
     "delete-multi-reason": ("error", "more than one meta::delete-candidate:: reason"),
@@ -182,9 +181,6 @@ def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[s
     for t in bloom:
         if t not in BLOOMS:
             found.append(("bloom-unknown", t))
-    for t in tags:
-        if t.startswith("cram::") or t.lower().startswith(("priority::", "tier::")):
-            found.append(("priority-tag", t))
 
     meta = [t for t in tags if t.startswith("meta::")]
     for t in meta:

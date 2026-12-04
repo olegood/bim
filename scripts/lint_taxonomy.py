@@ -188,8 +188,6 @@ def lint_file(path: Path) -> Report:
         h3 = [m.group(1) for line in sec[GUIDANCE] if (m := H3_RE.match(line))]
         if len(h3) != 1 or not h3[0].startswith("Bloom's"):
             rep.err(f"'## {GUIDANCE}' must hold exactly one '### Bloom's — …', found {h3}")
-        if any(re.search(r"`cram::tier[123]`", line) for line in sec[GUIDANCE]):
-            rep.err("cram tier tables are gone: priorities are worked out per cram by bim-cram")
     return rep
 
 

@@ -23,8 +23,8 @@ Anki MCP tools (`mcp__anki__*`). Tags are the only thing this skill changes: nev
 scheduling.
 
 This skill owns the tag rules of the whole system, in [`references/tag-rules.md`](references/tag-rules.md). The other
-skills read that file when they choose or change tags; when a run of theirs finds notes whose `topic::`, `bloom::`, or
-priority tags are wrong, they hand those notes to `/bim-tag`.
+skills read that file when they choose or change tags; when a run of theirs finds notes whose `topic::` or `bloom::`
+tags are wrong, they hand those notes to `/bim-tag`.
 
 **Never delete a note**, and never call `delete_notes`. If a note looks like it should go (a duplicate, obsolete,
 wrong), list it among the flagged notes with the reason, and leave it as it is. A note whose text needs fixing is
@@ -79,7 +79,7 @@ Read the notes with `notes_info`.
   [Choose the tags](references/tag-rules.md#choose-the-tags), one note at a time.
 - **Rename**: change only the tags being renamed.
 
-In both modes, keep [the tags that stay](references/tag-rules.md#tags-that-stay), remove any `cram::` tag, and
+In both modes, keep [the tags that stay](references/tag-rules.md#tags-that-stay) and
 [flag instead of guessing](references/tag-rules.md#flag-instead-of-guessing).
 
 ## 6. Preview, confirm, and apply
