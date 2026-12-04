@@ -30,7 +30,7 @@ the only card of the day, and check:
   `--mixed`, Kafka vs RabbitMQ retention), the front states the detail that tells them apart. Otherwise the two
   interfere in mixed reviews. Look at the rest of the batch, and at the cards in Anki when you can search them.
 - **The back stands alone too:** no "see above", "same as card 3", or "yes, as before"; a hint reads without the batch.
-- **Tags don't count:** the card footer shows a short `topic::` tag, but the text alone must carry the context.
+- **Tags don't count:** the answer side's footer shows the `topic::` path, but the text alone must carry the context.
 
 The context must not give the answer away. If the needed context makes the card too long, narrow the question or split
 it; never drop the context. When a card is changed (rewritten, made compact, simplified, split), the context is the

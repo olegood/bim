@@ -126,7 +126,7 @@ filtered deck's search. A new goal never means retagging cards.
 
 `meta::` tags are **transient** — they signal that a card needs attention. Remove them once the problem is resolved.
 Never use `meta::` to describe what a card is about; only how it is functioning. The `xbasic` note type shows a
-"NEEDS WORK" ribbon on any card with a `meta::` tag.
+"NEEDS WORK" label above the question on any card with a `meta::` tag.
 
 Most cards should have zero `meta::` tags. A growing `meta::` count is a signal that maintenance has been deferred too
 long.

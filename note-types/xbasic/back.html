@@ -1,7 +1,129 @@
-<div class="rail">
 {{FrontSide}}
 
-<hr id=answer>
-
+<div class="a" id="answer">
 {{Back}}
 </div>
+
+<div class="ft-spacer"></div>
+
+<div class="ft">
+    <div class="crumbs"></div>
+    <div class="pills"></div>
+</div>
+
+<script>
+    /*
+     * Bracket hint → aside. A trailing `[ … ]` at the very end of the answer,
+     * outside <code> and <pre>, moves to its own muted line under the answer.
+     * It works wherever the hint was typed: right after </code> or </pre>,
+     * after a <br>, or at the end of a prose sentence. Brackets that are code
+     * (`[[:digit:]]`, `[[ -f x ]]`, `[cd]`) are never touched. No card is edited:
+     * only the rendered answer changes.
+     */
+    (() => {
+        const answer = document.getElementById("answer");
+        if (!answer) {
+            return;
+        }
+        const html = answer.innerHTML.replace(/\s+$/, "");
+        if (!html.endsWith("]")) {
+            return;
+        }
+
+        // Characters inside <code>/<pre> elements or inside any tag don't count.
+        const skip = new Uint8Array(html.length);
+        for (const m of html.matchAll(/<(code|pre)\b[^>]*>[\s\S]*?<\/\1>|<[^>]*>/gi)) {
+            skip.fill(1, m.index, m.index + m[0].length);
+        }
+
+        // Walk back from the final "]" to its matching "[".
+        let depth = 0;
+        for (let i = html.length - 1; i >= 0; i--) {
+            if (skip[i]) {
+                continue;
+            }
+            if (html[i] === "]") {
+                depth++;
+            } else if (html[i] === "[") {
+                depth--;
+                if (depth === 0) {
+                    // A hint follows a finished element: </code>, </pre>, a <br>, closing
+                    // bold/italic, or the end of a sentence. Plain-text syntax such as
+                    // `touch [fileName]` (an optional argument) stays as it is.
+                    const before = html.slice(0, i).replace(/(\s|&nbsp;)+$/i, "");
+                    if (!/(<\/(code|pre|strong|b|em|i)>|<br\s*\/?>|[.!?])$/i.test(before)) {
+                        return;
+                    }
+                    const body = before.replace(/(\s|&nbsp;|<br\s*\/?>)+$/i, "");
+                    if (body) {
+                        answer.innerHTML = `${body}<p class="aside">${html.slice(i + 1, -1)}</p>`;
+                    }
+                    return;
+                }
+            }
+        }
+    })();
+
+    /*
+     * Pinned footer, answer side only. One breadcrumb per `topic::` tag (the
+     * full path, leaf emphasised), then the `bloom::` level and any `meta::`
+     * tags. `source::` and `anchor` are left out: the anchor has its own mark.
+     */
+    (() => {
+        const rawTags = "{{Tags}}".trim();
+        const footer = document.querySelector(".ft");
+        if (!footer) {
+            return;
+        }
+
+        // meta:: sub-category assignments — mirrors ANKI_SYSTEM.md taxonomy
+        const META_CATEGORIES = {
+            structural: ["needs-split", "needs-simplify", "needs-rewrite",
+                         "needs-context", "needs-example", "ambiguous", "needs-layout"],
+            accuracy:   ["not-sure", "needs-source"],
+            workflow:   ["needs-review"],
+            deletion:   ["delete-candidate"],
+            legacy:     ["error", "experimental", "needs-cloze", "needs-extra"],
+        };
+        const META_LOOKUP = Object.entries(META_CATEGORIES).reduce((acc, [category, names]) => {
+            names.forEach(name => { acc[name] = category; });
+            return acc;
+        }, {});
+        const BLOOM_LEVELS = new Set(["remember", "understand", "apply", "analyze", "evaluate"]);
+
+        const tags = [...new Set(rawTags ? rawTags.split(/\s+/) : [])];
+        const crumbs = [];
+        const pills = [];
+
+        tags.forEach(tag => {
+            if (tag.startsWith("topic::")) {
+                const segs = tag.split("::").slice(1).filter(Boolean);
+                if (!segs.length) {
+                    return;
+                }
+                const leaf = segs.pop();
+                const path = segs.map(s => `<span class="seg">${s}</span><span class="sep">/</span>`).join("");
+                crumbs.push(`<span class="crumb">${path}<span class="leaf">${leaf}</span></span>`);
+            } else if (tag.startsWith("bloom::")) {
+                const level = tag.slice("bloom::".length);
+                const cls = BLOOM_LEVELS.has(level) ? ` bloom-${level}` : "";
+                pills.unshift(`<span class="pill${cls}">${level}</span>`);
+            } else if (tag.startsWith("meta::")) {
+                // First segment only: meta::delete-candidate::<reason> → delete-candidate
+                const name = tag.slice("meta::".length).split("::")[0];
+                const category = META_LOOKUP[name];
+                const cls = category ? ` meta-${category}` : " meta-structural";
+                pills.push(`<span class="pill${cls}">${tag.slice("meta::".length)}</span>`);
+            }
+        });
+
+        footer.querySelector(".crumbs").innerHTML = crumbs.join("");
+        footer.querySelector(".pills").innerHTML = pills.join("");
+
+        // Reserve room under the answer so the pinned footer never covers it.
+        const spacer = document.querySelector(".ft-spacer");
+        if (spacer) {
+            spacer.style.height = `${footer.offsetHeight + 16}px`;
+        }
+    })();
+</script>

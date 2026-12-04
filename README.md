@@ -115,10 +115,12 @@ template editor: `front.html`, `back.html`, and `styling.css`.
 
 | Directory | Fields              | What it adds                                                        |
 |-----------|---------------------|---------------------------------------------------------------------|
-| `xbasic/` | `Front`, `Back`     | Tag footer colour-coded by namespace (`topic::` `bloom::` `meta::`) |
-|           |                     | Edge mark on `anchor` cards                                         |
-|           |                     | "NEEDS WORK" ribbon on any card with a `meta::` tag                 |
-|           |                     | Light and dark themes                                               |
+| `xbasic/` | `Front`, `Back`     | "Ledger" design: mono, a plain rule between question and answer     |
+|           |                     | Answer-side footer: `topic::` breadcrumbs, `bloom::` and `meta::`   |
+|           |                     | Trailing `[hint]` shown on its own muted line under the answer      |
+|           |                     | Green top edge and label on `anchor` cards                          |
+|           |                     | "NEEDS WORK" label on any card with a `meta::` tag                  |
+|           |                     | Light and warm dark themes; font file `_JetBrainsMono.ttf` in media |
 | `gio/`    | `Number`, `Picture` | Large centred number on the front, picture on the back              |
 
 **Repo → Anki:** `Tools → Manage Note Types → select type → Cards` → paste each file into its pane → Save.
