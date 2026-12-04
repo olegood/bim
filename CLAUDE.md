@@ -11,7 +11,11 @@ The repo holds:
 - `.claude/skills/`: the skills that use those maps: `bim-flashcards`, `bim-taxonomy`, `bim-cram`, `bim-retag`.
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
-- `scripts/lint_taxonomy.py` and `.claude/hooks/anki_guard.py`: the only code. Python standard library only.
+- `scripts/lint_taxonomy.py` and `.claude/hooks/anki_guard.py`: Python standard library only.
+- `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
+  `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
+  (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
+  needs Anki closed.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
 `http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.

@@ -1,0 +1,160 @@
+{
+  "_about": "Anki 'Default' deck-options preset (id 1). Restore with the bim-preset skill.",
+  "exported": "2026-12-04",
+  "anki_version": "26.09.5",
+  "preset": {
+    "id": 1,
+    "mod": 1796318010,
+    "name": "Default",
+    "usn": 13604,
+    "maxTaken": 30,
+    "autoplay": false,
+    "timer": 0,
+    "replayq": false,
+    "new": {
+      "bury": true,
+      "delays": [
+        1.0,
+        10.0
+      ],
+      "initialFactor": 2500,
+      "ints": [
+        1,
+        2,
+        0
+      ],
+      "order": 1,
+      "perDay": 20,
+      "separate": true
+    },
+    "rev": {
+      "bury": true,
+      "ease4": 1.3,
+      "ivlFct": 1.0,
+      "maxIvl": 365,
+      "perDay": 999,
+      "hardFactor": 1.2,
+      "fuzz": 0.05,
+      "minSpace": 1
+    },
+    "lapse": {
+      "delays": [
+        10.0
+      ],
+      "leechAction": 1,
+      "leechFails": 4,
+      "minInt": 1,
+      "mult": 0.0
+    },
+    "dyn": false,
+    "newMix": 0,
+    "newPerDayMinimum": 0,
+    "interdayLearningMix": 0,
+    "reviewOrder": 8,
+    "newSortOrder": 0,
+    "newGatherPriority": 4,
+    "buryInterdayLearning": true,
+    "fsrsWeights": [
+      1.2465385,
+      1.8361013,
+      7.906469,
+      10.9355,
+      4.7619557,
+      1.3833172,
+      1.0254929,
+      0.0056032473,
+      2.1198525,
+      0.03552802,
+      1.507668,
+      2.4691954,
+      0.042983137,
+      0.8112844,
+      1.5657247,
+      0.0052255164,
+      2.9985738
+    ],
+    "fsrsParams5": [
+      0.8960198,
+      2.5348399,
+      19.412052,
+      40.205864,
+      7.1031914,
+      0.6700626,
+      2.237821,
+      0.0050630667,
+      1.799994,
+      0.00416751,
+      1.2881086,
+      2.1075764,
+      0.044907793,
+      0.40415967,
+      2.3352306,
+      0.0,
+      3.287258,
+      0.8156394,
+      0.5977795
+    ],
+    "fsrsParams6": [
+      1.6795061,
+      5.428391,
+      22.308992,
+      45.13719,
+      6.4708443,
+      0.77281946,
+      3.037553,
+      0.001,
+      1.9650538,
+      0.092502594,
+      0.9073171,
+      1.5821341,
+      0.04276255,
+      0.4567945,
+      1.6905341,
+      0.37351316,
+      2.3805456,
+      0.56390655,
+      0.33423153,
+      0.072897285,
+      0.10495677
+    ],
+    "desiredRetention": 0.95,
+    "ignoreRevlogsBeforeDate": "1970-01-01",
+    "easyDaysPercentages": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "stopTimerOnAnswer": true,
+    "secondsToShowQuestion": 0.0,
+    "secondsToShowAnswer": 0.0,
+    "questionAction": 0,
+    "answerAction": 0,
+    "waitForAudio": false,
+    "sm2Retention": 0.9,
+    "weightSearch": "",
+    "maxIvl": 180
+  },
+  "collection": {
+    "fsrs": true,
+    "fsrsHealthCheck": true,
+    "loadBalancerEnabled": true,
+    "applyAllParentLimits": false,
+    "newCardsIgnoreReviewLimit": false
+  },
+  "decks": [
+    {
+      "id": 1,
+      "name": "default",
+      "conf": 1,
+      "reviewLimit": null,
+      "newLimit": null,
+      "reviewLimitToday": null,
+      "newLimitToday": null,
+      "desiredRetention": null
+    }
+  ]
+}
