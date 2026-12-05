@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # BIM Check
@@ -61,9 +61,20 @@ python3 .claude/skills/bim-check/scripts/anki_health.py --query '<scope>' --json
 The script is read-only and takes a few seconds for the whole deck. It checks every note in the scope against the
 system rules (required tags, defined `topic::` tags, known `meta::` tags, the soft-delete state, the note type) and the
 mechanical card rules (`<pre>` lines, `&nbsp;`, Markdown, cloze syntax, empty fields, long questions and answers). It
-also lists exact duplicates, cards that share most of their words with a card on the same topic (`similar`), leeches,
-and stale `meta::` tags. Each check has a severity: `error` breaks a system rule, `warn` a card rule, `info` is a candidate for a
-closer look.
+also lists leeches and stale `meta::` tags. Each check has a severity: `error` breaks a system rule, `warn` a card
+rule, `info` is a candidate for a closer look.
+
+Four **pair checks** compare each note in the scope with every note in `deck:default`, whatever its topic, so a
+narrow scope such as `tag:leech` still finds a twin elsewhere in the deck:
+
+- `duplicate-exact`: the same question text.
+- `same-answer`: the same answer and a similar question, so likely the same fact asked twice.
+- `subset`: a card whose fact sits inside a larger card that asks for several things. Both cards are listed.
+- `look-alike`: two cards that share most of their words and ask about different things.
+
+For each leech, `leech-look-alike` lists up to three cards whose question resembles the leech's. Each pair finding
+names the other note (`other` in the JSON), how alike the two are, and the words each question has that the other
+lacks. The surest pairs come first. Notes already tagged `meta::delete-candidate` are left out of the pair checks.
 
 Show the user the script's summary (counts per check, worst first) and say which checks you will look at closely. Read
 the JSON file for the note IDs and details.
@@ -80,16 +91,33 @@ The script flags; you judge. Read the rules once per conversation:
 [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md) (`meta::` Tag Taxonomy, Leech Protocol, Deleting Cards). Then read
 the flagged notes with `notes_info` and decide one note at a time:
 
-- **`similar`** pairs: read both cards. A **duplicate** tests the same fact (keep the better card, propose the other as
-  `meta::delete-candidate::duplicate`). A **look-alike** tests a different fact in near-identical words, so the two
+- **`same-answer`** pairs: read both cards. A **duplicate** tests the same fact, in other words or under another
+  topic: keep the better card and propose the other as `meta::delete-candidate::duplicate`. Two different facts that
+  happen to share an answer ("which event fires …" and "which mechanism asks …", both `Elicitation`) are fine: drop
+  the finding. Expect about half of these pairs to be duplicates. When the kept card should also carry the other
+  card's topic, recommend `/bim-tag nid:<id>`.
+- **`subset`** pairs: read both cards. When the larger card holds **several facts** and the smaller card asks one of
+  them, propose `meta::needs-split` on the larger card and keep the smaller one. When the larger card is **one
+  fact** that fully covers the smaller card, propose the smaller card as `meta::delete-candidate::duplicate`. A card
+  that only builds on a shorter one (the same command with one more flag) asks a different question: drop the
+  finding.
+- **`look-alike`** pairs: read both cards. A look-alike tests a different fact in near-identical words, so the two
   get confused in review (`meta::needs-context` on the card whose front doesn't say what sets it apart). Parallel cards
-  that already state their difference clearly ("for Groovy" vs "for Kotlin") are fine: drop the finding.
+  that already state their difference clearly ("for Groovy" vs "for Kotlin") are fine: drop the finding. The
+  detail's `questions differ: … / …` shows what each front has that the other lacks; a `—` on one side means that
+  front states no difference.
 - **`long-answer`**: more than one fact is `meta::needs-split`; one fact in too many words is `meta::needs-simplify`;
   a list the user asked for (an enumeration card) is fine.
 - **`long-question`**: a front that asks two things is `meta::needs-split`; one that says more than the answer needs
   is `meta::needs-simplify`. A front that needs its length to stand alone is fine: drop the finding.
 - **`leech`**: follow the Leech Protocol to choose the tag. A missing prerequisite gets no tag: recommend writing the
   foundation cards with `bim-write` ("Let's learn <the foundation>").
+- **`leech-look-alike`**: read the leech and the cards listed for it. When the leech is being confused with one of
+  them (the two questions read alike and the difference is easy to miss), the cause is **interference**: propose
+  `meta::needs-context` on the leech and name the other note in the Finding column. Tag the other card too only
+  when its front doesn't state the difference either, and say that it would be reset as well. A leech with no
+  `leech-look-alike` finding, or with look-alikes it is clearly told apart from, has another cause: go on with the
+  rest of the Leech Protocol.
 - **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 25 notes in
   the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
   front, enough context to survive a mixed review (the card rules'
@@ -113,7 +141,10 @@ Never guess from keywords across a batch. A finding you can't settle from the ca
 | `note-type`                                                        | Add `meta::needs-rewrite`; `bim-fix` asks whether to keep the fact, then writes `xbasic` cards |
 | `delete-not-parked`, `delete-multi-reason`                         | Finish the soft delete (red flag, suspend) or keep one reason, as the user decides             |
 | `delete-anchor`                                                    | List on its own and ask: keep the `anchor`, or confirm the deletion separately                 |
-| Confirmed duplicate                                                | Soft-delete the weaker card as `meta::delete-candidate::duplicate`                             |
+| Confirmed duplicate (`duplicate-exact`, `same-answer`)             | Soft-delete the weaker card as `meta::delete-candidate::duplicate`                             |
+| `subset`: the larger card holds several facts                      | Add `meta::needs-split` to the larger card; the smaller card stays                             |
+| `subset`: the larger card is one fact that covers the smaller      | Soft-delete the smaller card as `meta::delete-candidate::duplicate`                            |
+| Confirmed look-alike, or a leech confused with a look-alike        | Add `meta::needs-context` to the card whose front doesn't say what sets it apart (the leech)   |
 | `stale-meta`, `meta-legacy`                                        | Report only: these cards are already in `bim-fix`'s queue                                      |
 
 Keep every other tag on the note. Never add or remove `anchor`. A note can get more than one `meta::` tag when it has
@@ -141,5 +172,7 @@ on its own. Below the tables, list the recommendations for other skills (`/bim-t
 
 In two or three lines: notes checked, tags added and removed, notes soft-deleted. Then name the next steps, each with
 its command: `/bim-fix` for the new `meta::` tags (give the search, for example `tag:meta::needs-layout`), and the
-`/bim-tag`, `/bim-topic`, and `bim-write` recommendations with their note IDs. Don't offer to sync with
-AnkiWeb: the user syncs by hand.
+`/bim-tag`, `/bim-topic`, and `bim-write` recommendations with their note IDs. For a `meta::needs-context` or
+`meta::needs-split` that came from a pair, give `/bim-fix nid:<id>` and name the other note: the tag can't carry it,
+and `bim-fix` finds the pair again with this skill's script (`--like <note ID>`). Don't offer to sync with AnkiWeb:
+the user syncs by hand.

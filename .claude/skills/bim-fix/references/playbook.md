@@ -31,6 +31,26 @@ This file holds no card-writing or tagging rules of its own. The new text follow
   prerequisite is new cards, not a fix: suggest writing them with `bim-write` ("Let's learn <the foundation>").
 - **Not worth fixing**, or a fact that can't be verified: follow `changing-cards.md` (soft delete, or keep the tag).
 
+## Tags that come from a pair
+
+`bim-check` also adds `needs-context` to a card that is confused with a look-alike (a leech, by the
+[Leech Protocol](../../../../docs/ANKI_SYSTEM.md#leech-protocol)), and `needs-split` to a card that holds another
+card's fact. The tag can't name the other card, so before drafting a TO BE for either tag, look the note's closest
+cards up, from the repo root:
+
+```bash
+python3 .claude/skills/bim-check/scripts/anki_health.py --like <note ID>
+```
+
+It is read-only and lists up to five cards from `default` with what each shares with the note and the words that
+differ between the two questions. Read the close ones with `notes_info`, then:
+
+- **`needs-context`**: when a listed card asks a near-identical question, the new front states what sets this card
+  apart from that one, and WHY names the other note. With no close card, the missing context is the setting or a
+  term, as usual.
+- **`needs-split`**: when a listed card already asks one of the facts (`its answer is part of this note's answer`),
+  the split doesn't write that fact again. Say in WHY which existing note covers it.
+
 ## Legacy tags
 
 Read each as the closest current tag, and say which one in WHY.

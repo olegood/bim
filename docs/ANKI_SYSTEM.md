@@ -257,10 +257,13 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 
 1. **Too complex?** → `meta::needs-split` — break into atomic cards
 2. **Poorly worded?** → `meta::needs-rewrite`
-3. **Not worth knowing?** → Delete (Claude marks it `meta::delete-candidate::low-value` instead, see
+3. **Confused with a similar card?** → `meta::needs-context` — interference: another card asks a near-identical
+   question, and you answer one with the other. The fix states on the front what sets the card apart.
+   `/bim-check` lists each leech's look-alikes
+4. **Not worth knowing?** → Delete (Claude marks it `meta::delete-candidate::low-value` instead, see
    [Deleting Cards](#deleting-cards))
-4. **Missing prerequisite?** → create the foundation cards first (`bim-write`)
-5. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
+5. **Missing prerequisite?** → create the foundation cards first (`bim-write`)
+6. **Wrong Bloom's level?** → Check [`ANKI_BLOOMS.md` › Bloom's and the Leech
    Diagnosis](ANKI_BLOOMS.md#blooms-and-the-leech-diagnosis)
 
 ---

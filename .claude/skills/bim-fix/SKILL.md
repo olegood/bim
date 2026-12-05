@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # BIM Fix
@@ -107,7 +107,8 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
    notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
 3. **Diagnose** the card against the tag and the card rules, as
    [`changing-cards.md`](../bim-write/references/changing-cards.md) says: the fix the tag names, any other rule
-   the card breaks, and the Stand-alone test whatever the tag.
+   the card breaks, and the Stand-alone test whatever the tag. For `needs-context` and `needs-split`, first look up
+   the cards closest to the note (the playbook's *Tags that come from a pair*).
 4. **Draft the TO BE** under `changing-cards.md` and `card-rules.md`, as HTML exactly as it will be stored, and pick
    the path from Changing Cards: edit + reset (any change to Front or Back), split, or replace (not `xbasic`). Work
    out the fix's cost. If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its

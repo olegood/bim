@@ -10,9 +10,20 @@ Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-check/scripts/anki_health.py -v                   # every finding
     python3 .claude/skills/bim-check/scripts/anki_health.py --query 'tag:topic::git*'
     python3 .claude/skills/bim-check/scripts/anki_health.py --json out.json      # findings as JSON too
+    python3 .claude/skills/bim-check/scripts/anki_health.py --like 1776194989700 # one note's closest cards
+    python3 .claude/skills/bim-check/scripts/anki_health.py --notes notes.json   # notes from a file, no Anki
 
-Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached.
-Standard library only.
+The pair checks (duplicates, look-alikes, subset pairs, a leech's look-alike) compare each note in the scope
+with every note of the pool, whatever its topic. The pool is deck:default (--pool) plus the scope, so a narrow
+scope such as tag:leech still finds a twin elsewhere in the deck. Notes already tagged meta::delete-candidate
+are left out of the pair checks.
+
+--notes reads the notes from a JSON file instead of Anki: a list of notes as notes_info returns them (noteId,
+modelName, tags, fields). The file is the scope and the pool. The two checks that need Anki's search (card
+state, edit date) are skipped.
+
+Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached or the note of
+--like doesn't exist. Standard library only.
 """
 
 from __future__ import annotations
@@ -21,9 +32,10 @@ import argparse
 import difflib
 import html
 import json
+import math
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
@@ -39,8 +51,24 @@ BLOOMS = {"bloom::remember", "bloom::understand", "bloom::apply", "bloom::analyz
 PRE_MAX = 35            # card-rules.md: lines inside <pre> stay at 35 characters or fewer
 ANSWER_WORDS = 15       # card-rules.md says under 10 words; 15 leaves room before flagging
 QUESTION_WORDS = 25     # card-rules.md: a soft cap of about 25 words on the front, a <pre> block not counted
-NEAR_DUP = 0.8          # Jaccard similarity of word sets that counts as similar
 STALE_DAYS = 90         # a meta:: tag on a note not edited for this long is deferred maintenance
+POOL = "deck:default"   # the notes every note is compared with in the pair checks
+
+# The pair checks compare content words: lower case, a plural -s cut, the words of STOP left out, hints
+# (a bracketed [note] on the back) not counted. "Shared" is the Jaccard similarity of two such word sets.
+LOOK_ALIKE = 0.8        # question and answer words shared by two cards whose answers differ
+SAME_ANSWER = 0.3       # question and answer words shared by two cards with the same answer
+SAME_ANSWER_FUZZY = 0.85  # answer words shared by two prose answers of 4+ words that count as the same answer
+SUBSET_COVER = 0.8      # share of the smaller card's words, weighted by rarity, found in the larger card
+LEECH_LIKE = 0.5        # question words a leech shares with a card it may be confused with
+LEECH_NEIGHBORS = 3     # look-alikes listed per leech
+LIKE_MIN = 0.3          # --like lists cards that share at least this much of the question or of the card
+LIKE_LIMIT = 5          # cards listed by --like
+STOP = frozenset("a an the of in on to as is are do does what which how many s it its for with by at "
+                 "from that this be you your can when where why who".split())
+# A question with one of these asks for several things. Only such a card can hold another card's fact (subset):
+# a card that adds a flag or a condition to a shorter one asks a different question, and is left alone.
+SEVERAL = frozenset("and both each two three four five six seven eight nine ten".split())
 
 # name -> (severity, description). Severity: error = breaks a system rule, warn = breaks a card rule,
 # info = a candidate for a closer look.
@@ -63,16 +91,21 @@ CHECKS = {
     "markdown":            ("warn",  "Markdown (backticks or **bold**) outside <pre>"),
     "pre-too-long":        ("warn",  f"line inside <pre> longer than {PRE_MAX} characters"),
     "duplicate-exact":     ("warn",  "same question text as another note"),
-    "similar":             ("info",  f"≥{int(NEAR_DUP * 100)}% of words shared with a note on the same topic: duplicate or look-alike"),
+    "same-answer":         ("info",  f"same answer as another note and ≥{int(SAME_ANSWER * 100)}% of words shared: likely the same fact"),
+    "subset":              ("info",  "its fact is inside a card that asks for several things, or it is that larger card"),
+    "look-alike":          ("info",  f"≥{int(LOOK_ALIKE * 100)}% of words shared with a note that asks about something else"),
     "long-question":       ("info",  f"question over {QUESTION_WORDS} words outside <pre>"),
     "long-answer":         ("info",  f"answer over {ANSWER_WORDS} words outside code"),
     "leech":               ("info",  "Anki tagged it leech"),
+    "leech-look-alike":    ("info",  f"leech whose question shares ≥{int(LEECH_LIKE * 100)}% of its words with another card's"),
     "stale-meta":          ("info",  f"meta:: tag on a note not edited for {STALE_DAYS}+ days"),
 }
 
 TAG_RE = re.compile(r"<[^>]+>")
 PRE_RE = re.compile(r"<pre\b[^>]*>(.*?)</pre>", re.S | re.I)
 CODE_RE = re.compile(r"<code\b[^>]*>.*?</code>", re.S | re.I)
+CODE_OR_PRE_RE = re.compile(r"<(pre|code)\b[^>]*>.*?</\1>", re.S | re.I)
+HELD_RE = re.compile(r"\x00(\d+)\x00")
 BR_RE = re.compile(r"<br\s*/?>|</div>|</p>", re.I)
 HINT_RE = re.compile(r"\[[^\]]*\]")
 WORD_RE = re.compile(r"[a-z0-9_]+")
@@ -136,8 +169,122 @@ def front_back(note: dict) -> tuple[str, str]:
     return (ordered + ["", ""])[0], (ordered + ["", ""])[1]
 
 
-def words(*parts: str) -> set[str]:
-    return set(WORD_RE.findall(" ".join(plain(p) for p in parts).lower()))
+def delete_candidate(note: dict) -> bool:
+    return any(t.startswith("meta::delete-candidate") for t in note["tags"])
+
+
+# --- comparing two cards ----------------------------------------------------------------------------------
+
+def content(text: str) -> frozenset[str]:
+    """The content words of plain text: lower case, stop words out, a plural -s cut."""
+    return frozenset(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+                     for w in WORD_RE.findall(text.lower()) if w not in STOP)
+
+
+def answer_html(back: str) -> str:
+    """The back without its hints. A bracket inside <code> or <pre> is code, not a hint, so it stays."""
+    held: list[str] = []
+
+    def hold(m: re.Match) -> str:
+        held.append(m.group(0))
+        return f"\x00{len(held) - 1}\x00"
+
+    masked = HINT_RE.sub(" ", CODE_OR_PRE_RE.sub(hold, back))
+    return HELD_RE.sub(lambda m: held[int(m.group(1))], masked)
+
+
+class Card:
+    """What the pair checks compare: a note's question and answer as word sets, and its answer as written."""
+
+    def __init__(self, note: dict):
+        self.front, self.back = front_back(note)
+        self.front_key = " ".join(plain(self.front).split())  # case kept: -d and -D differ
+        answer = plain(answer_html(self.back))
+        self.question = content(plain(self.front))
+        self.named = content(" ".join(plain(m.group(0)) for m in CODE_OR_PRE_RE.finditer(self.front)))  # code it names
+        self.answer = content(answer)
+        self.all = self.question | self.answer
+        tokens = [t.strip(".,;:") or t for t in answer.split()]
+        self.tokens = tuple(t for t in tokens if t not in ("—", "–", "-"))
+        self.code = bool(CODE_OR_PRE_RE.search(self.back))  # code is compared with its case, prose without
+        self.topics = {t for t in note["tags"] if t.startswith("topic::")}
+        self.leech = any(t.lower() == "leech" for t in note["tags"])
+
+
+def jaccard(a: frozenset[str], b: frozenset[str]) -> float:
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def answer_tokens(a: Card, b: Card) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if a.code and b.code:
+        return a.tokens, b.tokens
+    return tuple(t.lower() for t in a.tokens), tuple(t.lower() for t in b.tokens)
+
+
+def same_answer(a: Card, b: Card) -> bool:
+    """The same answer text, or two prose answers of 4+ words that share nearly all of them."""
+    ta, tb = answer_tokens(a, b)
+    if ta and ta == tb:
+        return True
+    return (not (a.code and b.code) and min(len(a.answer), len(b.answer)) >= 4
+            and jaccard(a.answer, b.answer) >= SAME_ANSWER_FUZZY)
+
+
+def parallel(a: Card, b: Card) -> bool:
+    """Whether two questions differ only in the code each one names (thenThrow / doThrow): parallel cards about
+    two things, not one fact asked twice, even when the answer is the same."""
+    mine, theirs = a.question - b.question, b.question - a.question
+    return bool(mine) and bool(theirs) and mine <= a.named and theirs <= b.named
+
+
+def holds(large: Card, small: Card) -> bool:
+    """Whether the larger card asks for several things and its answer has the smaller answer in it, word for word."""
+    ts, tl = answer_tokens(small, large)
+    n = len(ts)
+    return (0 < n < len(tl) and bool(large.question & SEVERAL)
+            and any(tl[i:i + n] == ts for i in range(len(tl) - n + 1)))
+
+
+def rarity(cards: dict[int, Card]) -> dict[str, float]:
+    """A weight per word: the fewer cards use it, the more it says about a card."""
+    df = Counter(w for c in cards.values() for w in c.all)
+    return {w: math.log(1 + len(cards) / n) for w, n in df.items()}
+
+
+def covered(small: Card, large: Card, weight: dict[str, float]) -> float:
+    """The share of the smaller card's words found in the larger card, rare words counting for more."""
+    total = sum(weight[w] for w in small.all)
+    return sum(weight[w] for w in small.all & large.all) / total if total else 0.0
+
+
+def differs(a: Card, b: Card, limit: int = 5) -> str:
+    """The words each question has that the other lacks: what tells two look-alike cards apart."""
+    def only(mine: str, theirs: str) -> str:
+        other = {t.strip(".,;:?!\"'“”").lower() for t in plain(theirs).split()}
+        seen, out = set(), []
+        for token in plain(mine).split():
+            word = token.strip(".,;:?!\"'“”")
+            if word and word.lower() not in other and word.lower() not in STOP and word.lower() not in seen:
+                seen.add(word.lower())
+                out.append(word)
+        return " ".join(out[:limit]) + (" …" if len(out) > limit else "") if out else "—"
+
+    mine, theirs = only(a.front, b.front), only(b.front, a.front)
+    return "the questions use the same words" if mine == theirs == "—" else f"questions differ: {mine} / {theirs}"
+
+
+def candidates(cards: dict[int, Card]):
+    """Every pair of cards that shares two or more content words, as (a, b, shared), with a < b."""
+    index: dict[str, list[int]] = defaultdict(list)
+    for a in sorted(cards):
+        shared: dict[int, int] = defaultdict(int)
+        for w in cards[a].all:
+            for b in index[w]:
+                shared[b] += 1
+            index[w].append(a)
+        for b, n in shared.items():
+            if n >= 2:
+                yield b, a, n
 
 
 # --- checks -------------------------------------------------------------------------------------------
@@ -206,83 +353,154 @@ def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[s
     return found
 
 
-def duplicates(notes: list[dict]) -> list[tuple[str, int, str]]:
-    found: list[tuple[str, int, str]] = []
+def pairs(scope: list[dict], pool: list[dict]) -> list[tuple[str, int, str, int, float]]:
+    """The pair checks, as (check, note ID, detail, the other note's ID, score). Findings are for the notes in
+    scope; each is compared with every note of the pool."""
+    in_scope = {n["noteId"] for n in scope}
+    cards = {n["noteId"]: Card(n) for n in pool if not delete_candidate(n) and n["modelName"] == NOTE_TYPE}
+    found: list[tuple[str, int, str, int, float]] = []
+
+    def add(check: str, a: int, b: int, score: float, detail_a: str, detail_b: str) -> None:
+        for note_id, other, detail in ((a, b, detail_a), (b, a, detail_b)):
+            if note_id in in_scope:
+                found.append((check, note_id, detail, other, score))
+
     by_front: dict[str, list[int]] = defaultdict(list)
-    for note in notes:
-        key = " ".join(plain(front_back(note)[0]).split())  # case kept: -d and -D differ
-        if key:
-            by_front[key].append(note["noteId"])
+    for note_id, card in cards.items():
+        if card.front_key:
+            by_front[card.front_key].append(note_id)
     exact = set()
     for ids in by_front.values():
         for a, b in combinations(ids, 2):
-            exact.add(frozenset((a, b)))
-            found.append(("duplicate-exact", a, f"same question as {b}"))
-            found.append(("duplicate-exact", b, f"same question as {a}"))
+            exact.add((min(a, b), max(a, b)))
+            add("duplicate-exact", a, b, 1.0, f"same question as {b}", f"same question as {a}")
 
-    vocab = {n["noteId"]: words(*front_back(n)) for n in notes}
-    by_topic: dict[str, list[int]] = defaultdict(list)
-    for note in notes:
-        for t in note["tags"]:
-            if t.startswith("topic::"):
-                by_topic[t].append(note["noteId"])
-    seen = set()
-    for ids in by_topic.values():
-        for a, b in combinations(ids, 2):
-            pair = frozenset((a, b))
-            if pair in seen or pair in exact:
-                continue
-            seen.add(pair)
-            wa, wb = vocab[a], vocab[b]
-            if min(len(wa), len(wb)) < 4:
-                continue
-            j = len(wa & wb) / len(wa | wb)
-            if j >= NEAR_DUP:
-                found.append(("similar", a, f"{j:.0%} like {b}"))
-                found.append(("similar", b, f"{j:.0%} like {a}"))
-    return found
+    weight = rarity(cards)
+    likes: dict[int, list[tuple[float, int]]] = defaultdict(list)
+    for a, b, shared in candidates(cards):
+        if (a, b) in exact:
+            continue
+        ca, cb = cards[a], cards[b]
+        sim = shared / (len(ca.all) + len(cb.all) - shared)
+        q = jaccard(ca.question, cb.question)
+        for leech, other in ((a, b), (b, a)):
+            if cards[leech].leech and leech in in_scope and q >= LEECH_LIKE:
+                likes[leech].append((q, other))
+        if min(len(ca.all), len(cb.all)) < 3:
+            continue
+        apart = "" if ca.topics & cb.topics else "; no topic:: tag in common"
+        same = same_answer(ca, cb)
+        if same and not parallel(ca, cb):
+            if sim >= SAME_ANSWER:
+                add("same-answer", a, b, sim, f"same answer as {b}, {sim:.0%} of words shared; {differs(ca, cb)}{apart}",
+                    f"same answer as {a}, {sim:.0%} of words shared; {differs(cb, ca)}{apart}")
+            continue
+        small, large = (a, b) if len(ca.answer) <= len(cb.answer) else (b, a)
+        cover = covered(cards[small], cards[large], weight)
+        if cover >= SUBSET_COVER and holds(cards[large], cards[small]):
+            add("subset", small, large, cover, f"its answer is part of {large}'s answer, {cover:.0%} of this card is in that "
+                f"one{apart}", f"its answer contains {small}'s answer{apart}")
+        elif sim >= LOOK_ALIKE:
+            answers = "same answer" if same else "answers differ"
+            add("look-alike", a, b, sim, f"{sim:.0%} like {b}, {answers}; {differs(ca, cb)}{apart}",
+                f"{sim:.0%} like {a}, {answers}; {differs(cb, ca)}{apart}")
+    for leech, near in likes.items():
+        for q, other in sorted(near, reverse=True)[:LEECH_NEIGHBORS]:
+            found.append(("leech-look-alike", leech, f"question {q:.0%} like {other}'s; {differs(cards[leech], cards[other])}",
+                          other, q))
+    return sorted(found, key=lambda f: -f[4])  # the surest first; the sort keeps a pair's two rows together
 
 
-def run(query: str) -> dict:
+def like(note: dict, pool: list[dict]) -> list[dict]:
+    """The cards of the pool closest to one note, closest first: what bim-fix reads before it writes a contrast."""
+    me = Card(note)
+    cards = {n["noteId"]: Card(n) for n in pool
+             if n["noteId"] != note["noteId"] and not delete_candidate(n) and n["modelName"] == NOTE_TYPE}
+    weight = rarity({**cards, note["noteId"]: me})
+    out = []
+    for note_id, card in cards.items():
+        q, sim = jaccard(me.question, card.question), jaccard(me.all, card.all)
+        if max(q, sim) < LIKE_MIN:
+            continue
+        if me.front_key == card.front_key:
+            relation = "same question"
+        elif same_answer(me, card):
+            relation = "same answer, parallel questions" if parallel(me, card) else "same answer"
+        elif covered(me, card, weight) >= SUBSET_COVER and holds(card, me):
+            relation = "its answer contains this note's answer"
+        elif covered(card, me, weight) >= SUBSET_COVER and holds(me, card):
+            relation = "its answer is part of this note's answer"
+        else:
+            relation = "answers differ"
+        out.append({"noteId": note_id, "question": round(q, 2), "card": round(sim, 2), "relation": relation,
+                    "differs": differs(me, card), "front": snippet(card.front, 90), "answer": snippet(card.back, 60)})
+    out.sort(key=lambda r: -max(r["question"], r["card"]))
+    return out[:LIKE_LIMIT]
+
+
+# --- the run --------------------------------------------------------------------------------------------
+
+def load(args: argparse.Namespace) -> tuple[list[dict], list[dict], str, bool]:
+    """(scope, pool, the scope's name, whether Anki is there to search)."""
+    if args.notes:
+        data = json.loads(args.notes.read_text(encoding="utf-8"))
+        notes = data["notes"] if isinstance(data, dict) else data
+        return notes, notes, f"file {args.notes}", False
+    scope = notes_info(find_all(args.query))
+    pool = scope if args.pool == args.query else scope + [
+        n for n in notes_info(find_all(args.pool)) if n["noteId"] not in {s["noteId"] for s in scope}]
+    return scope, pool, args.query, True
+
+
+def run(scope: list[dict], pool: list[dict], name: str, anki: bool) -> dict:
     topics = defined_topic_tags()
     meta_now, meta_old = meta_tags()
-    ids = find_all(query)
-    notes = notes_info(ids)
-    by_id = {n["noteId"]: n for n in notes}
+    by_id = {n["noteId"]: n for n in pool}
 
-    findings: dict[str, list[dict]] = {name: [] for name in CHECKS}
+    findings: dict[str, list[dict]] = {check: [] for check in CHECKS}
 
-    def add(check: str, note_id: int, detail: str) -> None:
+    def add(check: str, note_id: int, detail: str, other: int | None = None) -> None:
         note = by_id.get(note_id)
-        front = snippet(front_back(note)[0]) if note else ""
-        findings[check].append({"noteId": note_id, "front": front, "detail": detail})
+        hit = {"noteId": note_id, "front": snippet(front_back(note)[0]) if note else "", "detail": detail}
+        if other is not None:
+            hit["other"] = other
+        findings[check].append(hit)
 
-    for note in notes:
+    for note in scope:
         for check, detail in check_note(note, topics, meta_now, meta_old):
             add(check, note["noteId"], detail)
-    for check, note_id, detail in duplicates(notes):
-        add(check, note_id, detail)
+        tags = {t.lower() for t in note["tags"]}
+        if "leech" in tags:
+            add("leech", note["noteId"], "")
+        if "anchor" in tags and delete_candidate(note):
+            add("delete-anchor", note["noteId"], "")
+    for check, note_id, detail, other, _ in pairs(scope, pool):
+        add(check, note_id, detail, other)
 
-    scoped = f"({query})"
-    for check, q in (
-        ("delete-not-parked", f"{scoped} tag:meta::delete-candidate::* (-flag:1 OR -is:suspended)"),
-        ("delete-anchor", f"{scoped} tag:anchor tag:meta::delete-candidate::*"),
-        ("leech", f"{scoped} tag:leech"),
-        ("stale-meta", f"{scoped} tag:meta::* -tag:meta::delete-candidate::* -edited:{STALE_DAYS}"),
-    ):
-        for note_id in find_all(q):
-            add(check, note_id, "")
+    searches = (
+        ("delete-not-parked", "tag:meta::delete-candidate::* (-flag:1 OR -is:suspended)"),
+        ("stale-meta", f"tag:meta::* -tag:meta::delete-candidate::* -edited:{STALE_DAYS}"),
+    )
+    if anki:
+        for check, q in searches:
+            for note_id in find_all(f"({name}) {q}"):
+                add(check, note_id, "")
 
     return {
-        "query": query,
-        "notes": len(notes),
-        "checks": {name: {"severity": CHECKS[name][0], "description": CHECKS[name][1], "notes": hits}
-                   for name, hits in findings.items() if hits},
+        "query": name,
+        "notes": len(scope),
+        "pool": len(pool),
+        "skipped": [] if anki else [check for check, _ in searches],
+        "checks": {check: {"severity": CHECKS[check][0], "description": CHECKS[check][1], "notes": hits}
+                   for check, hits in findings.items() if hits},
     }
 
 
 def print_report(report: dict, verbose: bool, limit: int = 5) -> None:
-    print(f"{report['notes']} notes in: {report['query']}")
+    compared = f", each compared with {report['pool']}" if report["pool"] != report["notes"] else ""
+    print(f"{report['notes']} notes in: {report['query']}{compared}")
+    if report["skipped"]:
+        print(f"Not checked without Anki: {', '.join(report['skipped'])}")
     if not report["checks"]:
         print("No findings.")
         return
@@ -299,18 +517,45 @@ def print_report(report: dict, verbose: bool, limit: int = 5) -> None:
             print(f"       … {len(hits) - len(shown)} more (-v or --json for all)")
 
 
+def print_like(note: dict, near: list[dict]) -> None:
+    front, back = front_back(note)
+    print(f"{note['noteId']}  {snippet(front, 90)}  =>  {snippet(back, 60)}")
+    if not near:
+        print(f"No card shares {LIKE_MIN:.0%} of its words with this one.")
+    for r in near:
+        print(f"\n  {r['noteId']}  question {r['question']:.0%} alike, whole card {r['card']:.0%}: {r['relation']}; {r['differs']}")
+        print(f"      {r['front']}  =>  {r['answer']}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--query", default="deck:default", help="Anki search for the notes to check (default: deck:default)")
+    ap.add_argument("--query", default=POOL, help=f"Anki search for the notes to check (default: {POOL})")
+    ap.add_argument("--pool", default=POOL, help=f"Anki search for the notes each one is compared with (default: {POOL})")
+    ap.add_argument("--notes", type=Path, help="read the notes from this JSON file instead of Anki")
+    ap.add_argument("--like", type=int, metavar="NOTE_ID", help="list the cards closest to this note, and nothing else")
     ap.add_argument("--json", type=Path, help="also write every finding to this JSON file")
     ap.add_argument("-v", "--verbose", action="store_true", help="print every finding")
     args = ap.parse_args()
+    if args.like:
+        args.query = f"nid:{args.like}"
     try:
-        report = run(args.query)
+        scope, pool, name, anki = load(args)
     except OSError as exc:
-        print(f"Can't reach Anki ({exc}). {unreachable('run a health check')}", file=sys.stderr)
+        if args.notes:
+            print(f"Can't read {args.notes} ({exc}).", file=sys.stderr)
+        else:
+            print(f"Can't reach Anki ({exc}). {unreachable('run a health check')}", file=sys.stderr)
         return 2
-    print_report(report, args.verbose)
+    if args.like:
+        note = next((n for n in pool if n["noteId"] == args.like), None)
+        if note is None:
+            print(f"No note {args.like} in {name}.", file=sys.stderr)
+            return 2
+        report = {"noteId": args.like, "like": like(note, pool)}
+        print_like(note, report["like"])
+    else:
+        report = run(scope, pool, name, anki)
+        print_report(report, args.verbose)
     if args.json:
         args.json.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nJSON: {args.json}")
