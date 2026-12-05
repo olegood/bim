@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Write
@@ -32,8 +32,9 @@ This skill owns the card-writing rules: [card-rules.md](references/card-rules.md
 `bim-fix` drafts its fixes under the same files. The tag rules belong to `bim-tag`
 ([tag-rules.md](../bim-tag/references/tag-rules.md)), and this skill follows them for every card it tags.
 
-This skill adds notes. It never changes the text of a note already in Anki, never retags one, and never calls
-`delete_notes`. It hands other work to the skill that owns it:
+This skill adds notes. It never changes the text of a note already in Anki, never changes its `topic::`, `source::`,
+or `bloom::` tags, and never calls `delete_notes`. The only tag it puts on an existing note is a `meta::` tag the
+user agreed to. It hands other work to the skill that owns it:
 
 - **A note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
   joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
