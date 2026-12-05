@@ -1,8 +1,8 @@
 ---
 name: bim-fix
 description: >
-  Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, legacy or misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or bring a legacy card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. User-invoked only.
-argument-hint: "[meta:: tag | anki search query | note ID]"
+  Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, legacy or misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or bring a legacy card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. Also undoes one of its own changes from its log (undo <note ID>). User-invoked only.
+argument-hint: "[meta:: tag | anki search query | note ID | undo <note ID>]"
 model: opus
 effort: high
 disable-model-invocation: true
@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.4.2"
+  version: "1.5.0"
 ---
 
 # BIM Fix
@@ -55,6 +55,8 @@ The queue is every note with a `meta::` tag, in any deck, except deletion candid
 - a tag (`needs-layout`, `meta::needs-split`) → `tag:meta::needs-layout`
 - an Anki search (`deck:default tag:topic::git*`) → that search, within the queue
 - a note ID → `nid:<id>`
+- `undo <note ID>`, or a request to undo an earlier fix → no queue and no budget check: go to
+  [Undo a change](#undo-a-change)
 
 With no argument, count the queue with `find_notes` per `meta::` tag and per deck (`deck:default` and the rest), show
 the counts, and ask with `AskUserQuestion` where to start. Suggest `default` first, and a tag with few notes for a
@@ -193,6 +195,7 @@ retry on your own.
 1. **Log**: write the AS IS state to `backup/groom-log/<note id>-<YYYYMMDD-HHMMSS>.json` with the Write tool:
    `{"noteId", "modelName", "deck", "suspended", "fields": {name: value}, "tags", "cards", "change": "<one line>",
    "cost": <n>}`. Do this before any write to the note, for every path. The budget script sums today's `cost`.
+   A split or replace adds `"added": [<new note IDs>]` to the entry after step 5, so an undo can find the new notes.
 2. **Fields** (edit paths): `update_note_fields` with `fields` set to the full new Front and Back. Then read the note
    back with `notes_info` and check the fields match the TO BE; if they don't, the note is probably open in Anki's
    Browse window: say so and stop.
@@ -220,3 +223,33 @@ At the end of the session, in two or three lines: notes fixed in place, reset, s
 soft-deleted, skipped, and failed (with note IDs for the last three), the budget used and left for today, and the log
 folder `backup/groom-log/`. Give the
 search for what's left in the queue. Don't offer to sync with AnkiWeb: the user syncs by hand.
+
+## Undo a change
+
+An undo puts a note back to a state in `backup/groom-log/`. It is one more change to a note in Anki, so it gets the
+same approval, log entry, and reset as a fix. Run [§ 1](#1-check-anki) first.
+
+1. **Find the entry**: `backup/groom-log/<note id>-*.json`. With none, say that there is nothing to restore from, and
+   stop. With several, the newest is the state before the latest change: list them (time and `change` line) and ask
+   which to restore, unless the user said.
+2. **Read the note** as in [§ 5](#5-fix-one-note) step 1. Its current state is the AS IS and the entry is the TO BE. If
+   they already match, say so and stop.
+3. **Show it and ask** as in § 5 steps 5–6, with **Apply** and **Skip** only: the logged text goes back verbatim, even
+   where it breaks a card rule. WHY names the change being undone and its time. Say before the user decides that the
+   log holds no scheduling, so the interval the card had before the fix can't be restored.
+4. **Apply** in the order of [§ 6](#6-apply):
+   - **Log** the current state first, so the undo can be undone too.
+   - **Fields**, when Front or Back differ: `update_note_fields` with the logged fields, read back, then `card_forget`.
+   - **Tags**: one `tag_batch` call that brings the note's tags back to the logged list. The `meta::` tag the fix
+     removed comes back with it, so the note is in the queue again.
+   - **A split or replace**: the original was soft-deleted, never edited, so it is not reset and keeps its schedule.
+     Restoring its tags removes `meta::delete-candidate::superseded`; clear the red flag (`card_set_flag`, `flag: 0`).
+     Then soft-delete the notes the change added as `meta::delete-candidate::duplicate`: the IDs are in the entry's
+     `added`; for an entry without it, find them with `find_notes` (same tags, added that day) and confirm the list
+     with the user.
+   - **Deck and suspension**: back to the logged `deck` and `suspended` (`card_change_deck`, `card_suspend` or
+     `card_unsuspend`). Then check the state as in § 6 step 7.
+
+The undo's **cost** is 1 for each card that ends up active and new and wasn't new already, and 0 otherwise: an undo
+soon after the fix, a tag-only undo, and an undone split all cost 0. The budget never holds an undo back; say the cost
+and log it.

@@ -145,7 +145,7 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 | `tag_batch`          | `bim-tag`, `bim-check`, `bim-fix`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` too                |
 | `update_note_fields` | `bim-fix`                                     | Rewriting a note's Front and Back after you approve the AS IS / TO BE preview                          |
 | `card_forget`        | `bim-fix`                                     | Resetting every card whose Front or Back changed, so it is learned again as new                        |
-| `card_change_deck`   | `bim-fix`                                     | Moving a fixed card from a legacy deck into `default`, when you agree                                  |
+| `card_change_deck`   | `bim-fix`                                     | Moving a fixed card from a legacy deck into `default`, when you agree; moving it back on an undo       |
 | `card_unsuspend`     | `bim-fix`                                     | Unsuspending a fixed card, when you agree                                                              |
 | `cards_stats`        | `bim-fix`                                     | Measuring your review load for the daily groom budget (`groom_budget.py`, read-only)                   |
 | `filtered_deck_*`    | `bim-cram`                                    | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                         |

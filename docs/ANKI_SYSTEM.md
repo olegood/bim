@@ -308,7 +308,10 @@ gradually without forcing it.
 
 **Undo log.** Before writing a note's fields, `bim-fix` saves the AS IS state (note ID, note type, deck, fields, tags,
 and the change's cost in new cards) to `backup/groom-log/`, one JSON file per change. The folder is not committed. To
-undo a change, ask Claude to write a logged state back.
+undo a change, run `/bim-fix undo <note ID>`: it shows the logged state as the TO BE and, once you approve, writes it
+back as one more change, logged and reset like any other. The log holds text, tags, deck, and suspension, not
+scheduling, so a card whose text is restored starts again as new. An undone split is the exception: its original was
+only soft-deleted, so it comes back with its schedule, and the cards the split added become deletion candidates.
 
 **Moving into `default`.** When a fixed card is suspended, or sits in a legacy deck, `bim-fix` offers to unsuspend it
 and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:

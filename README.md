@@ -26,7 +26,7 @@ bim/
 │   └── skills/                   # Claude Code skills
 │       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
 │       ├── bim-write/            # Write tagged Q/A cards; owns the card-text rules
-│       ├── bim-fix/              # /bim-fix [meta tag | search] — fix cards in the meta:: queue
+│       ├── bim-fix/              # /bim-fix [meta tag | search | undo <id>] — fix cards in the meta:: queue, or undo a fix
 │       │   └── scripts/          #   groom_budget.py — today's reset budget
 │       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
 │       │   └── scripts/          #   anki_health.py — read-only card checks
