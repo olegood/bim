@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""The one place that knows how to reach Anki through the AnkiMCP add-on.
+"""The one place that knows how to reach Anki: through the AnkiMCP add-on, or as a private copy of the collection file.
 
 Every skill that needs Anki runs `check` before anything else, and every script that reads Anki calls `call()`.
 The server address comes from the `anki` entry in .mcp.json, so a port change there reaches everything.
+
+What no add-on tool returns (a whole deck preset, the review log) is read from a copy of the collection file:
+`collection_path()` finds the file and `copy_collection()` copies it, so a running Anki is never touched.
 
 Usage (from anywhere):
     python3 scripts/anki_mcp.py check                         # status line + what to do next
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -31,6 +35,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_URL = "http://127.0.0.1:3141/"
 SETUP_DOC = "docs/ANKI_MCP.md"
+ANKI_BASE = Path.home() / "Library/Application Support/Anki2"
 
 
 def server_url() -> str:
@@ -70,6 +75,32 @@ def anki_running() -> bool:
         return subprocess.run(["pgrep", "-x", "Anki"], capture_output=True).returncode == 0
     except OSError:
         return False
+
+
+def collection_path(profile: str | None = None) -> Path:
+    """The profile's collection file. Without a profile name: the only profile that has a collection."""
+    if profile:
+        path = ANKI_BASE / profile / "collection.anki2"
+        if not path.exists():
+            sys.exit(f"error: no collection at {path}")
+        return path
+    found = sorted(ANKI_BASE.glob("*/collection.anki2"))
+    if len(found) != 1:
+        names = ", ".join(p.parent.name for p in found) or "none"
+        sys.exit(f"error: pass --profile; profiles with a collection: {names}")
+    return found[0]
+
+
+def copy_collection(path: Path, tmp: Path) -> Path:
+    """Copy the collection file and its -wal into tmp, and return the copy's path. Works while Anki runs.
+
+    The copy holds every card: keep it in a temporary folder, delete it afterwards, and never write it into the
+    repo."""
+    for suffix in ("", "-wal"):
+        src = Path(f"{path}{suffix}")
+        if src.exists():
+            shutil.copy2(src, tmp / src.name)
+    return tmp / path.name
 
 
 def status() -> tuple[str, str]:

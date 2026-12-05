@@ -33,10 +33,9 @@ REPO = Path(__file__).resolve().parents[4]  # .claude/skills/bim-preset/scripts/
 BACKUP = REPO / "backup" / "anki-default-preset.json"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
-from anki_mcp import anki_running  # noqa: E402  (the shared "is Anki running" check)
+from anki_mcp import anki_running, collection_path, copy_collection  # noqa: E402  (the shared Anki helpers)
 
 ANKI_APP = Path("/Applications/Anki.app")
-ANKI_BASE = Path.home() / "Library/Application Support/Anki2"
 COLLECTION_KEYS = [
     "fsrs",
     "fsrsHealthCheck",
@@ -85,28 +84,11 @@ def ensure_runtime() -> None:
     os.execvp("uv", cmd)
 
 
-def collection_path(profile: str | None) -> Path:
-    if profile:
-        path = ANKI_BASE / profile / "collection.anki2"
-        if not path.exists():
-            sys.exit(f"error: no collection at {path}")
-        return path
-    found = sorted(ANKI_BASE.glob("*/collection.anki2"))
-    if len(found) != 1:
-        names = ", ".join(p.parent.name for p in found) or "none"
-        sys.exit(f"error: pass --profile; profiles with a collection: {names}")
-    return found[0]
-
-
 def open_copy(path: Path, tmp: Path):
     """Open a private copy of the collection, so a running Anki is never touched."""
     from anki.collection import Collection
 
-    for suffix in ("", "-wal"):
-        src = Path(f"{path}{suffix}")
-        if src.exists():
-            shutil.copy2(src, tmp / src.name)
-    return Collection(str(tmp / path.name))
+    return Collection(str(copy_collection(path, tmp)))
 
 
 # --- snapshot / diff / apply -------------------------------------------------------------------
