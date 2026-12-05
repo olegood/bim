@@ -1,6 +1,7 @@
 ---
 name: bim-cram
-description: Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
+description: >
+  Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
 argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left]"
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)

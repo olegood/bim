@@ -164,7 +164,7 @@ answer without the recall attempt gives almost no retention benefit.
 
 ### 2 Days Before
 
-- New cards stay at 0 (since 5 days out) — no new material from this point
+- New cards stay at 0 (since 4 days out) — no new material from this point
 - Run a full review of all tier 1 cards regardless of due date, in the no-reschedule `bim-cram` deck
   (`/bim-cram <goal> tier1`): "Review ahead" in custom study would reschedule them
 - Identify any remaining weak cards; do a focused drill session on these

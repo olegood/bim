@@ -118,7 +118,8 @@ Only when the user asks for them ("one card listing all", "one card for the four
 ## Alias cards
 
 When two names do the same thing (`docker ps` and `docker container ls`, `kubectl get po` and `kubectl get pods`),
-make one card whose front avoids both names and whose answer is `<code>/a</code> = <code>/b</code>` with a mnemonic linking them.
+make one card whose front avoids both names and whose answer gives both
+(`<code>docker ps</code> = <code>docker container ls</code>`), with a mnemonic linking them.
 
 ## Code and CLI cards
 

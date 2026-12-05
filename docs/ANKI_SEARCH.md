@@ -290,7 +290,7 @@ Step 6    tag:meta::needs-review
           → Act on the weak areas, then remove the tag (/bim-fix)
 
 Step 7    tag:none
-          → Assign topic::, source::, and bloom:: tags (/bim-tag)
+          → Assign topic:: and bloom:: tags (/bim-tag); a missing source is step 8
 
 Step 8    tag:topic::* -tag:source::*
           → Add missing sources (/bim-check tags them meta::needs-source; /bim-fix finds the source)

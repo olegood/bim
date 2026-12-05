@@ -1,6 +1,6 @@
 # bim — bear in mind
 
-Personal Anki knowledge system: conventions, tag taxonomies, card-generation prompts, and note type templates.
+Personal Anki knowledge system: conventions, tag taxonomies, Claude Code skills, and note type templates.
 
 Cards are plain Q/A notes (front/back) classified entirely by tags. Every card carries a `topic::`, `source::`, and
 `bloom::` tag. The tags come from the per-topic taxonomy files in `topic/`.
@@ -80,23 +80,23 @@ python3 scripts/lint_taxonomy.py                       # all files, summary
 
 ## Documentation
 
-| Document                                                | Description                                                                                                                  |
-|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
-| [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `source::` `bloom::` `meta::`), `anchor`, deck structure, leech protocol, the maintenance schedule |
-| [`ANKI_TUNING.md`](docs/ANKI_TUNING.md)                 | FSRS deck options — recommended values, the evidence behind them, diagnostic signals                                         |
-| [`ANKI_CRAMMING.md`](docs/ANKI_CRAMMING.md)             | High-intensity exam and interview workflow — config overrides, daily routine, final 48 hours, timeline templates             |
-| [`ANKI_TECHNICAL_BOOK.md`](docs/ANKI_TECHNICAL_BOOK.md) | Five-stage workflow for learning from technical books, with the reading annotation symbols                                   |
-| [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)                 | Bloom's taxonomy integration — `bloom::` tag convention, coverage audit, leech diagnosis                                     |
-| [`ANKI_SEARCH.md`](docs/ANKI_SEARCH.md)                 | Search syntax, saved presets, filtered deck recipes, monthly maintenance searches                                            |
-| [`ANKI_BEST_PRACTICES.md`](docs/ANKI_BEST_PRACTICES.md) | Habits, mental models, grading discipline, long-term maintenance                                                             |
-| [`ANKI_MCP.md`](docs/ANKI_MCP.md)                       | Connecting Claude Code to Anki through the AnkiMCP add-on — install, configure, verify, troubleshoot                         |
-| [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, tier-based reintroduction                                          |
+| Document                                                | Description                                                                                                                                               |
+|---------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `source::` `bloom::` `meta::`), `anchor`, deck structure, changing and deleting cards, leech protocol, the maintenance schedule |
+| [`ANKI_TUNING.md`](docs/ANKI_TUNING.md)                 | FSRS deck options — recommended values, the evidence behind them, diagnostic signals                                                                      |
+| [`ANKI_CRAMMING.md`](docs/ANKI_CRAMMING.md)             | High-intensity exam and interview workflow — config overrides, daily routine, final 48 hours, timeline templates                                          |
+| [`ANKI_TECHNICAL_BOOK.md`](docs/ANKI_TECHNICAL_BOOK.md) | Six-stage workflow for learning from technical books, with the reading annotation symbols                                                                 |
+| [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)                 | Bloom's taxonomy integration — `bloom::` tag convention, coverage audit, leech diagnosis                                                                  |
+| [`ANKI_SEARCH.md`](docs/ANKI_SEARCH.md)                 | Search syntax, saved presets, filtered deck recipes, monthly maintenance searches                                                                         |
+| [`ANKI_BEST_PRACTICES.md`](docs/ANKI_BEST_PRACTICES.md) | Habits, mental models, grading discipline, long-term maintenance                                                                                          |
+| [`ANKI_MCP.md`](docs/ANKI_MCP.md)                       | Connecting Claude Code to Anki through the AnkiMCP add-on — install, configure, verify, troubleshoot                                                      |
+| [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, tier-based reintroduction                                                                       |
 
 ---
 
 ## Tag Namespaces at a Glance
 
-All tags use `::` hierarchy. Every card carries one tag from each required namespace.
+All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source::` tag, and exactly one `bloom::` tag.
 
 | Namespace  | Required  | Purpose                                                       | Example                         |
 |------------|-----------|---------------------------------------------------------------|---------------------------------|

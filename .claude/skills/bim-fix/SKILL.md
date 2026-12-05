@@ -28,7 +28,7 @@ only skill that changes the text of notes already in Anki, so it follows
 written until the user has approved the exact AS IS / TO BE for that note.**
 
 This skill owns the safe application of a change: the queue, the approval, the undo log, the reset, and the daily
-budget. It holds no writing or tagging rules of its own. The new text follows `bim-write`' rules, and new tags
+budget. It holds no writing or tagging rules of its own. The new text follows `bim-write`'s rules, and new tags
 follow `bim-tag`'s ([§ 4](#4-read-the-rules)). A tag problem beyond the fix (a `topic::` or `bloom::` tag that is
 wrong on a card whose text is fine) is handed to `/bim-tag nid:<id>`.
 
@@ -87,7 +87,7 @@ of cards that end up active and new after it (an edited card that stays active: 
 Once per conversation, before the first note:
 
 - [`references/playbook.md`](references/playbook.md): which fix and path answer each `meta::` tag
-- `bim-write`' [`changing-cards.md`](../bim-write/references/changing-cards.md) and
+- `bim-write`'s [`changing-cards.md`](../bim-write/references/changing-cards.md) and
   [`card-rules.md`](../bim-write/references/card-rules.md): how to write every TO BE
 - `bim-tag`'s [`tag-rules.md`](../bim-tag/references/tag-rules.md): how to choose any new tag and which tags stay
 - [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Changing Cards, Deleting Cards

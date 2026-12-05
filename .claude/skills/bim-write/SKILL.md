@@ -11,6 +11,8 @@ disallowed-tools:
   - mcp__anki__model_field_remove
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
+metadata:
+  version: "1.0.0"
 ---
 
 # BIM Write

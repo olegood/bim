@@ -304,20 +304,21 @@ During a Cram](ANKI_CRAMMING.md#blooms-levels-during-a-cram).
 ## Bloom's and the Leech Diagnosis
 
 When a card becomes a leech, Bloom's level is one of the first diagnostic questions. Each row names the `meta::` tag
-that records the diagnosis (see [`ANKI_SYSTEM.md` › Leech Protocol](ANKI_SYSTEM.md#leech-protocol)):
+that records the diagnosis, or `—` when the fix is new cards rather than a change to this one (see [`ANKI_SYSTEM.md` ›
+Leech Protocol](ANKI_SYSTEM.md#leech-protocol)):
 
-| Leech Pattern                                        | Bloom's Diagnosis                                      | Tag                   | Fix                                                                       |
-|------------------------------------------------------|--------------------------------------------------------|-----------------------|---------------------------------------------------------------------------|
-| Can't recall the answer despite seeing it many times | Missing foundation — underlying concept never encoded  | —                     | Write the Level 1–2 cards for the underlying concept first                |
-| Can recall the answer but it feels arbitrary         | Missing Level 2 — understanding *why* the fact is true | `meta::needs-context` | Write a why card that explains the mechanism behind the fact              |
-| Answer is too long to recall reliably                | Card is spanning multiple Bloom's levels at once       | `meta::needs-split`   | Split: one card per level                                                 |
-| Gets it right in isolation but wrong in context      | Missing Level 3 — Apply cards not present              | —                     | Add a scenario-based card                                                 |
-| Card feels meaningless without real experience       | Premature Level 5 card                                 | —                     | Suspend until you have practical experience; write a Level 2 card instead |
+| Leech Pattern                                        | Bloom's Diagnosis                                      | Tag                 | Fix                                                                       |
+|------------------------------------------------------|--------------------------------------------------------|---------------------|---------------------------------------------------------------------------|
+| Can't recall the answer despite seeing it many times | Missing foundation — underlying concept never encoded  | —                   | Write the Level 1–2 cards for the underlying concept first                |
+| Can recall the answer but it feels arbitrary         | Missing Level 2 — understanding *why* the fact is true | —                   | Write a why card that explains the mechanism behind the fact              |
+| Answer is too long to recall reliably                | Card is spanning multiple Bloom's levels at once       | `meta::needs-split` | Split: one card per level                                                 |
+| Gets it right in isolation but wrong in context      | Missing Level 3 — Apply cards not present              | —                   | Add a scenario-based card                                                 |
+| Card feels meaningless without real experience       | Premature Level 5 card                                 | —                   | Suspend until you have practical experience; write a Level 2 card instead |
 
 Revisit suspended evaluation cards once you have the experience:
 
 ```
-is:suspended tag:bloom::evaluate
+is:suspended tag:bloom::evaluate -tag:meta::delete-candidate
 ```
 
 ---

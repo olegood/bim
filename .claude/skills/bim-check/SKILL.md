@@ -30,7 +30,7 @@ changes it makes, each after the user approves it, are `meta::` tags (the mainte
 duplicate ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)). **Never delete a
 note**. Everything else goes to the skill that owns it:
 
-- the card text → `meta::` tag now, then `/bim-fix`, which writes the fix under `bim-write`' rules;
+- the card text → `meta::` tag now, then `/bim-fix`, which writes the fix under `bim-write`'s rules;
 - `topic::` and `bloom::` tags → `/bim-tag nid:<ids>`;
 - a missing taxonomy leaf → `/bim-topic`;
 - missing foundation cards (a leech's missing prerequisite) → `bim-write`.

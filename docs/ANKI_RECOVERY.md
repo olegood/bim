@@ -63,7 +63,7 @@ forgotten.
 
 ### Mode 1: Clear-and-Continue
 
-**When:** short gap, the knowledge is mostly still there. The problem is the backlog size, not decay.
+**When:** short gap with retention above 40%. The problem is the backlog size, not decay.
 
 1. Set new cards to 0.
 2. Cap daily reviews temporarily at `max(50, backlog / 14)` — enough to clear the backlog in two weeks.
@@ -75,7 +75,8 @@ Don't suspend or delete cards in this mode. **Duration:** 1–3 weeks.
 
 ### Mode 2: Selective Reset
 
-**When:** medium gap, or a short gap with retention below 70%.
+**When:** medium gap with retention above 40%, a short gap with retention below 40%, or a long gap with retention
+above 70%.
 
 Not every overdue card deserves recovery. Cards that were failing before you stopped will fail again and cost more
 frustration than they return. Suspend them first, then clear the rest as in Mode 1:
@@ -95,7 +96,7 @@ Then check the revised backlog and follow Mode 1 with a cap of `max(50, revised_
 
 ### Mode 3: Rebuild-from-Cram
 
-**When:** medium gap with low retention, or a long gap with retention above 40%.
+**When:** medium gap with retention below 40%, or a long gap with retention between 40% and 70%.
 
 Accept that most of the material has been forgotten. Instead of clearing the backlog card by card, re-learn what
 matters **now** from the top down, and defer the rest.
@@ -109,8 +110,8 @@ searches.
 **Week 0 — defer everything outside tier 1:**
 
 ```
-is:due -(<tier 1 search>)
-→ Suspend. You are deferring, not deleting.
+is:due -(<tier 1 search>) -tag:anchor
+→ Suspend. You are deferring, not deleting. `anchor` cards stay active.
 
 is:due (<tier 1 search>) tag:leech
 → Suspend. Too broken to recover efficiently.
@@ -120,16 +121,17 @@ is:due (<tier 1 search>) tag:leech
 the intervals from your answers.
 
 **Weeks 3–4 — reintroduce tier 2** once the tier 1 backlog is below 30 cards: unsuspend tier 2 in batches of 50
-(`is:suspended (<tier 2 search>)`).
+(`is:suspended (<tier 2 search>) -tag:meta::delete-candidate`; the last term leaves soft-deleted cards parked).
 
 **Week 5+ — decide on the rest.** For each remaining suspended area, ask whether it is still relevant to your work or
-goals. Delete what has expired; unsuspend the rest in batches once tier 2 is stable.
+goals. Delete what has expired; unsuspend the rest in batches once tier 2 is stable, again leaving
+`meta::delete-candidate` cards suspended.
 
 **Duration:** 4–8 weeks to restore tiers 1 and 2; the rest may take several months.
 
 ### Mode 4: Full Reset
 
-**When:** a long gap (12+ months) with retention below 40%, or any gap where the sample shows the material is
+**When:** a long gap (6+ months) with retention below 40%, or any gap where the sample shows the material is
 essentially gone.
 
 Treat the collection as new. Re-learning is still faster than first learning, even though the scheduler starts from
@@ -179,7 +181,7 @@ After recovery, spend 30 minutes on what caused the abandonment:
 |-------------------------------------------------------------|--------------------------------------------------------------|
 | Daily review load became unsustainable                      | Reduce new cards/day permanently; audit card quality         |
 | Life event (travel, illness, exam, job change)              | Accept — one-time events are not design flaws                |
-| Material became irrelevant                                  | Delete stale topic areas; run the quarterly relevance review |
+| Material became irrelevant                                  | Delete stale topic areas at the quarterly taxonomy review    |
 | Card quality was bad — reviews felt punishing               | Run a full card quality audit; rewrite weak cards            |
 | New cards added too aggressively during a productive period | Set a hard cap on new cards/day                              |
 
@@ -207,11 +209,10 @@ STEP 1 — Triage (before any reviewing)
   ├─ Browser searches            → backlog, overdue range, low retrievability, leeches
   └─ 20-card sample              → calibrate the retention estimate
 
-STEP 2 — Choose a mode
-  ├─ Short gap + high retention  → Mode 1: Clear-and-Continue
-  ├─ Short gap + low retention   → Mode 2: Selective Reset
-  ├─ Medium gap                  → Mode 2 or 3, by retention
-  └─ Long gap                    → Mode 3 or 4, by how much is gone
+STEP 2 — Choose a mode (the Recovery Matrix)
+  ├─ Short gap                   → Mode 1: Clear-and-Continue (Mode 2 below 40% retention)
+  ├─ Medium gap                  → Mode 2: Selective Reset (Mode 3 below 40% retention)
+  └─ Long gap                    → Mode 2 above 70% retention, Mode 3 at 40–70%, Mode 4 below 40%
 
 STEP 3 — Execute
   All modes: new cards = 0 and a temporary review cap until the backlog is clear

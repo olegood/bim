@@ -16,15 +16,15 @@ namespace::domain::subdomain::qualifier
 **Rules:**
 
 - All lowercase; hyphens for spaces (`data-structures`, not `dataStructures`)
-- Maximum 3–4 levels deep — deeper becomes unmanageable
+- At most three levels below the namespace; a `topic::` subtree goes deeper only when it holds 10+ cards
 - Each namespace has a distinct purpose; never mix them
 
 ---
 
 ## Required Tag Namespaces
 
-Every card carries at least one tag from each of these three namespaces. `bim-write` assigns them when it writes
-the card, and `bim-tag` changes them later. How a tag is chosen is defined once, in `bim-tag`'s
+Every card carries one to three `topic::` tags, a `source::` tag, and exactly one `bloom::` tag. `bim-write` assigns
+them when it writes the card, and `bim-tag` changes them later. How a tag is chosen is defined once, in `bim-tag`'s
 [`tag-rules.md`](../.claude/skills/bim-tag/references/tag-rules.md); this section is the vocabulary.
 
 ### `topic::` — What the Card Is About
@@ -273,7 +273,7 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 | Change                                     | Rules in                                           | Applied by                                                          |
 |--------------------------------------------|----------------------------------------------------|---------------------------------------------------------------------|
 | Card text, new or changed                  | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                  |
-| `topic::`, `source::`, `bloom::`, priority | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                  |
+| `topic::`, `source::`, `bloom::` tags      | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                  |
 | `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix |
 | Soft delete                                | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                               |
 | A topic's tags (the knowledge map)         | `bim-topic`                                        | `bim-topic`                                                         |

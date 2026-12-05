@@ -1,6 +1,6 @@
 # ANKI_TECHNICAL_BOOK.md
 
-> Five-stage workflow for extracting and encoding knowledge from technical books into Anki, with the annotation symbols
+> Six-stage workflow for extracting and encoding knowledge from technical books into Anki, with the annotation symbols
 > that connect reading to card creation.
 
 ---
@@ -8,18 +8,19 @@
 ## Overview
 
 Reading a technical book without a structured encoding workflow produces shallow, short-lived learning. This document
-defines a five-stage process that treats reading and card creation as distinct, sequential activities — each with its
+defines a six-stage process that treats reading and card creation as distinct, sequential activities — each with its
 own session, purpose, and deliverable.
 
 The stages map directly to the Bloom's taxonomy progression in [`ANKI_BLOOMS.md`](ANKI_BLOOMS.md):
 
 | Stage           | Activity                    | Bloom's Level |
 |-----------------|-----------------------------|---------------|
-| 0 — Setup       | Survey book; configure deck | —             |
+| 0 — Setup       | Survey book; set up tags    | —             |
 | 1 — Read        | Annotate; free recall       | —             |
 | 2 — Create      | Encode cards                | 1–2 primarily |
 | 3 — Review      | Active review; extend cards | 2–4           |
 | 4 — Consolidate | Post-book audit             | 3–5           |
+| 5 — Maintain    | Normal maintenance cycle    | —             |
 
 ---
 
@@ -63,7 +64,7 @@ This classification decides your reading and encoding effort for the book. It is
 no priority tag, because what matters changes with each goal you review for (see [`ANKI_SYSTEM.md` › No priority
 tags](ANKI_SYSTEM.md#no-priority-tags)).
 
-### Configure the Deck
+### Set Up the Tags and Notes
 
 Before encoding any cards:
 
