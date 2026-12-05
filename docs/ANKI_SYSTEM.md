@@ -202,7 +202,7 @@ whose quiet failure would be structurally expensive.
 
 | Property     | Rule                                                                                  |
 |--------------|---------------------------------------------------------------------------------------|
-| Lifecycle    | Permanent. Never removed by any cleanup pass.                                         |
+| Lifecycle    | Permanent. You add it by hand; it goes only when you decide so in an audit.           |
 | Size         | Deliberately small. A short, trusted list — not another tier.                         |
 | Deletion     | Never delete or suspend an `anchor` card without explicit review.                     |
 | Relationship | The only importance marker on cards. Distinct from a cram tier 1 (a goal's priority). |
@@ -215,8 +215,17 @@ tag:anchor                    # the filtered-deck search
 tag:anchor prop:ivl>21        # mature anchors only, for a confidence pass
 ```
 
-**Maintenance.** Check the `anchor` count monthly (`tag:anchor`). If the count creeps upward, the tag is losing its
-meaning — prune it back to genuinely critical cards.
+**Maintenance.** `/bim-anchor` looks after the set, in two modes:
+
+- `/bim-anchor lapsed` (weekly, read-only) lists the anchors at risk: answered Again in the last week, lapsed earlier
+  and not yet recovered, repeat lapsers, and anchors past their interval whose recall is falling. It also says how
+  many anchors are suspended, and so out of review.
+- `/bim-anchor audit` (monthly) reads every anchor: is the fact still right, is it still current, and does the card
+  still deserve the tag? Fixes join the `meta::` queue. `anchor` is removed only from the notes you confirm, in a
+  list of its own, and no skill ever adds it.
+
+The audit saves the day's set in `reports/anchor/`, so the next one shows which notes gained the tag. If the count
+creeps upward, the tag is losing its meaning — prune it back to genuinely critical cards.
 
 ---
 
@@ -273,14 +282,15 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                     | Rules in                                           | Applied by                                                          |
-|--------------------------------------------|----------------------------------------------------|---------------------------------------------------------------------|
-| Card text, new or changed                  | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                  |
-| `topic::`, `source::`, `bloom::` tags      | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                  |
-| `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix |
-| Soft delete                                | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                               |
-| A topic's tags (the knowledge map)         | `bim-topic`                                        | `bim-topic`                                                         |
-| A note type's card templates and styling   | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                              |
+| Change                                   | Rules in                                           | Applied by                                                             |
+|------------------------------------------|----------------------------------------------------|------------------------------------------------------------------------|
+| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                     |
+| `topic::`, `source::`, `bloom::` tags    | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                     |
+| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix    |
+| The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm |
+| Soft delete                              | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                                  |
+| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`                                                            |
+| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                 |
 
 What the approval shows depends on the change:
 
@@ -289,7 +299,8 @@ What the approval shows depends on the change:
   tag, deck, suspend, or reset change for the same note is listed with it. If the TO BE misses your intent, say what
   you want instead; Claude revises it and shows it again. Nothing is written until you approve the final version.
 - **Tag-only changes**: one table for the batch (note ID, the first ~60 characters of the Front, tags removed, tags
-  added), then **Apply all**, **Review one by one**, or **Cancel**.
+  added), then **Apply all**, **Review one by one**, or **Cancel**. Removing `anchor` is never part of such a batch:
+  `bim-anchor` lists those notes in a table of their own, with its own answer.
 - **Template changes**: the diff between Anki and the files in `note-types/`, then **Push** or **Cancel**. A template
   change touches no note and resets no card: it only changes how cards are shown.
 
@@ -367,6 +378,7 @@ The one maintenance calendar for the system. Other documents link here.
 - Browse `tag:leech` and `tag:meta::needs-split` — fix or delete (see *Leech Protocol*)
 - Browse `tag:meta::delete-candidate` — delete or keep each note (see *Deleting Cards*)
 - Run `/bim-fix` on a few tagged cards, so the `meta::` queue keeps shrinking
+- Run `/bim-anchor lapsed` — the anchors that lapsed, haven't recovered, or are past due (see [anchor](#anchor))
 
 ### Monthly (about 30 minutes)
 
@@ -377,7 +389,8 @@ The one maintenance calendar for the system. Other documents link here.
 2. Run `/bim-check` on `default`; `/bim-fix` then works through the tags it adds. For cards outside `default`, use
    the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
-3. Check the `anchor` count (`tag:anchor`)
+3. Run `/bim-anchor audit`: every anchor checked for accuracy and for whether it still deserves the tag, and the
+   size of the set against the last audit
 4. Check card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
 5. Run FSRS Optimize ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
 6. Export a collection backup (`File → Export → Anki Collection Package`)

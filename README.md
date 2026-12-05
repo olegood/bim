@@ -24,6 +24,8 @@ bim/
 │   ├── hooks/
 │   │   └── anki_guard.py         # Blocks destructive Anki MCP calls (see docs/ANKI_MCP.md)
 │   └── skills/                   # Claude Code skills
+│       ├── bim-anchor/           # /bim-anchor [lapsed | audit] — anchors at risk, and the audit of the anchor set
+│       │   └── scripts/          #   anki_anchor.py — lapses, stability, recall bands, the audit's facts
 │       ├── bim-coverage/         # /bim-coverage <topic> [branch] — a topic's map against its cards, read-only
 │       │   └── scripts/          #   anki_coverage.py — cards per tag, bloom balance, the ranked gap list
 │       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
@@ -47,6 +49,7 @@ bim/
 │   └── note-types/               # Template text each bim-note-type push replaced (not committed)
 │
 ├── reports/                      # What the skills report (not committed)
+│   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
 │
 ├── docs/                         # System documentation (see below)
@@ -54,7 +57,7 @@ bim/
 ├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
 │
 ├── scripts/
-│   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP), AnkiMCP client, collection copy
+│   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP), AnkiMCP client, collection copy, revlog
 │   └── lint_taxonomy.py          # Checks topic/ files against the taxonomy template
 │
 └── note-types/                   # Anki note type templates kept under version control
@@ -119,6 +122,10 @@ All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source:
 | `bloom::`  | Yes       | Cognitive level (see [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)) | `bloom::understand`             |
 | `meta::`   | Transient | Card health and workflow status                               | `meta::needs-split`             |
 | `anchor`   | Optional  | Load-bearing card you must not forget                         | `anchor`                        |
+
+`/bim-anchor` looks after the `anchor` cards: `lapsed` lists the ones at risk (lapsed, not recovered, past due, or
+suspended) and changes nothing; `audit` checks that each is still right and still deserves the tag, and removes the
+tag only where you decide.
 
 ---
 

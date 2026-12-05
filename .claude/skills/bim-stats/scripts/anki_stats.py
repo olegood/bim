@@ -4,8 +4,9 @@ counts by state, the meta:: queue, and a breakdown by topic:: and bloom::, each 
 
 Two sources, both read-only:
 - the AnkiMCP add-on for card states and tags (cards_stats) and for note counts (find_notes, tag_list);
-- the review log, which no add-on tool returns: the script copies the collection file to a temporary folder, reads
-  its `revlog` table with sqlite3, and deletes the copy. The copy holds every card, so it never enters the repo.
+- the review log, which no add-on tool returns: the shared `read_revlog()` copies the collection file to a
+  temporary folder, reads its `revlog` table with sqlite3, and deletes the copy. The copy holds every card, so it
+  never enters the repo.
 
 The numbers follow Anki's own Stats screen (deck selected, not the whole collection):
 - an Anki day ends at the collection's rollover hour (Preferences → Review → Next day starts at);
@@ -32,9 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import sqlite3
 import sys
-import tempfile
 import urllib.error
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -44,13 +43,11 @@ SNAPSHOT_DIR = REPO / "reports" / "stats"
 PRESET = REPO / "backup" / "anki-default-preset.json"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
-from anki_mcp import call, collection_path, copy_collection, unreachable  # noqa: E402  (the shared Anki helpers)
+from anki_mcp import DAY, call, read_revlog, unreachable  # noqa: E402  (the shared Anki helpers)
 
-DAY = 86400
 MATURE = 21                 # Anki: a review card with an interval of 21+ days is mature
 HOME_DECK = "default"       # the snapshot's scope
 SNAPSHOT_WINDOWS = (7, 30)  # the windows every snapshot holds
-DEFAULT_ROLLOVER = 4        # Anki's own default when the collection doesn't set one
 DELETE_PREFIX = "meta::delete-candidate"
 LEARN, REVIEW, RELEARN, FILTERED, MANUAL, RESCHEDULED = range(6)  # revlog.type
 KINDS = ("learn", "relearn", "young", "mature", "filtered")
@@ -84,41 +81,6 @@ def all_cards(deck: str) -> list[dict]:
         if not page.get("hasMore"):
             return cards
         offset += 1000
-
-
-# --- the review log ---------------------------------------------------------------------------------
-
-def next_day_start(rollover: int, now: datetime | None = None) -> int:
-    """Epoch seconds at which the current Anki day ends (the next rollover hour, local time)."""
-    now = now or datetime.now()
-    cut = now.replace(hour=rollover, minute=0, second=0, microsecond=0)
-    if now >= cut:
-        cut += timedelta(days=1)
-    return int(cut.timestamp())
-
-
-def read_revlog(profile: str | None, days_back: int) -> tuple[int, int, list[tuple]]:
-    """(rollover hour, end of today's Anki day, review-log rows of the last days_back Anki days).
-
-    Rows are (id, cid, ease, lastIvl, factor, time, type). Read from a private copy of the collection, which is
-    deleted before this returns. A copy taken in the middle of a write can be unreadable, so it is retried."""
-    path = collection_path(profile)
-    for attempt in range(3):
-        with tempfile.TemporaryDirectory() as tmp:
-            db = sqlite3.connect(str(copy_collection(path, Path(tmp))))
-            try:
-                row = db.execute("SELECT val FROM config WHERE key = 'rollover'").fetchone()
-                rollover = int(json.loads(row[0])) if row else DEFAULT_ROLLOVER
-                end = next_day_start(rollover)
-                rows = db.execute("SELECT id, cid, ease, lastIvl, factor, time, type FROM revlog WHERE id > ?",
-                                  ((end - days_back * DAY) * 1000,)).fetchall()
-                return rollover, end, rows
-            except sqlite3.DatabaseError:
-                if attempt == 2:
-                    raise
-            finally:
-                db.close()
-    raise AssertionError("unreachable")
 
 
 # --- counting ---------------------------------------------------------------------------------------

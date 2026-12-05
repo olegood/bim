@@ -4,12 +4,13 @@ The one home for how cards get their tags: which taxonomy to read, how to choose
 which tags never change, and how a tag change on a note already in Anki is previewed and applied. `bim-tag` follows
 all of it. The other skills follow the sections they need instead of keeping their own copy:
 
-| Skill       | Sections                                                                               |
-|-------------|----------------------------------------------------------------------------------------|
-| `bim-write` | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
-| `bim-fix`   | All, for the tags of a split, a replacement, or a legacy card moving into `default`    |
-| `bim-check` | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
-| `bim-tag`   | All                                                                                    |
+| Skill        | Sections                                                                               |
+|--------------|----------------------------------------------------------------------------------------|
+| `bim-write`  | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
+| `bim-fix`    | All, for the tags of a split, a replacement, or a legacy card moving into `default`    |
+| `bim-check`  | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
+| `bim-anchor` | The same section, for its `meta::` tags and the `anchor` tags the user lets go         |
+| `bim-tag`    | All                                                                                    |
 
 The vocabulary itself is defined in [`docs/ANKI_SYSTEM.md` › Required Tag
 Namespaces](../../../../docs/ANKI_SYSTEM.md#required-tag-namespaces) (the `source::` patterns and established slugs)
@@ -77,7 +78,8 @@ the batch.
 On a note already in Anki:
 
 - **`source::`** is permanent: keep it.
-- **`anchor`** (matched as a whole tag, not a prefix): never add it, never remove it.
+- **`anchor`** (matched as a whole tag, not a prefix): never add it, never remove it. The user tags an anchor by
+  hand, and only `bim-anchor` removes the tag, from the notes the user confirmed in its audit.
 - **`meta::`** tags belong to the maintenance queue: `bim-check` adds them and `bim-fix` removes them with the fix.
   Don't remove one while retagging. A content problem you notice (a card that needs a split, a rewrite, context) may
   be proposed as its `meta::` tag in the same preview, so `bim-fix` picks it up.

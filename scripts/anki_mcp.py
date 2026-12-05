@@ -6,6 +6,7 @@ The server address comes from the `anki` entry in .mcp.json, so a port change th
 
 What no add-on tool returns (a whole deck preset, the review log) is read from a copy of the collection file:
 `collection_path()` finds the file and `copy_collection()` copies it, so a running Anki is never touched.
+`read_revlog()` reads the review log that way, and deletes its copy before it returns.
 
 Usage (from anywhere):
     python3 scripts/anki_mcp.py check                         # status line + what to do next
@@ -26,16 +27,22 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_URL = "http://127.0.0.1:3141/"
 SETUP_DOC = "docs/ANKI_MCP.md"
 ANKI_BASE = Path.home() / "Library/Application Support/Anki2"
+DAY = 86400
+DEFAULT_ROLLOVER = 4  # Anki's own default when the collection doesn't set one
+REVLOG_COLUMNS = "id, cid, ease, lastIvl, factor, time, type"
 
 
 def server_url() -> str:
@@ -101,6 +108,41 @@ def copy_collection(path: Path, tmp: Path) -> Path:
         if src.exists():
             shutil.copy2(src, tmp / src.name)
     return tmp / path.name
+
+
+def next_day_start(rollover: int, now: datetime | None = None) -> int:
+    """Epoch seconds at which the current Anki day ends (the next rollover hour, local time)."""
+    now = now or datetime.now()
+    cut = now.replace(hour=rollover, minute=0, second=0, microsecond=0)
+    if now >= cut:
+        cut += timedelta(days=1)
+    return int(cut.timestamp())
+
+
+def read_revlog(profile: str | None, days_back: int | None,
+                columns: str = REVLOG_COLUMNS) -> tuple[int, int, list[tuple]]:
+    """(rollover hour, end of today's Anki day, review-log rows of the last days_back Anki days).
+
+    Rows hold the named columns of the `revlog` table, by default (id, cid, ease, lastIvl, factor, time, type).
+    Without days_back: the whole log. Read from a private copy of the collection, which is deleted before this
+    returns. A copy taken in the middle of a write can be unreadable, so it is retried."""
+    path = collection_path(profile)
+    for attempt in range(3):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = sqlite3.connect(str(copy_collection(path, Path(tmp))))
+            try:
+                row = db.execute("SELECT val FROM config WHERE key = 'rollover'").fetchone()
+                rollover = int(json.loads(row[0])) if row else DEFAULT_ROLLOVER
+                end = next_day_start(rollover)
+                since = (end - days_back * DAY) * 1000 if days_back else 0
+                rows = db.execute(f"SELECT {columns} FROM revlog WHERE id > ? ORDER BY id", (since,)).fetchall()
+                return rollover, end, rows
+            except sqlite3.DatabaseError:
+                if attempt == 2:
+                    raise
+            finally:
+                db.close()
+    raise AssertionError("unreachable")
 
 
 def status() -> tuple[str, str]:

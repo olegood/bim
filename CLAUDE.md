@@ -10,24 +10,28 @@ The repo holds:
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
 - `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, the
   two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards),
-  and the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards).
+  the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards), and
+  `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
   The `bim-note-type` skill compares them with Anki and pushes or pulls them with
   `.claude/skills/bim-note-type/scripts/anki_note_type.py` (`diff` / `push` / `pull`).
-- `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, and the private copy
-  of the collection file), `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py` (read-only
-  card checks), `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
+- `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, the private copy of the
+  collection file, and the review log read from it), `.claude/hooks/anki_guard.py`,
+  `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks),
+  `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
   `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report),
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
-  parser), and `anki_note_type.py`: Python standard library only.
+  parser), `.claude/skills/bim-anchor/scripts/anki_anchor.py` (read-only: the anchors at risk and the audit's facts),
+  and `anki_note_type.py`: Python standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
   needs Anki closed. Two folders there are not committed: `groom-log/` (`bim-fix`'s undo log) and `note-types/` (the
   template text each `bim-note-type` push replaced).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
-  day. Reports never go into `backup/`.
+  day, and `reports/anchor/YYYY-MM-DD.json` the anchor set at a `bim-anchor` audit (IDs and numbers, no card text).
+  Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
 `http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.
@@ -85,7 +89,8 @@ sections you need.
 ## Skills and Anki safety
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
-  `bim-stats`, `bim-coverage`, or `bim-note-type`. Only `bim-topic` (or an explicit user request) edits `topic/`.
+  `bim-stats`, `bim-coverage`, `bim-note-type`, or `bim-anchor`. Only `bim-topic` (or an explicit user request) edits
+  `topic/`.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -99,16 +104,18 @@ sections you need.
   WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
   Cards.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
-  decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-check` changes
-  tags only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields, is user-invoked only, logs
-  each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
+  decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-check` changes tags
+  only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields, is user-invoked only, logs each
+  note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
   queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
-  which is deleted when the script ends and never enters the repo. `bim-coverage` changes nothing either, in Anki
-  or in `topic/`, and writes no file: it hands its gap list to `bim-write` and its map findings to `/bim-topic` and
-  `/bim-tag` by naming the command. `bim-note-type` changes only the text of card templates and styling, never a
-  note, a field, or a note type's structure, and writes to Anki only through its script, after the user approves the
-  diff. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
+  which is deleted when the script ends and never enters the repo. `bim-coverage` changes nothing either, in Anki or in
+  `topic/`, and writes no file: it hands its gap list to `bim-write` and its map findings to `/bim-topic` and `/bim-tag`
+  by naming the command. `bim-anchor lapsed` changes nothing; `bim-anchor audit` changes tags only: it adds `meta::`
+  tags and removes `anchor`, each from an approved list of its own. It is the only skill that removes `anchor`, and no
+  skill adds it: the user tags an anchor by hand. `bim-note-type` changes only the text of card templates and styling,
+  never a note, a field, or a note type's structure, and writes to Anki only through its script, after the user approves
+  the diff. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
