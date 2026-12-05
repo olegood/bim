@@ -83,7 +83,9 @@ sections you need.
   (`card_suspend`). The user deletes by hand after review. See `docs/ANKI_SYSTEM.md` › Deleting Cards.
 - **Destructive Anki tools are blocked**: `.claude/hooks/anki_guard.py` (a PreToolUse hook in `.claude/settings.json`),
   `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
-  tools are blocked; keep the three layers in sync. Don't work around a denial.
+  tools are blocked; keep the three layers in sync. Every skill except `bim-fix` also lists the field and scheduling
+  tools there (`update_note_fields`, `update_notes`, `card_forget`, `card_change_deck`); a new skill does the same
+  unless it edits card text. Don't work around a denial.
 - **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
   WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
   Cards.

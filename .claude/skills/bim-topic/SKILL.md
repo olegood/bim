@@ -11,8 +11,12 @@ disallowed-tools:
   - mcp__anki__model_field_remove
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
+  - mcp__anki__update_note_fields
+  - mcp__anki__update_notes
+  - mcp__anki__card_forget
+  - mcp__anki__card_change_deck
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # BIM Topic

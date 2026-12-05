@@ -167,9 +167,10 @@ Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
    `download` (a full sync overwrites one side), and `update_notes` / `update_note_fields` calls that set a field to an
    empty value. Input it can't parse is blocked too.
 2. **Deny rules**: the same tools in `permissions.deny` of `.claude/settings.json`.
-3. **Skills**: every skill lists at least these tools in its `disallowed-tools` frontmatter, and its prompt repeats the
-   rule. `bim-check`, which never edits card text, also blocks `update_note_fields`, `update_notes`, `card_forget`, and
-   `card_change_deck`.
+3. **Skills**: every skill lists these tools in its `disallowed-tools` frontmatter. Every skill except `bim-fix`, the
+   only one that edits card text or resets cards, also blocks `update_note_fields`, `update_notes`, `card_forget`, and
+   `card_change_deck`. Claude Code applies a skill's `disallowed-tools` only until your next message after the turn
+   that invokes the skill, so this layer backs up the skill's own rules; layers 1 and 2 hold for the whole session.
 
 | Blocked tool         | Why                                                              |
 |----------------------|------------------------------------------------------------------|
