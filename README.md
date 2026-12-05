@@ -32,6 +32,8 @@ bim/
 │       │   └── scripts/          #   anki_health.py — read-only card checks
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
+│       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
+│       │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
 │       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
 │       └── bim-topic/            # /bim-topic <topic> — create a new taxonomy file in topic/
 │
@@ -39,12 +41,15 @@ bim/
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
 │   └── groom-log/                # bim-fix undo log (not committed)
 │
+├── reports/                      # What the skills report (not committed)
+│   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
+│
 ├── docs/                         # System documentation (see below)
 │
 ├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
 │
 ├── scripts/
-│   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP) and AnkiMCP client
+│   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP), AnkiMCP client, collection copy
 │   └── lint_taxonomy.py          # Checks topic/ files against the taxonomy template
 │
 └── note-types/                   # Anki note type templates kept under version control

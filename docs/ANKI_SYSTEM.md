@@ -364,9 +364,10 @@ The one maintenance calendar for the system. Other documents link here.
 
 ### Monthly (about 30 minutes)
 
-1. Anki stats: true retention (target: close to the desired 0.95), average daily reviews, mature card count, leech count
-   ([`ANKI_BEST_PRACTICES.md` › Measure Retention, Not Card
-   Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count))
+1. Run `/bim-stats month`: true retention (target: close to the desired 0.95), reviews and time against the month
+   before, mature card count, leech count, and the size of the `meta::` queue ([`ANKI_BEST_PRACTICES.md` › Measure
+   Retention, Not Card Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count)). The numbers are those of
+   Anki's own Stats screen
 2. Run `/bim-check` on `default`; `/bim-fix` then works through the tags it adds. For cards outside `default`, use
    the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))

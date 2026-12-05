@@ -12,3 +12,6 @@ __pycache__/
 
 # bim-fix undo log (card contents before each change)
 backup/groom-log/
+
+# bim-stats snapshots and other skill reports (regenerated from the collection)
+reports/

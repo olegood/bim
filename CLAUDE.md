@@ -8,17 +8,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The repo holds:
 
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
-- `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, and the
-  two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards).
+- `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, the
+  two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards),
+  and `bim-stats` (a read-only progress report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
-- `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check and AnkiMCP client),
-  `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks), and
-  `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget): Python standard library only.
+- `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, and the private copy
+  of the collection file), `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py` (read-only
+  card checks), `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget), and
+  `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report): Python standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
   needs Anki closed.
+- `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
+  day. Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
 `http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.
@@ -75,8 +79,8 @@ sections you need.
 
 ## Skills and Anki safety
 
-- `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, or
-  `bim-fix`. Only `bim-topic` (or an explicit user request) edits `topic/`.
+- `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`, or
+  `bim-stats`. Only `bim-topic` (or an explicit user request) edits `topic/`.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -94,7 +98,9 @@ sections you need.
   tags only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields, is user-invoked only, logs
   each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
-  queue. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
+  queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
+  which is deleted when the script ends and never enters the repo. Never offer to sync with AnkiWeb: the user syncs by
+  hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
