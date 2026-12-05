@@ -381,8 +381,10 @@ The one maintenance calendar for the system. Other documents link here.
 
 ### Quarterly
 
-- Audit Bloom's coverage per topic ([`ANKI_BLOOMS.md` › Bloom's Coverage Audit
-  Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist))
+- Audit coverage per topic you are studying: `/bim-coverage <topic>` lists the tags with no cards or too few, the
+  cards per Bloom's level in each area, and the tags that have outgrown the map (10+ cards on one tag). Read the
+  Bloom's numbers with [`ANKI_BLOOMS.md` › Bloom's Coverage Audit
+  Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
 - Check deck parameters: true retention against desired retention, leech trend, maximum interval
   ([`ANKI_TUNING.md`](ANKI_TUNING.md))
 - Review the tag taxonomies in `topic/` — merge or extend them. Never rename or remove a tag that cards use; when a card

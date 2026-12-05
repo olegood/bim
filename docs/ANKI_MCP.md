@@ -3,8 +3,8 @@
 > How to connect Claude Code to the local Anki collection through the AnkiMCP add-on, so the bim skills can work in it
 > directly: `bim-write` adds the cards you pick, `bim-tag` changes tags, `bim-cram` builds cram decks,
 > `bim-check` checks cards and tags what it finds, `bim-fix` fixes the tagged cards, `bim-stats` reports your
-> progress, and `bim-note-type` keeps the card templates the same as the repo's. `bim-topic` and `bim-preset` don't
-> use it.
+> progress, `bim-coverage` compares a topic's map with its cards, and `bim-note-type` keeps the card templates the
+> same as the repo's. `bim-topic` and `bim-preset` don't use it.
 
 ---
 
@@ -87,12 +87,13 @@ app is running. Its first line is one of three states, and its second line (`Nex
 The script can't see this session's own MCP connection, so on `ANKI UP` a skill whose `mcp__anki__*` tools don't load
 says to reconnect `anki` from `/mcp` and stops.
 
-`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats`, and `bim-note-type` run the check as the skill loads (the
-`` !`…` `` line in step 1 of each `SKILL.md`, allowed through the skill's `allowed-tools`), so the result is already
-in front of Claude before it does anything else. `bim-cram` can instead give you the search to build the deck by hand.
-`bim-write` writes its cards without Anki and runs the check only when it offers to add them. The scripts that read
-Anki (`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`, `anki_stats.py`, `anki_note_type.py`) call it
-through the same module, and `anki_preset.py` uses its "is Anki running" test.
+`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats`, `bim-coverage`, and `bim-note-type` run the check as the
+skill loads (the `` !`…` `` line in step 1 of each `SKILL.md`, allowed through the skill's `allowed-tools`), so the
+result is already in front of Claude before it does anything else. `bim-cram` can instead give you the search to
+build the deck by hand. `bim-write` writes its cards without Anki and runs the check only when it offers to add them.
+The scripts that read Anki (`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`, `anki_stats.py`,
+`anki_coverage.py`, `anki_note_type.py`) call it through the same module, and `anki_preset.py` uses its "is Anki
+running" test.
 
 The same module holds the one way to read what no add-on tool returns: `collection_path()` finds the profile's
 collection file, and `copy_collection()` copies it (with its `-wal` file) into a temporary folder, which works while
@@ -142,28 +143,28 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 
 ## Tools Used by the Skills
 
-| Tool                 | Skill                                                      | Used for                                                                                                                                                     |
-|----------------------|------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `list_decks`         | `anki_mcp.py`, `bim-cram`, `bim-write`                     | The Anki check; deck names for `bim-cram`; the `default` deck for `bim-write`                                                                                |
-| `model_field_names`  | `bim-write`, `bim-note-type`                               | Confirming that `xbasic` has `Front` and `Back` fields; checking the fields a template refers to                                                             |
-| `model_names`        | `bim-note-type`                                            | The note types in Anki, to pair them with the folders in `note-types/` (read-only)                                                                           |
-| `model_templates`    | `bim-note-type`                                            | The Front and Back of each card template of a note type (read-only)                                                                                          |
-| `model_styling`      | `bim-note-type`                                            | A note type's CSS (read-only)                                                                                                                                |
-| `update_model_*`     | `bim-note-type`                                            | `update_model_templates` (full replace) and `update_model_styling`: pushing the changed parts from `note-types/` after you approve the diff                  |
-| `add_notes`          | `bim-write`, `bim-fix`                                     | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split                                                       |
-| `find_notes`         | `bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats` | Finding the notes that match a search; `bim-cram` and `bim-stats` use it to count notes                                                                      |
-| `notes_info`         | `bim-tag`, `bim-check`, `bim-fix`                          | Reading each note's fields, current tags, and card IDs                                                                                                       |
-| `tag_batch`          | `bim-tag`, `bim-check`, `bim-fix`, `bim-write`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` too. `bim-write` adds only a `meta::` tag you agreed to                  |
-| `tag_list`           | `lint_taxonomy.py --anki`, `bim-stats`                     | Reading every tag in the collection: to check card tags against `topic/`, and to list the `meta::` tags in use (read-only)                                   |
-| `update_note_fields` | `bim-fix`                                                  | Rewriting a note's Front and Back after you approve the AS IS / TO BE preview                                                                                |
-| `card_forget`        | `bim-fix`                                                  | Resetting every card whose Front or Back changed, so it is learned again as new                                                                              |
-| `card_change_deck`   | `bim-fix`                                                  | Moving a fixed card from a legacy deck into `default`, when you agree; moving it back on an undo                                                             |
-| `card_unsuspend`     | `bim-fix`                                                  | Unsuspending a fixed card, when you agree                                                                                                                    |
-| `cards_stats`        | `bim-fix`, `bim-stats`                                     | Each card's state, interval, and tags (read-only): the review load for the daily reset budget (`groom_budget.py`), and the progress report (`anki_stats.py`) |
-| `filtered_deck_*`    | `bim-cram`                                                 | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                                                                               |
-| `card_set_flag`      | `bim-check`, `bim-fix`; any on request                     | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                                                                               |
-| `card_suspend`       | `bim-check`, `bim-fix`; any on request                     | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                                                                                   |
-| `sync`               | any, only when you ask                                     | Syncing with AnkiWeb; no skill offers it                                                                                                                     |
+| Tool                 | Skill                                                      | Used for                                                                                                                                                                                                        |
+|----------------------|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `list_decks`         | `anki_mcp.py`, `bim-cram`, `bim-write`                     | The Anki check; deck names for `bim-cram`; the `default` deck for `bim-write`                                                                                                                                   |
+| `model_field_names`  | `bim-write`, `bim-note-type`                               | Confirming that `xbasic` has `Front` and `Back` fields; checking the fields a template refers to                                                                                                                |
+| `model_names`        | `bim-note-type`                                            | The note types in Anki, to pair them with the folders in `note-types/` (read-only)                                                                                                                              |
+| `model_templates`    | `bim-note-type`                                            | The Front and Back of each card template of a note type (read-only)                                                                                                                                             |
+| `model_styling`      | `bim-note-type`                                            | A note type's CSS (read-only)                                                                                                                                                                                   |
+| `update_model_*`     | `bim-note-type`                                            | `update_model_templates` (full replace) and `update_model_styling`: pushing the changed parts from `note-types/` after you approve the diff                                                                     |
+| `add_notes`          | `bim-write`, `bim-fix`                                     | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split                                                                                                          |
+| `find_notes`         | `bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats` | Finding the notes that match a search; `bim-cram` and `bim-stats` use it to count notes                                                                                                                         |
+| `notes_info`         | `bim-tag`, `bim-check`, `bim-fix`                          | Reading each note's fields, current tags, and card IDs                                                                                                                                                          |
+| `tag_batch`          | `bim-tag`, `bim-check`, `bim-fix`, `bim-write`             | Changing tags after you confirm the preview; `tag_replace`, `tag_add`, `tag_remove` too. `bim-write` adds only a `meta::` tag you agreed to                                                                     |
+| `tag_list`           | `lint_taxonomy.py --anki`, `bim-stats`, `bim-coverage`     | Reading every tag in the collection: to check card tags against `topic/` (`bim-coverage` runs the linter for its tag-drift check), and to list the `meta::` tags in use (read-only)                             |
+| `update_note_fields` | `bim-fix`                                                  | Rewriting a note's Front and Back after you approve the AS IS / TO BE preview                                                                                                                                   |
+| `card_forget`        | `bim-fix`                                                  | Resetting every card whose Front or Back changed, so it is learned again as new                                                                                                                                 |
+| `card_change_deck`   | `bim-fix`                                                  | Moving a fixed card from a legacy deck into `default`, when you agree; moving it back on an undo                                                                                                                |
+| `card_unsuspend`     | `bim-fix`                                                  | Unsuspending a fixed card, when you agree                                                                                                                                                                       |
+| `cards_stats`        | `bim-fix`, `bim-stats`, `bim-coverage`                     | Each card's state, interval, and tags (read-only): the review load for the daily reset budget (`groom_budget.py`), the progress report (`anki_stats.py`), and the cards per tag of a topic (`anki_coverage.py`) |
+| `filtered_deck_*`    | `bim-cram`                                                 | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                                                                                                                                  |
+| `card_set_flag`      | `bim-check`, `bim-fix`; any on request                     | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                                                                                                                                  |
+| `card_suspend`       | `bim-check`, `bim-fix`; any on request                     | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                                                                                                                                      |
+| `sync`               | any, only when you ask                                     | Syncing with AnkiWeb; no skill offers it                                                                                                                                                                        |
 
 The add-on exposes about 40 more tools, covering review, card management, tags, FSRS, media, and
 Anki's GUI windows. See https://ankimcp.ai/docs/reference/addon/tools/.

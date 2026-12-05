@@ -24,6 +24,8 @@ bim/
 │   ├── hooks/
 │   │   └── anki_guard.py         # Blocks destructive Anki MCP calls (see docs/ANKI_MCP.md)
 │   └── skills/                   # Claude Code skills
+│       ├── bim-coverage/         # /bim-coverage <topic> [branch] — a topic's map against its cards, read-only
+│       │   └── scripts/          #   anki_coverage.py — cards per tag, bloom balance, the ranked gap list
 │       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
 │       ├── bim-write/            # Write tagged Q/A cards; owns the card-text rules
 │       ├── bim-fix/              # /bim-fix [meta tag | search | undo <id>] — fix cards in the meta:: queue, or undo a fix
@@ -83,6 +85,10 @@ out on the spot. [`topic/kubernetes.md`](topic/kubernetes.md) is the reference e
 python3 scripts/lint_taxonomy.py topic/kubernetes.md   # one file, every finding
 python3 scripts/lint_taxonomy.py                       # all files, summary
 ```
+
+`/bim-coverage <topic>` compares a file with the cards you have: the tags with no cards or too few, the branches
+whose cards stop at `bloom::remember`, and the card tags the file doesn't define. It changes nothing; its gap list
+is ready to hand to `bim-write`.
 
 ---
 

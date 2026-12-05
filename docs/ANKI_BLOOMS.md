@@ -169,6 +169,10 @@ recalled the bracketed reason. The right choice without the reason is Again.
 The most practical use of Bloom's taxonomy in this system is the **coverage audit**: for each topic you study, check
 whether you have cards at each level that matters for your goal.
 
+`/bim-coverage <topic>` does the counting: the cards per level for the topic, for each area of its taxonomy file, and
+for each tag, with the tags whose cards are all Level 1 listed as gaps. It changes nothing. The judgment below stays
+yours.
+
 ### Coverage Matrix
 
 For each major `topic::` tag, map which Bloom's levels are represented by existing cards:
@@ -329,7 +333,7 @@ Run this during quarterly reviews for each major `topic::` domain:
 
 ```
 □ Count cards per Bloom's level for this topic
-  (use search presets: tag:topic::X tag:bloom::Y)
+  (/bim-coverage <topic>, or the search presets: tag:topic::X tag:bloom::Y)
   Compare against the levels your goal calls for (see Which Levels Matter)
 
 □ Are Level 1–2 cards present for all core concepts?

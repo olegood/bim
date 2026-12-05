@@ -75,8 +75,8 @@ def split_sections(lines: list[str]) -> tuple[list[str], list[tuple[str, int, li
     return header, sections
 
 
-def fenced_tag_lines(body: list[str]) -> list[tuple[str, bool]]:
-    """Return (tag, has a # comment) for every tag line inside a code block."""
+def fenced_tag_lines(body: list[str]) -> list[tuple[str, str]]:
+    """Return (tag, its # comment, or "" when it has none) for every tag line inside a code block."""
     tags, in_fence = [], False
     for line in body:
         if line.startswith("```"):
@@ -86,8 +86,18 @@ def fenced_tag_lines(body: list[str]) -> list[tuple[str, bool]]:
             m = TAG_RE.match(line.strip())
             if m and "*" not in m.group(1):
                 rest = line.strip()[m.end():].strip()
-                tags.append((m.group(1), rest.startswith("#") and bool(rest.lstrip("#").strip())))
+                tags.append((m.group(1), rest.lstrip("#").strip() if rest.startswith("#") else ""))
     return tags
+
+
+def knowledge_areas(sections: list[tuple[str, int, list[str]]]) -> list[tuple[str, list[str]]]:
+    """(title, body lines) of every ## section that holds tags: all but the Table of Contents and the guidance."""
+    return [(title, body) for title, _, body in sections if title not in ("Table of Contents", GUIDANCE)]
+
+
+def defines(tags: set[str], tag: str) -> bool:
+    """Whether a file's tags define a card's tag: as a tag of its own, or as a parent of one."""
+    return any(t == tag or t.startswith(tag + "::") for t in tags)
 
 
 def fence_languages(lines: list[str]) -> list[tuple[int, str]]:
@@ -178,11 +188,9 @@ def lint_file(path: Path) -> Report:
     # --- tags -----------------------------------------------------------
     for no, info in fence_languages(lines):
         rep.err(f"line {no}: code block opened with '{info}'; tag lists use plain fenced blocks (no language)")
-    tag_lines: list[tuple[str, bool]] = []
+    tag_lines: list[tuple[str, str]] = []
     relevant_to = []
-    for title, no, body in sections:
-        if title in ("Table of Contents", GUIDANCE):
-            continue
+    for title, body in knowledge_areas(sections):
         if any(re.match(r"^\*?Relevant to:", line.strip()) for line in body):
             relevant_to.append(title)
         tag_lines += fenced_tag_lines(body)
@@ -190,7 +198,7 @@ def lint_file(path: Path) -> Report:
         rep.err(f"{len(relevant_to)} section(s) carry 'Relevant to' exam notes; tag comments describe content only"
                 f" (first: '{relevant_to[0]}')")
     all_tags = [t for t, _ in tag_lines]
-    bare = [t for t, commented in tag_lines if not commented]
+    bare = [t for t, comment in tag_lines if not comment]
     if bare:
         rep.err(f"{len(bare)} tag line(s) without a '# comment' naming the content (first: {bare[0]})")
     for tag, n in Counter(all_tags).items():
@@ -231,7 +239,7 @@ def anki_checks(reports: list[Report], all_reports: list[Report], anki_tags: lis
         if owner is None:
             unowned.append(tag)
             continue
-        if owner in reports and not any(t == tag or t.startswith(tag + "::") for t in owner.tags):
+        if owner in reports and not defines(owner.tags, tag):
             owner.err(f"Anki cards use {tag}, which this file doesn't define; add it (never remove a tag cards use)")
     return unowned
 
