@@ -102,6 +102,11 @@ sections you need.
   `bloom::` tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Other skills
   read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-tag`,
   `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
+- **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy
+  is the definition, and `anki_health.py` reads the tags from it: keep that heading, the `### Legacy` subheading, and
+  the backticked tag names. When you add or retire a tag, also update `bim-write`'s `changing-cards.md` (the fix),
+  `bim-fix`'s `playbook.md` (the path), `bim-check`'s `SKILL.md` (the check that proposes it), the presets and monthly
+  workflow in `docs/ANKI_SEARCH.md`, and `META_CATEGORIES` in `note-types/xbasic/back.html` (the pill's category).
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
   are in `.claude/skills/bim-write/references/card-rules.md`.
 
