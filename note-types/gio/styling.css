@@ -1,6 +1,6 @@
 .card {
  font-family: "Trebuchet MS", monospace;
- font-size: 200px;
+ font-size: 70vmin;   /* was 200px */
  font-weight: bold;
  text-align: center;
  color: #4A3E32;
@@ -10,4 +10,11 @@
  justify-content: center;
  min-height: 100vh;
  box-sizing: border-box;
+}
+
+.card img {
+  width: 95vw !important;
+  height: auto !important;
+  max-height: 90vh !important;
+  object-fit: contain !important;
 }

@@ -30,6 +30,8 @@ bim/
 │       │   └── scripts/          #   groom_budget.py — today's reset budget
 │       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
 │       │   └── scripts/          #   anki_health.py — read-only card checks
+│       ├── bim-note-type/        # /bim-note-type [diff | push | pull] [type] — keep templates and Anki the same
+│       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
@@ -39,7 +41,8 @@ bim/
 │
 ├── backup/                       # Backup artifacts only
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
-│   └── groom-log/                # bim-fix undo log (not committed)
+│   ├── groom-log/                # bim-fix undo log (not committed)
+│   └── note-types/               # Template text each bim-note-type push replaced (not committed)
 │
 ├── reports/                      # What the skills report (not committed)
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
@@ -54,7 +57,7 @@ bim/
 │
 └── note-types/                   # Anki note type templates kept under version control
     ├── xbasic/                   # Extended Basic (Front / Back) — the Q/A type in daily use
-    └── gio/                      # Number / Picture
+    └── gio/                      # Number / Picture, and reversed (two card templates, see note-type.json)
 ```
 
 ---
@@ -116,7 +119,9 @@ All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source:
 ## Note Types
 
 Each subdirectory of `note-types/` holds one Anki note type as three files, matching the three panes of Anki's card
-template editor: `front.html`, `back.html`, and `styling.css`.
+template editor: `front.html`, `back.html`, and `styling.css`. The folder's name is the note type's name in Anki. A
+`note-type.json` in the folder says otherwise: `gio` is `gio (and reversed card)` in Anki and has a second card
+template, kept in `gio/card-2/`.
 
 | Directory | Fields              | What it adds                                                        |
 |-----------|---------------------|---------------------------------------------------------------------|
@@ -127,9 +132,16 @@ template editor: `front.html`, `back.html`, and `styling.css`.
 |           |                     | "NEEDS WORK" label on any card with a `meta::` tag                  |
 |           |                     | Light and warm dark themes; font file `_JetBrainsMono.ttf` in media |
 | `gio/`    | `Number`, `Picture` | Large centered number on the front, picture on the back             |
+|           |                     | A second card template, reversed: picture first, then the number    |
 
-**Repo → Anki:** `Tools → Manage Note Types → select type → Cards` → paste each file into its pane → Save.
+The `bim-note-type` skill keeps the two sides the same, with Anki running:
 
-**Anki → Repo:** copy the Front Template, Back Template, and Styling panes into the three files.
+- `/bim-note-type` (or `diff`) shows what differs between the files and Anki, and changes nothing.
+- **Repo → Anki:** `/bim-note-type push xbasic` shows the diff and, once you approve it, writes the changed parts to
+  Anki. The text it replaces is saved in `backup/note-types/` first.
+- **Anki → Repo:** `/bim-note-type pull gio` writes Anki's text into the files, for you to review and commit.
+
+It changes template text only: it never creates a note type and never adds, removes, or renames a card template or a
+field. Without Claude Code, paste each file into its pane by hand (`Tools → Manage Note Types → select type → Cards`).
 
 The repository is the source of truth: never leave a template change only in Anki.

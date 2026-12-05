@@ -2,8 +2,9 @@
 
 > How to connect Claude Code to the local Anki collection through the AnkiMCP add-on, so the bim skills can work in it
 > directly: `bim-write` adds the cards you pick, `bim-tag` changes tags, `bim-cram` builds cram decks,
-> `bim-check` checks cards and tags what it finds, `bim-fix` fixes the tagged cards, and `bim-stats` reports your
-> progress. `bim-topic` and `bim-preset` don't use it.
+> `bim-check` checks cards and tags what it finds, `bim-fix` fixes the tagged cards, `bim-stats` reports your
+> progress, and `bim-note-type` keeps the card templates the same as the repo's. `bim-topic` and `bim-preset` don't
+> use it.
 
 ---
 
@@ -86,12 +87,12 @@ app is running. Its first line is one of three states, and its second line (`Nex
 The script can't see this session's own MCP connection, so on `ANKI UP` a skill whose `mcp__anki__*` tools don't load
 says to reconnect `anki` from `/mcp` and stops.
 
-`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, and `bim-stats` run the check as the skill loads (the `` !`…` `` line
-in step 1 of each `SKILL.md`, allowed through the skill's `allowed-tools`), so the result is already in front of Claude
-before it does anything else. `bim-cram` can instead give you the search to build the deck by hand. `bim-write` writes
-its cards without Anki and runs the check only when it offers to add them. The scripts that read Anki
-(`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`, `anki_stats.py`) call it through the same module, and
-`anki_preset.py` uses its "is Anki running" test.
+`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats`, and `bim-note-type` run the check as the skill loads (the
+`` !`…` `` line in step 1 of each `SKILL.md`, allowed through the skill's `allowed-tools`), so the result is already
+in front of Claude before it does anything else. `bim-cram` can instead give you the search to build the deck by hand.
+`bim-write` writes its cards without Anki and runs the check only when it offers to add them. The scripts that read
+Anki (`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`, `anki_stats.py`, `anki_note_type.py`) call it
+through the same module, and `anki_preset.py` uses its "is Anki running" test.
 
 The same module holds the one way to read what no add-on tool returns: `collection_path()` finds the profile's
 collection file, and `copy_collection()` copies it (with its `-wal` file) into a temporary folder, which works while
@@ -144,7 +145,11 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 | Tool                 | Skill                                                      | Used for                                                                                                                                                     |
 |----------------------|------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `list_decks`         | `anki_mcp.py`, `bim-cram`, `bim-write`                     | The Anki check; deck names for `bim-cram`; the `default` deck for `bim-write`                                                                                |
-| `model_field_names`  | `bim-write`                                                | Confirming that `xbasic` has `Front` and `Back` fields                                                                                                       |
+| `model_field_names`  | `bim-write`, `bim-note-type`                               | Confirming that `xbasic` has `Front` and `Back` fields; checking the fields a template refers to                                                             |
+| `model_names`        | `bim-note-type`                                            | The note types in Anki, to pair them with the folders in `note-types/` (read-only)                                                                           |
+| `model_templates`    | `bim-note-type`                                            | The Front and Back of each card template of a note type (read-only)                                                                                          |
+| `model_styling`      | `bim-note-type`                                            | A note type's CSS (read-only)                                                                                                                                |
+| `update_model_*`     | `bim-note-type`                                            | `update_model_templates` (full replace) and `update_model_styling`: pushing the changed parts from `note-types/` after you approve the diff                  |
 | `add_notes`          | `bim-write`, `bim-fix`                                     | Adding the selected cards to `default` in one batch, with duplicate checking; the new cards of a split                                                       |
 | `find_notes`         | `bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats` | Finding the notes that match a search; `bim-cram` and `bim-stats` use it to count notes                                                                      |
 | `notes_info`         | `bim-tag`, `bim-check`, `bim-fix`                          | Reading each note's fields, current tags, and card IDs                                                                                                       |
@@ -196,6 +201,23 @@ their history ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-car
 
 When you add a tool to the list, change all three layers. To hide the tools from every client, not only Claude Code,
 add them to the add-on's `disabled_tools` as well.
+
+### The one script that writes
+
+Every script reads Anki through `anki_mcp.py`, and one of them also writes through it: `anki_note_type.py push`
+(`bim-note-type`). A script's call goes straight to the add-on, so the guard hook and the deny rules don't see it. The
+script holds its own limits instead:
+
+- It calls two write tools only, `update_model_templates` and `update_model_styling`, and sends the files in
+  `note-types/` character for character.
+- It writes only with the token that its `diff` printed, so the push is the one you approved: if a file or Anki
+  changed after the diff, it refuses.
+- It never creates a note type and never adds, removes, or renames a card template or a field. It refuses an empty
+  file, and a front template that shows no field (Anki offers blank cards for deletion).
+- It saves the text it replaces to `backup/note-types/<timestamp>/` first, and reads the new text back to check.
+
+Both write tools report `will_force_full_sync`: whether the next sync will be a full one-way sync. Editing template
+text doesn't cause one, but the flag is collection-wide, so the skill reports it after every push.
 
 ---
 

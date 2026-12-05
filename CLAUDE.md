@@ -13,14 +13,18 @@ The repo holds:
   and `bim-stats` (a read-only progress report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
+  The `bim-note-type` skill compares them with Anki and pushes or pulls them with
+  `.claude/skills/bim-note-type/scripts/anki_note_type.py` (`diff` / `push` / `pull`).
 - `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, and the private copy
   of the collection file), `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py` (read-only
-  card checks), `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget), and
-  `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report): Python standard library only.
+  card checks), `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
+  `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report), and `anki_note_type.py`:
+  Python standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
-  needs Anki closed.
+  needs Anki closed. Two folders there are not committed: `groom-log/` (`bim-fix`'s undo log) and `note-types/` (the
+  template text each `bim-note-type` push replaced).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
   day. Reports never go into `backup/`.
 
@@ -79,8 +83,8 @@ sections you need.
 
 ## Skills and Anki safety
 
-- `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`, or
-  `bim-stats`. Only `bim-topic` (or an explicit user request) edits `topic/`.
+- `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
+  `bim-stats`, or `bim-note-type`. Only `bim-topic` (or an explicit user request) edits `topic/`.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -99,8 +103,10 @@ sections you need.
   each note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
   queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
-  which is deleted when the script ends and never enters the repo. Never offer to sync with AnkiWeb: the user syncs by
-  hand. Call `sync` only when asked.
+  which is deleted when the script ends and never enters the repo. `bim-note-type` changes only the text of card
+  templates and styling, never a note, a field, or a note type's structure, and writes to Anki only through its
+  script, after the user approves the diff. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync`
+  only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
@@ -118,5 +124,14 @@ sections you need.
 
 ## Note types
 
-When a template changes, edit the files in `note-types/` and tell the user to paste them into Anki
-(`Tools → Manage Note Types → Cards`). Never leave a template change only in Anki.
+The repo is the source of truth for the card templates, and `bim-note-type` keeps Anki in step with it:
+
+- **A template change starts in the repo.** Edit the files in `note-types/`, then push them with `bim-note-type`
+  (`push <type>`): it shows the diff between Anki and the repo and writes only after the user approves it. Never
+  paste a template into an Anki tool call by hand; the script sends the files character for character.
+- **A change made in Anki comes back with `pull`**, as a working-tree change to review and commit. Never leave a
+  template change only in Anki.
+- **Text only.** The skill never creates or renames a note type, and never adds, removes, or renames a card template
+  or a field. The user makes such a change by hand in Anki (`Tools → Manage Note Types`), then pulls.
+- A folder's name is the note type's name in Anki, and its `front.html` / `back.html` are the one card template. A
+  `note-type.json` in the folder says otherwise (`gio`: another name in Anki, and two card templates).

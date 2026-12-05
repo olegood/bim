@@ -277,6 +277,7 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 | `meta::` tags (the maintenance queue)      | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix |
 | Soft delete                                | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                               |
 | A topic's tags (the knowledge map)         | `bim-topic`                                        | `bim-topic`                                                         |
+| A note type's card templates and styling   | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                              |
 
 What the approval shows depends on the change:
 
@@ -286,6 +287,8 @@ What the approval shows depends on the change:
   you want instead; Claude revises it and shows it again. Nothing is written until you approve the final version.
 - **Tag-only changes**: one table for the batch (note ID, the first ~60 characters of the Front, tags removed, tags
   added), then **Apply all**, **Review one by one**, or **Cancel**.
+- **Template changes**: the diff between Anki and the files in `note-types/`, then **Push** or **Cancel**. A template
+  change touches no note and resets no card: it only changes how cards are shown.
 
 **A content change resets the card.** Any change to a card's Front or Back, however small, resets its progress
 (`card_forget`): the old memory state belongs to the old card, so the card starts again as new and comes up within a

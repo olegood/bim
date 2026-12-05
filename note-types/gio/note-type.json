@@ -1,0 +1,7 @@
+{
+  "name": "gio (and reversed card)",
+  "templates": {
+    "Card 1": ".",
+    "Card 2": "card-2"
+  }
+}

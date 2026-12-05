@@ -13,5 +13,8 @@ __pycache__/
 # bim-fix undo log (card contents before each change)
 backup/groom-log/
 
+# bim-note-type: the template text each push replaced in Anki
+backup/note-types/
+
 # bim-stats snapshots and other skill reports (regenerated from the collection)
 reports/
