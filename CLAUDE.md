@@ -14,7 +14,7 @@ The repo holds:
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
 - `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check and AnkiMCP client),
   `.claude/hooks/anki_guard.py`, `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks), and
-  `.claude/skills/bim-fix/scripts/groom_budget.py` (today's groom budget): Python standard library only.
+  `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget): Python standard library only.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How many cards bim-fix may reset today without swamping the review queue.
 
-Every change to a card's Front or Back resets the card (card_forget), so each groomed card comes back as a new card
+Every change to a card's Front or Back resets the card (card_forget), so each fixed card comes back as a new card
 with its learning reviews. The budget keeps that load in proportion to the user's own review load, and keeps the
 queue of waiting new cards within one day's new-card limit, so every reset card is shown within a day whatever the
 deck's new-card gather order.
@@ -16,6 +16,9 @@ Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-fix/scripts/groom_budget.py --cap 8 --json
 
 Exit code 0 with the budget (0 is a valid answer), 2 when Anki can't be reached. Standard library only.
+
+"Groom" in this file's name, in backup/groom-log/, and in the JSON key groomed_today is the skill's earlier name
+(bim-groom). The names stay so that existing log entries keep counting toward the budget.
 """
 
 from __future__ import annotations
@@ -90,7 +93,7 @@ def budget(deck: str, new_per_day: int, cap: int | None) -> dict:
 
     left = day_cap - used
     if used:
-        reasons.append(f"{used} already groomed today")
+        reasons.append(f"{used} already used by today's fixes")
 
     room = new_per_day - load["new"]
     if room < left:
@@ -139,7 +142,7 @@ def main() -> int:
     if args.json:
         print(json.dumps(result, indent=1, ensure_ascii=False))
     else:
-        print(f"Groom budget today: {result['budget']} card reset(s)")
+        print(f"Reset budget today: {result['budget']} card reset(s)")
         for r in result["reasons"]:
             print(f"  - {r}")
         print(f"  ({result['due_today']} due today, {result['overdue']} overdue, {result['waiting_new']} new waiting, "
