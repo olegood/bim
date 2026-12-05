@@ -43,8 +43,8 @@ Run the linter after every edit to a file in `topic/`.
   patterns and slugs.
 - **No priorities anywhere.** No priority tags, no tiers, no exam or purpose notes, neither on cards nor
   in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
-  only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material, and the linter
-  rejects it.
+  only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material. The linter
+  rejects its usual forms: exam-map sections and `Relevant to:` notes.
 - **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
   `/bim-topic <topic>`, not a guessed tag.
 - **One root per file, one home per fact.** Each `topic/` file has a single `**Root:** \`topic::<root>\``, and no two
@@ -59,11 +59,15 @@ The structure is in `.claude/skills/bim-topic/references/template.md`. `topic/ku
 example. What the linter enforces:
 
 - Line 1 is `# <Topic> Tag Taxonomy`.
-- The header fields are, in this order: Root, Scope, Version (optional), Depth rule, Related files. Nothing else.
+- The header fields are, once each and in this order: Root, Scope, Version (optional), Depth rule, Related files.
+  Nothing else.
 - `## Table of Contents` comes first, and its anchors match the `##` headings exactly (GitHub-style anchors).
 - `## Bloom's Guidance` comes last, with exactly one `### Bloom's — …` subsection.
-- Tags go one per line inside plain fenced code blocks (no language), with an aligned `# comment` that names concrete
-  content (commands, flags, classes). They have no duplicates and stay under the file's root.
+- Tags go one per line inside plain fenced code blocks (no language), each with a `# comment`. They have no
+  duplicates and stay under the file's root.
+
+By convention, not linted: align the `#` comments within a block, and make each comment name concrete content
+(commands, flags, classes).
 
 Keep to three levels below `topic::` unless a subtree holds 10+ cards. Never wrap a tag line or a table row. Some files
 are very large (`linux.md` is about 480 KB). List their areas with `grep -n '^## ' topic/<file>.md` and read only the

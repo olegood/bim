@@ -27,7 +27,8 @@ from anki_mcp import call, unreachable
 REPO = Path(__file__).resolve().parent.parent
 TOPIC_DIR = REPO / "topic"
 
-HEADER_FIELDS = ("Root", "Scope", "Version", "Depth rule", "Related files")
+HEADER_FIELDS = ("Root", "Scope", "Version", "Depth rule", "Related files")  # in this order
+REQUIRED_FIELDS = ("Root", "Scope", "Depth rule", "Related files")
 GUIDANCE = "Bloom's Guidance"
 TAG_RE = re.compile(r"^(topic::[^\s#`]+)")
 H2_RE = re.compile(r"^## (.+?)\s*$")
@@ -74,7 +75,8 @@ def split_sections(lines: list[str]) -> tuple[list[str], list[tuple[str, int, li
     return header, sections
 
 
-def fenced_tag_lines(body: list[str]) -> list[str]:
+def fenced_tag_lines(body: list[str]) -> list[tuple[str, bool]]:
+    """Return (tag, has a # comment) for every tag line inside a code block."""
     tags, in_fence = [], False
     for line in body:
         if line.startswith("```"):
@@ -83,8 +85,21 @@ def fenced_tag_lines(body: list[str]) -> list[str]:
         if in_fence:
             m = TAG_RE.match(line.strip())
             if m and "*" not in m.group(1):
-                tags.append(m.group(1))
+                rest = line.strip()[m.end():].strip()
+                tags.append((m.group(1), rest.startswith("#") and bool(rest.lstrip("#").strip())))
     return tags
+
+
+def fence_languages(lines: list[str]) -> list[tuple[int, str]]:
+    """Return (line no, info string) for every code block opened with a language."""
+    found, in_fence = [], False
+    for no, line in enumerate(lines, 1):
+        if line.startswith("```"):
+            info = line.strip("`").strip()
+            if not in_fence and info:
+                found.append((no, info))
+            in_fence = not in_fence
+    return found
 
 
 def table_rows(body: list[str]) -> list[list[str]]:
@@ -114,10 +129,13 @@ def lint_file(path: Path) -> Report:
     fields = re.findall(r"^\*\*([^*]+?):\*\*", "\n".join(header), re.M)
     for f in fields:
         if f not in HEADER_FIELDS:
-            rep.warn(f"non-standard header field **{f}:** (fold into Scope or Related files)")
-    for required in ("Root", "Scope", "Related files"):
+            rep.err(f"non-standard header field **{f}:** (fold into Scope or Related files)")
+    for required in REQUIRED_FIELDS:
         if required not in fields:
             rep.err(f"missing header field **{required}:**")
+    known = [f for f in fields if f in HEADER_FIELDS]
+    if known != [f for f in HEADER_FIELDS if f in known]:
+        rep.err(f"header fields must appear once each, in the order {', '.join(HEADER_FIELDS)}; found {', '.join(known)}")
     m = re.search(r"^\*\*Root:\*\*\s*`topic::([a-z0-9\-]+)`", "\n".join(header), re.M)
     if m:
         rep.root = m.group(1)
@@ -158,17 +176,23 @@ def lint_file(path: Path) -> Report:
             rep.err(f"Table of Contents does not match the ## headings (missing {missing}, extra {extra})")
 
     # --- tags -----------------------------------------------------------
-    all_tags: list[str] = []
+    for no, info in fence_languages(lines):
+        rep.err(f"line {no}: code block opened with '{info}'; tag lists use plain fenced blocks (no language)")
+    tag_lines: list[tuple[str, bool]] = []
     relevant_to = []
     for title, no, body in sections:
         if title in ("Table of Contents", GUIDANCE):
             continue
         if any(re.match(r"^\*?Relevant to:", line.strip()) for line in body):
             relevant_to.append(title)
-        all_tags += fenced_tag_lines(body)
+        tag_lines += fenced_tag_lines(body)
     if relevant_to:
         rep.err(f"{len(relevant_to)} section(s) carry 'Relevant to' exam notes; tag comments describe content only"
                 f" (first: '{relevant_to[0]}')")
+    all_tags = [t for t, _ in tag_lines]
+    bare = [t for t, commented in tag_lines if not commented]
+    if bare:
+        rep.err(f"{len(bare)} tag line(s) without a '# comment' naming the content (first: {bare[0]})")
     for tag, n in Counter(all_tags).items():
         if n > 1:
             rep.err(f"duplicate tag {tag}")

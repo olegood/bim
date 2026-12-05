@@ -12,6 +12,9 @@ testing, configuration, CI integration, and debugging. API testing with
 Playwright is included. Does not cover Selenium, Cypress, or general testing
 theory.
 
+**Depth rule:** don't go deeper than three levels unless a subtree has 10+
+cards.
+
 **Related files:**
 
 None.

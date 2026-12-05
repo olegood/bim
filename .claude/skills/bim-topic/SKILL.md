@@ -83,9 +83,9 @@ in the file: `bim-cram` reads the guide again when the user drills for it.
 
 ## 6. Check before saving
 
-Run `python3 scripts/lint_taxonomy.py topic/<file>.md` and fix every error it reports. It checks the header fields,
-section order, the Table of Contents, duplicate and out-of-root tags, and that Related files exist. Then check by hand
-what it can't:
+Run `python3 scripts/lint_taxonomy.py topic/<file>.md` and fix every error it reports. It checks the header fields
+and their order, section order, the Table of Contents, plain code blocks, a comment on every tag, duplicate and
+out-of-root tags, and that Related files exist. Then check by hand what it can't:
 
 - Every objective of a named exam or syllabus has a leaf.
 - Every comment names concrete content, so a goal can be matched to it.
