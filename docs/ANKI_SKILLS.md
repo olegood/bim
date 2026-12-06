@@ -86,6 +86,7 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | See what a topic still lacks                       | `/bim-coverage <topic>`                                        |
 | Drill for an exam, an interview, or a project      | `/bim-cram <goal>`                                             |
 | Drill every card of a topic, or my anchors         | `/bim-cram all <topic> cards`, `/bim-cram all my anchor cards` |
+| Spread a big drill evenly over a few days          | `/bim-cram all <topic> cards in 3 batches`                     |
 | Find broken, duplicate, or look-alike cards        | `/bim-check`                                                   |
 | Deal with a leech                                  | `/bim-check tag:leech`, then `/bim-fix`                        |
 | Fix a card's text                                  | Tag it `meta::…` in Anki, then `/bim-fix nid:<id>`             |
@@ -209,6 +210,8 @@ Use it before an exam, an interview, or a task, or for a full pass over a topic.
 /bim-cram all kubernetes cards         # the whole topic, no tiers
 /bim-cram kafka anchor cards           # one topic's anchors
 /bim-cram all my anchor cards          # every anchor: #cram-anchor
+/bim-cram all git cards in 3 batches   # three even decks that share no card: #cram-git-1 … -3
+/bim-cram CKAD exam, 100 per batch     # as many even decks as that takes, tier 1 in the first ones
 ```
 
 1. From the goal, it sorts the topic's tags into tier 1 (what the goal tests most), tier 2, and out. For a named
@@ -222,6 +225,11 @@ In the deck, Good sends a card home and Again keeps it in the drill. Keep doing 
 doesn't replace them. When the session ends, ask Claude to empty the deck (to drill the same goal again later) or
 to delete it (the goal is done); both return every card home with its schedule untouched. The cram routine itself
 is in [`ANKI_CRAMMING.md`](ANKI_CRAMMING.md).
+
+**Batches.** With `in <n> batches` or `<n> per batch`, it creates one deck per batch, all at once, even in size and
+with no card in two of them. Drill one deck a day, in order, and ask Claude to delete each when it is done. Never
+rebuild a batch deck: the cards of a finished batch are back home, and a rebuild can pull them again. Cards in a
+waiting batch miss their normal reviews until you reach it, so keep the batches few.
 
 ---
 
@@ -520,7 +528,7 @@ Let's learn <what the new version changed>
 | A skill says no file in `topic/` covers the topic | `/bim-topic <topic>`, then ask again                                                                                                      |
 | `bim-fix` says the budget is 0                    | Come back tomorrow, or do the work that resets nothing: tag fixes, soft deletes                                                           |
 | A fix reports success but the card didn't change  | The note is open in Anki's Browse window: deselect it, then retry                                                                         |
-| A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild                                                                 |
+| A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild (a batch set: delete it and ask for the batches again)        |
 | `The token doesn't match` on a template push      | A file or Anki changed after the diff: Claude runs the diff again and asks again                                                          |
 | `pass --profile`                                  | More than one Anki profile has a collection: say which one                                                                                |
 | A tool call was denied                            | The guard blocks destructive calls on purpose: [`ANKI_MCP.md` › Destructive tools are blocked](ANKI_MCP.md#destructive-tools-are-blocked) |

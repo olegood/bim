@@ -69,6 +69,10 @@ Term 2: (tag:topic::<tier 2 tag> or …) -is:new
 This keeps your main deck untouched while giving you a focused cram workspace. You can rebuild the filtered deck daily
 to pull in the same goal's cards again.
 
+For a drill too big for one session, ask `bim-cram` for batches (`in 3 batches`, `100 per batch`): it builds one deck
+per batch, even in size and with no card in two of them. Drill one a day and delete each when it is done; a batch deck
+is never rebuilt.
+
 ---
 
 ## Phase 2: Deck Configuration for Cramming

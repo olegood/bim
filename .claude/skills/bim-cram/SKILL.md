@@ -1,8 +1,8 @@
 ---
 name: bim-cram
 description: >
-  Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards").
-argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left]"
+  Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards"). Splits a large drill into even batches that share no card, one filtered deck per batch, all created at once ("all claude cards in 3 batches", "100 cards a day").
+argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left] [in <n> batches | <n> per batch]"
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,14 +17,15 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # BIM Cram
 
-Build one Anki filtered deck for a cram drill, through the Anki MCP tools (`mcp__anki__*`). The deck **never
-reschedules**: answers in it leave every card's real interval untouched, the same way `anchor` drills work
-([`docs/ANKI_SYSTEM.md` › anchor](../../../docs/ANKI_SYSTEM.md#anchor)). Its search follows the cramming rules in
+Build one Anki filtered deck for a cram drill, or one deck per batch when the user asks for batches, through the
+Anki MCP tools (`mcp__anki__*`). The deck **never reschedules**: answers in it leave every card's real interval
+untouched, the same way `anchor` drills work ([`docs/ANKI_SYSTEM.md` › anchor](../../../docs/ANKI_SYSTEM.md#anchor)).
+Its search follows the cramming rules in
 [`docs/ANKI_CRAMMING.md`](../../../docs/ANKI_CRAMMING.md) and [`docs/ANKI_BLOOMS.md`](../../../docs/ANKI_BLOOMS.md).
 
 Cards carry no priority. The collection is a knowledge base, and what matters in it depends on the goal of the
@@ -32,9 +33,9 @@ moment. This skill works out the priorities for **this** goal, every time, from 
 `topic/`. Nothing about the goal is stored in `topic/` or on cards. The deck's saved search is the only record of it.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill. Never add, edit, retag,
-suspend, flag, or delete notes, and never call `delete_notes`. The only thing this skill creates or changes is the
-filtered deck. `filtered_deck_delete` is safe: it removes only a `#cram-*` filtered deck and sends its cards home with
-their scheduling untouched; it never deletes a card. If the user wants cards gone, point to
+suspend, flag, or delete notes, and never call `delete_notes`. The only things this skill creates or changes are
+`#cram-*` filtered decks. `filtered_deck_delete` is safe: it removes only a `#cram-*` filtered deck and sends its
+cards home with their scheduling untouched; it never deletes a card. If the user wants cards gone, point to
 [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) instead.
 
 ## 1. Check Anki
@@ -73,8 +74,8 @@ The input comes from `$ARGUMENTS` or the user's message. It can name:
 - **A goal** (`CKAD exam`, `backend interview at a fintech`, `on-call for the Kafka cluster next week`,
   `refresh before reading DDIA ch. 5`): why. The goal decides the priorities and the Bloom levels.
 
-Optional modifiers: `tier1` (drill only the top priority), `weak` (drill the cards you fail most), a card limit, and
-the number of days left.
+Optional modifiers: `tier1` (drill only the top priority), `weak` (drill the cards you fail most), a card limit, the
+number of days left, and batches (`in 3 batches`, `100 per batch`, `100 a day`: see [Batches](#batches)).
 
 - Neither topics nor goal: ask for both.
 - A goal but no topics (`CKA exam`): work out the topics from the goal.
@@ -112,10 +113,53 @@ must-know cards, so ranking it again adds nothing. The flow changes like this:
 - **Step 7:** name the deck `#cram-<root>` for a whole topic, `#cram-<root>-anc` for its anchors, and `#cram-anchor`
   for all anchors. Shorten the root if the name would pass 16 characters (`#cram-lchain-anc`). The plan is the scope
   in one line, the card count, the deck name, the search, the order, and the limit. **Limit:** the full count, with no
-  300 cap, because the user asked for every card. Above 300, say the drill takes more than one session, and that cards
-  waiting in the deck miss their normal reviews until they leave it. If nothing matches, say so: for anchors, the topic
+  300 cap, because the user asked for every card. Above 300, say the drill takes more than one session, that cards
+  waiting in the deck miss their normal reviews until they leave it, and that `in <n> batches` splits the drill into
+  even decks ([Batches](#batches)). If nothing matches, say so: for anchors, the topic
   has no `anchor` cards yet. Don't loosen the search to fill the deck.
 - **Steps 1, 8, and 9** stay as they are.
+
+### Batches
+
+A drill too big for one session can be split into **even batches that share no card**: one filtered deck per batch,
+all created in one go, one deck drilled per day. Take this path only when the user asks for it: a number of batches
+(`in 3 batches`, `over 3 days`) or a size (`100 per batch`, `100 a day`). `<n> days left` is not a batch request: it
+is the time to the exam. Batches work with every kind of drill: tiers, a whole topic, anchors, `weak`.
+
+The split needs no card lists. A card can sit in only one filtered deck at a time, and Anki leaves cards that another
+filtered deck holds out of a build. So decks created one after another from the same search each take cards the
+earlier ones didn't.
+
+The flow changes like this:
+
+- **Step 7, count:** add `-is:suspended -is:buried -deck:filtered` to each term's count, so the count is what a build
+  can pull. If that is lower than the plain count, say how many cards are left out and why. This part is for counting
+  only: the decks' searches don't need it.
+- **Step 7, sizes:** the total is every match, with no 300 cap. With a number of batches `n`, split the total evenly:
+  each batch gets `total // n` cards, and the first `total % n` batches one more (301 in 3: 101, 100, 100). With a
+  size, `n` is the total divided by the size, rounded up, and the split is even again (250 at 100 per batch: 84, 83,
+  83). If `n` comes to 1, build one deck the normal way. Above 5 batches, say that the last batch's cards miss their
+  normal reviews for that many days, and ask whether to go on.
+- **Step 7, limits:** with one search term, a batch's limit is its size. With two terms, tier 1 fills the batches
+  first: walk the batches in order, give term 1 what is left of tier 1 up to the batch's size, and give term 2 the
+  rest of the size. Leave out a term whose limit is 0. Tier 1 of 120 and tier 2 of 180 in 3 batches: batch 1 is
+  term 1 with limit 100; batch 2 is term 1 with limit 20 and term 2 with limit 80; batch 3 is term 2 with limit 100.
+- **Step 7, names:** `#cram-<slug>-<i>`, numbered from 1, still at most 16 characters: shorten the slug, not the
+  number (`#cram-claude-1`, `#cram-k8s-anc-2`).
+- **Step 7, names taken:** a batch set is built once. If decks named `#cram-<slug>-<i>` already exist, never rebuild
+  or update one of them. Show them with their card counts and ask: delete the old set and build a new one, or cancel.
+  Delete only after that answer, then count. A `#cram-<slug>` deck without a number is another drill: its cards are
+  out of the count while it holds them, so name it and its `card_count` in the plan.
+- **Step 7, plan:** item 4 becomes a **Deck | Terms and limits | Cards** table, one row per batch, with the shared
+  search and the order above it.
+- **Step 8:** create the decks one at a time, in order, and check each with `filtered_deck_get_info` before the
+  next: the order of creation is what keeps the batches apart, so never create them in parallel. When all exist,
+  check that their `card_count`s add up to the total. If a call fails, stop there and report which decks exist. If
+  any deck has `reschedule: true`, delete every deck of the set and report it.
+- **Step 9:** see the batch lines there.
+
+With `weak`, the order is `lapses`, so batch 1 holds the cards failed most and the batches are even in size, not in
+difficulty. Say so in the plan.
 
 ## 3. Read the rules
 
@@ -269,6 +313,14 @@ In a few lines:
   home deck's due reviews. To drill the same goal again, keep the deck and empty it with `filtered_deck_empty`; next
   time, `filtered_deck_rebuild` refills it from the saved search with the same priorities. When the goal is done,
   delete it with `filtered_deck_delete`, which returns every card home. Offer to do either now or next time.
+
+**For batches**, report one line per deck (name and card count), and replace the last point with these:
+
+- **One deck a day, in order.** Cards answered Again stay in their deck, so finish a batch before the next one.
+- **Never rebuild a batch, and don't empty one to refill it.** A finished batch's cards are back home, and a rebuild
+  of any deck of the set can pull them again. Delete each deck when it is done, or all of them at the end: offer to.
+- **Waiting batches hold their cards.** A card in batch 3 misses its normal reviews until day 3.
+- To drill the whole set again later, ask for the batches again: a new split, built from scratch.
 
 Don't offer to sync with AnkiWeb: the user syncs by hand. If a `filtered_deck_*` call fails, say what failed and
 don't retry on your own.
