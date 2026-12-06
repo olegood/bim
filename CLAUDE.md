@@ -17,6 +17,8 @@ The repo holds:
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
+  `docs/ANKI_SKILLS.md` is the exception: the user's playbook for the skills (how to call each one, with examples).
+  It holds no rules, so keep it in step when a skill's arguments, modes, or approval steps change.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
   The `bim-note-type` skill compares them with Anki and pushes or pulls them with
   `.claude/skills/bim-note-type/scripts/anki_note_type.py` (`diff` / `push` / `pull`).

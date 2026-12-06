@@ -107,6 +107,7 @@ is ready to hand to `bim-write`.
 
 | Document                                                | Description                                                                                                                                               |
 |---------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`ANKI_SKILLS.md`](docs/ANKI_SKILLS.md)                 | Playbook for the skills in Claude Code — which skill answers which need, how to call it, example sessions, what to do when something goes wrong           |
 | [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `source::` `bloom::` `meta::`), `anchor`, deck structure, changing and deleting cards, leech protocol, the maintenance schedule |
 | [`ANKI_TUNING.md`](docs/ANKI_TUNING.md)                 | FSRS deck options — recommended values, the evidence behind them, diagnostic signals                                                                      |
 | [`ANKI_CRAMMING.md`](docs/ANKI_CRAMMING.md)             | High-intensity exam and interview workflow — config overrides, daily routine, final 48 hours, timeline templates                                          |
