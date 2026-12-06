@@ -40,6 +40,8 @@ bim/
 │       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
+│       ├── bim-retire/           # /bim-retire <topic | source> | undo — retire out-of-date cards, or bring them back
+│       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
 │       │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
 │       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
@@ -48,7 +50,8 @@ bim/
 ├── backup/                       # Backup artifacts only
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
 │   ├── groom-log/                # bim-fix undo log (not committed)
-│   └── note-types/               # Template text each bim-note-type push replaced (not committed)
+│   ├── note-types/               # Template text each bim-note-type push replaced (not committed)
+│   └── retire-log/               # bim-retire records: card states before a retirement (not committed)
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
@@ -134,6 +137,11 @@ All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source:
 `/bim-anchor` looks after the `anchor` cards: `lapsed` lists the ones at risk (lapsed, not recovered, past due, or
 suspended) and changes nothing; `audit` checks that each is still right and still deserves the tag, and removes the
 tag only where you decide.
+
+`/bim-retire <topic or source>` handles knowledge that has gone out of date: an old framework version, a replaced
+edition. It groups the notes, checks what is current, and recommends; you decide each group: a soft delete as
+`meta::delete-candidate::obsolete`, a check against the current version (`meta::not-sure`, for `/bim-fix`), or
+nothing. It records each card's flag and suspension first, so `/bim-retire undo` brings a run back as it was.
 
 ---
 

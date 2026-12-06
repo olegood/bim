@@ -16,5 +16,8 @@ backup/groom-log/
 # bim-note-type: the template text each push replaced in Anki
 backup/note-types/
 
+# bim-retire records: each card's tags, flag, and suspension before a retirement (its undo works from them)
+backup/retire-log/
+
 # bim-stats snapshots and other skill reports (regenerated from the collection)
 reports/

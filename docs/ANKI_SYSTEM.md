@@ -289,6 +289,7 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 | `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix    |
 | The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm |
 | Soft delete                              | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                                  |
+| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)    | `bim-retire`, as you decide each group; its undo brings a run back     |
 | A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`                                                            |
 | A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                 |
 
@@ -363,9 +364,37 @@ The red flag (`flag:1`) means "deletion candidate" in this system. Don't use it 
 - **Delete:** `Notes → Delete`.
 - **Keep:** remove the `meta::delete-candidate::…` tag (`Notes → Remove Tags…`), clear the red flag
   (`Cards → Flag → Red` toggles it), and unsuspend (`Cards → Toggle Suspend`). Claude can do the same on request:
-  `tag_remove`, `card_set_flag` with `flag: 0`, and `card_unsuspend`.
+  `tag_remove`, `card_set_flag` with `flag: 0`, and `card_unsuspend`. Notes that `/bim-retire` soft-deleted come
+  back with `/bim-retire undo`, which knows what each card was before.
 
 Suspended cards stay out of reviews and out of every filtered deck, so a candidate costs nothing while it waits.
+
+### Out-of-Date Knowledge
+
+A framework moves to a new major version, a book gets a new edition, a tool is replaced: the cards written from
+the old one are no longer all true. `/bim-retire <topic or source>` goes through them a group at a time (by source
+within a topic, by topic area within a source). For each group it checks what is current in the official
+documentation, reads a sample of the cards, and recommends. You decide each group:
+
+| Decision | When                                            | What happens                                                            |
+|----------|-------------------------------------------------|-------------------------------------------------------------------------|
+| Obsolete | The thing is gone or replaced                   | The soft delete above, as `meta::delete-candidate::obsolete`            |
+| Check    | It still exists, but the details may have moved | `meta::not-sure`: `/bim-fix` checks each card. The cards stay in review |
+| Keep     | It doesn't depend on the version                | Nothing                                                                 |
+
+There is no "historical" marker: a card is current, in the queue, or on its way out. `source::` tags stay as they
+are, because a card's origin doesn't change when its source is replaced. An `anchor` note never follows its group:
+it is listed apart, gets its own decision, and keeps the tag.
+
+**Bringing a group back.** Before it changes anything, `bim-retire` records every card's flag and suspension in
+`backup/retire-log/` (not committed). `/bim-retire undo` works from that record and undoes only what the run did:
+it removes the tag the run added, puts back the flag each card had, and unsuspends only the cards that were
+active. A card that was already suspended, for a recovery say, stays suspended. What you changed since (another
+flag, a card unsuspended by hand) is left as it is and listed.
+
+The knowledge map is not edited by a retirement, and tags in `topic/` are never renamed or removed. The report
+names what `/bim-topic` should look at: a Version line that is behind, leaves whose content no longer exists, and
+leaves that are missing for what replaced it.
 
 ---
 
@@ -405,5 +434,7 @@ The one maintenance calendar for the system. Other documents link here.
   Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
 - Check deck parameters with `/bim-fsrs check`: true retention against desired retention, leech trend, maximum
   interval ([`ANKI_TUNING.md`](ANKI_TUNING.md))
+- Retire what has gone out of date: `/bim-retire <topic or source>` for a version, an edition, or a tool that was
+  replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
 - Review the tag taxonomies in `topic/` — merge or extend them. Never rename or remove a tag that cards use; when a card
   tag is missing from a taxonomy, add it to the file
