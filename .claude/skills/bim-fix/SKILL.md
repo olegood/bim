@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.1"
+  version: "1.5.2"
 ---
 
 # BIM Fix

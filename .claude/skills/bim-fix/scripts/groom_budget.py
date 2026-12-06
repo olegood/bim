@@ -42,7 +42,11 @@ def count(query: str) -> int:
 
 
 def deck_load(deck: str) -> dict:
-    """Active cards by state, and the steady-state reviews per day (sum of 1/interval over review cards)."""
+    """Active cards by state, and the steady-state reviews per day (sum of 1/interval over review cards).
+
+    Due today: the learning cards cards_stats marks as due, plus the review cards that are due or overdue by
+    Anki's own search. cards_stats marks every card that sits in a filtered deck as due (a cram holds its cards
+    until they are answered there), while `prop:due` reads such a card's own due date."""
     new = learning = review = 0
     due_today = 0
     per_day = 0.0
@@ -58,11 +62,12 @@ def deck_load(deck: str) -> dict:
             elif q == 2:
                 review += 1
                 per_day += 1 / max(c.get("ivl") or 1, 1)
-            if q >= 1 and c.get("dueToday"):
+            if q in (1, 3) and c.get("dueToday"):
                 due_today += 1
         if not page.get("hasMore"):
             break
         offset += 1000
+    due_today += count(f'"deck:{deck}" prop:due<=0 -is:learn -is:suspended -is:buried')
     return {"new": new, "learning": learning, "review": review, "due_today": due_today, "baseline": per_day}
 
 
