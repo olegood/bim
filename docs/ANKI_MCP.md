@@ -190,9 +190,10 @@ Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
 
 1. **Guard hook** (deterministic): `.claude/settings.json` runs `.claude/hooks/anki_guard.py` before every
    `mcp__anki__*` call. It denies the tools below whatever their arguments, plus `sync` with `resolve: upload` or
-   `download` (a full sync overwrites one side), and `update_notes` / `update_note_fields` calls that set a field to an
-   empty value. It also denies the FSRS writes that go wrong ([The FSRS tools](#the-fsrs-tools)). Input it can't parse
-   is blocked too.
+   `download` (a full sync overwrites one side), and `update_notes` / `update_note_fields` calls that would empty a
+   field: a value with no text and no media (markup such as `<br>` alone counts as empty), or a find-and-replace
+   (`old_str` / `new_str`) that puts nothing in the text's place. It also denies the FSRS writes that go wrong
+   ([The FSRS tools](#the-fsrs-tools)). Input it can't parse is blocked too.
 2. **Deny rules**: the same tools in `permissions.deny` of `.claude/settings.json`.
 3. **Skills**: every skill lists these tools in its `disallowed-tools` frontmatter. Every skill except `bim-fix`, the
    only one that edits card text or resets cards, also blocks `update_note_fields`, `update_notes`, `card_forget`, and

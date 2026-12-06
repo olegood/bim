@@ -10,9 +10,14 @@ standard library only. Fails closed: input it can't read is blocked.
 Claude never deletes; it soft-deletes (docs/ANKI_SYSTEM.md › Deleting Cards).
 """
 import json
+import re
 import sys
 
 PREFIX = "mcp__anki__"
+
+# A field that holds only an image or a sound is not empty.
+MEDIA = re.compile(r"<(img|audio|video|object|svg)\b|\[sound:", re.I)
+NBSP = re.compile(r"&nbsp;|&#160;|&#xa0;|\xa0", re.I)  # the entity in its three spellings, and the character
 
 # Tools whose purpose is to destroy something. Mirrored in .claude/settings.json
 # (permissions.deny) and in every skill's `disallowed-tools`.
@@ -49,11 +54,21 @@ def deny(reason: str, instead: str = SOFT_DELETE) -> None:
     sys.exit(0)
 
 
+def shows_nothing(value) -> bool:
+    """Whether a field value is empty: no text and no media, whatever markup is left (<br>, &nbsp;, <div></div>)."""
+    if not isinstance(value, str):
+        return False
+    if MEDIA.search(value):
+        return False
+    text = re.sub(r"<[^>]*>", "", value)
+    return not NBSP.sub(" ", text).strip()
+
+
 def blanked_fields(fields) -> list:
-    """Names of fields set to an empty or whitespace-only value."""
+    """Names of fields set to a value that shows nothing."""
     if not isinstance(fields, dict):
         return []
-    return [k for k, v in fields.items() if isinstance(v, str) and not v.strip()]
+    return [k for k, v in fields.items() if shows_nothing(v)]
 
 
 def check(tool: str, args: dict) -> None:
@@ -71,6 +86,12 @@ def check(tool: str, args: dict) -> None:
         blank = blanked_fields(args.get("fields"))
         if blank:
             deny(f"update_note_fields would empty {', '.join(blank)} of note {args.get('id')}.")
+        # Patch mode (field_name + old_str + new_str) puts new_str in place of a snippet. With nothing to put
+        # there it can cut a field down to nothing, and the guard can't see the field to rule that out.
+        if args.get("old_str") is not None and shows_nothing(args.get("new_str") or ""):
+            deny(f"update_note_fields would cut text out of {args.get('field_name')} of note {args.get('id')} and "
+                 "put nothing in its place, which can empty the field.",
+                 "To shorten a field, send its full new value in `fields`. " + SOFT_DELETE)
     if name == "update_notes":
         for entry in args.get("notes") or []:
             if isinstance(entry, dict):
