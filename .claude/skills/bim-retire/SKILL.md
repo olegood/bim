@@ -3,6 +3,7 @@ name: bim-retire
 description: >
   Retire knowledge that is out of date: the cards of an old framework version, a replaced book edition, a course or a tool the user has moved on from. Finds the notes by topic:: or source::, groups them, checks the current version or edition in the official documentation, and recommends one of three things per group, which the user decides: soft-delete it as meta::delete-candidate::obsolete, queue it with meta::not-sure for bim-fix to check against the current version, or keep it. Records every card's suspension and flag before it changes anything, so undo brings a run back exactly: the tag removed, each card's own flag restored, and only the cards that were active unsuspended. Use when the user says a topic, version, book, edition, or course is outdated, obsolete, deprecated, or replaced, wants to retire, archive, or clear out old cards by topic or source, asks which of a topic's cards are still current, or wants to bring retired cards back.
 argument-hint: "<topic | source:: tag | anki search> | undo [run]"
+effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Retire

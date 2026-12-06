@@ -3,6 +3,7 @@ name: bim-preset
 description: >
   Back up, compare, or restore Anki's Default deck-options preset (daily limits, new cards, lapses, display order, FSRS, burying, timers, auto advance, easy days, advanced) with the backup file in backup/. Use when the user wants to restore the default preset or deck options from the backup, undo deck-option changes, see what changed in the Default preset since the backup, or refresh/update the preset backup.
 argument-hint: "restore | diff | backup"
+effort: low
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -14,7 +15,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # BIM Preset

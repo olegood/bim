@@ -3,6 +3,7 @@ name: bim-coverage
 description: >
   Check one topic's knowledge map in topic/ against the Anki cards that exist, read-only: cards per area and per tag (empty, thin, and overloaded tags), the bloom:: balance per branch against the file's Bloom's guidance, and card tags the file doesn't define (tag drift). Produces a ranked gap list ready to hand to bim-write. Use when the user asks about a topic's coverage, which parts of a topic have no cards or too few, what to write cards on next for a topic, whether a topic's cards are only recall or lack apply and analyze cards, where a topic's cards pile up on one tag, or whether a topic's card tags have drifted from its taxonomy.
 argument-hint: "<topic> [branch or area] [goal]"
+effort: medium
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Coverage

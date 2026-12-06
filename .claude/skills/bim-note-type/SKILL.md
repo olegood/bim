@@ -3,6 +3,7 @@ name: bim-note-type
 description: >
   Keep the Anki note-type templates (front, back, styling) in note-types/ and in Anki the same: show the differences, push the repo's templates to Anki after the diff is approved, or pull changes made in Anki back into the repo files. Use when the user asks whether the card templates are in sync or have drifted, wants to push, apply, deploy, or install a template or styling change in Anki, wants to pull, import, or save templates from Anki into the repo, or has just changed a file in note-types/ and wants it in Anki.
 argument-hint: "[diff | push | pull] [xbasic | gio | all]"
+effort: medium
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Note Type

@@ -3,6 +3,7 @@ name: bim-fsrs
 description: >
   Tune the FSRS scheduler of Anki's Default deck-options preset by the rules in docs/ANKI_TUNING.md. Two modes. check (read-only): desired retention against true retention with a 95% interval, the review workload and its trend, the tuning doc's diagnostic signals, how much of the preset is suspended, and whether the preset backup still matches Anki. optimize: Anki's optimizer as a dry run and its workload simulator, both on a private copy of the collection, then one proposal: leave everything, run Optimize in Anki, or change the desired retention, with the expected effect on the workload. Applies only a desired-retention change, only after approval, and only when the preset backup is current. Use when the user asks whether their FSRS settings or parameters are right, whether true retention matches the desired retention, whether to run Optimize, to raise or lower the desired retention, what a retention change would cost in reviews, or for the FSRS step of the monthly maintenance.
 argument-hint: "[check | optimize]"
+effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -18,7 +19,7 @@ disallowed-tools:
   - mcp__anki__card_change_deck
   - mcp__anki__optimize_fsrs_params
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM FSRS

@@ -3,6 +3,7 @@ name: bim-anchor
 description: >
   Look after the Anki cards tagged anchor, the short list of knowledge the user must not forget. Two modes. lapsed (read-only): which anchors were answered Again lately, lapsed earlier and have not recovered, keep lapsing, or are past due with falling recall, and how many are suspended and out of review. audit: read every anchor for accuracy and for whether it is still current, check that each still deserves the tag and that the list is still small, queue fixes with meta:: tags, and remove anchor only where the user decides. Use when the user asks how their anchor cards are doing, which anchors lapsed or are at risk, for an audit or a review of the anchor list, whether the anchor list has grown or still fits, or for the anchor step of the weekly or monthly maintenance. Not for drilling: an anchor drill deck is bim-cram's.
 argument-hint: "[lapsed | audit] [days] [topic or anki search]"
+effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Anchor

@@ -3,6 +3,7 @@ name: bim-routine
 description: >
   Run the weekly or the monthly upkeep routine of the Anki collection, in the fixed order of docs/ANKI_SYSTEM.md › Refactoring Schedule, and write one dated report to reports/routine/. week: the last 7 days of study, a health check of the cards reviewed or added this week, the anchors at risk, then a report with wins, problems, what is carried over from the last run, and next steps. month: the week's steps, then the month's stats, the preset backup and the FSRS settings, coverage of the topics studied, tag drift, duplicates among the month's new cards, the card templates, the topics left untouched, the audit of the anchor set, and a report with a health score, trends, and a plan. Asks before every write and never edits card text, retags, or resets: it ends by handing those to /bim-fix and /bim-tag. Use when the user asks for the weekly or the monthly routine, the weekly review or the monthly maintenance of the collection, an upkeep or maintenance session, or to pick up a routine run that was interrupted.
 argument-hint: "week | month [skip <steps>]"
+effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Routine

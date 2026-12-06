@@ -3,6 +3,7 @@ name: bim-stats
 description: >
   Report study progress from Anki for the last week, month, or any number of days, read-only: reviews, true retention, lapses, time spent, new and mature card counts, and the size of the meta:: queue, broken down by topic:: and bloom:: and compared with the period before. Saves a dated snapshot in reports/stats/ so trends can be compared later. Use when the user asks for stats, a progress report, a weekly or monthly review of their studying, their retention, how many reviews or how much time they spent, how a topic is going, or how big the maintenance queue is.
 argument-hint: "[week | month | <days>] [topic or anki search]"
+effort: medium
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
@@ -17,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # BIM Stats
