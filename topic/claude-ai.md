@@ -665,7 +665,7 @@ topic::claude::code::statusline             # custom status line fed session JSO
 
 ```
 topic::claude::code::hooks::concept              # deterministic shell/HTTP/prompt handlers at lifecycle events
-topic::claude::code::hooks::event-types          # PreToolUse, PostToolUse, UserPromptSubmit, Stop, SubagentStop, SessionStart, PreCompact, Notification, …
+topic::claude::code::hooks::event-types          # PreToolUse, PostToolUse*, PostToolBatch, Permission*, Session*, Setup, UserPrompt*, Stop*, Subagent*, Task*, TeammateIdle, *Compact, *ModelSwitch, Elicitation*, Worktree*, ConfigChange, InstructionsLoaded, CwdChanged, FileChanged, DirectoryAdded, Notification, MessageDisplay, PreSkillShellCommand
 topic::claude::code::hooks::defining             # hooks in settings: event → matcher → handlers
 topic::claude::code::hooks::matchers             # exact names, | lists, or regex on tool_name
 topic::claude::code::hooks::exit-codes           # 0 success; 2 blocks and feeds stderr to Claude; other = non-blocking error
