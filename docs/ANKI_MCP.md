@@ -3,8 +3,9 @@
 > How to connect Claude Code to the local Anki collection through the AnkiMCP add-on, so the bim skills can work in it
 > directly: `bim-write` adds the cards you pick, `bim-tag` changes tags, `bim-cram` builds cram decks,
 > `bim-check` checks cards and tags what it finds, `bim-fix` fixes the tagged cards, `bim-stats` reports your
-> progress, `bim-coverage` compares a topic's map with its cards, and `bim-note-type` keeps the card templates the
-> same as the repo's. `bim-topic` and `bim-preset` don't use it.
+> progress, `bim-coverage` compares a topic's map with its cards, `bim-note-type` keeps the card templates the same
+> as the repo's, and `bim-fsrs` checks the FSRS settings against your reviews. `bim-topic` and `bim-preset` don't use
+> it.
 
 ---
 
@@ -87,20 +88,22 @@ app is running. Its first line is one of three states, and its second line (`Nex
 The script can't see this session's own MCP connection, so on `ANKI UP` a skill whose `mcp__anki__*` tools don't load
 says to reconnect `anki` from `/mcp` and stops.
 
-`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats`, `bim-coverage`, `bim-note-type`, and `bim-anchor` run the
-check as the skill loads (the `` !`…` `` line in step 1 of each `SKILL.md`, allowed through the skill's
-`allowed-tools`), so the result is already in front of Claude before it does anything else. `bim-cram` can instead give
-you the search to build the deck by hand. `bim-write` writes its cards without Anki and runs the check only when it
-offers to add them. The scripts that read Anki (`lint_taxonomy.py --anki`, `anki_health.py`, `groom_budget.py`,
-`anki_stats.py`, `anki_coverage.py`, `anki_note_type.py`, `anki_anchor.py`) call it through the same module, and
-`anki_preset.py` uses its "is Anki running" test.
+`bim-tag`, `bim-cram`, `bim-check`, `bim-fix`, `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, and
+`bim-fsrs` run the check as the skill loads (the `` !`…` `` line in step 1 of each `SKILL.md`, allowed through the
+skill's `allowed-tools`), so the result is already in front of Claude before it does anything else. `bim-cram` can
+instead give you the search to build the deck by hand. `bim-write` writes its cards without Anki and runs the check
+only when it offers to add them. The scripts that read Anki (`lint_taxonomy.py --anki`, `anki_health.py`,
+`groom_budget.py`, `anki_stats.py`, `anki_coverage.py`, `anki_note_type.py`, `anki_anchor.py`, `anki_fsrs.py`) call
+it through the same module, and `anki_preset.py` uses its "is Anki running" test.
 
 The same module holds the one way to read what no add-on tool returns: `collection_path()` finds the profile's
 collection file, and `copy_collection()` copies it (with its `-wal` file) into a temporary folder, which works while
 Anki runs and never touches the open collection. `anki_preset.py` reads the deck preset from such a copy.
 `read_revlog()` reads the review log from one and deletes it before it returns: `anki_stats.py` uses it for the
-answers of a period, and `anki_anchor.py` for each anchor's lapses. The copy holds every card, so it is deleted when
-the script ends and never enters the repo.
+answers of a period, `anki_anchor.py` for each anchor's lapses, and `anki_fsrs.py check` for true retention and the
+workload. `anki_fsrs.py optimize` opens such a copy with the `anki` package, as `anki_preset.py` does, and runs
+Anki's optimizer and simulator on it. The copy holds every card, so it is deleted when the script ends and never
+enters the repo.
 
 Run it yourself any time:
 
@@ -163,6 +166,8 @@ Then export `ANKI_MCP_KEY` in your shell. Never commit the key itself.
 | `card_unsuspend`        | `bim-fix`                                                                | Unsuspending a fixed card, when you agree                                                                                                                                                                                      |
 | `cards_stats`           | `bim-fix`, `bim-stats`, `bim-coverage`                                   | Each card's state, interval, and tags (read-only): the review load for the daily reset budget (`groom_budget.py`), the progress report (`anki_stats.py`), and the cards per tag of a topic (`anki_coverage.py`)                |
 | `get_card_memory_state` | `bim-anchor`                                                             | Each anchor card's state, interval, lapses, and FSRS stability and difficulty (read-only, `anki_anchor.py`)                                                                                                                    |
+| `get_fsrs_params`       | `bim-fsrs`                                                               | The `Default` preset's desired retention, weights, and decks (read-only, `anki_fsrs.py`); checking a change after it is applied. Its `max_interval` is not the one in force ([The FSRS tools](#the-fsrs-tools))                |
+| `set_fsrs_params`       | `bim-fsrs`                                                               | Changing the desired retention of the `Default` preset after you approve the proposal. Never the weights or the maximum interval                                                                                               |
 | `filtered_deck_*`       | `bim-cram`                                                               | `upsert`, `get_info`, `rebuild`, `empty`, `delete` the no-reschedule cram deck                                                                                                                                                 |
 | `card_set_flag`         | `bim-check`, `bim-fix`; any on request                                   | Soft delete: red flag (`flag: 1`) on a deletion candidate; `flag: 0` clears it                                                                                                                                                 |
 | `card_suspend`          | `bim-check`, `bim-fix`; any on request                                   | Soft delete: suspending a deletion candidate; `card_unsuspend` restores it                                                                                                                                                     |
@@ -180,7 +185,8 @@ Cards](ANKI_SYSTEM.md#deleting-cards)). Three layers enforce it:
 1. **Guard hook** (deterministic): `.claude/settings.json` runs `.claude/hooks/anki_guard.py` before every
    `mcp__anki__*` call. It denies the tools below whatever their arguments, plus `sync` with `resolve: upload` or
    `download` (a full sync overwrites one side), and `update_notes` / `update_note_fields` calls that set a field to an
-   empty value. Input it can't parse is blocked too.
+   empty value. It also denies the FSRS writes that go wrong ([The FSRS tools](#the-fsrs-tools)). Input it can't parse
+   is blocked too.
 2. **Deny rules**: the same tools in `permissions.deny` of `.claude/settings.json`.
 3. **Skills**: every skill lists these tools in its `disallowed-tools` frontmatter. Every skill except `bim-fix`, the
    only one that edits card text or resets cards, also blocks `update_note_fields`, `update_notes`, `card_forget`, and
@@ -204,6 +210,36 @@ their history ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-car
 
 When you add a tool to the list, change all three layers. To hide the tools from every client, not only Claude Code,
 add them to the add-on's `disabled_tools` as well.
+
+### The FSRS tools
+
+The add-on has three FSRS tools. Not everything they offer works as it reads (checked on Anki 26.09, on a copy of
+the collection), so `bim-fsrs` uses them narrowly and the guard hook blocks the rest:
+
+| Tool                   | What it does                                                    | Here                                             |
+|------------------------|-----------------------------------------------------------------|--------------------------------------------------|
+| `get_fsrs_params`      | Reads each preset's weights, desired retention, and decks       | Used. Its `max_interval` is not the one in force |
+| `set_fsrs_params`      | Writes the desired retention, the weights, the maximum interval | Desired retention only, after you approve it     |
+| `optimize_fsrs_params` | Runs Anki's optimizer; `apply_results` saves the weights        | Not used. `apply_results: true` is blocked       |
+
+- **Weights are saved in Anki, not through the add-on.** Both tools save weights with a plain write of the preset.
+  Anki's own `Deck Options → FSRS → Optimize → Save` also recomputes every card's stored memory state (stability and
+  difficulty) under the new weights; the plain write leaves them on the old weights until each card's next review.
+  `set_fsrs_params` also checks for 19 weights where FSRS-6 has 21.
+- **The maximum interval is set in Anki.** `set_fsrs_params` writes a top-level `maxIvl` key and `get_fsrs_params`
+  reads it back, but Anki keeps the maximum interval elsewhere in the preset (`rev.maxIvl`) and ignores that key. The
+  call reports success and changes nothing. The value in force is in `backup/anki-default-preset.json` and in
+  `/bim-fsrs check`.
+- **The dry run happens on a copy.** `optimize_fsrs_params` without `apply_results` leaves the collection as it was,
+  but the add-on refreshes Anki's main window after it, and it doesn't say how well either set of weights fits.
+  `anki_fsrs.py optimize` runs the same optimizer on a private copy of the collection, with the fit of both sets of
+  weights and Anki's workload simulator.
+- **The desired retention is safe to set.** It takes effect at each card's next review. Nothing is rescheduled, and
+  no memory state depends on it.
+
+The guard hook denies `optimize_fsrs_params` with `apply_results: true`, and `set_fsrs_params` with `fsrs_params` or
+`max_interval`. These calls are not in the deny rules, which can't see arguments, and not among the destructive tools:
+a preset change loses no card data, and `bim-preset` restores the whole preset from its backup.
 
 ### The one script that writes
 

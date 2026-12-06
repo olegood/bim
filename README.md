@@ -34,6 +34,8 @@ bim/
 │       │   └── scripts/          #   groom_budget.py — today's reset budget
 │       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
 │       │   └── scripts/          #   anki_health.py — read-only card checks
+│       ├── bim-fsrs/             # /bim-fsrs [check | optimize] — FSRS settings against your reviews, tuning proposal
+│       │   └── scripts/          #   anki_fsrs.py — retention, workload, optimizer dry run, workload simulator
 │       ├── bim-note-type/        # /bim-note-type [diff | push | pull] [type] — keep templates and Anki the same
 │       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
@@ -108,6 +110,12 @@ is ready to hand to `bim-write`.
 | [`ANKI_BEST_PRACTICES.md`](docs/ANKI_BEST_PRACTICES.md) | Habits, mental models, grading discipline, long-term maintenance                                                                                          |
 | [`ANKI_MCP.md`](docs/ANKI_MCP.md)                       | Connecting Claude Code to Anki through the AnkiMCP add-on — install, configure, verify, troubleshoot                                                      |
 | [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, tier-based reintroduction                                                                       |
+
+`/bim-fsrs` applies [`ANKI_TUNING.md`](docs/ANKI_TUNING.md) to your reviews. `check` compares true retention with
+the desired retention and reads the workload, and changes nothing. `optimize` runs Anki's optimizer and simulator on
+a copy of the collection and proposes one thing: leave the settings, run Optimize in Anki, or change the desired
+retention, with what the change would cost in reviews. It applies only a desired-retention change you approve, and
+the preset backup (`/bim-preset`) is the undo.
 
 ---
 

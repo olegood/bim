@@ -71,6 +71,11 @@ cards/day first, then retention. A cram raises it to 0.97 only for the cram wind
   Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule)).
 - After a long break, optimize only once you have reviewed consistently again for 2–4 weeks
   ([`ANKI_RECOVERY.md`](ANKI_RECOVERY.md)).
+- `/bim-fsrs optimize` runs the optimizer as a dry run on a copy of the collection and says whether the new parameters
+  fit your answers better, so you click Optimize only when it pays. It also shows what another desired retention
+  would cost in reviews a day, from Anki's simulator.
+- Save the parameters in Anki itself. Saving there also recomputes every card's memory state under the new
+  parameters; the AnkiMCP add-on's tools don't ([`ANKI_MCP.md` › The FSRS tools](ANKI_MCP.md#the-fsrs-tools)).
 
 ### New Cards Per Day
 
@@ -154,7 +159,8 @@ Anki then adds its own `leech` tag and keeps the card in review, which gives you
 ## Diagnostic Signals
 
 Use these signals to guide tuning, rather than setting the options once and forgetting them. `Stats → True Retention`
-shows how often you actually recalled cards.
+shows how often you actually recalled cards. `/bim-fsrs check` reads the signals from your reviews, and gives true
+retention with the interval the sample supports, so a small month isn't read as a gap.
 
 | Signal                                    | Diagnosis                                           | Fix                                              |
 |-------------------------------------------|-----------------------------------------------------|--------------------------------------------------|

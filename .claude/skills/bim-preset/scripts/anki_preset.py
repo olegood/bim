@@ -64,8 +64,8 @@ def same_version(a: str, b: str) -> bool:
         return a == b
 
 
-def ensure_runtime() -> None:
-    """Make sure `anki` at the app's version is importable, re-running under uv if it isn't."""
+def ensure_runtime(script: str = __file__) -> None:
+    """Make sure `anki` at the app's version is importable, re-running `script` under uv if it isn't."""
     want = app_version()
     try:
         from anki.buildinfo import version
@@ -80,7 +80,7 @@ def ensure_runtime() -> None:
     if not shutil.which("uv"):
         sys.exit(f"error: {problem}, and uv is not installed to fetch anki=={want}.")
     os.environ[BOOTSTRAP_ENV] = "1"
-    cmd = ["uv", "run", "--quiet", "--no-project", "--with", f"anki=={want}", "python", "-I", __file__, *sys.argv[1:]]
+    cmd = ["uv", "run", "--quiet", "--no-project", "--with", f"anki=={want}", "python", "-I", script, *sys.argv[1:]]
     os.execvp("uv", cmd)
 
 

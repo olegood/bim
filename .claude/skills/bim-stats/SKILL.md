@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Stats
@@ -138,8 +138,8 @@ Judge with care:
 - **Small samples.** A retention figure from fewer than about 30 graded answers is noise: give the counts
   (`5/7`) and don't draw a conclusion from it. This applies to most topic and bloom rows of a single week.
 - **Retention below the desired value** over a month, with enough answers, is worth a line. Changing the FSRS
-  settings is not this skill's job: point to
-  [`docs/ANKI_TUNING.md` › Optimize](../../../docs/ANKI_TUNING.md#optimize).
+  settings is not this skill's job: name `/bim-fsrs check`, which says whether the gap is more than the sample's
+  noise.
 - **A growing `meta::` queue** means maintenance is deferred: suggest `/bim-fix`.
 - **More leeches than last time**: suggest `/bim-check tag:leech`, which picks each leech's `meta::` tag.
 - **A week that is mostly cram** says little about retention; say so instead of reading the retention line as if it

@@ -3,8 +3,9 @@
 
 Denies every call that destroys data in the Anki collection, whatever the
 arguments, and the argument patterns that destroy data through otherwise
-safe tools. Deterministic: no network, no Anki lookups, standard library only.
-Fails closed: input it can't read is blocked.
+safe tools. Also denies the FSRS writes the add-on gets wrong: saving weights,
+and setting the maximum interval. Deterministic: no network, no Anki lookups,
+standard library only. Fails closed: input it can't read is blocked.
 
 Claude never deletes; it soft-deletes (docs/ANKI_SYSTEM.md › Deleting Cards).
 """
@@ -30,12 +31,19 @@ SOFT_DELETE = (
 )
 
 
-def deny(reason: str) -> None:
+# The add-on changes one FSRS setting correctly: the desired retention (docs/ANKI_MCP.md › The FSRS tools).
+FSRS_BY_HAND = (
+    "Through the add-on, Claude changes only the desired retention (set_fsrs_params with desired_retention). "
+    "The user changes the rest in Anki's Deck Options (the bim-fsrs skill; docs/ANKI_MCP.md › The FSRS tools)."
+)
+
+
+def deny(reason: str, instead: str = SOFT_DELETE) -> None:
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
-            "permissionDecisionReason": f"anki_guard: {reason} {SOFT_DELETE}",
+            "permissionDecisionReason": f"anki_guard: {reason} {instead}",
         }
     }))
     sys.exit(0)
@@ -69,6 +77,21 @@ def check(tool: str, args: dict) -> None:
                 blank = blanked_fields(entry.get("fields"))
                 if blank:
                     deny(f"update_notes would empty {', '.join(blank)} of note {entry.get('id')}.")
+
+    # Weights saved through the add-on leave every card's stored memory state on the old weights (Anki's own
+    # Optimize recomputes them), and set_fsrs_params also expects the wrong number of weights for FSRS-6.
+    if name == "optimize_fsrs_params" and args.get("apply_results"):
+        deny("optimize_fsrs_params apply_results=true saves weights without recomputing the cards' memory states.",
+             FSRS_BY_HAND)
+    if name == "set_fsrs_params":
+        if args.get("fsrs_params"):
+            deny("set_fsrs_params fsrs_params saves weights without recomputing the cards' memory states, and "
+                 "checks them against the wrong count for FSRS-6.", FSRS_BY_HAND)
+        # The tool reads a negative number as "not given". Its maxIvl is a key Anki ignores.
+        cap = args.get("max_interval")
+        if cap is not None and not (isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap < 0):
+            deny("set_fsrs_params max_interval writes a key Anki ignores: the maximum interval would not change.",
+                 FSRS_BY_HAND)
 
 
 def main() -> None:

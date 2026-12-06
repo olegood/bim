@@ -10,8 +10,9 @@ The repo holds:
 - `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
 - `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, the
   two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards),
-  the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards), and
-  `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set).
+  the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards),
+  `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set), and `bim-fsrs` (the FSRS settings
+  of the `Default` preset: a read-only check against the reviews, and a tuning proposal).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
   The `bim-note-type` skill compares them with Anki and pushes or pulls them with
@@ -23,7 +24,9 @@ The repo holds:
   `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report),
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
   parser), `.claude/skills/bim-anchor/scripts/anki_anchor.py` (read-only: the anchors at risk and the audit's facts),
-  and `anki_note_type.py`: Python standard library only.
+  `.claude/skills/bim-fsrs/scripts/anki_fsrs.py` (read-only: retention against the desired value and the workload),
+  and `anki_note_type.py`: Python standard library only. The exception is `anki_fsrs.py optimize`, which runs Anki's
+  optimizer and simulator on a private copy of the collection under the `anki` package, as `anki_preset.py` does.
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
@@ -89,8 +92,10 @@ sections you need.
 ## Skills and Anki safety
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
-  `bim-stats`, `bim-coverage`, `bim-note-type`, or `bim-anchor`. Only `bim-topic` (or an explicit user request) edits
-  `topic/`.
+  `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, or `bim-fsrs`. Only `bim-topic` (or an explicit user
+  request) edits `topic/`. One exception in `docs/`: after a preset change, `bim-fsrs` offers to bring the "This
+  collection" values of `docs/ANKI_TUNING.md` in line with the preset, and edits those values, and nothing else, when
+  the user says yes.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -99,7 +104,8 @@ sections you need.
   `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
   tools are blocked; keep the three layers in sync. Every skill except `bim-fix` also lists the field and scheduling
   tools there (`update_note_fields`, `update_notes`, `card_forget`, `card_change_deck`); a new skill does the same
-  unless it edits card text. Don't work around a denial.
+  unless it edits card text. The hook also blocks the FSRS writes the add-on gets wrong: saving weights, and setting
+  the maximum interval (`docs/ANKI_MCP.md` › The FSRS tools). Don't work around a denial.
 - **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
   WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
   Cards.
@@ -115,7 +121,11 @@ sections you need.
   tags and removes `anchor`, each from an approved list of its own. It is the only skill that removes `anchor`, and no
   skill adds it: the user tags an anchor by hand. `bim-note-type` changes only the text of card templates and styling,
   never a note, a field, or a note type's structure, and writes to Anki only through its script, after the user approves
-  the diff. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
+  the diff. `bim-fsrs check` changes nothing. `bim-fsrs optimize` runs Anki's optimizer and simulator on a private
+  copy of the collection, and makes one write to Anki, after the user approves it and only when the preset backup
+  matches Anki: the desired retention of the `Default` preset (`set_fsrs_params`). It is the only skill that changes
+  a deck option. It never writes weights or the maximum interval: the user runs Optimize and sets the other deck
+  options in Anki. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`

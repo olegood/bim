@@ -392,7 +392,9 @@ The one maintenance calendar for the system. Other documents link here.
 3. Run `/bim-anchor audit`: every anchor checked for accuracy and for whether it still deserves the tag, and the
    size of the set against the last audit
 4. Check card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
-5. Run FSRS Optimize ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
+5. Run `/bim-fsrs optimize`: Anki's optimizer as a dry run on a copy of the collection, and one proposal. Click
+   Optimize in Anki only when it says the new parameters fit better
+   ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
 6. Export a collection backup (`File → Export → Anki Collection Package`)
 
 ### Quarterly
@@ -401,7 +403,7 @@ The one maintenance calendar for the system. Other documents link here.
   cards per Bloom's level in each area, and the tags that have outgrown the map (10+ cards on one tag). Read the
   Bloom's numbers with [`ANKI_BLOOMS.md` › Bloom's Coverage Audit
   Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
-- Check deck parameters: true retention against desired retention, leech trend, maximum interval
-  ([`ANKI_TUNING.md`](ANKI_TUNING.md))
+- Check deck parameters with `/bim-fsrs check`: true retention against desired retention, leech trend, maximum
+  interval ([`ANKI_TUNING.md`](ANKI_TUNING.md))
 - Review the tag taxonomies in `topic/` — merge or extend them. Never rename or remove a tag that cards use; when a card
   tag is missing from a taxonomy, add it to the file
