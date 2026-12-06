@@ -229,9 +229,9 @@ Right metric: "My 30-day true retention is 94% and my daily review time is 25 mi
 Card count is an output metric. Retention rate and review efficiency are outcome metrics. Check your Anki statistics
 monthly:
 
-- **True retention** (target: close to the desired 0.95, see [`ANKI_TUNING.md`](ANKI_TUNING.md#desired-retention))
+- **True retention** (target: close to the desired retention, see [`ANKI_TUNING.md`](ANKI_TUNING.md#desired-retention))
 - **Average daily reviews** (should feel sustainable)
-- **Mature card count** (interval > 21 days — proxy for consolidated knowledge)
+- **Mature card count** (an interval of 21 days or more — proxy for consolidated knowledge)
 - **Leech count** (should be low and stable, not growing)
 - **Bloom's coverage** (audit quarterly — see [`ANKI_BLOOMS.md`](ANKI_BLOOMS.md))
 
@@ -278,11 +278,11 @@ what separates or connects them.
 
 ## 10. System Maintenance
 
-### The Monthly 30-Minute Review
+### The Monthly Review
 
-Once a month, spend 30 minutes reviewing the system itself rather than cards: `/bim-routine month` walks the
+Once a month, spend 45–60 minutes on the system itself rather than on cards: `/bim-routine month` walks the
 checklist in [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule) and writes the report.
-Allow up to an hour in a month when it finds cards to tag or anchors to audit.
+When time is short, it names the steps to drop first, and each of them runs on its own another day.
 
 ### Keep This System Updated
 

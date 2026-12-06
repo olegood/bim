@@ -106,7 +106,7 @@ A good rule: **set maximum interval to (days until exam) - 1**.
 
 ### Desired Retention
 
-**Raise from 0.95 to 0.97** to pull every review earlier.
+**Raise it to 0.97** for the cram window, to pull every review earlier.
 
 You are trading review efficiency for retention density: reviewing more often to keep retention high going into the
 target date. This is the correct trade-off during a cram, and the wrong one afterwards

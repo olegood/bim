@@ -81,7 +81,8 @@ On a note already in Anki:
 - **`source::`** is permanent: keep it.
 - **`anchor`** (matched as a whole tag, not a prefix): never add it, never remove it. The user tags an anchor by
   hand, and only `bim-anchor` removes the tag, from the notes the user confirmed in its audit.
-- **`meta::`** tags belong to the maintenance queue: `bim-check` adds them and `bim-fix` removes them with the fix.
+- **`meta::`** tags belong to the maintenance queue: `bim-check` and the other skills that find a problem add them,
+  and `bim-fix` removes them with the fix.
   Don't remove one while retagging. A content problem you notice (a card that needs a split, a rewrite, context) may
   be proposed as its `meta::` tag in the same preview, so `bim-fix` picks it up.
 - **Anki's own** `leech` and `marked`: leave them.

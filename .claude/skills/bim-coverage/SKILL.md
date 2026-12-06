@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Coverage
@@ -27,8 +27,8 @@ too few, where the cards stop at recall, and where they pile up on one tag. The 
 and the tag-drift verdict from the linter; you read them against the map and say which gaps are real.
 
 This skill is **read-only**. It never changes anything in Anki: no notes, tags, flags, decks, or scheduling, and it
-never deletes a note. It writes no file. What it finds goes to the skill that owns it, by naming the command for the
-user to run:
+never deletes a note. It writes no file in the repo: the script's `--json` goes to the scratchpad. What it finds goes
+to the skill that owns it, by naming the command for the user to run:
 
 - a gap to fill with cards → `bim-write` ("Let's learn …", with the tags and what their comments name);
 - cards on a tag the file doesn't define, or on a branch tag when a tag below it fits → `/bim-tag <search>`;

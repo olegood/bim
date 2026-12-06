@@ -209,10 +209,12 @@ whose quiet failure would be structurally expensive.
 
 **Review pattern.** Drill `anchor` cards on your own schedule via a filtered deck with **Reschedule cards based on my
 answers turned OFF**. Reviews then reassure without disturbing the card's real FSRS intervals.
+`/bim-cram all my anchor cards` builds that deck (`#cram-anchor`), and `/bim-cram <topic> anchor cards` builds one
+topic's.
 
 ```
 tag:anchor                    # the filtered-deck search
-tag:anchor prop:ivl>21        # mature anchors only, for a confidence pass
+tag:anchor prop:ivl>=21       # mature anchors only, for a confidence pass
 ```
 
 **Maintenance.** `/bim-anchor` looks after the set, in two modes:
@@ -282,16 +284,16 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                   | Rules in                                           | Applied by                                                             |
-|------------------------------------------|----------------------------------------------------|------------------------------------------------------------------------|
-| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                     |
-| `topic::`, `source::`, `bloom::` tags    | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki)                     |
-| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` (or you) adds them, `bim-fix` removes them with the fix    |
-| The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm |
-| Soft delete                              | [Deleting Cards](#deleting-cards)                  | any skill, after you confirm the list                                  |
-| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)    | `bim-retire`, as you decide each group; its undo brings a run back     |
-| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`                                                            |
-| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                 |
+| Change                                   | Rules in                                           | Applied by                                                                                                                    |
+|------------------------------------------|----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                                                                            |
+| `topic::`, `source::`, `bloom::` tags    | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes)                                        |
+| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-tag`, `bim-write`, and you; `bim-fix` removes them with the fix |
+| The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                        |
+| Soft delete                              | [Deleting Cards](#deleting-cards)                  | `bim-check`, `bim-fix`, `bim-retire`, `bim-write`, or Claude when you ask; always after you confirm the list                  |
+| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)    | `bim-retire`, as you decide each group; its undo brings a run back                                                            |
+| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`                                                                                                                   |
+| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                                                                        |
 
 What the approval shows depends on the change:
 
@@ -425,15 +427,15 @@ Then, by hand:
 
 The weekly list first, then:
 
-1. `/bim-stats month`: true retention (target: close to the desired 0.95), reviews and time against the month
+1. `/bim-stats month`: true retention (target: close to the desired retention), reviews and time against the month
    before, mature card count, leech count, and the size of the `meta::` queue ([`ANKI_BEST_PRACTICES.md` › Measure
    Retention, Not Card Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count)). The numbers are those of
    Anki's own Stats screen
 2. `/bim-preset diff`, then `/bim-fsrs optimize`: true retention against the desired retention, the workload,
    Anki's optimizer as a dry run on a copy of the collection, and one proposal. Click Optimize in Anki only when
    it says the new parameters fit better ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
-3. `/bim-coverage` on the topics studied this month, and the card tags against the taxonomies:
-   `python3 scripts/lint_taxonomy.py --anki`
+3. `/bim-coverage` on the topics studied this month (the routine reads the three most reviewed and names the
+   rest), and the card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
 4. `/bim-check` for duplicates among the cards added this month, and `/bim-note-type diff`. For cards outside
    `default`, use the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
@@ -453,5 +455,6 @@ The weekly list first, then:
   Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
 - Retire what has gone out of date: `/bim-retire <topic or source>` for a version, an edition, or a tool that was
   replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
-- Review the tag taxonomies in `topic/` — merge or extend them. Never rename or remove a tag that cards use; when a card
-  tag is missing from a taxonomy, add it to the file
+- Review the tag taxonomies in `topic/` and extend them with `/bim-topic`. Never rename or remove a tag in a file,
+  whether cards use it or not. When a card tag is missing from a taxonomy, add it to the file, or move the cards to
+  a tag the file defines with `/bim-tag`

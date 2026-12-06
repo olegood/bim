@@ -127,7 +127,7 @@ sections you need.
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
   queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
   which is deleted when the script ends and never enters the repo. `bim-coverage` changes nothing either, in Anki or in
-  `topic/`, and writes no file: it hands its gap list to `bim-write` and its map findings to `/bim-topic` and `/bim-tag`
+  `topic/`, and keeps no file: it hands its gap list to `bim-write` and its map findings to `/bim-topic` and `/bim-tag`
   by naming the command. `bim-anchor lapsed` changes nothing; `bim-anchor audit` changes tags only: it adds `meta::`
   tags and removes `anchor`, each from an approved list of its own. It is the only skill that removes `anchor`, and no
   skill adds it: the user tags an anchor by hand. `bim-note-type` changes only the text of card templates and styling,

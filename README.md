@@ -47,7 +47,7 @@ bim/
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
 │       │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
 │       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
-│       └── bim-topic/            # /bim-topic <topic> — create a new taxonomy file in topic/
+│       └── bim-topic/            # /bim-topic <topic> — create a taxonomy file in topic/, or extend one
 │
 ├── backup/                       # Backup artifacts only
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)

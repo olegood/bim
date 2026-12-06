@@ -18,8 +18,10 @@ simpler never drops the setting, and each card of a split carries its own.
 
 ## Fixes
 
-Each `meta::` tag ([`docs/ANKI_SYSTEM.md` › meta:: Tag Taxonomy](../../../../docs/ANKI_SYSTEM.md#meta-tag-taxonomy))
-names one fix. A request in plain words ("too long", "confusing") maps to the same fixes.
+Each `meta::` tag in the table ([`docs/ANKI_SYSTEM.md` › meta:: Tag
+Taxonomy](../../../../docs/ANKI_SYSTEM.md#meta-tag-taxonomy)) names one fix. A request in plain words ("too long",
+"confusing") maps to the same fixes. `meta::needs-review` names none: the card is looked at first, and the fix is
+whichever of these it turns out to need.
 
 | Fix          | Tag                    | What to do                                                                                                            |
 |--------------|------------------------|-----------------------------------------------------------------------------------------------------------------------|

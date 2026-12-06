@@ -67,8 +67,8 @@ cards/day first, then retention. A cram raises it to 0.97 only for the cram wind
 
 `Deck Options → FSRS → Optimize` fits the parameters to your review history.
 
-- Run it once you have a few hundred reviews (about 1,000 is better), then monthly (part of the [`ANKI_SYSTEM.md` ›
-  Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule)).
+- Run it once you have about 1,000 reviews: a fit on a few hundred is weak. After that, check monthly whether it
+  pays (part of the [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule)).
 - After a long break, optimize only once you have reviewed consistently again for 2–4 weeks
   ([`ANKI_RECOVERY.md`](ANKI_RECOVERY.md)).
 - `/bim-fsrs optimize` runs the optimizer as a dry run on a copy of the collection and says whether the new parameters

@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_change_deck
   - mcp__anki__optimize_fsrs_params
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM FSRS
@@ -152,7 +152,8 @@ How to read the output:
   for any change.
 - **Optimizer.** The first block is what the Optimize button would do. `already optimal` means Anki found no weights
   that fit the answers better. With new weights, compare the two rows: log loss and RMSE, lower is better. A second
-  block appears when most of the preset is suspended: the same run over every card, for comparison only.
+  block appears when a quarter or more of the started cards are suspended: the same run over every card, for
+  comparison only.
 - **Workload by desired retention** is Anki's simulator over a year, for the cards in review now, alone and with new
   cards at the recent pace. `cards remembered` is the other side of the trade. Suspended cards are not simulated.
   The simulator is random; the table is a mean, so read differences of a few percent as nothing.
@@ -235,23 +236,17 @@ date. Offer both, and do neither without a yes:
   `git diff --stat backup/`. A user who wants to try the new value for a while keeps the old backup.
 - **The "This collection" values in `docs/ANKI_TUNING.md`.** Run `check` again: its last table names the lines that
   differ. Show each line as it is and as it would be. On a yes, edit those values and nothing else on the line or
-  in the file, then show `git diff docs/ANKI_TUNING.md`. Other mentions of the old value in `docs/`
-  (`grep -n '<old value>' docs/*.md`) are recommendations, not this collection's settings: list them and leave them.
+  in the file, then show `git diff docs/ANKI_TUNING.md`. No other doc states these values for this collection:
+  they point to that file. What `grep -n '<old value>' docs/*.md` still finds are recommendations (the Summary
+  Table, the Long-Term column of the cram summary): list them and leave them.
 
 Commit nothing unless the user asks.
 
 ## 5. Undo: restore the preset
 
-The backup holds the whole preset, so a restore undoes any change to it. Follow
-[`bim-preset` › Restore](../bim-preset/SKILL.md#restore): read that section, then
-
-1. run `python3 .claude/skills/bim-preset/scripts/anki_preset.py diff` and show what will change, as
-   `setting: current → backup`;
-2. ask the user to confirm and to **quit Anki themselves** (Cmd+Q). Never quit Anki yourself: closing can start a
-   sync;
-3. once they say Anki is closed, run the script with `restore`. It refuses while Anki is open; don't work around
-   that;
-4. report what it printed, with the path of the pre-restore snapshot, and tell the user to reopen Anki.
+The backup holds the whole preset, so a restore undoes any change to it. The steps are `bim-preset`'s, not this
+skill's: read [`bim-preset` › Restore](../bim-preset/SKILL.md#restore) and follow it as written, from its `diff` to
+the report. The user quits Anki themselves, and the restore never runs while Anki is open.
 
 A restore that changes the weights leaves each card's stored memory state as it was until the card's next review.
 Say so when the diff lists `fsrsParams`.

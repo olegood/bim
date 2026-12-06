@@ -69,7 +69,7 @@ is:buried               Buried cards
 ### Scheduling Properties
 
 ```
-prop:ivl>21             Interval greater than 21 days (mature cards)
+prop:ivl>=21            Interval of 21 days or more (mature cards)
 prop:due<-7             Overdue by more than a week
 prop:lapses>=4          Lapsed 4 or more times
 prop:reps=0             Never reviewed
@@ -166,10 +166,10 @@ tag:leech
 prop:lapses=3
 ```
 
-**Suspended cards (review for deletion)**
+**Suspended cards that are not deletion candidates (parked, or deferred in a recovery)**
 
 ```
-is:suspended
+is:suspended -tag:meta::delete-candidate
 ```
 
 ### 🟢 Scheduling Health
@@ -183,7 +183,7 @@ prop:d>0.9 is:review
 **Mature cards lapsed recently**
 
 ```
-prop:ivl>21 rated:14:1
+prop:ivl>=21 rated:14:1
 ```
 
 ### 🟣 Bloom's Coverage
@@ -241,8 +241,9 @@ tags and creates a no-reschedule filtered deck from them (see [`ANKI_CRAMMING.md
 tag:leech
 ```
 
-Review the leeches, then fix each one in the browser (see [`ANKI_SYSTEM.md` › Leech
-Protocol](ANKI_SYSTEM.md#leech-protocol)).
+Review the leeches, then diagnose each one with the [`ANKI_SYSTEM.md` › Leech
+Protocol](ANKI_SYSTEM.md#leech-protocol): `/bim-check tag:leech` proposes the `meta::` tag and `/bim-fix` fixes the
+card, or do both by hand in the browser.
 
 ### Daily Failed Cards Re-drill
 
@@ -299,8 +300,8 @@ Step 8    tag:topic::* -tag:source::*
 Step 9    tag:topic::* -tag:bloom::*
           → Tag cards with no bloom:: level (/bim-tag)
 
-Step 10   is:suspended
-          → Delete suspended cards you no longer miss; unsuspend the rest
+Step 10   is:suspended -tag:meta::delete-candidate
+          → Delete the parked cards you no longer miss; unsuspend the ones you want back, a batch at a time
 ```
 
 ---

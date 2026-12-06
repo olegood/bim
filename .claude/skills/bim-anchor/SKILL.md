@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Anchor
@@ -117,8 +117,8 @@ Judge before you report:
   ([`docs/ANKI_RECOVERY.md`](../../../docs/ANKI_RECOVERY.md)). Say how many are suspended and how many of those are
   past their interval, and give the browser search `tag:anchor is:suspended`. Change nothing and don't offer to
   unsuspend: bringing cards back is the user's step, because every card that returns adds reviews.
-- **One lapse is ordinary forgetting.** At a desired retention of 95%, one answer in twenty fails. A single lapse
-  that is relearning needs nothing. Don't propose a fix for it.
+- **One lapse is ordinary forgetting.** The desired retention in the report's header says how many answers are
+  meant to fail: one in twenty at 95%. A single lapse that is relearning needs nothing. Don't propose a fix for it.
 - **Not recovered, and repeat lapsers,** point at the card, not at the memory: too much on one card, a vague
   question, a look-alike. Name `/bim-check "tag:anchor (tag:leech or prop:lapses>2)"`, or `/bim-check nid:<ids>` for
   the listed notes: it picks the `meta::` tag by the

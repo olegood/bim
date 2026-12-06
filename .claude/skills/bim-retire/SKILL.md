@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Retire
@@ -60,6 +60,7 @@ appears above, run `python3 scripts/anki_mcp.py check --for "retire cards"` from
 output.
 
 The tools to load with ToolSearch: `notes_info`, `tag_batch`, `card_set_flag`, `card_suspend`, `card_unsuspend`.
+Add `tag_list` and `find_notes` when a source has to be found first (step 2).
 
 ## 2. Mode and scope
 
