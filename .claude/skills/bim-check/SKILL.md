@@ -1,7 +1,7 @@
 ---
 name: bim-check
 description: >
-  Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long questions or answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-fix can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, cards that break the rules, or the monthly maintenance pass.
+  Check the health of the Anki cards in the default deck and propose fixes: missing or unknown tags, duplicates and look-alike cards, leeches, and cards that break the card rules (pre lines over 35 characters, &nbsp;, Markdown, long questions or answers, more than one fact, ambiguous questions). Proposes meta:: tags, after approval, so bim-fix can fix the cards; never edits card text. Use when the user asks for a health check, an audit, a collection checkup, duplicate or similar cards, missing tags, or cards that break the rules. The weekly and the monthly routine (bim-routine) start it for their check steps.
 argument-hint: "[anki search query, default deck:default]"
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # BIM Check

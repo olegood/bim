@@ -400,40 +400,57 @@ leaves that are missing for what replaced it.
 
 ## Refactoring Schedule
 
-The one maintenance calendar for the system. Other documents link here.
+The one maintenance calendar for the system. Other documents link here. `/bim-routine` runs the weekly and the
+monthly list in this order and writes one report per run to `reports/routine/` (not committed); each step also
+runs on its own, with the command beside it. The routine asks before every write, and never edits a card's text,
+retags, or resets a card: those stay yours.
 
-### Weekly
+### Weekly (a weekend, 20–30 minutes): `/bim-routine week`
 
-- Browse `tag:leech` and `tag:meta::needs-split` — fix or delete (see *Leech Protocol*)
+1. `/bim-stats week`: the last 7 days against the 7 before
+2. `/bim-check` on the cards reviewed or added this week (`deck:default (rated:7 or added:7)`): new problems get
+   their `meta::` tag, a leech by the *Leech Protocol*
+3. `/bim-anchor lapsed`: the anchors that lapsed, haven't recovered, or are past due (see [anchor](#anchor))
+4. The report: what went well, what didn't, what is carried over from the last run, and one to three next steps
+   (cards to write, a topic to drill)
+
+Then, by hand:
+
+- Run `/bim-fix` on the notes the report names, within the day's budget, so the `meta::` queue shrinks or holds
+  steady
+- Run `/bim-tag` on the week's notes that lack a required tag, when the report names any
 - Browse `tag:meta::delete-candidate` — delete or keep each note (see *Deleting Cards*)
-- Run `/bim-fix` on a few tagged cards, so the `meta::` queue keeps shrinking
-- Run `/bim-anchor lapsed` — the anchors that lapsed, haven't recovered, or are past due (see [anchor](#anchor))
 
-### Monthly (about 30 minutes)
+### Monthly (the first weekend, 45–60 minutes): `/bim-routine month`
 
-1. Run `/bim-stats month`: true retention (target: close to the desired 0.95), reviews and time against the month
+The weekly list first, then:
+
+1. `/bim-stats month`: true retention (target: close to the desired 0.95), reviews and time against the month
    before, mature card count, leech count, and the size of the `meta::` queue ([`ANKI_BEST_PRACTICES.md` › Measure
    Retention, Not Card Count](ANKI_BEST_PRACTICES.md#measure-retention-not-card-count)). The numbers are those of
    Anki's own Stats screen
-2. Run `/bim-check` on `default`; `/bim-fix` then works through the tags it adds. For cards outside `default`, use
-   the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
+2. `/bim-preset diff`, then `/bim-fsrs optimize`: true retention against the desired retention, the workload,
+   Anki's optimizer as a dry run on a copy of the collection, and one proposal. Click Optimize in Anki only when
+   it says the new parameters fit better ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
+3. `/bim-coverage` on the topics studied this month, and the card tags against the taxonomies:
+   `python3 scripts/lint_taxonomy.py --anki`
+4. `/bim-check` for duplicates among the cards added this month, and `/bim-note-type diff`. For cards outside
+   `default`, use the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
-3. Run `/bim-anchor audit`: every anchor checked for accuracy and for whether it still deserves the tag, and the
-   size of the set against the last audit
-4. Check card tags against the taxonomies: `python3 scripts/lint_taxonomy.py --anki`
-5. Run `/bim-fsrs optimize`: Anki's optimizer as a dry run on a copy of the collection, and one proposal. Click
-   Optimize in Anki only when it says the new parameters fit better
-   ([`ANKI_TUNING.md` › Optimize](ANKI_TUNING.md#optimize))
-6. Export a collection backup (`File → Export → Anki Collection Package`)
+5. The topics with no review and no new card in 30 days, as candidates for `/bim-retire`. Untouched is not out of
+   date: retire only what you know was replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
+6. `/bim-anchor audit`: every anchor checked for accuracy and for whether it still deserves the tag, and the size
+   of the set against the last audit
+7. The report: a health score out of 100 with the numbers behind each part, the trend over the earlier months,
+   the decisions made, and a short plan for the month ahead
+8. Export a collection backup (`File → Export → Anki Collection Package`)
 
 ### Quarterly
 
-- Audit coverage per topic you are studying: `/bim-coverage <topic>` lists the tags with no cards or too few, the
-  cards per Bloom's level in each area, and the tags that have outgrown the map (10+ cards on one tag). Read the
-  Bloom's numbers with [`ANKI_BLOOMS.md` › Bloom's Coverage Audit
+- Audit coverage for the topics the monthly pass didn't reach: `/bim-coverage <topic>` lists the tags with no
+  cards or too few, the cards per Bloom's level in each area, and the tags that have outgrown the map (10+ cards
+  on one tag). Read the Bloom's numbers with [`ANKI_BLOOMS.md` › Bloom's Coverage Audit
   Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
-- Check deck parameters with `/bim-fsrs check`: true retention against desired retention, leech trend, maximum
-  interval ([`ANKI_TUNING.md`](ANKI_TUNING.md))
 - Retire what has gone out of date: `/bim-retire <topic or source>` for a version, an edition, or a tool that was
   replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
 - Review the tag taxonomies in `topic/` — merge or extend them. Never rename or remove a tag that cards use; when a card

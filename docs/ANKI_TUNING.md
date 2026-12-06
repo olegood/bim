@@ -189,7 +189,7 @@ Don't apply the new-deck settings to a deck you abandoned. Triage it first and p
 
 ### Periodic Review
 
-The quarterly parameter check (true retention, leech trend, maximum interval) is part of [`ANKI_SYSTEM.md` ›
+The monthly parameter check (true retention, leech trend, maximum interval) is part of [`ANKI_SYSTEM.md` ›
 Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule). Adjust the settings above when it shows a problem, using
 *Diagnostic Signals*.
 

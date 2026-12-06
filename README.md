@@ -42,6 +42,8 @@ bim/
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
 │       ├── bim-retire/           # /bim-retire <topic | source> | undo — retire out-of-date cards, or bring them back
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
+│       ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
+│       │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
 │       │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
 │       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
@@ -55,6 +57,7 @@ bim/
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
+│   ├── routine/                  # bim-routine reports: YYYY-MM-DD-week|month, a .json (the run) and a .md (to read)
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
 │
 ├── docs/                         # System documentation (see below)
@@ -119,6 +122,14 @@ the desired retention and reads the workload, and changes nothing. `optimize` ru
 a copy of the collection and proposes one thing: leave the settings, run Optimize in Anki, or change the desired
 retention, with what the change would cost in reviews. It applies only a desired-retention change you approve, and
 the preset backup (`/bim-preset`) is the undo.
+
+`/bim-routine week` and `/bim-routine month` run the maintenance calendar of
+[`ANKI_SYSTEM.md` › Refactoring Schedule](docs/ANKI_SYSTEM.md#refactoring-schedule): the stats, a health check of
+the cards you reviewed or added, the anchors at risk, and for a month the FSRS settings, coverage, tag drift,
+duplicates, the card templates, the topics left untouched, and the anchor audit. Each run asks before every write
+and leaves a report in `reports/routine/`: wins, problems, what is carried over from the last run, next steps, and
+for a month a health score out of 100. It never edits a card's text or retags: it ends by naming the `/bim-fix`
+and `/bim-tag` commands for you to run.
 
 ---
 

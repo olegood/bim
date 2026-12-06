@@ -264,10 +264,11 @@ Cards overdue by more than a week. Work through oldest first.
 
 ## Monthly Maintenance Search Workflow
 
-The monthly maintenance pass (see [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule))
-starts with `/bim-check`: it runs these checks on `default` and tags what it finds, and `/bim-fix` fixes the tagged
-cards. Run the searches yourself for cards outside `default`, or to work in Anki's browser. Each step produces a finite
-list of cards to act on. Work top-down — earlier steps reduce noise in later ones.
+The weekly and the monthly maintenance pass (see [`ANKI_SYSTEM.md` › Refactoring
+Schedule](ANKI_SYSTEM.md#refactoring-schedule)) run `/bim-check` from `/bim-routine`: it runs these checks on
+`default` and tags what it finds, and `/bim-fix` fixes the tagged cards. Run the searches yourself for cards outside
+`default`, or to work in Anki's browser. Each step produces a finite list of cards to act on. Work top-down — earlier
+steps reduce noise in later ones.
 
 ```
 Step 1    tag:meta::delete-candidate

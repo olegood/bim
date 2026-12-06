@@ -280,8 +280,9 @@ what separates or connects them.
 
 ### The Monthly 30-Minute Review
 
-Once a month, spend 30 minutes reviewing the system itself rather than cards. The checklist is in [`ANKI_SYSTEM.md` ›
-Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule).
+Once a month, spend 30 minutes reviewing the system itself rather than cards: `/bim-routine month` walks the
+checklist in [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule) and writes the report.
+Allow up to an hour in a month when it finds cards to tag or anchors to audit.
 
 ### Keep This System Updated
 
