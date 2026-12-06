@@ -586,7 +586,9 @@ The CLI agentic coding tool and its surfaces.
 
 ```
 topic::claude::code::what-is         # agentic coding tool in terminal, IDE, desktop, web
-topic::claude::code::cli             # the claude command: interactive session vs one-shot query, common flags, keyboard shortcuts
+topic::claude::code::cli             # the claude command: interactive session vs one-shot query, keyboard shortcuts; slash command (in a session) vs CLI command vs CLI flag (shell)
+topic::claude::code::cli::commands   # CLI commands run from the shell: claude doctor, claude update, claude mcp add|list|get|remove|serve
+topic::claude::code::cli::flags      # CLI flags on claude: -p, -c/--continue, -r/--resume, --fork-session, --tools, --allowedTools, --permission-mode, --bare, --version
 topic::claude::code::install         # native installer (recommended), Homebrew, WinGet, npm
 topic::claude::code::auth            # /login subscription vs API key vs cloud provider; credential precedence
 topic::claude::code::config-files    # settings.json levels: managed > CLI > local > project > user
@@ -647,7 +649,7 @@ topic::claude::code::managed-settings            # org-enforced settings, manage
 ### Commands, subagents, and extensions
 
 ```
-topic::claude::code::commands::built-in     # /init, /clear, /compact, /memory, /model, /permissions, /hooks, /agents, /mcp
+topic::claude::code::commands::built-in     # slash commands typed in a session: /init, /clear, /compact, /memory, /model, /permissions, /hooks, /agents, /mcp
 topic::claude::code::custom-commands        # .claude/commands/ (team, in git) vs ~/.claude/commands/ (personal)
 topic::claude::code::custom-commands::args  # $ARGUMENTS, $1…; argument-hint
 topic::claude::code::subagents              # .claude/agents/*.md: name, description, tools, model, permissionMode
