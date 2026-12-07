@@ -35,6 +35,7 @@ growing a fourth level.
 - `ai.md` — `topic::ai::agent::*`, `topic::ai::prompt::*`, `topic::ai::rag::*` — owns agent theory (ReAct, planning loops, tool-use patterns), prompting technique, and RAG architecture; if a fact survives switching to LangGraph it belongs there
 - `fastmcp.md` — `topic::fastmcp::*` — owns MCP server authorship; this file's `mcp::*` owns the client half (attaching a server, lifecycle, sampling, trust); they meet at `tag:topic::pydantic-ai::mcp* or tag:topic::fastmcp::tools*`
 - `langgraph.md` / `langchain.md` — `topic::langgraph::*` / `topic::langchain::*` — the other Python agent stack; `langgraph.md` owns `StateGraph`, channels, reducers, checkpointers, and the Platform, while `graph::*` here owns `pydantic-graph` and `vs::langgraph` holds the comparison cards
+- `ollama.md` — `topic::ollama::*` — owns the Ollama server and its `/v1` endpoints (and what they don't support); `models::openai-compatible` here keeps pointing an Agent at it
 
 ---
 

@@ -39,6 +39,8 @@ root, so its leaves sit at four levels (`langchain::langsmith::<area>::<leaf>`) 
 - `ai.md` — `topic::ai::eval-ai::*` owns vendor-neutral evaluation theory (LLM-as-judge, faithfulness, regression
   evals) and `topic::ai::sysdesign::*` LLM system design (observability, prompt versioning, feedback loops); this
   file owns the LangChain library and LangSmith's tooling in depth
+- `ollama.md` — `topic::ollama::*` owns the Ollama server, its models, and its API; this file keeps `ChatOllama`
+  and the `langchain-ollama` package (`models::ollama`)
 
 ---
 

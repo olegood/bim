@@ -19,6 +19,8 @@ Images and networking each justify a third level; CLI commands stay at two.
 - `aws.md` — `topic::aws::containers::*` ECR, ECS, Fargate
 - `linux.md` — `topic::linux::cont::*` owns the engine-neutral kernel and spec layer (namespaces, cgroups, OCI image
   and runtime specs); this file keeps how Docker uses them (architecture, storage drivers, runtime)
+- `ollama.md` — `topic::ollama::install::docker*` owns the `ollama/ollama` image and its GPU run recipes; this file
+  keeps volumes, port mapping, and container mechanics in general
 
 ---
 

@@ -28,6 +28,7 @@ level.
 - `python.md` — `topic::python::*` owns the Python language and its `python::ai::*` and `python::nn::*` overviews (`nn::pytorch-intro`, `nn::transfer-learning`); this file owns the AI concepts, the LLM library APIs, and PyTorch depth under `ai::pytorch::*`
 - `langchain.md`, `langgraph.md` — `topic::langchain::*` owns the LangChain library in depth (models, loaders, splitters, vector stores, retrievers), `topic::langgraph::*` owns LangGraph; this file keeps vendor-neutral RAG and agent architecture
 - `docker.md` — `topic::docker::*` owns containers and the Docker CLI; this file keeps NVIDIA's GPU-optimized NGC images
+- `ollama.md` — `topic::ollama::*` owns Ollama itself (CLI, Modelfile, REST and compatible APIs, `OLLAMA_*` config, GPU and memory); this file keeps the theory behind its parameters (`llm::infer::*`) and self-hosting vs hosted APIs (`sysdesign::self-hosted`, `sysdesign::openai-compat`)
 
 ---
 

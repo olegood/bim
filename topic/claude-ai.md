@@ -38,6 +38,8 @@ Claude Code, the API, and tools justify a third level; most areas stay at two.
   Messages API MCP connector, Agent SDK in-process servers, Managed Agents vaults
 - `pydantic-ai.md` — `topic::pydantic-ai::*` owns the PydanticAI agent framework
 - `langgraph.md` — `topic::langgraph::*` owns the LangGraph agent framework
+- `ollama.md` — `topic::ollama::*` owns Ollama's Anthropic-compatible `/v1/messages` endpoint and
+  `ollama launch claude`; `code::llm-gateway` here keeps Claude Code's `ANTHROPIC_BASE_URL` setting
 
 ---
 
