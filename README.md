@@ -11,6 +11,30 @@ the priorities for that goal when you drill.
 
 ---
 
+## The Name
+
+> **bear in mind** (idiom): to hold something in memory, and to take it into account when you act or decide.
+> Synonyms: *keep in mind*, *remember*.
+
+The phrase goes back to the late 14th century (Etymonline) or to the 1500s (Merriam-Webster, Dictionary.com,
+Wiktionary).
+
+Read literally, with *bear* as "to carry" and *mind* in its first sense of "memory", it is a phrase about carrying
+knowledge with you.
+
+That is the idea of this repository. Reading and looking things up leave knowledge outside your head. Spaced
+repetition is how you keep carrying it: each review comes just before a fact would be dropped. And the phrase means
+more than recall. People say "bear in mind that…" before a decision, as a reminder or a warning. The cards are for
+that too: knowledge that is present at the moment you make a choice, not only when a card asks for it.
+
+Sources: [Merriam-Webster](https://www.merriam-webster.com/dictionary/bear%20in%20mind),
+[Dictionary.com](https://www.dictionary.com/browse/bear--in--mind),
+[Wiktionary](https://en.wiktionary.org/wiki/bear_in_mind),
+[Etymonline: mind](https://www.etymonline.com/word/mind),
+[Etymonline: bear](https://www.etymonline.com/word/bear).
+
+---
+
 ## Repository Structure
 
 ```
