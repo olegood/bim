@@ -6,6 +6,42 @@
 
 ---
 
+## Table of Contents
+
+- [How the Skills Work](#how-the-skills-work)
+- [The Skills at a Glance](#the-skills-at-a-glance)
+- [Which Skill Do I Need?](#which-skill-do-i-need)
+- [Learn](#learn)
+    - [`bim-topic` — Map a Topic](#bim-topic--map-a-topic)
+    - [`bim-write` — Write Cards](#bim-write--write-cards)
+    - [`bim-coverage` — Find the Gaps](#bim-coverage--find-the-gaps)
+- [Drill](#drill)
+    - [`bim-cram` — Build a Drill Deck](#bim-cram--build-a-drill-deck)
+- [Maintain](#maintain)
+    - [`bim-check` — Find Problems](#bim-check--find-problems)
+    - [`bim-fix` — Fix Tagged Cards](#bim-fix--fix-tagged-cards)
+    - [`bim-tag` — Retag Notes](#bim-tag--retag-notes)
+    - [`bim-anchor` — Look After the Anchors](#bim-anchor--look-after-the-anchors)
+    - [`bim-retire` — Retire Out-of-Date Knowledge](#bim-retire--retire-out-of-date-knowledge)
+- [Measure and Tune](#measure-and-tune)
+    - [`bim-stats` — Study Progress](#bim-stats--study-progress)
+    - [`bim-fsrs` — Scheduler Settings](#bim-fsrs--scheduler-settings)
+    - [`bim-preset` — Deck Options Backup](#bim-preset--deck-options-backup)
+- [Templates](#templates)
+    - [`bim-note-type` — Card Templates](#bim-note-type--card-templates)
+- [The Routine](#the-routine)
+    - [`bim-routine` — Weekly and Monthly Upkeep](#bim-routine--weekly-and-monthly-upkeep)
+- [Worked Sessions](#worked-sessions)
+    - [Start a New Topic](#start-a-new-topic)
+    - [Learn From a Book Chapter](#learn-from-a-book-chapter)
+    - [Prepare for an Exam](#prepare-for-an-exam)
+    - [The Weekly Half Hour](#the-weekly-half-hour)
+    - [A Card That Keeps Failing](#a-card-that-keeps-failing)
+    - [A Framework Moved to a New Major Version](#a-framework-moved-to-a-new-major-version)
+- [When Something Goes Wrong](#when-something-goes-wrong)
+
+---
+
 ## How the Skills Work
 
 A skill is a set of instructions in `.claude/skills/<name>/SKILL.md`. Claude Code loads them when you start `claude`
