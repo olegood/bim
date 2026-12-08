@@ -1,1 +1,19 @@
-{{Number}}
+<div class="gio"><div class="gio-stage"><span class="gio-text">{{Number}}</span></div></div>
+<script>
+(function () {
+  var t = document.querySelector('.gio-text');
+  if (!t) return;
+  var stage = t.parentNode;
+  function fit() {
+    t.style.fontSize = '100px';
+    var w = t.offsetWidth, h = t.offsetHeight;
+    if (!w || !h) return;
+    var byWidth = 100 * 0.9 * stage.clientWidth / w;
+    var byHeight = 100 * 0.9 * stage.clientHeight / h;
+    t.style.fontSize = Math.min(byWidth, byHeight) + 'px';
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.onresize = fit;
+})();
+</script>

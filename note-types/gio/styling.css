@@ -1,20 +1,78 @@
-.card {
- font-family: "Trebuchet MS", monospace;
- font-size: 70vmin;   /* was 200px */
- font-weight: bold;
- text-align: center;
- color: #4A3E32;
- background-color: white;
- display: flex;
- align-items: center;
- justify-content: center;
- min-height: 100vh;
- box-sizing: border-box;
+/*
+ * gio — "Bare" design, for the Giordano memory system: a number (or a short
+ * word: a weekday, a month) on one side, its picture on the other.
+ *
+ * Both sides fill the same square stage, so the number is as big as the
+ * picture. Nothing else is on the card. The picture's white background is
+ * multiplied into the paper, so the object sits on the page like the number.
+ *
+ * AnkiDroid applies the card zoom as `body { zoom }`, which shrinks vw / vh /
+ * vmin with it. The stage is sized with container units on a fixed box
+ * instead; those ignore the zoom.
+ *
+ * The text's size comes from the script in the template: it measures the
+ * text and scales it to 90% of the stage, by width or by height, whichever is
+ * reached first. So "0", "42", "113" and "ИЮНЬ" all fit. The font-size below
+ * is only the fallback when the script does not run.
+ */
+:root {
+    --bg: #f6f4ee;      /* warm paper, as on xbasic */
+    --ink: #1b1a17;
+    --tile: #e4dfd3;    /* behind a picture at night */
 }
 
-.card img {
-  width: 95vw !important;
-  height: auto !important;
-  max-height: 90vh !important;
-  object-fit: contain !important;
+.night_mode,
+.nightMode {
+    --bg: #1b1a17;
+    --ink: #ebe6da;
+}
+
+.card {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.gio {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: var(--bg);
+}
+
+.gio-stage {
+    width: min(96cqw, 96cqh, 640px);
+    aspect-ratio: 1;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    container-type: size;
+    box-sizing: border-box;
+}
+
+.gio-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.gio-text {
+    font-family: Roboto, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 30cqw;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+/* A picture cannot blend into a dark page: at night it gets a dimmed tile. */
+.night_mode .gio-stage:has(img),
+.nightMode .gio-stage:has(img) {
+    background: var(--tile);
+    border-radius: 7cqw;
+    overflow: hidden;
 }
