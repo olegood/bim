@@ -1,11 +1,15 @@
 ---
 name: bim-write
 description: >
-  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies.
+  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies. Before offering a card it compares it with the cards already in Anki, and proposes a fix or a replacement of the existing card where one already holds the fact; it proposes a taxonomy leaf where a card needs one that topic/ lacks.
 effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
   - Bash(python3 scripts/anki_mcp.py check *)
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/.claude/skills/bim-check/scripts/anki_health.py --drafts *)
+  - Bash(python3 .claude/skills/bim-check/scripts/anki_health.py --drafts *)
+  - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/lint_taxonomy.py *)
+  - Bash(python3 scripts/lint_taxonomy.py *)
 disallowed-tools:
   - mcp__anki__delete_notes
   - mcp__anki__delete_media_file
@@ -17,7 +21,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
 ---
 
 # BIM Write
@@ -26,24 +30,30 @@ Write atomic, self-contained Q/A flashcards and tag every card using the user's 
 cards get imported into Anki and reviewed at random months later. Every card has to stand alone, and every tag has to
 be one the user's system already recognizes. An invented tag pollutes searches and filtered decks.
 
-`topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
+`topic/` and `docs/` are read-only reference material. Never edit them while using this skill. The one exception is
+a taxonomy leaf the user approved for a card of the batch ([§ 5](#5-tag-every-card)): one tag line, added under
+`bim-topic`'s rules.
 
 This skill owns the card-writing rules: [card-rules.md](references/card-rules.md) for every card, and
 [changing-cards.md](references/changing-cards.md) for rewriting, splitting, or fixing a card that already exists.
 `bim-fix` drafts its fixes under the same files. The tag rules belong to `bim-tag`
-([tag-rules.md](../bim-tag/references/tag-rules.md)), and this skill follows them for every card it tags.
+([tag-rules.md](../bim-tag/references/tag-rules.md)), and this skill follows them for every card it tags. Whether two
+cards test the same fact is judged under `bim-check`'s [pair rules](../bim-check/references/pair-rules.md).
 
-This skill adds notes. It never changes the text of a note already in Anki, never changes its `topic::`, `source::`,
-or `bloom::` tags, and never calls `delete_notes`. The only tag it puts on an existing note is a `meta::` tag the
-user agreed to. It hands other work to the skill that owns it:
+This skill adds notes, and adds a card only when no card in Anki tests its fact yet
+([§ 6](#6-compare-with-the-cards-in-anki)). It never changes the text of a note already in Anki, never changes its
+`topic::`, `source::`, or `bloom::` tags, and never calls `delete_notes`. It makes two changes to an existing note,
+each only after the user agreed to it for that note: a `meta::` tag that queues a fix, and the soft delete of a note
+that a new card replaces. It hands other work to the skill that owns it:
 
 - **A note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
   joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
 - **A note in Anki needs other tags**: that's `/bim-tag nid:<id>`.
-- **No taxonomy covers the material**: that's `/bim-topic <topic>`.
+- **No taxonomy covers the material**, or the map needs more than a leaf: that's `/bim-topic <topic>`.
 - **A new card replaces an existing one** and the user wants the old one gone: soft-delete it as
   `meta::delete-candidate::superseded` per
   [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards), after the new card is added.
+- **Two notes in Anki duplicate each other**: that's `/bim-check 'nid:<a>,<b>'`.
 
 ## 1. Read the request
 
@@ -110,40 +120,83 @@ Every card gets all three namespaces on one `Tags:` line, chosen under
 from the files you read, one `source::` tag (a user-supplied `source::…` tag applied verbatim to the whole batch), and
 exactly one `bloom::` tag. Never a priority tag, and never a `Source:` line on the card.
 
-## 6. Output
+**A missing leaf.** When a file owns a card's fact and none of its tags covers it, follow
+[tag rules › A missing leaf](../bim-tag/references/tag-rules.md#a-missing-leaf): don't make the tag up. Check the
+leaf against `bim-topic`'s
+[Add one leaf to an existing file](../bim-topic/SKILL.md#add-one-leaf-to-an-existing-file), give the card the parent
+tag for now, and propose the leaf with the batch:
+
+1. In the output, list each proposed leaf: the tag line with its `#` comment as it would stand in the file, the file
+   and section, the cards it is for, and one line on why no existing tag covers them.
+2. After the batch and before the Add dialog, ask with `AskUserQuestion`, one question per leaf, headed
+   `Leaf <n>`: **Add the leaf** or **Use the parent tag**. Put the tag line, the file and section, and the fronts
+   of its cards in the option preview. Up to 4 leaves per call.
+3. For each approved leaf: add the one line to the file under `bim-topic`'s rules, then run
+   `python3 scripts/lint_taxonomy.py topic/<file>.md` and fix every error. Change nothing else in the file.
+4. Say in one line which cards now carry the leaf in place of the parent tag, and use the new tags from here on (the
+   Add dialog, `add_notes`, the copy hint). Don't print the cards again.
+5. A declined leaf changes nothing: the card keeps the parent tag.
+
+Without Anki the leaf is still proposed: it is a change to the repo, not to Anki. The edit stays in the working tree
+for the user to commit. More than five leaves for one batch, or a whole area, is `/bim-topic <topic>` instead.
+
+## 6. Compare with the cards in Anki
+
+Follow [references/overlap.md](references/overlap.md) before the batch is shown. It needs Anki; without it, the batch
+goes out as drafted, with one line saying it was not compared.
+
+1. Run the shared Anki check (`python3 scripts/anki_mcp.py check`), once per batch. Unless it says `ANKI UP` and the
+   Anki tools load, skip this step and step 8.
+2. Write the drafts to a file in the scratchpad and run
+   `python3 .claude/skills/bim-check/scripts/anki_health.py --drafts <file>`. Fix what its `rule` lines report.
+3. Read the close notes and the same-tag notes it lists, and judge each pair under the
+   [pair rules](../bim-check/references/pair-rules.md).
+4. Give each draft one verdict: **New**, **Another side**, **Duplicate**, **Enhance**, **Replace**, **Merge**, or
+   **Split first**. A card is offered as new only when no note tests its fact, or when it tests another side of the
+   subject. Where a note already holds the fact, propose what improves the collection: nothing, a fix to the note
+   through `bim-fix`, or a replacement.
+
+Don't propose a change to a note for wording taste: a fix resets its card.
+
+## 7. Output
 
 Follow [references/output-format.md](references/output-format.md):
 
-- Start with any premise correction, then the taxonomy line, then the cards.
+- Start with any premise correction, then the taxonomy line, then the cards that are offered. After them come the
+  cards that overlap a note in Anki, each with that note and its verdict, and the proposed leaves.
 - Put each card in its own fenced code block with no language identifier, as `Q:`, `A:`, and `Tags:` lines. Number
   cards in bold above the block and group them under subheadings when the material has natural sections. The fence is
   what keeps `<code>` and `<pre>` visible as literal markup instead of being rendered.
 - Use this one format whether or not Anki is reachable. Without Anki, the user copies the cards from the chat by hand.
 - End with the total card count and the Bloom distribution, short notes where they help, and **Sources**.
 - Cards go in chat only. Don't render them in artifacts, canvases, or widgets, and don't write files unless the user
-  asks for a file. The question dialog in step 7 is only for picking cards.
+  asks for a file (the drafts file of step 6 is a working file in the scratchpad). The question dialogs of steps 5
+  and 8 are only for deciding on leaves and cards.
 
 The user may steer a batch with modifiers such as `Difficulty level:`, `Target card count:`, `Focus on:` and `Source:`.
 They're listed in the output-format reference.
 
-## 7. Offer to add the cards to Anki
+## 8. Offer to add the cards to Anki
 
-When the Anki MCP server is reachable, Anki is running locally and the cards can go straight in. After the batch, follow
-[references/add-to-anki.md](references/add-to-anki.md):
+When the Anki MCP server is reachable, Anki is running locally and the cards can go straight in. After the batch,
+follow [references/add-to-anki.md](references/add-to-anki.md):
 
-1. Run the shared Anki check (`python3 scripts/anki_mcp.py check`). Unless it says `ANKI UP` and the Anki tools load,
-   end with the copy hint and stop.
-2. Ask about each card with the multiple-choice question tool (`AskUserQuestion` in Claude Code): one **Add** /
-   **Skip** question per card, headed `Card <n>`, with the card's front and back verbatim (HTML intact, tags left out)
-   in the option preview. Without such a tool, ask in one chat line which card numbers to add.
+1. Use the Anki check of step 6; don't run it again. If Anki wasn't reachable there, end with the copy hint and stop.
+2. Ask about each card with the multiple-choice question tool (`AskUserQuestion` in Claude Code): one question per
+   card, headed `Card <n>`, with the card's front and back verbatim (HTML intact, tags left out) in the option
+   preview. A new card gets **Add** / **Skip**. A card that overlaps a note gets the options of its verdict, and its
+   preview also shows that note. A **Duplicate** isn't asked. Without such a tool, ask in one chat line.
 3. Always add to the `default` deck with the `xbasic` note type. Don't ask which deck.
-4. Add only the cards marked **Add** with one `add_notes` call, then report added, duplicate, and failed counts.
-   Don't offer a sync.
+4. Add the chosen cards with one `add_notes` call. Then make the changes the user chose for notes in Anki: the soft
+   delete of a replaced note, and the `meta::` tag of a queued fix. Report the counts, and name `/bim-fix nid:<ids>`
+   for the queued notes. Don't offer a sync.
 
 ## Before you send
 
 Quickly check the batch:
-- Every tag exists in a file you read, and every card has all three namespaces and no priority tag.
+- Every tag exists in a file you read, and every card has all three namespaces and no priority tag. A proposed leaf
+  is on no card until the user approved it and the linter passed.
+- With Anki reachable, every card has a verdict, and every card that overlaps a note is shown with that note.
 - No front contains its answer.
 - Every card passes the [Stand-alone test](references/card-rules.md#stand-alone-test): read alone, among unrelated
   cards, its setting is named, it points to nothing outside itself, and parallel cards differ on the front.

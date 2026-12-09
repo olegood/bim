@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "3.0.1"
+  version: "3.1.0"
 ---
 
 # BIM Topic
@@ -25,7 +25,8 @@ Create one tag taxonomy file in `topic/` for **$ARGUMENTS**, or extend an existi
 one.
 
 A taxonomy file is a **knowledge map**: every `topic::` tag allowed for the topic, and the contract the
-`bim-write` skill tags cards against. A tag missing from the map can't be used. The map describes the subject
+`bim-write` skill tags cards against. A tag missing from the map can't be used: it is added to the map first
+([Add one leaf to an existing file](#add-one-leaf-to-an-existing-file)). The map describes the subject
 itself and holds **no priorities**: no tiers, no exams, no purposes. Why the user studies a topic changes from one
 review to the next, so `bim-cram` works out the priorities for each goal when the user drills.
 
@@ -104,3 +105,38 @@ Report in a few lines: the file path, root, number of tags, the leaves added for
 you couldn't verify. This skill never touches cards. When cards already in Anki belong on a new leaf (they carry a
 broader tag, or a tag from another file), name the search and hand it to `/bim-tag <search>`; for cards the topic
 still lacks, `bim-write` ("Let's learn <topic>").
+
+## Add one leaf to an existing file
+
+The smallest change to a map: one tag line, for a fact that a card needs to be tagged with and no tag covers. This
+skill follows these rules when the user asks for a leaf, and `bim-write` follows them when the user approves a leaf
+it proposed with a batch
+([`bim-tag`'s tag rules › A missing leaf](../bim-tag/references/tag-rules.md#a-missing-leaf)). No other skill edits
+`topic/`.
+
+**Check that the leaf really fits**, in this order. If one check fails, there is no leaf to add:
+
+1. **The root owns the fact.** Read **Scope** and **Related files**: where a neighboring file owns it, the leaf, if
+   any, belongs there.
+2. **No tag covers it yet.** Read the comments of the whole area, not only the tag names: a sibling whose comment
+   names the content is the tag to use.
+3. **It is a part of the subject, not one card's fact.** The leaf names what the subject itself names (a command, an
+   object, a mechanism, a concept), at the grain of its siblings, and more cards could sit on it. A card that is
+   merely broader than a leaf takes the parent tag.
+4. **The depth rule holds**: three levels below `topic::`, deeper only where the file's **Depth rule** allows it or
+   the subtree holds 10+ cards.
+
+**Write it** as one line in the code block of the area it belongs to, next to the siblings it is closest to:
+`topic::<root>::<area>::<leaf>`, lowercase, hyphens for spaces, with a `#` comment that names concrete content and is
+aligned with the block's other comments. For anything versioned, check the name against the current official
+documentation first.
+
+**Leave everything else as it is.** Never rename, move, or remove an existing tag. No new `##` section or area, no
+change to the header fields or to Bloom's Guidance: a map that needs one of those, or more than five leaves at once,
+gets a full run of this skill (steps 1–7). When the leaf comes from documentation newer than the **Version:** field,
+say so and leave the field for that run.
+
+**Nothing is written before the user approves the leaf**: the tag, its comment, the file, and the section. Then run
+`python3 scripts/lint_taxonomy.py topic/<file>.md` and fix every error. The edit stays in the working tree; commit
+only when asked. For cards already in Anki that belong on the new leaf, name the search and hand it to
+`/bim-tag <search>`.

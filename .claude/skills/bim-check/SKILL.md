@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.4.3"
+  version: "1.5.0"
 ---
 
 # BIM Check
@@ -80,6 +80,10 @@ lacks. The surest pairs come first. Notes already tagged `meta::delete-candidate
 Show the user the script's summary (counts per check, worst first) and say which checks you will look at closely. Read
 the JSON file for the note IDs and details.
 
+The script has two more modes, which other skills run and this one doesn't: `--like <note ID>` (`bim-fix`, the cards
+closest to one note) and `--drafts <file>` (`bim-write` and `bim-fix`, cards that are not in Anki yet against the
+deck, before they are added).
+
 **At most 25 notes per run.** One run proposes tag changes for no more than 25 notes, so the review stays short. Fill
 the 25 in this order: `error` checks, then leeches, then `warn` checks, then the other `info` checks. Judge notes in
 that order and stop once 25 proposals are ready; say how many findings are left for the next run. Duplicate soft
@@ -88,25 +92,24 @@ deletes count toward the 25.
 ## 3. Look closer
 
 The script flags; you judge. Read the rules once per conversation:
-[`card-rules.md`](../bim-write/references/card-rules.md) and
+[`card-rules.md`](../bim-write/references/card-rules.md), [`references/pair-rules.md`](references/pair-rules.md) (how
+to judge two cards against each other, and which of two is the better one), and
 [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md) (`meta::` Tag Taxonomy, Leech Protocol, Deleting Cards). Then read
 the flagged notes with `notes_info` and decide one note at a time:
 
-- **`same-answer`** pairs: read both cards. A **duplicate** tests the same fact, in other words or under another
-  topic: keep the better card and propose the other as `meta::delete-candidate::duplicate`. Two different facts that
-  happen to share an answer ("which event fires …" and "which mechanism asks …", both `Elicitation`) are fine: drop
-  the finding. Expect about half of these pairs to be duplicates. When the kept card should also carry the other
-  card's topic, recommend `/bim-tag nid:<id>`.
-- **`subset`** pairs: read both cards. When the larger card holds **several facts** and the smaller card asks one of
-  them, propose `meta::needs-split` on the larger card and keep the smaller one. When the larger card is **one
-  fact** that fully covers the smaller card, propose the smaller card as `meta::delete-candidate::duplicate`. A card
-  that only builds on a shorter one (the same command with one more flag) asks a different question: drop the
-  finding.
-- **`look-alike`** pairs: read both cards. A look-alike tests a different fact in near-identical words, so the two
-  get confused in review (`meta::needs-context` on the card whose front doesn't say what sets it apart). Parallel cards
-  that already state their difference clearly ("for Groovy" vs "for Kotlin") are fine: drop the finding. The
-  detail's `questions differ: … / …` shows what each front has that the other lacks; a `—` on one side means that
-  front states no difference.
+- **`duplicate-exact`** and **`same-answer`** pairs: judge them under
+  [pair-rules › The same fact](references/pair-rules.md#the-same-fact). For a duplicate, keep
+  [the better card](references/pair-rules.md#which-card-is-the-better-one) and propose the other as
+  `meta::delete-candidate::duplicate`. Two different facts are fine: drop the finding. When the kept card should
+  also carry the other card's topic, recommend `/bim-tag nid:<id>`.
+- **`subset`** pairs: judge them under
+  [pair-rules › One card holds the other](references/pair-rules.md#one-card-holds-the-other). A larger card with
+  several facts gets `meta::needs-split`, and the smaller card stays. A smaller card that one larger fact fully
+  covers is proposed as `meta::delete-candidate::duplicate`. A card that only builds on a shorter one asks a
+  different question: drop the finding.
+- **`look-alike`** pairs: judge them under [pair-rules › Look-alikes](references/pair-rules.md#look-alikes). A
+  confirmed look-alike gets `meta::needs-context` on the card whose front doesn't say what sets it apart. Parallel
+  cards that already state their difference clearly are fine: drop the finding.
 - **`long-answer`**: more than one fact is `meta::needs-split`; one fact in too many words is `meta::needs-simplify`;
   a list the user asked for (an enumeration card) is fine.
 - **`long-question`**: a front that asks two things is `meta::needs-split`; one that says more than the answer needs

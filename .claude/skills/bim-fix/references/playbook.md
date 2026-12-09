@@ -51,6 +51,25 @@ differ between the two questions. Read the close ones with `notes_info`, then:
 - **`needs-split`**: when a listed card already asks one of the facts (`its answer is part of this note's answer`),
   the split doesn't write that fact again. Say in WHY which existing note covers it.
 
+## New cards of a split or a replace
+
+A split and a replace add notes, and a note is added only when no card in Anki tests its fact yet. Before showing
+the TO BE, write the new cards to a file in the scratchpad and compare them with the deck, as `bim-write` does for a
+batch ([`overlap.md` › Run the script](../../bim-write/references/overlap.md#2-run-the-script)):
+
+```bash
+python3 .claude/skills/bim-check/scripts/anki_health.py --drafts <scratchpad>/drafts.json
+```
+
+The note being fixed is in the deck, so it shows up as close to its own new cards: leave it out of the judgment.
+Read the other close notes and judge each pair under `bim-check`'s
+[pair rules](../../bim-check/references/pair-rules.md):
+
+- **A note already tests the fact** of a new card: leave that card out of the TO BE, and say in WHY which note covers
+  it. A split that leaves one card this way is an edit, or a soft delete when no fact is left.
+- **A look-alike**: the new card's front states what sets it apart from that note.
+- **The existing note is the weaker card**: don't change it here. Name it in the report for `/bim-check nid:<id>`.
+
 ## Legacy tags
 
 Read each as the closest current tag, and say which one in WHY.

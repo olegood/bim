@@ -7,6 +7,7 @@ all of it. The other skills follow the sections they need instead of keeping the
 | Skill        | Sections                                                                               |
 |--------------|----------------------------------------------------------------------------------------|
 | `bim-write`  | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
+|              | (with [A missing leaf](#a-missing-leaf): it is the one skill that adds the leaf)       |
 | `bim-fix`    | All, for the tags of a split, a replacement, or a legacy card moving into `default`    |
 | `bim-check`  | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
 | `bim-anchor` | The same section, for its `meta::` tags and the `anchor` tags the user lets go         |
@@ -41,7 +42,8 @@ already read in full earlier in this conversation, use them as they are for the 
 read them again. Look up and read again only when:
 
 - the material moves to a domain that the files you read don't cover (then read just the new file);
-- a file you read has changed since, for example after `/bim-topic` or an edit by the user;
+- a file you read has changed since, for example after `/bim-topic` or an edit by the user (a leaf you added
+  yourself under [A missing leaf](#a-missing-leaf) needs no new read);
 - the earlier read is no longer in your context, for example after the conversation was summarized. A summary or a
   remembered tag is not enough: tags must come from the file itself.
 
@@ -57,7 +59,7 @@ the batch.
 
 - **`topic::`**: 1–3 tags, only as many as genuinely fit. One precise tag beats three loose ones. Use only tags that
   appear in the files you read. A card broader than the deepest leaf takes the parent tag that exists, never a new
-  leaf.
+  leaf. A card narrower than every tag that fits is [a missing leaf](#a-missing-leaf).
 - **`source::`**: exactly where the knowledge came from.
   - If the user supplies a fully formed `source::…` tag (or `Source: source::…`), apply it **verbatim** to every card
     in the batch, without remapping or reformatting.
@@ -73,6 +75,27 @@ the batch.
   are `bloom::remember` or `bloom::understand`; use `apply`, `analyze`, and `evaluate` sparingly. The level follows the
   question: a deeper understanding gets a new card, not a retagged old one.
 - **No priority tags**: never add a priority tag. Cards carry no priority; `bim-cram` works it out per goal.
+
+### A missing leaf
+
+A file owns the fact, but none of its tags covers it: the card is narrower than the deepest tag that fits, and that
+tag's comment doesn't name the card's content. Don't make the tag up, and don't settle for the parent without a word.
+A tag exists only once it is in its file, so until then the card carries the parent tag.
+
+Check the leaf against `bim-topic`'s
+[Add one leaf to an existing file](../../bim-topic/SKILL.md#add-one-leaf-to-an-existing-file) first: most cards that
+seem to need a leaf fit an existing one whose comment was not read, or are one fact, not a part of the subject. When
+the leaf really fits, what happens next depends on the skill:
+
+- **`bim-write`** proposes it with the batch: the tag, its `#` comment, the file and section it goes in, and why no
+  existing tag covers the card. The user answers per leaf. On **Add the leaf**, `bim-write` adds the line under
+  `bim-topic`'s rules, runs the linter on the file, and only then tags the batch's cards with it. On **Use the parent
+  tag**, the card keeps the parent, and nothing in `topic/` changes.
+- **`bim-fix`** and **`bim-tag`** don't edit `topic/`. They keep or choose the parent tag, name the leaf they would
+  add and the notes it is for, and hand it to `/bim-topic <topic>`; `/bim-tag nid:<ids>` moves the notes afterwards.
+
+A batch that needs more than five leaves, or a whole new area, is not a missing leaf: the map lacks coverage, and
+that is `/bim-topic <topic>`.
 
 ### Tags that stay
 

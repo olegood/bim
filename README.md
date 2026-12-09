@@ -53,11 +53,11 @@ bim/
 │       ├── bim-coverage/         # /bim-coverage <topic> [branch] — a topic's map against its cards, read-only
 │       │   └── scripts/          #   anki_coverage.py — cards per tag, bloom balance, the ranked gap list
 │       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
-│       ├── bim-write/            # Write tagged Q/A cards; owns the card-text rules
+│       ├── bim-write/            # Write tagged Q/A cards, compared with the deck first; owns the card-text rules
 │       ├── bim-fix/              # /bim-fix [meta tag | search | undo <id>] — fix cards in the meta:: queue, or undo a fix
 │       │   └── scripts/          #   groom_budget.py — today's reset budget
 │       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
-│       │   └── scripts/          #   anki_health.py — read-only card checks
+│       │   └── scripts/          #   anki_health.py — read-only card checks; --drafts compares new cards with the deck
 │       ├── bim-fsrs/             # /bim-fsrs [check | optimize] — FSRS settings against your reviews, tuning proposal
 │       │   └── scripts/          #   anki_fsrs.py — retention, workload, optimizer dry run, workload simulator
 │       ├── bim-note-type/        # /bim-note-type [diff | push | pull] [type] — keep templates and Anki the same
@@ -103,8 +103,10 @@ bim/
 
 In Claude Code, send "Let's learn X" or ask for cards on a topic. The `bim-write` skill finds the matching taxonomy
 in `topic/` on its own and tags each card from it. If no taxonomy covers the topic, create one first with
-`/bim-topic <topic>`. When Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the
-skill then shows each card with Add / Skip and adds the ones you approve to your collection. Without Anki, copy the
+`/bim-topic <topic>`; a single missing tag the skill proposes itself, and adds to the file once you approve it. When
+Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the skill compares each card
+with the cards you already have. A card whose fact is new is offered with Add / Skip. Where a card in Anki already
+holds the fact, it proposes to improve or replace that card instead of adding a second one. Without Anki, copy the
 cards from the chat by hand.
 
 ---

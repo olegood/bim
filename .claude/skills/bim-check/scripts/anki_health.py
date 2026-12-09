@@ -11,6 +11,7 @@ Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-check/scripts/anki_health.py --query 'tag:topic::git*'
     python3 .claude/skills/bim-check/scripts/anki_health.py --json out.json      # findings as JSON too
     python3 .claude/skills/bim-check/scripts/anki_health.py --like 1776194989700 # one note's closest cards
+    python3 .claude/skills/bim-check/scripts/anki_health.py --drafts drafts.json # cards not in Anki yet
     python3 .claude/skills/bim-check/scripts/anki_health.py --notes notes.json   # notes from a file, no Anki
 
 The pair checks (duplicates, look-alikes, subset pairs, a leech's look-alike) compare each note in the scope
@@ -22,8 +23,14 @@ are left out of the pair checks.
 modelName, tags, fields). The file is the scope and the pool. The two checks that need Anki's search (card
 state, edit date) are skipped.
 
-Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached or the note of
---like doesn't exist. Standard library only.
+--drafts compares cards that are not in Anki yet with the pool, before bim-write or bim-fix adds them. The
+file is a JSON list of drafts: {"n": <the card's number>, "front": <HTML>, "back": <HTML>, "tags": [<tags>]}.
+For each draft it lists the rules the card breaks (the checks of a note, run on the draft), the cards closest to
+it (the pool's and the batch's other drafts, as --like does), and the closest notes on the draft's own topic::
+tags, where the same fact in other words usually sits. With --notes, that file is the pool.
+
+Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached, a file can't be read,
+or the note of --like doesn't exist. Standard library only.
 """
 
 from __future__ import annotations
@@ -63,7 +70,8 @@ SUBSET_COVER = 0.8      # share of the smaller card's words, weighted by rarity,
 LEECH_LIKE = 0.5        # question words a leech shares with a card it may be confused with
 LEECH_NEIGHBORS = 3     # look-alikes listed per leech
 LIKE_MIN = 0.3          # --like lists cards that share at least this much of the question or of the card
-LIKE_LIMIT = 5          # cards listed by --like
+LIKE_LIMIT = 5          # cards listed by --like, and per draft by --drafts
+TAG_LIMIT = 10          # notes on a draft's own topic:: tags listed by --drafts, the closest first
 STOP = frozenset("a an the of in on to as is are do does what which how many s it its for with by at "
                  "from that this be you your can when where why who".split())
 # A question with one of these asks for several things. Only such a card can hold another card's fact (subset):
@@ -411,31 +419,80 @@ def pairs(scope: list[dict], pool: list[dict]) -> list[tuple[str, int, str, int,
     return sorted(found, key=lambda f: -f[4])  # the surest first; the sort keeps a pair's two rows together
 
 
+def relation(me: Card, card: Card, weight: dict[str, float]) -> str:
+    """What a card of the pool is to this one, in the words --like and --drafts print."""
+    if me.front_key == card.front_key:
+        return "same question"
+    if same_answer(me, card):
+        return "same answer, parallel questions" if parallel(me, card) else "same answer"
+    if covered(me, card, weight) >= SUBSET_COVER and holds(card, me):
+        return "its answer contains this note's answer"
+    if covered(card, me, weight) >= SUBSET_COVER and holds(me, card):
+        return "its answer is part of this note's answer"
+    return "answers differ"
+
+
+def near(me: Card, cards: dict[int, Card], weight: dict[str, float], floor: float = LIKE_MIN) -> list[dict]:
+    """The cards closest to one card, closest first. `cards` doesn't hold the card itself."""
+    out = []
+    for note_id, card in cards.items():
+        q, sim = jaccard(me.question, card.question), jaccard(me.all, card.all)
+        if max(q, sim) < floor:
+            continue
+        out.append({"noteId": note_id, "question": round(q, 2), "card": round(sim, 2),
+                    "relation": relation(me, card, weight), "differs": differs(me, card),
+                    "front": snippet(card.front, 90), "answer": snippet(card.back, 60)})
+    out.sort(key=lambda r: -max(r["question"], r["card"]))
+    return out
+
+
 def like(note: dict, pool: list[dict]) -> list[dict]:
     """The cards of the pool closest to one note, closest first: what bim-fix reads before it writes a contrast."""
     me = Card(note)
     cards = {n["noteId"]: Card(n) for n in pool
              if n["noteId"] != note["noteId"] and not delete_candidate(n) and n["modelName"] == NOTE_TYPE}
-    weight = rarity({**cards, note["noteId"]: me})
+    return near(me, cards, rarity({**cards, note["noteId"]: me}))[:LIKE_LIMIT]
+
+
+def draft_note(draft: dict) -> dict:
+    """A draft as a note: the shape notes_info returns, with the card's number as a negative note ID."""
+    return {"noteId": -int(draft["n"]), "modelName": NOTE_TYPE, "tags": list(draft.get("tags", [])),
+            "fields": {"Front": {"value": draft["front"], "order": 0}, "Back": {"value": draft["back"], "order": 1}}}
+
+
+def same_branch(a: set[str], b: set[str]) -> bool:
+    """Whether two cards share a topic:: tag, or one's tag sits under the other's."""
+    return any(x == y or x.startswith(y + "::") or y.startswith(x + "::") for x in a for y in b)
+
+
+def check_drafts(drafts: list[dict], pool: list[dict]) -> list[dict]:
+    """Each draft against the notes in Anki and the batch's other drafts: what bim-write reads before it offers
+    a card. A draft's own number is `n`; another draft in a row is `draft`, a note in Anki `noteId`."""
+    topics = defined_topic_tags()
+    meta_now, meta_old = meta_tags()
+    notes = [draft_note(d) for d in drafts]
+    cards = {n["noteId"]: Card(n) for n in pool if not delete_candidate(n) and n["modelName"] == NOTE_TYPE}
+    cards.update({n["noteId"]: Card(n) for n in notes})
+    weight = rarity(cards)
+
+    def row(r: dict) -> dict:
+        return {("draft" if r["noteId"] < 0 else "noteId"): abs(r["noteId"]),
+                **{k: v for k, v in r.items() if k != "noteId"}}
+
     out = []
-    for note_id, card in cards.items():
-        q, sim = jaccard(me.question, card.question), jaccard(me.all, card.all)
-        if max(q, sim) < LIKE_MIN:
-            continue
-        if me.front_key == card.front_key:
-            relation = "same question"
-        elif same_answer(me, card):
-            relation = "same answer, parallel questions" if parallel(me, card) else "same answer"
-        elif covered(me, card, weight) >= SUBSET_COVER and holds(card, me):
-            relation = "its answer contains this note's answer"
-        elif covered(card, me, weight) >= SUBSET_COVER and holds(me, card):
-            relation = "its answer is part of this note's answer"
-        else:
-            relation = "answers differ"
-        out.append({"noteId": note_id, "question": round(q, 2), "card": round(sim, 2), "relation": relation,
-                    "differs": differs(me, card), "front": snippet(card.front, 90), "answer": snippet(card.back, 60)})
-    out.sort(key=lambda r: -max(r["question"], r["card"]))
-    return out[:LIKE_LIMIT]
+    for note in notes:
+        me = cards[note["noteId"]]
+        rows = near(me, {i: c for i, c in cards.items() if i != note["noteId"]}, weight, floor=0.0)
+        close = [r for r in rows if max(r["question"], r["card"]) >= LIKE_MIN][:LIKE_LIMIT]
+        listed = {r["noteId"] for r in close}
+        tagged = [r for r in rows if r["noteId"] > 0 and r["noteId"] not in listed
+                  and same_branch(me.topics, cards[r["noteId"]].topics)]
+        out.append({"n": -note["noteId"], "front": snippet(me.front, 90), "answer": snippet(me.back, 60),
+                    "rules": [{"check": c, "detail": d} for c, d in check_note(note, topics, meta_now, meta_old)],
+                    "close": [row(r) for r in close],
+                    "sameTag": {"notes": len(tagged) + sum(1 for r in close if r["noteId"] > 0 and same_branch(
+                        me.topics, cards[r["noteId"]].topics)), "closest": [row(r) for r in tagged[:TAG_LIMIT]]}})
+    return out
 
 
 # --- the run --------------------------------------------------------------------------------------------
@@ -446,6 +503,8 @@ def load(args: argparse.Namespace) -> tuple[list[dict], list[dict], str, bool]:
         data = json.loads(args.notes.read_text(encoding="utf-8"))
         notes = data["notes"] if isinstance(data, dict) else data
         return notes, notes, f"file {args.notes}", False
+    if args.drafts:
+        return [], notes_info(find_all(args.pool)), args.pool, True
     scope = notes_info(find_all(args.query))
     pool = scope if args.pool == args.query else scope + [
         n for n in notes_info(find_all(args.pool)) if n["noteId"] not in {s["noteId"] for s in scope}]
@@ -527,26 +586,69 @@ def print_like(note: dict, near: list[dict]) -> None:
         print(f"      {r['front']}  =>  {r['answer']}")
 
 
+def print_drafts(report: dict) -> None:
+    def who(r: dict) -> str:
+        return f"draft {r['draft']}" if "draft" in r else str(r["noteId"])
+
+    print(f"{len(report['drafts'])} draft(s), each compared with {report['pool']} notes in: {report['query']}")
+    for d in report["drafts"]:
+        print(f"\nDraft {d['n']}  {d['front']}  =>  {d['answer']}")
+        for r in d["rules"]:
+            detail = f" [{r['detail']}]" if r["detail"] else ""
+            print(f"  rule   {r['check']}: {CHECKS[r['check']][1]}{detail}")
+        if not d["close"]:
+            print(f"  close  no card shares {LIKE_MIN:.0%} of its words with this one")
+        for r in d["close"]:
+            print(f"  close  {who(r)}  question {r['question']:.0%} alike, whole card {r['card']:.0%}: {r['relation']}; "
+                  f"{r['differs']}")
+            print(f"           {r['front']}  =>  {r['answer']}")
+        tag = d["sameTag"]
+        if tag["closest"]:
+            print(f"  same tag  {tag['notes']} note(s) on its topic:: tags; besides the close ones, the nearest:")
+            for r in tag["closest"]:
+                print(f"           {who(r)}  {r['front']}  =>  {r['answer']}")
+        elif not tag["notes"]:
+            print("  same tag  no note on its topic:: tags yet")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--query", default=POOL, help=f"Anki search for the notes to check (default: {POOL})")
     ap.add_argument("--pool", default=POOL, help=f"Anki search for the notes each one is compared with (default: {POOL})")
     ap.add_argument("--notes", type=Path, help="read the notes from this JSON file instead of Anki")
     ap.add_argument("--like", type=int, metavar="NOTE_ID", help="list the cards closest to this note, and nothing else")
+    ap.add_argument("--drafts", type=Path, metavar="FILE", help="compare the draft cards in this JSON file with the pool, "
+                    "and nothing else")
     ap.add_argument("--json", type=Path, help="also write every finding to this JSON file")
     ap.add_argument("-v", "--verbose", action="store_true", help="print every finding")
     args = ap.parse_args()
     if args.like:
         args.query = f"nid:{args.like}"
+    drafts: list[dict] = []
+    if args.drafts:
+        try:
+            drafts = json.loads(args.drafts.read_text(encoding="utf-8"))
+            for d in drafts:
+                int(d["n"]), d["front"], d["back"]
+            if len({int(d["n"]) for d in drafts}) != len(drafts) or any(int(d["n"]) < 1 for d in drafts):
+                raise ValueError("every draft needs its own number n, from 1 up")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"Can't read the drafts in {args.drafts} ({exc!r}). It is a JSON list of "
+                  '{"n", "front", "back", "tags"}.', file=sys.stderr)
+            return 2
     try:
         scope, pool, name, anki = load(args)
     except OSError as exc:
         if args.notes:
             print(f"Can't read {args.notes} ({exc}).", file=sys.stderr)
         else:
-            print(f"Can't reach Anki ({exc}). {unreachable('run a health check')}", file=sys.stderr)
+            print(f"Can't reach Anki ({exc}). {unreachable('compare the cards' if args.drafts else 'run a health check')}",
+                  file=sys.stderr)
         return 2
-    if args.like:
+    if args.drafts:
+        report = {"query": name, "pool": len(pool), "drafts": check_drafts(drafts, pool)}
+        print_drafts(report)
+    elif args.like:
         note = next((n for n in pool if n["noteId"] == args.like), None)
         if note is None:
             print(f"No note {args.like} in {name}.", file=sys.stderr)

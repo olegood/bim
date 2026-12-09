@@ -91,7 +91,7 @@ priority on a card or in `topic/`.
 | Skill           | Call it with                                        | What it does                                             | What it changes in Anki                                    |
 |-----------------|-----------------------------------------------------|----------------------------------------------------------|------------------------------------------------------------|
 | `bim-topic`     | `/bim-topic <topic> [--covers <exam>]`              | Creates or extends a topic's tag taxonomy in `topic/`    | Nothing (it edits `topic/`)                                |
-| `bim-write`     | "Let's learn …", or any request for cards           | Writes tagged Q/A cards                                  | Adds the cards you mark Add                                |
+| `bim-write`     | "Let's learn …", or any request for cards           | Writes tagged Q/A cards, compared with your deck first   | Adds the cards you choose; a `meta::` tag or soft delete   |
 | `bim-coverage`  | `/bim-coverage <topic> [area] [goal]`               | Compares a topic's map with its cards: the gap list      | Nothing                                                    |
 | `bim-cram`      | `/bim-cram <topic and/or goal>`                     | Builds a drill deck that doesn't reschedule              | `#cram-*` filtered decks only                              |
 | `bim-check`     | `/bim-check [search]`                               | Finds card problems, duplicates, and leeches             | `meta::` tags; soft-deletes duplicates                     |
@@ -118,6 +118,7 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | Learn something new                                | "Let's learn `<topic>`"                                        |
 | Make cards from a chapter, a doc page, or my notes | Paste it, then "turn this into cards"                          |
 | Start a topic that has no file in `topic/`         | `/bim-topic <topic>`                                           |
+| Add one tag that a topic's file lacks              | Approve the leaf `bim-write` proposes, or `/bim-topic <topic>` |
 | Make a topic's map cover an exam's objectives      | `/bim-topic <topic> --covers <exam>`                           |
 | See what a topic still lacks                       | `/bim-coverage <topic>`                                        |
 | Drill for an exam, an interview, or a project      | `/bim-cram <goal>`                                             |
@@ -171,6 +172,9 @@ Use it before the first cards on a topic, or when an exam or syllabus has to be 
 
 It records no exam and no priority in the file: `bim-cram` works those out per goal.
 
+A single leaf doesn't need a run of its own: when a card needs a tag the file lacks, `bim-write` proposes the leaf
+with its batch and adds it once you approve it. A new area, or more than five leaves, is a `/bim-topic` run.
+
 ### `bim-write` — Write Cards
 
 Use it for every new card. It finds the taxonomy on its own, checks version-dependent facts in the official
@@ -200,13 +204,36 @@ A: <code>git rebase -i HEAD~3</code> [-i = "interactive"]
 Tags: topic::git::rewrite::interactive-rebase source::docs::git bloom::remember
 ```
 
-Then, with Anki running, one **Add** / **Skip** question per card. The cards you add go to the `default` deck as
-`xbasic` notes. Read each card as a reviewer before you add it: this dialog is the only gate
+With Anki running, it compares every card with the cards already in `default` before it shows the batch, and adds
+a card only when no card tests its fact yet
+([`ANKI_SYSTEM.md` › New Cards Against the Deck](ANKI_SYSTEM.md#new-cards-against-the-deck)):
+
+| It says      | Meaning                                                     | What you can answer                                              |
+|--------------|-------------------------------------------------------------|------------------------------------------------------------------|
+| New          | No card tests this fact                                     | **Add**, **Skip**                                                |
+| Another side | A card is on the same subject and tests something else      | **Add**, **Skip**                                                |
+| Duplicate    | A card already tests it, as well or better                  | Nothing; "add 7 anyway" if you disagree                          |
+| Enhance      | A card tests it and lacks the new card's example or context | **Queue the fix**, **Add as a new card anyway**, **Skip**        |
+| Replace      | A card tests it badly, and the new one is better            | **Add and retire the old card**, **Add and keep both**, **Skip** |
+| Merge        | The new card and an old one each hold a piece of one fact   | As Enhance or Replace, whichever card is the base                |
+| Split first  | An old card holds several facts, this one among them        | **Queue the fix**, **Add as a new card anyway**, **Skip**        |
+
+A card that overlaps one in Anki is shown with it, in the chat and in the dialog. **Queue the fix** tags the old
+card (`meta::needs-example`, `meta::needs-context`, `meta::needs-split`, …) and changes nothing else: run
+`/bim-fix nid:<id>` in the same conversation and the new card is where its TO BE starts. The fix resets that card.
+**Add and retire the old card** soft-deletes it as `superseded` once the new card is in.
+
+Then one question per card. The cards you add go to the `default` deck as `xbasic` notes. Read each card as a
+reviewer before you add it: the comparison catches a repeated fact, and this dialog is the gate for everything else
 ([`ANKI_TECHNICAL_BOOK.md` › Approve Each Card](ANKI_TECHNICAL_BOOK.md#approve-each-card)).
 
 - If your request holds a wrong or outdated fact, it says so before the cards and writes them on the correct one.
 - If no file in `topic/` covers the material, it says so and names `/bim-topic <topic>`. It never invents a tag.
-- It doesn't change a note that is already in Anki. For that, it points to `/bim-fix nid:<id>`.
+- If a file covers the material and lacks one tag a card needs, it proposes the leaf (the tag, its comment, the
+  section) and asks **Add the leaf** or **Use the parent tag**. On Add it writes that one line to the file and runs
+  the linter; you commit the change.
+- It doesn't change the text of a note that is already in Anki. For that, it points to `/bim-fix nid:<id>`.
+- Without Anki, the cards are not compared, and it says so; a leaf is still proposed.
 
 ### `bim-coverage` — Find the Gaps
 
@@ -562,6 +589,8 @@ Let's learn <what the new version changed>
 | `ANKI NO-MCP`                                     | The add-on's server doesn't answer: [`ANKI_MCP.md` › Troubleshooting](ANKI_MCP.md#troubleshooting)                                        |
 | `ANKI UP`, but the Anki tools don't load          | Reconnect `anki` from `/mcp`                                                                                                              |
 | A skill says no file in `topic/` covers the topic | `/bim-topic <topic>`, then ask again                                                                                                      |
+| `bim-write` says a card is already in Anki        | Read the two cards it shows. Agree, queue the fix it proposes, or say "add <n> anyway"                                                    |
+| `bim-write` says the cards were not compared      | Anki wasn't reachable. Start it and ask again, or run `/bim-check` after adding the cards by hand                                         |
 | `bim-fix` says the budget is 0                    | Come back tomorrow, or do the work that resets nothing: tag fixes, soft deletes                                                           |
 | A fix reports success but the card didn't change  | The note is open in Anki's Browse window: deselect it, then retry                                                                         |
 | A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild (a batch set: delete it and ask for the batches again)        |

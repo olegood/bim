@@ -24,7 +24,8 @@ The repo holds:
   `.claude/skills/bim-note-type/scripts/anki_note_type.py` (`diff` / `push` / `pull`).
 - `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, the private copy of the
   collection file, and the review log read from it), `.claude/hooks/anki_guard.py`,
-  `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks),
+  `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks; `--drafts` compares cards that are not in
+  Anki yet with the deck, for `bim-write` and `bim-fix`),
   `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
   `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report),
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
@@ -75,7 +76,8 @@ Run the linter after every edit to a file in `topic/`.
   only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material. The linter
   rejects its usual forms: exam-map sections and `Relevant to:` notes.
 - **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
-  `/bim-topic <topic>`, not a guessed tag.
+  `/bim-topic <topic>`, not a guessed tag. If a file covers it and lacks the leaf, the leaf is proposed first and
+  used only once it is in the file: the card carries the parent tag until then (`tag-rules.md` › A missing leaf).
 - **One root per file, one home per fact.** Each `topic/` file has a single `**Root:** \`topic::<root>\``, and no two
   files share a root. Where two files could both tag a fact, the **Related files** header says which root owns it.
   Find a file's root with `grep -m1 -H '^\*\*Root:\*\*' topic/*.md`.
@@ -106,9 +108,11 @@ sections you need.
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
   `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, or `bim-routine`. Only
-  `bim-topic` (or an explicit user request) edits `topic/`. One exception in `docs/`: after a preset change,
-  `bim-fsrs` offers to bring the "This collection" values of `docs/ANKI_TUNING.md` in line with the preset, and
-  edits those values, and nothing else, when the user says yes.
+  `bim-topic` (or an explicit user request) edits `topic/`. One exception in `topic/`: `bim-write` adds a leaf it
+  proposed for a card of its batch, one tag line per leaf the user approved, under `bim-topic`'s *Add one leaf to an
+  existing file*, and runs the linter. `bim-fix` and `bim-tag` only name a missing leaf and hand it to `/bim-topic`.
+  One exception in `docs/`: after a preset change, `bim-fsrs` offers to bring the "This collection" values of
+  `docs/ANKI_TUNING.md` in line with the preset, and edits those values, and nothing else, when the user says yes.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
   workaround such as emptying fields. Soft-delete instead: after the user confirms the list, tag the note
   `meta::delete-candidate::<reason>`, flag its cards red (`card_set_flag`, `flag: 1`), and suspend them
@@ -122,9 +126,15 @@ sections you need.
 - **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
   WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
   Cards.
-- Change only the Anki notes, decks, and tags the user asked for. `bim-cram` only creates or changes `#cram-*` filtered
-  decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked only. `bim-check` changes tags
-  only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields, is user-invoked only, logs each
+- Change only the Anki notes, decks, and tags the user asked for. `bim-write` adds notes, and offers a card as new
+  only when no note in `default` tests its fact yet: before a batch is shown it compares each draft with the deck
+  (`anki_health.py --drafts`, read-only). Where a note already holds the fact it proposes a fix to that note or a
+  replacement instead of a second card. It never edits a note's text; it makes two changes to an existing note, each
+  chosen by the user in that note's own question: a `meta::` tag that queues the fix for `bim-fix`, and the soft
+  delete (`superseded`) of a note the new card replaces, never of an `anchor` note. `bim-cram` only creates or
+  changes `#cram-*` filtered decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked
+  only. `bim-check` changes tags only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields,
+  is user-invoked only, logs each
   note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
   change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
   queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
@@ -154,7 +164,9 @@ sections you need.
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
   (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `source::` /
-  `bloom::` tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Other skills
+  `bloom::` tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Whether two
+  cards test the same fact, and which of the two is the better one: `bim-check` (`references/pair-rules.md`). Adding
+  a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). Other skills
   read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-tag`,
   `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy

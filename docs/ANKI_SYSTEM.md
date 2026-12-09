@@ -234,8 +234,10 @@ creeps upward, the tag is losing its meaning — prune it back to genuinely crit
 ## Deck Structure
 
 Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards of this system live in the
-`default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, in the Add /
-Skip dialog of `bim-write`, so there is no staging deck. The older regular decks (`~~`, `gms`, `bookbox`) sit
+`default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, so there is no
+staging deck: `bim-write` compares it with the cards already in `default`
+([New Cards Against the Deck](#new-cards-against-the-deck)), and you decide on it in the skill's dialog. The older
+regular decks (`~~`, `gms`, `bookbox`) sit
 outside this workflow: the skills never add to them. `default` is the single home for cards, so a legacy card moves
 into it once `bim-fix` has brought it up to the rules (see [Changing Cards](#changing-cards)).
 
@@ -292,7 +294,8 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 | The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                        |
 | Soft delete                              | [Deleting Cards](#deleting-cards)                  | `bim-check`, `bim-fix`, `bim-retire`, `bim-write`, or Claude when you ask; always after you confirm the list                  |
 | Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)    | `bim-retire`, as you decide each group; its undo brings a run back                                                            |
-| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`                                                                                                                   |
+| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`; `bim-write` for one leaf you approve with a batch                                                                |
+| Whether two cards test the same fact     | `bim-check` (`pair-rules.md`)                      | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split)                            |
 | A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                                                                        |
 
 What the approval shows depends on the change:
@@ -339,6 +342,34 @@ the `xbasic` note type, 1–3 `topic::` tags from `topic/`, exactly one `bloom::
 invented: if the source is unknown, you name it, or the card stays where it is with `meta::needs-source`). Other tags
 on the note, such as a legacy deck path, are listed so you can keep or drop them. On Anki before 26.09, moving a card
 clears its FSRS memory state until its next review; its interval and due date stay.
+
+### New Cards Against the Deck
+
+A card is added only when no card tests its fact yet, or when it tests another side of the subject. So `bim-write`
+compares every card of a batch with the notes in `default` before it shows the batch (suspended cards count: a fact
+with a suspended card has a card; deletion candidates don't). The script finds the candidates by their words, Claude
+reads them, and each card gets a verdict under `bim-check`'s
+[`pair-rules.md`](../.claude/skills/bim-check/references/pair-rules.md):
+
+| Verdict      | The card in Anki                                           | What you are offered                                                       |
+|--------------|------------------------------------------------------------|----------------------------------------------------------------------------|
+| New          | None tests the fact                                        | **Add** or **Skip**                                                        |
+| Another side | Same subject, a different fact                             | **Add** or **Skip**; the new front says what sets it apart                 |
+| Duplicate    | Tests the same fact, as well or better                     | Nothing: the card is listed with the note, and not added unless you say so |
+| Enhance      | Tests the same fact, and lacks what the new card has       | A `meta::` tag on the note for `/bim-fix`; the new card is not added       |
+| Replace      | Tests the same fact, and breaks the card rules or is wrong | The new card, and the soft delete of the old one as `superseded`           |
+| Merge        | Holds one piece of a fact, the new card the other          | One card: as Enhance or as Replace, whichever card is the base             |
+| Split first  | Holds several facts, the new card's among them             | `meta::needs-split` on the note; the split writes the new card             |
+
+Every card that overlaps a note is shown with that note, and the change to the note is yours to choose in that card's
+own question. `bim-write` never edits the note: an enhancement goes through `/bim-fix`, which resets the card, so
+none is proposed for wording taste. An `anchor` note is never replaced. Without Anki the batch is not compared, and
+says so. The monthly `/bim-check` stays the net for what slips through: cards added by hand, or without Anki.
+
+**A missing leaf.** When a card needs a `topic::` tag that its taxonomy lacks, `bim-write` proposes the leaf with the
+batch: the tag, its comment, the file and section, and why no existing tag covers the card. On **Add the leaf** it
+adds that one line to the file and runs the linter; on **Use the parent tag** nothing changes. A tag is never used
+before it is in its file. `bim-fix` and `bim-tag` name the leaf and leave it to `/bim-topic`.
 
 ---
 

@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.2"
+  version: "1.5.3"
 ---
 
 # BIM Fix
@@ -35,7 +35,9 @@ wrong on a card whose text is fine) is handed to `/bim-tag nid:<id>`.
 **Never delete a note**, and never empty a field. A note that should go is soft-deleted
 ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
 
-`topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
+`topic/` and `docs/` are read-only reference material. Never edit them while using this skill. A taxonomy leaf that a
+fixed card would need is named and handed to `/bim-topic`
+([tag rules › A missing leaf](../bim-tag/references/tag-rules.md#a-missing-leaf)).
 
 ## 1. Check Anki
 
@@ -112,7 +114,9 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
 4. **Draft the TO BE** under `changing-cards.md` and `card-rules.md`, as HTML exactly as it will be stored, and pick
    the path from Changing Cards: edit + reset (any change to Front or Back), split, or replace (not `xbasic`). Work
    out the fix's cost. If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its
-   scheduling.
+   scheduling. When this conversation holds a draft that `bim-write` proposed for the note (its **Enhance**,
+   **Merge**, or **Split first** verdict), start the TO BE from that draft. Before showing a split or a replace,
+   compare its new cards with the deck (the playbook's *New cards of a split or a replace*).
 5. **Show it** in the chat, fields copied character for character (every tag, entity, and line break):
 
    ```

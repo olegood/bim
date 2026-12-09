@@ -135,9 +135,14 @@ It tags every card with `topic::`, `source::`, and `bloom::` from the taxonomy. 
 
 ### Approve Each Card
 
-The Add / Skip dialog of `bim-write` is the quality gate: nothing enters Anki without it. Read each card once as a
+The dialog of `bim-write` is the quality gate: nothing enters Anki without it. Read each card once as a
 reviewer, not as its author, and skip any card that holds more than one fact or doesn't stand alone. Approving a whole
 batch unread defeats the gate.
+
+Before the dialog, `bim-write` compares the batch with the cards you already have
+([`ANKI_SYSTEM.md` › New Cards Against the Deck](ANKI_SYSTEM.md#new-cards-against-the-deck)). A later chapter often
+returns to a fact an earlier one gave you a card for: such a card is not offered again. Where the new chapter adds an
+example or corrects the old card, the skill proposes to improve that card instead.
 
 ### What Not to Create
 

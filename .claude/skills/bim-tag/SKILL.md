@@ -20,7 +20,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.3.3"
+  version: "1.3.4"
 ---
 
 # BIM Tag
@@ -97,7 +97,9 @@ Never call tools that change fields, note types, decks, or cards, and never `del
 In one or two lines, give the number of notes changed, skipped, flagged, and failed, with the note IDs of the flagged
 and failed ones. Then name the next step for each kind of flagged note, with the exact note IDs; don't do it here:
 
-- no taxonomy tag fits: `/bim-topic <topic>`, then `/bim-tag nid:<ids>` again;
+- no taxonomy tag fits, or a file lacks the leaf a note needs
+  ([A missing leaf](references/tag-rules.md#a-missing-leaf); name the leaf): `/bim-topic <topic>`, then
+  `/bim-tag nid:<ids>` again;
 - a `meta::` tag was added for a content problem: `/bim-fix nid:<ids>`;
 - worth deleting: the soft delete, once the user confirms the list
   ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards)).
