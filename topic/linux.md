@@ -115,12 +115,23 @@ topic::linux::model::philosophy           # Unix philosophy: do one thing well, 
 topic::linux::model::everything-is-file   # files, directories, devices, sockets, pipes — all accessed via the same syscalls (open/read/write)
 topic::linux::model::kernel-vs-userspace  # kernel space (ring 0) vs user space (ring 3); syscalls cross the boundary
 topic::linux::model::distro-families      # Debian (apt/dpkg), Red Hat (rpm/dnf), Arch (pacman), Alpine (apk/musl) — what differs and what doesn't
+topic::linux::model::os-release           # /etc/os-release — NAME, VERSION_ID, ID, ID_LIKE identify the distro; older: /etc/*release*, lsb_release -a
 topic::linux::model::posix-vs-linux       # POSIX standard vs Linux-specific extensions (epoll, cgroups, namespaces, /proc, /sys)
 topic::linux::model::fhs                  # Filesystem Hierarchy Standard — where things live and why
+topic::linux::model::paths                # absolute (/…) vs relative paths; . current dir, .. parent, ~ home, ~user another home; names starting with . are hidden
 topic::linux::model::process-tree         # every process has a parent except PID 1; PID 1 (init/systemd) reaps orphans
 topic::linux::model::syscall-interface    # syscalls are the stable kernel ABI; glibc wraps most into C functions
 topic::linux::model::pipes-composition    # cmd1 | cmd2 — stdout→stdin chaining is THE Linux power tool; each command is a filter
 topic::linux::model::gnu-vs-bsd-tools     # GNU coreutils (Linux) vs BSD userland (macOS) — flags differ; portability hazard in scripts
+topic::linux::model::history              # Unix (Bell Labs, 1969) → GNU (Stallman, 1983, "GNU's Not Unix") → Linux kernel (Torvalds, 1991); Unix-like, not Unix code
+topic::linux::model::os-layers            # kernel drives the hardware and schedules tasks (preemptive multitasking); the shell reads commands for it
+topic::linux::model::distros              # notable distros: Debian (Ubuntu, Raspberry Pi OS), RHEL (CentOS, Rocky, Alma; Fedora feeds it); server vs desktop
+topic::linux::model::foss::terms          # free software vs open source; FOSS, FLOSS, OSS; "free as in freedom", not price
+topic::linux::model::foss::freedoms       # Stallman's four freedoms: run, study, share, improve (modify and share the changes)
+topic::linux::model::foss::licenses       # GPL (copyleft), LGPL (linking), AGPL (network use), FDL (docs), BSD/MIT (permissive), Creative Commons (non-code)
+topic::linux::model::foss::orgs           # FSF (Stallman; free software, GPL) and OSI (Open Source Definition; approves open-source licences)
+topic::linux::model::desktop-envs         # desktop environments: GNOME, KDE Plasma (lighter: Xfce, Cinnamon, MATE); on X11 or Wayland
+topic::linux::model::server-stacks        # LAMP = Linux, Apache, MySQL/MariaDB, PHP; open-source databases: MariaDB (MySQL fork), PostgreSQL
 ```
 
 ---
@@ -206,6 +217,9 @@ topic::linux::pkg::dependency-hell        # circular/conflicting dependencies; a
 topic::linux::fhs::root                   # / root, /bin, /sbin, /usr, /var, /etc, /tmp, /home, /opt, /srv, /boot, /lib, /lib64
 topic::linux::fhs::usr-merge              # modern distros: /bin, /sbin, /lib are symlinks to /usr/bin, /usr/sbin, /usr/lib (UsrMove)
 topic::linux::fhs::var                    # /var/log, /var/spool, /var/lib, /var/cache, /var/tmp — variable runtime data
+topic::linux::fhs::usr-share              # /usr/share — architecture-independent data: /usr/share/doc package docs, /usr/share/man manual pages
+topic::linux::fhs::usr-local              # /usr/local/{bin,sbin} — software installed locally outside the package manager; ~/bin and ~/.local/bin hold one user's own programs
+topic::linux::fhs::run                    # /run — runtime data (PID files, sockets) since boot, a tmpfs emptied at each boot; replaces /var/run
 topic::linux::fhs::etc                    # /etc — host-specific system configuration; never executables
 topic::linux::fhs::tmp-vs-var-tmp         # /tmp cleared on reboot (tmpfs by default on systemd); /var/tmp persists across reboots
 topic::linux::fhs::proc-sys-dev           # /proc kernel/process info, /sys device tree, /dev device nodes — all virtual filesystems
@@ -290,6 +304,8 @@ topic::linux::hw::udev-rules              # SUBSYSTEM=="net", ATTR{address}=="aa
 topic::linux::hw::dev-nodes               # /dev/sd? (SATA/SCSI), /dev/nvme0n1 (NVMe), /dev/vd? (virtio), /dev/tty?, /dev/null, /dev/zero
 topic::linux::hw::mknod                   # mknod /dev/null c 1 3 — manually create device node (rarely needed with udev)
 topic::linux::hw::firmware                # /lib/firmware/ — non-free firmware blobs; linux-firmware package; dmesg shows missing
+topic::linux::hw::concepts                # PC hardware terms: IRQ (device interrupts the CPU), DMA (device ↔ RAM without CPU), ECC RAM, PCI and USB buses, HID; 32-bit = 4 GB
+topic::linux::hw::units                   # binary vs decimal units: KiB = 1,024 B, kB = 1,000 B; MiB/GiB vs MB/GB (disk makers use decimal)
 ```
 
 ---
@@ -304,6 +320,7 @@ topic::linux::user::gshadow               # /etc/gshadow — group passwords (ra
 topic::linux::user::useradd               # useradd -m -s /bin/bash -G wheel,docker name — create user with home and groups
 topic::linux::user::usermod               # usermod -aG group user (APPEND!) — always use -a with -G to avoid removing existing groups
 topic::linux::user::userdel               # userdel -r name — delete user AND remove home directory + mail spool
+topic::linux::user::group-cmds            # groupadd [-g GID] name; groupmod -n new old (rename), -g GID; groupdel name — refused while it is a user's primary group
 topic::linux::user::passwd                # passwd [user] — change password; -l lock, -u unlock, -d delete, -e expire
 topic::linux::user::chage                 # chage -l user — list aging; -E expire date, -M max days, -W warn days
 topic::linux::user::id-whoami             # id [user] — uid, gid, groups; whoami — effective username; groups — group memberships
@@ -1269,6 +1286,10 @@ topic::linux::net::socat                  # socat — like nc++; bidirectional r
 topic::linux::net::nmap                   # nmap -sS -p 1-1000 host — TCP SYN scan; -sU UDP; -sV version detection; -O OS detection
 topic::linux::net::tshark                 # tshark — terminal Wireshark; richer dissection than tcpdump; reads pcaps
 topic::linux::net::ethtool                # ethtool eth0 — link speed/duplex/driver; -S NIC stats; -K offload features
+topic::linux::net::tcp-ip-model           # TCP/IP basics: IP addresses and routes packets; TCP reliable stream; UDP fast datagrams; DNS names → IPs; DHCP leases addresses
+topic::linux::net::devices                # switch joins hosts in one LAN; router joins networks and forwards between them; default gateway = the router for off-net traffic
+topic::linux::net::ip-forward             # sysctl net.ipv4.ip_forward=1 lets the host route between interfaces (off by default); NAT/MASQUERADE rewrites source addresses
+topic::linux::net::sockets                # socket = endpoint two programs exchange data through; Unix domain (same host, file path), TCP (stream, reliable), UDP (datagram, no guarantee)
 ```
 
 ---
@@ -1647,6 +1668,8 @@ topic::linux::ls::flag                    # leaves: ::flag::all (-a/-A dotfiles)
 topic::linux::ls::dirs-inodes             # ls -d */ — the directories themselves (not contents); ls -i — inode numbers
 topic::linux::ls::recursive               # ls -R — recursive listing; usually find or tree is the better tool
 topic::linux::ls::color-classify          # --color=auto and -F — type at a glance; LS_COLORS/dircolors customization
+topic::linux::pwd::usage                  # pwd — print the working directory; -P resolves symlinks to the physical path, -L (default) keeps them
+topic::linux::cd::usage                   # cd dir — change directory (builtin); cd alone or cd ~ goes home; cd - returns to $OLDPWD; cd .. goes up one level
 topic::linux::ls::parsing-hazard          # never parse ls output in scripts — filenames may contain spaces/newlines; use glob or find -print0
 topic::linux::eza::what                   # eza (exa successor) — modern ls: colors, git status column, tree mode, icons
 topic::linux::eza::git                    # eza -l --git — per-file git modified/staged markers in the listing
@@ -1912,6 +1935,7 @@ topic::linux::uniq::flag                  # leaves: ::flag::count (-c), ::flag::
 topic::linux::uniq::top-n                 # sort | uniq -c | sort -rn | head — the canonical frequency-count pipeline
 topic::linux::comm::columns               # comm sorted1 sorted2 — col1 only-in-1, col2 only-in-2, col3 common; input MUST be sorted
 topic::linux::comm::suppress              # -12 common only (intersection), -13 only-in-2, -23 only-in-1 — set operations on line sets
+topic::linux::join::fields                # join -t, -1 2 -2 1 f1 f2 — merge two SORTED files on a shared key field, like a SQL inner join; -a1 keeps unpaired
 topic::linux::diff::unified               # diff -u old new — unified format (what git shows); -r recursive dirs, -q brief (differ y/n)
 topic::linux::diff::exit-codes            # 0 same, 1 differ, 2 trouble — scriptable comparison: diff -q a b >/dev/null
 topic::linux::diff::patch-workflow        # diff -u orig new > fix.patch; patch -p1 < fix.patch — share and apply edits without VCS
@@ -2869,10 +2893,12 @@ topic::linux::cp::recursive               # cp -r src dst — recursive copy; tr
 topic::linux::cp::preserve                # -a archive = -rp + links/attrs — THE flag for faithful copies; -p perms/times only
 topic::linux::cp::clobber                 # -i ask, -n never overwrite, -f force; -u only if newer; cp is silent-overwrite by default
 topic::linux::cp::advanced                # --reflink=auto CoW copy (btrfs/xfs), --sparse, -t target-dir for xargs, -v verbose
+topic::linux::cp::usage                   # cp src dst — copy a file; dst is a new name or a directory; cp f1 f2 dir/ copies several files into dir
 topic::linux::mv::semantics               # same-FS mv = atomic rename (fast, safe); cross-FS = copy + delete (slow, interruptible)
 topic::linux::mv::flag                    # -i interactive, -n no-clobber, -v; -t dir for xargs; --backup=numbered keeps replaced files
 topic::linux::rm::flag                    # -r recursive, -f no-prompt-no-error, -i each / -I once for >3 files; -v show victims
 topic::linux::rm::safety                  # rm -- "$var" guards leading dash; --preserve-root default; no trash — gone is gone; check variable before rm -rf "$dir"
+topic::linux::mkdir::usage                # mkdir dir [dir…] — create directories; fails if one exists or its parent is missing (-p fixes both)
 topic::linux::mkdir::parents              # mkdir -p a/b/c — create chain, idempotent (no error if exists); -m 750 mode at creation
 topic::linux::ln::hard-vs-sym             # hard link = same inode (same FS only, survives target rename); ln -s = path pointer (can dangle, crosses FS)
 topic::linux::ln::usage                   # ln -s TARGET LINKNAME (target first!); -f replace; -n don't follow existing dir link; readlink -f resolves
@@ -2913,6 +2939,7 @@ topic::linux::tar::gotchas                # leading / stripped by default (relat
 topic::linux::gzip::usage                 # gzip file → file.gz (replaces original!); -k keep; -d / gunzip decompress; -1..-9 speed/ratio
 topic::linux::gzip::stream                # gzip -c > f.gz, zcat/zless/zgrep read compressed without extracting; single-stream (no random access)
 topic::linux::gzip::single-file           # gzip compresses ONE file — no archiving; directories need tar first (hence .tar.gz)
+topic::linux::bzip2::usage                # bzip2 file → file.bz2 (Burrows–Wheeler; replaces original, -k keep); bunzip2 = bzip2 -d; bzcat = bzip2 -dc; -1..-9
 topic::linux::zstd::what                  # zstd — modern default: gzip-class speed with much better ratios; .zst; kernel, apt, container layers use it
 topic::linux::zstd::usage                 # zstd file / unzstd / zstdcat; levels -1..-19 (--ultra -22); -T0 all cores; --long for big files
 topic::linux::xz::usage                   # xz file / unxz / xzcat; best ratio, slowest compress; -9e max; -T0 threads; .tar.xz = distro source standard
@@ -3288,6 +3315,7 @@ topic::linux::dig::record-types           # dig MX/TXT/NS/AAAA/CNAME name; dig -
 topic::linux::dig::trace                  # dig +trace name — walk root → TLD → authoritative; debug delegation and propagation
 topic::linux::dig::reading                # ANSWER section, TTL countdown, AA flag (authoritative), status NOERROR/NXDOMAIN/SERVFAIL — each means a different failure
 topic::linux::host::usage                 # host name — terse lookup (A/AAAA/MX in one shot); host IP reverse; quick sanity check, dig for detail
+topic::linux::nslookup::usage             # nslookup name [server] — older DNS query tool, one-shot or interactive; still the default on Windows; prefer dig on Linux
 topic::linux::ping::usage                 # ping -c4 host — reachability + RTT; -i interval, -W timeout, -s size; ping6/-6 for IPv6
 topic::linux::ping::interpret             # loss% and rtt min/avg/max/mdev; TTL hints at hop count/OS; no reply ≠ host down (ICMP often filtered)
 topic::linux::ping::pmtu                  # ping -M do -s 1472 host — don't-fragment probe to find path MTU issues (VPN/jumbo mysteries)
@@ -3298,6 +3326,7 @@ topic::linux::mtr::interpret              # loss at intermediate hop but not at 
 topic::linux::ss::listening               # ss -tulpn — TCP+UDP listeners with PIDs; THE "what is on this port" command (replaces netstat)
 topic::linux::ss::filters                 # ss -t state established '( dport = :443 )' — state and address/port filter language
 topic::linux::ss::stats                   # ss -s socket summary; ss -tin per-connection TCP internals (rtt, cwnd, retrans) — network perf triage
+topic::linux::ss::usage                   # ss — socket statistics, replaces netstat; default lists established sockets; -t TCP, -u UDP, -x Unix, -a all, -l listening, -p process
 topic::linux::nc::client                  # nc host port — raw TCP talk; -z port probe (nc -zv host 22), -u UDP, -w timeout; banner grabbing
 topic::linux::nc::listen                  # nc -l -p 8080 — ad-hoc listener: test firewalls, receive a file (nc -l > f; nc host port < f), debug clients
 topic::linux::nc::variants                # openbsd-nc vs traditional (-e exec) vs ncat (nmap, TLS + access control); flags differ — check which nc you have
@@ -5149,6 +5178,7 @@ topic::linux::man::sections               # sections: 1 user cmds, 2 syscalls, 3
 topic::linux::man::search                 # man -k keyword (= apropos) search summaries; man -f name (= whatis) one-liner; man -K full-text
 topic::linux::man::synopsis               # reading SYNOPSIS: [optional], <required>, ... repeatable, | alternatives; bold literal, italic replaceable
 topic::linux::man::navigation             # man uses less: / search, n next, g/G, q; MANPAGER=bat for color; man N name selects section
+topic::linux::man::help-option            # cmd --help — brief usage summary from the command itself; man / info for the full manual
 topic::linux::info::usage                 # info coreutils — GNU hypertext manuals, often DEEPER than man for GNU tools; n/p/u node navigation, or pinfo
 topic::linux::cheat::usage                # cheat tar — personal + community cheatsheets; cheat -e tar edits YOUR sheet — an Anki-adjacent memory prosthetic
 topic::linux::navi::usage                 # navi — interactive cheat widget (Ctrl-G): browse .cheat snippets with fzf, fill placeholders, execute
@@ -5427,6 +5457,7 @@ topic::linux::mktemp::cleanup             # pair with trap 'rm -rf "$tmp"' EXIT 
 topic::linux::date::format                # date +%F (2026-07-07), +%T, +%Y%m%d-%H%M%S for filenames, -Is ISO-8601; %s epoch seconds
 topic::linux::date::parse                 # GNU date -d 'yesterday' / -d '@1720000000' / -d '2026-01-01 +30 days' — date math; -u UTC
 topic::linux::date::gnu-vs-bsd            # -d parsing is GNU; BSD/macOS uses -v+1d and -r epoch — script portability trap
+topic::linux::cal::usage                  # cal — month calendar; cal -3 previous/current/next month; cal 2026 whole year; ncal (Debian) vertical layout
 topic::linux::sleep::usage                # sleep 5 / 0.5 / 2m / 1h — pause; in retry loops: until cmd; do sleep 2; done; not a scheduler — cron/timers are
 topic::linux::timeout::usage              # timeout 30s cmd — kill cmd after limit; exit 124 = timed out; -k 10s follow-up SIGKILL; -s signal choice
 topic::linux::timeout::recipe             # wrap flaky network commands in automation: timeout 10 curl ... || fallback; guards hung mounts/DNS
@@ -5501,6 +5532,7 @@ topic::linux::shell::reset                # reset / tput reset — restore termi
 topic::linux::shell::locale               # locale; LANG, LC_ALL, LC_CTYPE; update-locale (Debian) / localectl (systemd); UTF-8 default
 topic::linux::shell::timezone             # timedatectl set-timezone Europe/Sofia; /etc/localtime symlink; tzdata package
 topic::linux::shell::motd                 # /etc/motd (static), /etc/issue (pre-login), /etc/update-motd.d/ (Ubuntu dynamic) — banners
+topic::linux::shell::prompt               # PS1 prompt: \u user, \h host, \w cwd, \d date, \t time; \$ prints # for root, $ otherwise
 ```
 
 ---
@@ -5519,6 +5551,7 @@ glue is the previous section; script-quality tooling (`shellcheck`, `shfmt`,
 ```
 topic::linux::script::model::shell-vs-lang # bash is both an interactive shell and a scripting language — scripts prefer strict, quoted, tested style
 topic::linux::script::model::shebang      # #!/usr/bin/env bash — portable shebang; #!/bin/bash may point to old bash (macOS = 3.2)
+topic::linux::script::model::comments     # # starts a comment to end of line (not inside quotes or words); no block comments — : '...' is the usual workaround
 topic::linux::script::model::exit-codes   # 0 = success; 1–255 = failure; last command's exit code is $?; scripts should propagate meaningfully
 topic::linux::script::model::word-splitting # unquoted expansions split on IFS characters into separate words — root cause of countless bugs
 topic::linux::script::model::expansion-order # brace → tilde → parameter/variable/arithmetic/command → word splitting → pathname — ORDER MATTERS
@@ -5704,6 +5737,7 @@ topic::linux::script::flow::break         # break — exit innermost loop; break
 topic::linux::script::flow::continue      # continue — skip to next iteration; continue N — skip N levels up
 topic::linux::script::flow::select        # select x in options; do ...; done — generates a numbered menu prompt; rare in scripts, useful for CLIs
 topic::linux::script::flow::logical-and-or # cmd1 && cmd2 — run cmd2 if cmd1 succeeded; cmd1 || cmd2 — run cmd2 if cmd1 failed
+topic::linux::script::flow::sequence      # cmd1; cmd2 — run in order whatever the exit status (same as a newline); && / || make it conditional
 ```
 
 ---
