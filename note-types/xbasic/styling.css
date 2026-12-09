@@ -239,6 +239,25 @@ img {
     height: auto;
 }
 
+/* Diagrams: an inline <svg> is drawn for a light card (white panel, pastel
+   boxes, dark labels). At night, invert it and turn the hues back: the panel
+   goes dark, each box keeps its colour in a darker shade, labels turn light.
+   0.88 rather than 1 leaves the panel near the night card instead of black.
+   Pictures (<img>) are left alone: inverting a screenshot or a photo spoils it. */
+.night_mode .q svg,
+.night_mode .a svg,
+.nightMode .q svg,
+.nightMode .a svg {
+    filter: invert(0.88) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+    .q svg,
+    .a svg {
+        filter: invert(0.88) hue-rotate(180deg);
+    }
+}
+
 table {
     border-collapse: collapse;
     margin: 1em 0;
