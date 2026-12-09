@@ -55,6 +55,7 @@ topic::helm::arch::chart                 # chart: a packaged Helm unit — templ
 topic::helm::arch::release               # release: a chart deployed into a cluster with a specific config; named, versioned instance
 topic::helm::arch::repository            # repository: HTTP server or OCI registry hosting packaged charts (index.yaml + .tgz)
 topic::helm::arch::values                # values: configuration that parameterizes a chart's templates at render time
+topic::helm::arch::cli                   # helm CLI basics: helm version, helm env, global flags --debug, -n, --kube-context, --kubeconfig
 topic::helm::arch::client-only           # Helm v3 is client-only: no Tiller; uses kubeconfig + RBAC like kubectl
 topic::helm::arch::v2-vs-v3              # v3 vs v2: removed Tiller, release info in Secrets, three-way merge, namespaced releases
 topic::helm::arch::render-pipeline       # render flow: load chart → coalesce values → render templates → produce K8s manifests

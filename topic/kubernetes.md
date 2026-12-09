@@ -66,6 +66,7 @@ topic::k8s::arch::namespaces          # namespace isolation, default/kube-system
 topic::k8s::arch::context             # kubeconfig, contexts, clusters, users, kubectl config
 topic::k8s::arch::api-deprecations    # API versions (alpha/beta/GA), deprecation policy, removed APIs, kubectl convert, kubectl api-resources
 topic::k8s::arch::extension-interfaces # pluggable interfaces: CRI (containerd, CRI-O), CNI (network), CSI (storage)
+topic::k8s::arch::limits              # scalability limits: 110 pods per node, 5,000 nodes, 150,000 pods, 300,000 containers
 ```
 
 ---
