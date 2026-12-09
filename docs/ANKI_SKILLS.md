@@ -98,7 +98,7 @@ priority on a card or in `topic/`.
 | `bim-fix`       | `/bim-fix [meta tag, search, or note ID]`           | Fixes the cards that carry a `meta::` tag, one at a time | Card text (the card is reset), tags, a move into `default` |
 | `bim-tag`       | `/bim-tag <search>`                                 | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                  |
 | `bim-anchor`    | `/bim-anchor [lapsed or audit]`                     | Lists the `anchor` cards at risk; audits the anchor set  | `audit`: `meta::` tags, and `anchor` removed               |
-| `bim-retire`    | `/bim-retire <topic or source>`, `/bim-retire undo` | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                |
+| `bim-retire`    | `/bim-retire <topic>`, `/bim-retire undo`           | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                |
 | `bim-stats`     | `/bim-stats [week, month, or days] [topic]`         | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                    |
 | `bim-fsrs`      | `/bim-fsrs [check or optimize]`                     | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                     |
 | `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`          | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                    |
@@ -130,7 +130,7 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | Take back a fix                                    | `/bim-fix undo <note ID>`                                      |
 | Move cards to other tags                           | `/bim-tag <search>`                                            |
 | Know whether my must-know cards are slipping       | `/bim-anchor`                                                  |
-| Clear out a framework version or a book edition    | `/bim-retire <topic or source>`                                |
+| Clear out an old framework version                 | `/bim-retire <topic>`                                          |
 | See how the week or the month went                 | `/bim-stats`, `/bim-stats month`                               |
 | Know whether my FSRS settings are right            | `/bim-fsrs`                                                    |
 | Undo a change to the deck options                  | `/bim-preset restore`                                          |
@@ -178,12 +178,12 @@ with its batch and adds it once you approve it. A new area, or more than five le
 ### `bim-write` — Write Cards
 
 Use it for every new card. It finds the taxonomy on its own, checks version-dependent facts in the official
-documentation, and tags each card with `topic::`, `source::`, and `bloom::`.
+documentation, and tags each card with `topic::` and `bloom::`.
 
 ```
 Let's learn Kafka consumer groups
 make cards on git interactive rebase
-<a pasted passage>  cards for this, source::book::kleppmann::ddia
+<a pasted passage>  cards for this
 rewrite #4                             # one card of the batch again; also "make it compact", "another variant"
 ```
 
@@ -193,7 +193,6 @@ Steer a batch by adding lines to the request:
 Let's learn PostgreSQL index types
 Target card count: ~10
 Focus on: when the planner skips an index
-Source: source::docs::postgres
 ```
 
 Each card comes in the chat as a block, with the HTML that Anki will store:
@@ -201,7 +200,7 @@ Each card comes in the chat as a block, with the HTML that Anki will store:
 ```
 Q: In Git, which exact command starts an interactive rebase of the last 3 commits?
 A: <code>git rebase -i HEAD~3</code> [-i = "interactive"]
-Tags: topic::git::rewrite::interactive-rebase source::docs::git bloom::remember
+Tags: topic::git::rewrite::interactive-rebase bloom::remember
 ```
 
 With Anki running, it compares every card with the cards already in `default` before it shows the batch, and adds
@@ -341,7 +340,7 @@ Note 1712345678901 · default · xbasic · active · meta::needs-context
 AS IS
 Q: What does <code>--autosquash</code> do?
 A: Moves fixup! commits next to their targets
-Tags: bloom::understand meta::needs-context source::docs::git topic::git::branching::rebase
+Tags: bloom::understand meta::needs-context topic::git::branching::rebase
 
 TO BE
 Q: In Git, what does <code>git rebase -i --autosquash</code> do with commits named <code>fixup! …</code>?
@@ -397,16 +396,15 @@ the fixes.
 
 ### `bim-retire` — Retire Out-of-Date Knowledge
 
-Use it when you know something was replaced: a framework's major version, a book's edition, a tool.
+Use it when you know something was replaced: a framework's major version, a tool.
 
 ```
-/bim-retire spring                         # a topic, grouped by source
-/bim-retire topic::spring::security        # one branch
-/bim-retire source::book::kleppmann::ddia  # a source, grouped by topic area
-/bim-retire undo                           # bring a run back
+/bim-retire spring                   # a topic, grouped by topic area
+/bim-retire topic::spring::security  # one branch
+/bim-retire undo                     # bring a run back
 ```
 
-1. It groups the notes, checks what is current in the official source, and reads a sample of each group.
+1. It groups the notes, checks what is current in the official documentation, and reads a sample of each group.
 2. It recommends one decision per group, and you decide:
 
    | Decision   | When                                    | What happens                                           |
@@ -532,7 +530,6 @@ Let's learn gRPC streaming             # add the cards you want
 
 ```
 Let's learn <the chapter's ideas, from your notes file>
-Source: source::book::kleppmann::ddia
 ```
 
 The full workflow, from reading to consolidation, is in [`ANKI_TECHNICAL_BOOK.md`](ANKI_TECHNICAL_BOOK.md).

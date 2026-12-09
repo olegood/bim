@@ -69,9 +69,11 @@ tags](ANKI_SYSTEM.md#no-priority-tags)).
 Before encoding any cards:
 
 1. Check that `topic/` has a taxonomy for the book's subject; if not, create one with `/bim-topic <topic>`
-2. Settle the book's `source::` tag (e.g. `source::book::kleppmann::ddia`, pattern in
-   [`ANKI_SYSTEM.md`](ANKI_SYSTEM.md))
-3. Create a parallel notes file for the book (see [Parallel Reading Notes File](#parallel-reading-notes-file))
+2. Create a parallel notes file for the book (see [Parallel Reading Notes File](#parallel-reading-notes-file)), and
+   write the day you start at its top
+3. Note the search that finds the book's cards, by its topic and by when they were added:
+   `tag:topic::<root> added:<days since you started>`, with `(tag:topic::<a> or tag:topic::<b>)` when the book spans
+   two topics
 
 ---
 
@@ -123,14 +125,13 @@ the chapter, while the material is still fresh.
 Work through your annotations in the order of [The Encoding Pass](#the-encoding-pass) (`?` resolved first, then `★`,
 `!`, …). The symbol decides what kind of question each card asks ([Annotation Symbols](#annotation-symbols)).
 
-Turn the annotations into cards with `bim-write`, passing the book's source for the whole batch:
+Turn the annotations into cards with `bim-write`:
 
 ```
 Let's learn <the chapter's ideas, from your notes file>
-Source: source::book::kleppmann::ddia
 ```
 
-It tags every card with `topic::`, `source::`, and `bloom::` from the taxonomy. At this stage most cards are
+It tags every card with `topic::` and `bloom::` from the taxonomy. At this stage most cards are
 `bloom::remember` or `bloom::understand`; higher levels emerge later.
 
 ### Approve Each Card
@@ -183,10 +184,11 @@ time.
 
 ### The Weekly Integration Review
 
-Once a week, spend 20 minutes browsing (not reviewing) cards from the current book:
+Once a week, spend 20 minutes browsing (not reviewing) the cards of the current book, found by its topic and the
+days since you started it ([Set Up the Tags and Notes](#set-up-the-tags-and-notes)):
 
 ```
-tag:source::book::kleppmann::ddia tag:bloom::remember
+tag:topic::kafka added:30 tag:bloom::remember
 ```
 
 Ask:
@@ -206,10 +208,10 @@ Run this within one week of finishing the book's final chapter.
 
 ### The Full Deck Audit
 
-Search for all cards from this source:
+Search for all the cards you wrote from the book:
 
 ```
-tag:source::book::kleppmann::ddia
+tag:topic::kafka added:90
 ```
 
 Review each card critically:
@@ -232,9 +234,9 @@ encodings. Encode them now while the book is still fresh. Do not wait.
 Run:
 
 ```
-tag:source::book::kleppmann::ddia tag:bloom::apply
-tag:source::book::kleppmann::ddia tag:bloom::analyze
-tag:source::book::kleppmann::ddia tag:bloom::evaluate
+tag:topic::kafka added:90 tag:bloom::apply
+tag:topic::kafka added:90 tag:bloom::analyze
+tag:topic::kafka added:90 tag:bloom::evaluate
 ```
 
 If these searches return very few cards, you have a coverage gap. At this stage, after reading the whole book, you have

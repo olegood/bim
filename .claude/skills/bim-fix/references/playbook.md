@@ -23,7 +23,6 @@ This file holds no card-writing or tagging rules of its own. The new text follow
 | `meta::ambiguous`      | Disambiguate                                                                    | edit + reset               |
 | `meta::needs-layout`   | Fix layout                                                                      | edit + reset               |
 | `meta::not-sure`       | Check a fact                                                                    | edit + reset               |
-| `meta::needs-source`   | Find source                                                                     | tags only, or edit + reset |
 | `meta::needs-review`   | None fixed: show the card with its stats (`cards_stats` if useful), ask (below) | any                        |
 
 - **`needs-review`** has no fixed fix. Before proposing anything, give a one-line diagnosis (wording, a missing
@@ -70,17 +69,6 @@ Read the other close notes and judge each pair under `bim-check`'s
 - **A look-alike**: the new card's front states what sets it apart from that note.
 - **The existing note is the weaker card**: don't change it here. Name it in the report for `/bim-check nid:<id>`.
 
-## Legacy tags
-
-Read each as the closest current tag, and say which one in WHY.
-
-| Legacy tag           | Read as                                                                       |
-|----------------------|-------------------------------------------------------------------------------|
-| `meta::error`        | Find the error: a wrong fact is `not-sure`, broken HTML is `needs-layout`     |
-| `meta::experimental` | `needs-review`: keep and rewrite it, or propose `delete-candidate::low-value` |
-| `meta::needs-cloze`  | `needs-rewrite` as a Q/A card (the system has no cloze cards)                 |
-| `meta::needs-extra`  | `needs-example` or `needs-context`, whichever the card lacks                  |
-
 ## Unknown tags
 
 A `meta::` tag that the taxonomy doesn't list is a typo or a tag the user invented on the spot.
@@ -94,8 +82,8 @@ A `meta::` tag that the taxonomy doesn't list is a typo or a tag the user invent
 
 ## Cloze and other non-`xbasic` notes
 
-A cloze note (`xcloze`, `Cloze`) or any other non-`xbasic` note is never edited in place, whatever its `meta::` tag
-says, and its note type can't be changed (`change_note_type` is blocked). Instead:
+A cloze note or any other non-`xbasic` note is never edited in place, whatever its `meta::` tag says, and its note
+type can't be changed (`change_note_type` is blocked). Instead:
 
 1. **Ask first** whether the user wants to keep the fact. Show the AS IS (every field, including `Description` or
    `Extra`, plus the tags) and give the fact in one plain sentence.
@@ -106,19 +94,3 @@ says, and its note type can't be changed (`change_note_type` is blocked). Instea
 3. **Drop it**: soft-delete the original with the reason that fits (`low-value`, `obsolete`, `wrong`).
 
 The same holds when `bim-check` flags a non-`xbasic` note in `default`.
-
-## Legacy cards moving into `default`
-
-A card from `~~`, `gms`, or `bookbox` enters `default` only when it meets the rules there
-([`docs/ANKI_SYSTEM.md` › Changing Cards](../../../../docs/ANKI_SYSTEM.md#changing-cards)):
-
-- **Note type**: an `xbasic` note keeps its note ID. Any other note type follows
-  [Cloze and other non-`xbasic` notes](#cloze-and-other-non-xbasic-notes): the new `xbasic` cards go to `default`, and
-  the original never moves.
-- **Tags**: choose `topic::`, `source::`, and `bloom::` under
-  [`tag-rules.md` › Choose the tags](../../bim-tag/references/tag-rules.md#choose-the-tags), and keep
-  [the tags that stay](../../bim-tag/references/tag-rules.md#tags-that-stay) (a legacy deck path such as
-  `~~::#javase::OCP17::…` is listed in TO BE and kept unless the user says to drop it). With no `source::` tag, ask
-  the user for the source; if they don't know it, the card stays in its deck with `meta::needs-source`.
-- **Scheduling**: a change to Front or Back resets the card (it starts again as new); a move alone keeps its interval
-  and due date. A suspended card stays suspended unless the user chooses to unsuspend it.

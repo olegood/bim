@@ -1,8 +1,8 @@
 ---
 name: bim-retire
 description: >
-  Retire knowledge that is out of date: the cards of an old framework version, a replaced book edition, a course or a tool the user has moved on from. Finds the notes by topic:: or source::, groups them, checks the current version or edition in the official documentation, and recommends one of three things per group, which the user decides: soft-delete it as meta::delete-candidate::obsolete, queue it with meta::not-sure for bim-fix to check against the current version, or keep it. Records every card's suspension and flag before it changes anything, so undo brings a run back exactly: the tag removed, each card's own flag restored, and only the cards that were active unsuspended. Use when the user says a topic, version, book, edition, or course is outdated, obsolete, deprecated, or replaced, wants to retire, archive, or clear out old cards by topic or source, asks which of a topic's cards are still current, or wants to bring retired cards back.
-argument-hint: "<topic | source:: tag | anki search> | undo [run]"
+  Retire knowledge that is out of date: the cards of an old framework version, or of a tool the user has moved on from. Finds the notes by topic:: tag or by search, groups them by topic area, checks the current version in the official documentation, and recommends one of three things per group, which the user decides: soft-delete it as meta::delete-candidate::obsolete, queue it with meta::not-sure for bim-fix to check against the current version, or keep it. Records every card's suspension and flag before it changes anything, so undo brings a run back exactly: the tag removed, each card's own flag restored, and only the cards that were active unsuspended. Use when the user says a topic, version, or tool is outdated, obsolete, deprecated, or replaced, wants to retire, archive, or clear out old cards by topic, asks which of a topic's cards are still current, or wants to bring retired cards back.
+argument-hint: "<topic | anki search> | undo [run]"
 effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -18,13 +18,13 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # BIM Retire
 
 Handle knowledge that has gone out of date, a group of notes at a time. The user names what is outdated (a topic, a
-`source::`, a search); this skill finds the notes, groups them, brings the evidence, and recommends. **The user
+branch, a search); this skill finds the notes, groups them, brings the evidence, and recommends. **The user
 decides each group.** There are three outcomes and no fourth: the collection has no "historical" marker.
 
 | Decision   | What it means                           | What changes, after approval                                                  |
@@ -61,19 +61,18 @@ appears above, run `python3 scripts/anki_mcp.py check --for "retire cards"` from
 output.
 
 The tools to load with ToolSearch: `notes_info`, `tag_batch`, `card_set_flag`, `card_suspend`, `card_unsuspend`.
-Add `tag_list` and `find_notes` when a source has to be found first (step 2).
+Add `find_notes` when a tag has to be checked first ([Errors](#errors)).
 
 ## 2. Mode and scope
 
 From `$ARGUMENTS` or the user's message:
 
-| Argument                             | Meaning                           | Script                                    |
-|--------------------------------------|-----------------------------------|-------------------------------------------|
-| a topic (`spring`, `topic::k8s`)     | Every note under the topic's root | `--query 'tag:topic::<root>' --by source` |
-| a branch (`topic::spring::security`) | The notes under that tag          | `--query 'tag:<tag>' --by source`         |
-| a source (`source::book::…`)         | Every note with that source       | `--query 'tag:<source>' --by topic`       |
-| an Anki search                       | What it matches, passed as given  | `--query '<search>'`                      |
-| `undo`, `undo <run>`                 | Bring a run back (step 9)         | `runs`, `undo <run>`                      |
+| Argument                             | Meaning                           | Script                            |
+|--------------------------------------|-----------------------------------|-----------------------------------|
+| a topic (`spring`, `topic::k8s`)     | Every note under the topic's root | `--query 'tag:topic::<root>'`     |
+| a branch (`topic::spring::security`) | The notes under that tag          | `--query 'tag:<tag>' --depth 2`   |
+| an Anki search                       | What it matches, passed as given  | `--query '<search>'`              |
+| `undo`, `undo <run>`                 | Bring a run back (step 9)         | `runs`, `undo <run>`              |
 
 With no argument, ask what is out of date. Never plan the whole collection.
 
@@ -83,10 +82,9 @@ Find a topic's root in its file, never from memory:
 grep -m1 -H '^\*\*Root:\*\*' topic/*.md
 ```
 
-A tag search matches the tag and everything under it, so `tag:topic::spring` needs no `::*`. A source is given as
-its full tag; when the user names a book or a course loosely, find the tag with `tag_list` or a `find_notes` count
-and confirm it. The search covers every deck, not only `default`: knowledge is out of date wherever its card sits,
-and the plan says which decks hold the notes.
+A tag search matches the tag and everything under it, so `tag:topic::spring` needs no `::*`. The search covers every
+deck, not only `default`: knowledge is out of date wherever its card sits, and the plan says which decks hold the
+notes.
 
 Read once per conversation: [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md) (`meta::` Tag Taxonomy, anchor,
 Changing Cards, Deleting Cards) and `bim-tag`'s
@@ -97,7 +95,7 @@ Changing Cards, Deleting Cards) and `bim-tag`'s
 From the repo root:
 
 ```bash
-python3 .claude/skills/bim-retire/scripts/anki_retire.py plan --query '<search>' --by <topic|source|both> \
+python3 .claude/skills/bim-retire/scripts/anki_retire.py plan --query '<search>' --depth <n> \
   --json <scratchpad>/retire-plan.json
 ```
 
@@ -106,13 +104,9 @@ every card's suspension, flag, and deck from a copy of the collection file that 
 deletes before it ends. Never copy the collection yourself. It checks that copy against Anki and refuses to go on
 when the two disagree.
 
-**A group** is the set of notes you decide together:
-
-- `--by source` (a topic scope): one group per source. A note with two `source::` tags, a book and its docs, is in
-  the group of that pair, so every note is in exactly one group.
-- `--by topic` (a source scope): one group per topic area, `topic::<root>::<area>`. `--depth 2` goes a level deeper,
-  `--depth 0` stops at the root. A note with tags in two areas is in the group of that pair.
-- `--by both`: one group per source and area. Use it to split a group that turned out mixed, on a narrower search.
+**A group** is the set of notes you decide together: one group per topic area, `topic::<root>::<area>`. `--depth 2`
+goes a level deeper (use it for a branch), `--depth 0` stops at the root, and the default is 1. A note with tags in
+two areas is in the group of that pair, so every note is in exactly one group.
 
 How to read the output:
 
@@ -131,12 +125,11 @@ the scope in parts.
 
 The user decides; you make the decision easy. For each group, bring three things.
 
-**What the cards were written against.** The `source::` tag (an edition, a course, a product's docs), the topic
-file's Version line, and the `Added` dates.
+**What the cards were written against.** The topic file's Version line and the `Added` dates.
 
-**What is current.** Check the official source, never memory: the product's release notes or version and
-end-of-life page, the publisher's page for a book's edition, the course's own page. Group the lookups by product,
-so one page serves several groups. Note the URL and the date for the report. What you can't confirm, say so.
+**What is current.** Check the official documentation, never memory: the product's release notes, or its version
+and end-of-life page. Group the lookups by product, so one page serves several groups. Note the URL and the date
+for the report. What you can't confirm, say so.
 
 **Whether the group depends on the version.** Read the group's sample notes with `notes_info`; in a group of 25
 notes or fewer, read them all. Sort what you see:
@@ -149,15 +142,15 @@ notes or fewer, read them all. Sort what you see:
 
 Then recommend one decision per group, with the reason in a line. Rules for the recommendation:
 
-- **When a sample is mixed, say so.** Offer to split the group (`--by both`, a deeper `--depth`, a narrower search)
+- **When a sample is mixed, say so.** Offer to split the group (a deeper `--depth`, a narrower search)
   or to go note by note, instead of forcing one answer on it.
 - **In doubt between `obsolete` and `not-sure`, recommend `not-sure`.** It loses nothing: `bim-fix` reads each card.
 - **`not-sure` has a cost: say it.** Every note joins `bim-fix`'s queue, each corrected card is reset, and the
   daily budget fixes a few a day. For a large group that is months. When most of a group would be rewritten anyway,
   `obsolete` plus fresh cards from the current documentation (`bim-write`) is the cheaper path: say which you would
   choose and why.
-- **A new edition doesn't make a card wrong.** A book's replacement retires the cards whose content changed, not
-  every card that came from the old edition. `source::` is permanent, so the tag stays whatever is decided.
+- **A new version doesn't make a card wrong.** A release retires the cards whose content changed, not every card
+  written before it.
 - **Never recommend from the tag name alone**, and never from keywords across a group: read the cards.
 
 ## 5. Decide
@@ -275,7 +268,7 @@ Lead with the answer in two or three lines: what was retired, what was queued, w
 1. **What was applied**, per group: the decision, the notes tagged, the cards flagged and suspended, with the
    script's numbers. The searches to look at them: `tag:meta::delete-candidate::obsolete` and
    `tag:meta::not-sure`, each with the scope's own tag.
-2. **The evidence**: the current version or edition per product, with the link and the date checked.
+2. **The evidence**: the current version per product, with the link and the date checked.
 3. **The way back**: `/bim-retire undo <run>`, and the record's path. Deleting a note is final: until then
    everything comes back.
 4. **Next steps**, each with its command or browser search, and only those that apply:
@@ -283,9 +276,7 @@ Lead with the answer in two or three lines: what was retired, what was queued, w
      ([Deleting Cards › Review](../../../docs/ANKI_SYSTEM.md#deleting-cards));
    - the queued notes: `/bim-fix "tag:meta::not-sure <the scope's tag>"`. The tag can't say what to check against,
      so give the line to paste with it: the current version and its documentation;
-   - cards on the current version: `bim-write`, with the `source::` tag the new edition or version would take
-     under the patterns of [Required Tag Namespaces](../../../docs/ANKI_SYSTEM.md#required-tag-namespaces). Never
-     invent a pattern;
+   - cards on the current version: `bim-write` ("Let's learn <topic>"), from the current documentation;
    - soft-deleted anchors: `/bim-anchor audit`.
 5. **The taxonomy.** `topic/` is not edited here. Hand `/bim-topic <topic>` a list it can act on:
    - **The Version line**: what the file states and what is current, when they differ.
@@ -317,7 +308,7 @@ a tag already removed, a note deleted. A run that was never verified, or only pa
 way, from what is in Anki now.
 
 1. **Find the run.** `anki_retire.py runs` lists the records, newest first, with their scope and status. With a
-   run ID, use it. With a topic or a source, pick the runs whose scope matches, and ask when more than one does.
+   run ID, use it. With a topic, pick the runs whose scope matches, and ask when more than one does.
 2. **Preview**: `anki_retire.py undo <run>`. Add `--group G2` or `--note <id>` (each may repeat) to bring back only
    part of a run. It changes nothing. Show its numbers: the tags removed, the flags restored and to which color,
    the cards unsuspended, the cards that **stay suspended because they were suspended before the run**, and

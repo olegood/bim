@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # BIM Check
@@ -50,7 +50,7 @@ its output.
 
 ## 2. Run the script
 
-The scope is `deck:default` unless `$ARGUMENTS` or the user's message gives another Anki search. Legacy decks are out
+The scope is `deck:default` unless `$ARGUMENTS` or the user's message gives another Anki search. Other decks are out
 of scope by default: their cards join `bim-fix`'s queue when the user tags them by hand.
 
 From the repo root:
@@ -138,7 +138,6 @@ Never guess from keywords across a batch. A finding you can't settle from the ca
 |--------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | `pre-too-long`, `nbsp`, `markdown`, `cloze-syntax`                 | Add `meta::needs-layout`                                                                       |
 | `empty-field`                                                      | Add `meta::needs-rewrite`                                                                      |
-| `missing-source`                                                   | Add `meta::needs-source`; never invent the source                                              |
 | `meta-unknown` with a clear closest match                          | Replace the tag with the closest one                                                           |
 | `meta-unknown` with no clear match                                 | Name the intent you infer and the tag that expresses it; the user decides                      |
 | `missing-topic`, `too-many-topics`, `bloom-count`, `bloom-unknown` | Recommend `/bim-tag nid:<ids>` (it is user-invoked); change nothing here                       |
@@ -150,7 +149,7 @@ Never guess from keywords across a batch. A finding you can't settle from the ca
 | `subset`: the larger card holds several facts                      | Add `meta::needs-split` to the larger card; the smaller card stays                             |
 | `subset`: the larger card is one fact that covers the smaller      | Soft-delete the smaller card as `meta::delete-candidate::duplicate`                            |
 | Confirmed look-alike, or a leech confused with a look-alike        | Add `meta::needs-context` to the card whose front doesn't say what sets it apart (the leech)   |
-| `stale-meta`, `meta-legacy`                                        | Report only: these cards are already in `bim-fix`'s queue                                      |
+| `stale-meta`                                                       | Report only: these cards are already in `bim-fix`'s queue                                      |
 
 Keep every other tag on the note. Never add or remove `anchor`. A note can get more than one `meta::` tag when it has
 more than one problem, but prefer the single tag that covers the main one.

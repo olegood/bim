@@ -143,7 +143,7 @@ or tag:meta::needs-layout
 **Accuracy concerns**
 
 ```
-tag:meta::not-sure or tag:meta::needs-source
+tag:meta::not-sure
 ```
 
 **Deletion candidates (delete or keep each one)**
@@ -190,20 +190,6 @@ prop:ivl>=21 rated:14:1
 
 The Bloom's presets (cards per level, topics stuck at Level 1, upper-level cards to verify) are in [`ANKI_BLOOMS.md` ›
 Useful Bloom's Search Presets](ANKI_BLOOMS.md#useful-blooms-search-presets).
-
-### 🟤 Source and Coverage
-
-**All cards from a specific book**
-
-```
-tag:source::book::kleppmann::ddia
-```
-
-**Cards with no source tag**
-
-```
-tag:topic::* -tag:source::*
-```
 
 ### ⚪ Collection Hygiene
 
@@ -282,7 +268,7 @@ Step 2    tag:meta::needs-rewrite or tag:meta::needs-simplify or tag:meta::ambig
 Step 3    tag:meta::needs-split
           → Split into atomic cards (/bim-fix)
 
-Step 4    tag:meta::not-sure or tag:meta::needs-source
+Step 4    tag:meta::not-sure
           → Verify accuracy; update or delete (/bim-fix)
 
 Step 5    tag:leech
@@ -292,15 +278,12 @@ Step 6    tag:meta::needs-review
           → Act on the weak areas, then remove the tag (/bim-fix)
 
 Step 7    tag:none
-          → Assign topic:: and bloom:: tags (/bim-tag); a missing source is step 8
+          → Assign topic:: and bloom:: tags (/bim-tag)
 
-Step 8    tag:topic::* -tag:source::*
-          → Add missing sources (/bim-check tags them meta::needs-source; /bim-fix finds the source)
-
-Step 9    tag:topic::* -tag:bloom::*
+Step 8    tag:topic::* -tag:bloom::*
           → Tag cards with no bloom:: level (/bim-tag)
 
-Step 10   is:suspended -tag:meta::delete-candidate
+Step 9    is:suspended -tag:meta::delete-candidate
           → Delete the parked cards you no longer miss; unsuspend the ones you want back, a batch at a time
 ```
 

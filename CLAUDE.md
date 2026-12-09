@@ -13,7 +13,7 @@ The repo holds:
   the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards),
   `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set), `bim-fsrs` (the FSRS settings
   of the `Default` preset: a read-only check against the reviews, and a tuning proposal), `bim-retire`
-  (out-of-date knowledge by topic or source: a soft delete, a `meta::not-sure`, or nothing per group, and the undo),
+  (out-of-date knowledge by topic: a soft delete, a `meta::not-sure`, or nothing per group, and the undo),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
@@ -31,7 +31,7 @@ The repo holds:
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
   parser), `.claude/skills/bim-anchor/scripts/anki_anchor.py` (read-only: the anchors at risk and the audit's facts),
   `.claude/skills/bim-fsrs/scripts/anki_fsrs.py` (read-only: retention against the desired value and the workload),
-  `.claude/skills/bim-retire/scripts/anki_retire.py` (the groups of a topic or source, the record of each card's
+  `.claude/skills/bim-retire/scripts/anki_retire.py` (the groups of a topic, the record of each card's
   state, and the check after a retirement or its undo; it writes nothing to Anki),
   `.claude/skills/bim-routine/scripts/anki_routine.py` (runs the other skills' read-only scripts in order and reads
   their output, keeps a run's state, and works out the carry-over, the month's health score, and the hand-off; it
@@ -68,9 +68,8 @@ Run the linter after every edit to a file in `topic/`.
 ## Core model
 
 - **Cards are plain Q/A `xbasic` notes in the `default` deck, classified only by tags.** Every card carries exactly
-  these required namespaces: `topic::` (1–3 tags), `source::`, and `bloom::` (exactly one). `meta::` (card health) and
-  the standalone `anchor` tag are optional. See `docs/ANKI_SYSTEM.md` › Required Tag Namespaces for the `source::`
-  patterns and slugs.
+  these required namespaces: `topic::` (1–3 tags) and `bloom::` (exactly one). `meta::` (card health) and the
+  standalone `anchor` tag are optional. See `docs/ANKI_SYSTEM.md` › Required Tag Namespaces.
 - **No priorities anywhere.** No priority tags, no tiers, no exam or purpose notes, neither on cards nor
   in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
   only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material. The linter
@@ -163,17 +162,17 @@ sections you need.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
-  (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `source::` /
-  `bloom::` tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Whether two
+  (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `bloom::`
+  tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Whether two
   cards test the same fact, and which of the two is the better one: `bim-check` (`references/pair-rules.md`). Adding
   a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). Other skills
   read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-tag`,
   `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy
-  is the definition, and `anki_health.py` reads the tags from it: keep that heading, the `### Legacy` subheading, and
-  the backticked tag names. When you add or retire a tag, also update `bim-write`'s `changing-cards.md` (the fix),
-  `bim-fix`'s `playbook.md` (the path), `bim-check`'s `SKILL.md` (the check that proposes it), the presets and monthly
-  workflow in `docs/ANKI_SEARCH.md`, and `META_CATEGORIES` in `note-types/xbasic/back.html` (the pill's category).
+  is the definition, and `anki_health.py` reads the tags from it: keep that heading and the backticked tag names.
+  When you add or retire a tag, also update `bim-write`'s `changing-cards.md` (the fix), `bim-fix`'s `playbook.md`
+  (the path), `bim-check`'s `SKILL.md` (the check that proposes it), the presets and monthly workflow in
+  `docs/ANKI_SEARCH.md`, and `META_CATEGORIES` in `note-types/xbasic/back.html` (the pill's category).
 - Card text is HTML, not Markdown (`<code>`, `<pre>` with lines of 35 characters or fewer, no `&nbsp;`). The full rules
   are in `.claude/skills/bim-write/references/card-rules.md`.
 

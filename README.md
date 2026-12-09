@@ -2,8 +2,8 @@
 
 Personal Anki knowledge system: conventions, tag taxonomies, Claude Code skills, and note type templates.
 
-Cards are plain Q/A notes (front/back) classified entirely by tags. Every card carries a `topic::`, `source::`, and
-`bloom::` tag. The tags come from the per-topic taxonomy files in `topic/`.
+Cards are plain Q/A notes (front/back) classified entirely by tags. Every card carries a `topic::` and a `bloom::`
+tag. The `topic::` tags come from the per-topic taxonomy files in `topic/`.
 
 The collection is a knowledge base: cards say what they are about, never how important they are. Importance depends on
 the goal of each review (an exam, an interview, a project, a refresher), so `/bim-cram <topic and/or goal>` works out
@@ -64,7 +64,7 @@ bim/
 │       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
-│       ├── bim-retire/           # /bim-retire <topic | source> | undo — retire out-of-date cards, or bring them back
+│       ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
 │       ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
 │       │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
@@ -134,7 +134,7 @@ is ready to hand to `bim-write`.
 | Document                                                | Description                                                                                                                                               |
 |---------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`ANKI_SKILLS.md`](docs/ANKI_SKILLS.md)                 | Playbook for the skills in Claude Code — which skill answers which need, how to call it, example sessions, what to do when something goes wrong           |
-| [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `source::` `bloom::` `meta::`), `anchor`, deck structure, changing and deleting cards, leech protocol, the maintenance schedule |
+| [`ANKI_SYSTEM.md`](docs/ANKI_SYSTEM.md)                 | Tag namespaces (`topic::` `bloom::` `meta::`), `anchor`, deck structure, changing and deleting cards, leech protocol, the maintenance schedule            |
 | [`ANKI_TUNING.md`](docs/ANKI_TUNING.md)                 | FSRS deck options — recommended values, the evidence behind them, diagnostic signals                                                                      |
 | [`ANKI_CRAMMING.md`](docs/ANKI_CRAMMING.md)             | High-intensity exam and interview workflow — config overrides, daily routine, final 48 hours, timeline templates                                          |
 | [`ANKI_TECHNICAL_BOOK.md`](docs/ANKI_TECHNICAL_BOOK.md) | Six-stage workflow for learning from technical books, with the reading annotation symbols                                                                 |
@@ -162,12 +162,11 @@ and `/bim-tag` commands for you to run.
 
 ## Tag Namespaces at a Glance
 
-All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source::` tag, and exactly one `bloom::` tag.
+All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags and exactly one `bloom::` tag.
 
 | Namespace  | Required  | Purpose                                                       | Example                         |
 |------------|-----------|---------------------------------------------------------------|---------------------------------|
 | `topic::`  | Yes       | What the card is about                                        | `topic::sql::indexes`           |
-| `source::` | Yes       | Where the knowledge came from                                 | `source::book::kleppmann::ddia` |
 | `bloom::`  | Yes       | Cognitive level (see [`ANKI_BLOOMS.md`](docs/ANKI_BLOOMS.md)) | `bloom::understand`             |
 | `meta::`   | Transient | Card health and workflow status                               | `meta::needs-split`             |
 | `anchor`   | Optional  | Load-bearing card you must not forget                         | `anchor`                        |
@@ -176,8 +175,8 @@ All tags use `::` hierarchy. Every card carries 1–3 `topic::` tags, a `source:
 suspended) and changes nothing; `audit` checks that each is still right and still deserves the tag, and removes the
 tag only where you decide.
 
-`/bim-retire <topic or source>` handles knowledge that has gone out of date: an old framework version, a replaced
-edition. It groups the notes, checks what is current, and recommends; you decide each group: a soft delete as
+`/bim-retire <topic>` handles knowledge that has gone out of date: an old framework version, a replaced tool. It
+groups the notes by topic area, checks what is current, and recommends; you decide each group: a soft delete as
 `meta::delete-candidate::obsolete`, a check against the current version (`meta::not-sure`, for `/bim-fix`), or
 nothing. It records each card's flag and suspension first, so `/bim-retire undo` brings a run back as it was.
 

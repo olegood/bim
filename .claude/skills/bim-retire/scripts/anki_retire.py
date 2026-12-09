@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retire out-of-date knowledge, and bring it back: find the notes of a topic or a source, group them, record each
+"""Retire out-of-date knowledge, and bring it back: find the notes of a topic, group them by topic area, record each
 card's state before anything changes, and check the result afterwards.
 
 This script makes no write to Anki. It reads, writes the record, and prints the calls to make; Claude makes them
@@ -25,7 +25,7 @@ what the run did, and only where it is still as the run left it: the tag goes if
 back to the recorded flag, and a card is unsuspended only if it was not suspended before.
 
 Usage (from the repo root, Anki running):
-    anki_retire.py plan --query 'tag:source::book::x::y-2ed' --by topic --json plan.json
+    anki_retire.py plan --query 'tag:topic::spring::security' --depth 2 --json plan.json
     anki_retire.py preview --plan plan.json --set G1=obsolete --set G2=not-sure --rest keep --out preview.json
     anki_retire.py record --preview preview.json      # writes the record, prints the calls
     anki_retire.py verify <run>                       # after the calls: is everything as expected?
@@ -200,10 +200,9 @@ def area(tag: str, depth: int) -> str:
     return "::".join(tag.split("::")[:2 + depth])
 
 
-def group_key(tags: list[str], by: str, depth: int) -> tuple:
-    sources = tuple(sorted(t for t in tags if t.startswith("source::"))) or ("(no source)",)
-    areas = tuple(sorted({area(t, depth) for t in tags if t.startswith("topic::")})) or ("(no topic)",)
-    return {"source": (sources,), "topic": (areas,), "both": (sources, areas)}[by]
+def group_key(tags: list[str], depth: int) -> tuple:
+    """The topic areas of a note: a note with tags in two areas is in the group of that pair."""
+    return tuple(sorted({area(t, depth) for t in tags if t.startswith("topic::")})) or ("(no topic)",)
 
 
 def added(nid: int) -> str:
@@ -245,26 +244,26 @@ def topic_files() -> dict:
     return out
 
 
-def make_plan(query: str, by: str, depth: int, profile: str | None) -> dict:
+def make_plan(query: str, depth: int, profile: str | None) -> dict:
     nids = find_all(query)
     if not nids:
         raise Fail(f"No note matches {query}. Check the tag in Anki's browser, or the topic's root in topic/.")
     snap = read_state(nids, profile)
     members = defaultdict(list)
     for nid in nids:
-        members[group_key(snap["notes"][nid]["tags"], by, depth)].append(nid)
+        members[group_key(snap["notes"][nid]["tags"], depth)].append(nid)
     ordered = sorted(members.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     groups = []
     for i, (key, ids) in enumerate(ordered, 1):
         ids.sort()
         step = max(1, len(ids) // SAMPLE)
-        groups.append({"id": f"G{i}", "label": " × ".join(" + ".join(part) for part in key), "notes": ids,
+        groups.append({"id": f"G{i}", "label": " + ".join(key), "notes": ids,
                        "counts": tally(ids, snap), "sample": ids[::step][:SAMPLE],
                        "anchors": [n for n in ids if is_anchor(snap["notes"][n]["tags"])]})
     files = topic_files()
     roots = Counter(root for n in nids for root in
                     {t.split("::")[1] for t in snap["notes"][n]["tags"] if t.startswith("topic::") and t[7:]})
-    return {"query": query, "by": by, "depth": depth, "created": datetime.now().isoformat(timespec="seconds"),
+    return {"query": query, "depth": depth, "created": datetime.now().isoformat(timespec="seconds"),
             "counts": tally(nids, snap), "groups": groups,
             "taxonomy": [{"root": f"topic::{r}", "notes": n, **files.get(r, {"file": None, "version": None})}
                          for r, n in roots.most_common()],
@@ -467,10 +466,9 @@ def state_line(c: dict) -> str:
 
 
 def cmd_plan(args) -> int:
-    plan = make_plan(args.query, args.by, args.depth, args.profile)
+    plan = make_plan(args.query, args.depth, args.profile)
     c = plan["counts"]
-    print(f"Scope: {plan['query']}  ·  grouped by {plan['by']}"
-          + (f" (topic depth {plan['depth']})" if plan["by"] != "source" else ""))
+    print(f"Scope: {plan['query']}  ·  grouped by topic area (depth {plan['depth']})")
     print(state_line(c))
     for t in plan["taxonomy"]:
         where = f"{t['file']}  ·  Version: {clip(t['version'], 150) if t['version'] else 'none stated'}" \
@@ -484,7 +482,7 @@ def cmd_plan(args) -> int:
         print(f"{g['id']:<5}{k['notes']:>6}{k['active']:>8}{k['suspended']:>7}{sum(k['flags'].values()):>7}"
               f"{k['anchors']:>9}  {span:<18} {g['label']}")
     if len(shown) < len(plan["groups"]):
-        print(f"… {len(plan['groups']) - len(shown)} more groups (--limit 0 for all, or a coarser --by / --depth)")
+        print(f"… {len(plan['groups']) - len(shown)} more groups (--limit 0 for all, or a coarser --depth)")
     print("\nNotes to read per group (notes_info):")
     for g in shown:
         print(f"  {g['id']}: {', '.join(map(str, g['sample']))}")
@@ -573,7 +571,7 @@ def cmd_preview(args) -> int:
         print(f"\nTags left with no live card ({len(bare)}); they stay in topic/, for /bim-topic to look at:")
         for tag, n in bare[:args.limit or None]:
             print(f"  {tag}  ({n} retired)")
-    out = {"query": plan["query"], "by": plan["by"], "depth": plan["depth"], "token": token, "groups": groups,
+    out = {"query": plan["query"], "depth": plan["depth"], "token": token, "groups": groups,
            "anchors": args.anchors, "decisions": {str(n): d for n, d in decisions.items()},
            "group_of": {str(n): g["id"] for g in plan["groups"] for n in g["notes"]}, "bare_tags": bare}
     args.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -617,7 +615,7 @@ def cmd_record(args) -> int:
             expect_cards[str(k["cid"])] = {"flag": RED if parked else k["flag"],
                                            "suspended": True if parked else suspended(k)}
     record = {
-        "run": run, "created": now.isoformat(timespec="seconds"), "query": pre["query"], "by": pre["by"],
+        "run": run, "created": now.isoformat(timespec="seconds"), "query": pre["query"],
         "groups": pre["groups"], "anchors": pre["anchors"], "skipped": skipped,
         "notes": [{"nid": c["nid"], "group": pre["group_of"].get(str(c["nid"])), "decision": c["decision"],
                    "anchor": c["anchor"], "tag": c["tag"], "add": c["add"], "tags": c["tags"],
@@ -837,9 +835,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("plan", help="find the notes and group them (read-only)")
-    p.add_argument("--query", required=True, help="Anki search, e.g. 'tag:topic::spring' or 'tag:source::book::x::y'")
-    p.add_argument("--by", choices=("topic", "source", "both"), default="topic",
-                   help="what a group is: a topic area, a source, or both (default: topic)")
+    p.add_argument("--query", required=True, help="Anki search, e.g. 'tag:topic::spring' or 'tag:topic::spring::security'")
     p.add_argument("--depth", type=int, default=1, help="topic levels below the root in a group (default: 1)")
     p.add_argument("--json", type=Path, help="write the plan here; preview reads it")
     p.add_argument("--limit", type=int, default=LIMIT, help=f"groups shown, 0 for all (default: {LIMIT})")

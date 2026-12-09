@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Routine
@@ -36,7 +36,7 @@ that skill's own preview:
 - `bim-fsrs optimize`: the desired retention of the `Default` preset;
 - `bim-anchor audit`: `meta::` tags, and the removal of `anchor` from the notes the user confirms.
 
-The routine never edits a card's text, never changes `topic::`, `source::`, or `bloom::` tags, and never resets a
+The routine never edits a card's text, never changes `topic::` or `bloom::` tags, and never resets a
 card. It ends by handing those to the user: `/bim-fix` and `/bim-tag` are user-invoked, so **never start them**.
 It never pushes a card template, never starts `/bim-retire`, never restores or refreshes the preset backup on its
 own, and **never deletes a note**. It stores no priorities: a next step is advice for this report, never a tag
@@ -115,7 +115,7 @@ script a second time to "check" it. Open the owning `SKILL.md` only when a numbe
 - **`coverage`**: the gaps are the script's ranking, **not judged** against the map. Name at most one per topic
   as a next step, and `/bim-coverage <topic>` for the full read. Never present them as certain.
 - **`lint`**: a card tag no file defines is drift: `/bim-tag "tag:<tag>"` moves the cards, `/bim-topic <topic>`
-  adds the tag to the file. The user chooses. A `warn` about roots no file defines is a legacy deck's tags.
+  adds the tag to the file. The user chooses. A `warn` about roots no file defines comes from cards outside `default`.
 - **`note-type`**: when the templates differ, name `/bim-note-type diff`. Never push or pull from the routine.
 - **`retire`**: the list is candidates, nothing more. **Untouched is not out of date**: a topic rests because
   its cards are suspended or simply not due. Never start `/bim-retire` and never guess which topic is

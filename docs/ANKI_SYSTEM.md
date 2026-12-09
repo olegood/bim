@@ -23,8 +23,8 @@ namespace::domain::subdomain::qualifier
 
 ## Required Tag Namespaces
 
-Every card carries one to three `topic::` tags, a `source::` tag, and exactly one `bloom::` tag. `bim-write` assigns
-them when it writes the card, and `bim-tag` changes them later. How a tag is chosen is defined once, in `bim-tag`'s
+Every card carries one to three `topic::` tags and exactly one `bloom::` tag. `bim-write` assigns them when it writes
+the card, and `bim-tag` changes them later. How a tag is chosen is defined once, in `bim-tag`'s
 [`tag-rules.md`](../.claude/skills/bim-tag/references/tag-rules.md); this section is the vocabulary.
 
 ### `topic::` — What the Card Is About
@@ -40,64 +40,6 @@ topic::sql::indexes::btree
 topic::etcd::raft::leader-election
 topic::kafka::replication::isr
 topic::http::conn::handshake
-```
-
-### `source::` — Where the Knowledge Came From
-
-Source tags are **permanent** — they describe a card's origin, which never changes. See full taxonomy below.
-
-```
-source::book::<author-lastname>::<short-title>
-source::course::<platform>::<slug>
-source::paper::<author-lastname>::<year>
-source::web::<domain>
-source::docs::<product>
-source::exam-guide::<exam-code>
-source::video::<channel>
-source::podcast::<show>
-source::experience::<domain>
-source::self
-source::self::inference
-source::self::synthesis
-```
-
-For **GNU man pages**, use `source::docs::gnu-<package>` where `<package>` is the GNU package name, not the
-individual command. This distinguishes GNU documentation from BSD variants or third-party guides.
-
-```
-source::docs::gnu-grep          # man grep  (GNU grep package)
-source::docs::gnu-coreutils     # man ls, man cp, man mv, man chmod, etc.
-source::docs::gnu-sed           # man sed
-source::docs::gnu-awk           # man awk  (gawk)
-source::docs::gnu-make          # man make
-source::docs::gnu-bash          # man bash
-source::docs::gnu-tar           # man tar
-source::docs::gnu-findutils     # man find, man xargs, man locate
-```
-
-Established `source::docs::` slugs whose name differs from the obvious product name. Reuse them exactly, so one set
-of docs never ends up under two spellings:
-
-```
-source::docs::claude-platform   # Claude API docs (platform.claude.com)
-source::docs::claude-code       # Claude Code docs (code.claude.com)
-source::docs::mcp-spec          # Model Context Protocol spec (modelcontextprotocol.io)
-source::docs::bmad-method       # BMad Method docs and repositories
-```
-
-Examples:
-
-```
-source::book::kleppmann::ddia
-source::course::coursera::ml-andrew-ng
-source::paper::vaswani::2017
-source::web::mdn
-source::docs::postgres
-source::docs::gnu-grep
-source::docs::gnu-coreutils
-source::video::3blue1brown
-source::experience::work
-source::self::inference
 ```
 
 ### `bloom::` — Cognitive Level (Bloom's Taxonomy)
@@ -133,7 +75,7 @@ long.
 
 The tags are the work queue of the two maintenance skills. `bim-check` finds cards that need attention and proposes
 the tag; `bim-fix` works through tagged cards, fixes each one after you approve it, and removes the tag with the fix.
-A card in any deck joins the queue once you give it a `meta::` tag, so tagging a legacy card is how you put it up for
+A card in any deck joins the queue once you give it a `meta::` tag: tagging a card is how you put it up for
 improvement.
 
 ### 🔴 Structural Problems
@@ -150,10 +92,9 @@ improvement.
 
 ### 🟡 Accuracy
 
-| Tag                  | Meaning                        |
-|----------------------|--------------------------------|
-| `meta::not-sure`     | You doubt the factual accuracy |
-| `meta::needs-source` | Claim unverified or unsourced  |
+| Tag              | Meaning                        |
+|------------------|--------------------------------|
+| `meta::not-sure` | You doubt the factual accuracy |
 
 ### ⚪ Workflow
 
@@ -174,12 +115,10 @@ A note proposed for deletion carries exactly one of these tags, and its cards ar
 | `meta::delete-candidate::wrong`      | Factually wrong and not worth fixing                          |
 | `meta::delete-candidate::low-value`  | Outgrown, trivial, or a leech not worth rescuing              |
 
-### Legacy
+### Unknown Tags
 
-A handful of old notes carry `meta::error`, `meta::experimental`, `meta::needs-cloze`, or `meta::needs-extra`. No new
-card gets these. When you fix such a card, remove the tag; `bim-fix` reads each as the closest current tag and says
-which one. It does the same for a `meta::` tag this section doesn't list (a typo, or a tag you invented on the spot):
-it matches the closest tag or infers your intent, says so, and offers to replace the tag.
+A `meta::` tag this section doesn't list is a typo, or a tag you invented on the spot. `bim-fix` matches the closest
+tag or infers your intent, says so, and offers to replace the tag.
 
 No `meta::` tag rates a card's importance. A card you can't afford to forget gets `anchor`; what matters for a goal is
 worked out by `bim-cram` (see [No priority tags](#no-priority-tags)).
@@ -188,9 +127,9 @@ worked out by `bim-cram` (see [No priority tags](#no-priority-tags)).
 
 ## Standalone Tags
 
-Standalone tags carry no namespace and stand apart from the three classification axes (`topic::`, `source::`,
-`bloom::`) and from `meta::`. They are **permanent designations**, not transient signals — never auto-removed by
-maintenance scripts. Keep the set tiny; each standalone tag must earn its place.
+Standalone tags carry no namespace and stand apart from the two classification axes (`topic::`, `bloom::`) and from
+`meta::`. They are **permanent designations**, not transient signals — never auto-removed by maintenance scripts. Keep
+the set tiny; each standalone tag must earn its place.
 
 Anki adds two standalone tags of its own: `leech` (when a card reaches the leech threshold, see *Leech Protocol*) and
 `marked` (the Mark Note command). Leave them to Anki.
@@ -236,10 +175,7 @@ creeps upward, the tag is losing its meaning — prune it back to genuinely crit
 Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards of this system live in the
 `default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, so there is no
 staging deck: `bim-write` compares it with the cards already in `default`
-([New Cards Against the Deck](#new-cards-against-the-deck)), and you decide on it in the skill's dialog. The older
-regular decks (`~~`, `gms`, `bookbox`) sit
-outside this workflow: the skills never add to them. `default` is the single home for cards, so a legacy card moves
-into it once `bim-fix` has brought it up to the rules (see [Changing Cards](#changing-cards)).
+([New Cards Against the Deck](#new-cards-against-the-deck)), and you decide on it in the skill's dialog.
 
 Temporary **filtered decks** pull cards out of `default` for a drill: `#cram-*` decks from `bim-cram`, `anchor` drills,
 leech triage. Delete or empty them when the drill ends.
@@ -289,7 +225,7 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 | Change                                   | Rules in                                           | Applied by                                                                                                                    |
 |------------------------------------------|----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                                                                            |
-| `topic::`, `source::`, `bloom::` tags    | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes)                                        |
+| `topic::` and `bloom::` tags             | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes)                                        |
 | `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-tag`, `bim-write`, and you; `bim-fix` removes them with the fix |
 | The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                        |
 | Soft delete                              | [Deleting Cards](#deleting-cards)                  | `bim-check`, `bim-fix`, `bim-retire`, `bim-write`, or Claude when you ask; always after you confirm the list                  |
@@ -318,7 +254,7 @@ day. Tag-only changes keep the scheduling. The reset is part of the approval; th
 |---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | The note keeps its shape: wording, context, example, layout, a corrected answer | Edit the fields in place and reset the card                                            |
 | One note becomes several (`meta::needs-split`)                                  | Add the new notes, then soft-delete the original as `superseded`                       |
-| The note isn't `xbasic` (a legacy cloze, for example)                           | If you keep the fact: add `xbasic` Q/A notes, soft-delete the original as `superseded` |
+| The note isn't `xbasic` (a cloze, for example)                                  | If you keep the fact: add `xbasic` Q/A notes, soft-delete the original as `superseded` |
 
 **A daily budget.** Each reset or new card adds learning reviews, so `bim-fix` paces itself instead of resetting the
 whole queue at once. Before it starts, it works out how many cards it may reset today: about a quarter of your usual
@@ -336,12 +272,11 @@ back as one more change, logged and reset like any other. The log holds text, ta
 scheduling, so a card whose text is restored starts again as new. An undone split is the exception: its original was
 only soft-deleted, so it comes back with its schedule, and the cards the split added become deletion candidates.
 
-**Moving into `default`.** When a fixed card is suspended, or sits in a legacy deck, `bim-fix` offers to unsuspend it
+**Moving into `default`.** When a fixed card is suspended, or sits in another deck, `bim-fix` offers to unsuspend it
 and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:
-the `xbasic` note type, 1–3 `topic::` tags from `topic/`, exactly one `bloom::` tag, and a `source::` tag (never
-invented: if the source is unknown, you name it, or the card stays where it is with `meta::needs-source`). Other tags
-on the note, such as a legacy deck path, are listed so you can keep or drop them. On Anki before 26.09, moving a card
-clears its FSRS memory state until its next review; its interval and due date stay.
+the `xbasic` note type, 1–3 `topic::` tags from `topic/`, and exactly one `bloom::` tag. Other tags on the note are
+listed so you can keep or drop them. On Anki before 26.09, moving a card clears its FSRS memory state until its next
+review; its interval and due date stay.
 
 ### New Cards Against the Deck
 
@@ -404,10 +339,9 @@ Suspended cards stay out of reviews and out of every filtered deck, so a candida
 
 ### Out-of-Date Knowledge
 
-A framework moves to a new major version, a book gets a new edition, a tool is replaced: the cards written from
-the old one are no longer all true. `/bim-retire <topic or source>` goes through them a group at a time (by source
-within a topic, by topic area within a source). For each group it checks what is current in the official
-documentation, reads a sample of the cards, and recommends. You decide each group:
+A framework moves to a new major version, a tool is replaced: the cards written from the old one are no longer all
+true. `/bim-retire <topic>` goes through them a group at a time, one group per topic area. For each group it checks
+what is current in the official documentation, reads a sample of the cards, and recommends. You decide each group:
 
 | Decision | When                                            | What happens                                                            |
 |----------|-------------------------------------------------|-------------------------------------------------------------------------|
@@ -415,9 +349,8 @@ documentation, reads a sample of the cards, and recommends. You decide each grou
 | Check    | It still exists, but the details may have moved | `meta::not-sure`: `/bim-fix` checks each card. The cards stay in review |
 | Keep     | It doesn't depend on the version                | Nothing                                                                 |
 
-There is no "historical" marker: a card is current, in the queue, or on its way out. `source::` tags stay as they
-are, because a card's origin doesn't change when its source is replaced. An `anchor` note never follows its group:
-it is listed apart, gets its own decision, and keeps the tag.
+There is no "historical" marker: a card is current, in the queue, or on its way out. An `anchor` note never follows
+its group: it is listed apart, gets its own decision, and keeps the tag.
 
 **Bringing a group back.** Before it changes anything, `bim-retire` records every card's flag and suspension in
 `backup/retire-log/` (not committed). `/bim-retire undo` works from that record and undoes only what the run did:
@@ -484,7 +417,7 @@ The weekly list first, then:
   cards or too few, the cards per Bloom's level in each area, and the tags that have outgrown the map (10+ cards
   on one tag). Read the Bloom's numbers with [`ANKI_BLOOMS.md` › Bloom's Coverage Audit
   Checklist](ANKI_BLOOMS.md#blooms-coverage-audit-checklist)
-- Retire what has gone out of date: `/bim-retire <topic or source>` for a version, an edition, or a tool that was
+- Retire what has gone out of date: `/bim-retire <topic>` for a version or a tool that was
   replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
 - Review the tag taxonomies in `topic/` and extend them with `/bim-topic`. Never rename or remove a tag in a file,
   whether cards use it or not. When a card tag is missing from a taxonomy, add it to the file, or move the cards to

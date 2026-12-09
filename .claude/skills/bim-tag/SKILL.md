@@ -20,7 +20,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.3.4"
+  version: "1.3.5"
 ---
 
 # BIM Tag

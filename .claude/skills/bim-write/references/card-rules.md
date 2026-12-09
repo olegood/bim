@@ -80,7 +80,7 @@ last thing to cut, and each card of a split carries its own: the original's open
 - Never use `&nbsp;` or any non-breaking space entity. Use regular spaces only. Non-breaking spaces break search, cause
   invisible formatting bugs, and render inconsistently across Anki clients.
 
-## Versions, dates, and sources
+## Versions and dates
 
 - When a fact depends on a version, name the version on the front ("In Python 3.12", "Since Kubernetes v1.29").
   Don't put calendar dates ("As of Oct 2026") on the front.
@@ -88,8 +88,6 @@ last thing to cut, and each card of a split carries its own: the original's open
   or beta, cover the preview only when the user asks for it, and name it on the front.
 - Follow the current official docs, even where a taxonomy's version note is older; point out the discrepancy after the
   cards.
-- The `source::` tag is chosen under [`bim-tag`'s tag
-  rules](../../bim-tag/references/tag-rules.md#choose-the-tags) (established `source::docs::` slugs included).
 
 ## Batch shape
 

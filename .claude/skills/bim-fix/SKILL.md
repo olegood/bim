@@ -1,7 +1,7 @@
 ---
 name: bim-fix
 description: >
-  Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, legacy or misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or bring a legacy card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. Also undoes one of its own changes from its log (undo <note ID>). User-invoked only.
+  Work through the Anki notes that carry a meta:: tag (needs-split, needs-rewrite, needs-context, not-sure, needs-layout, misspelled tags, and so on) and fix each one through the Anki MCP: rewrite, simplify, add context or an example, verify a fact, split, or move a card into the default deck. Every change is shown as AS IS / TO BE with the reason and applied only after the user approves it; every content change resets the card, and a daily budget keeps the extra reviews manageable. Also undoes one of its own changes from its log (undo <note ID>). User-invoked only.
 argument-hint: "[meta:: tag | anki search query | note ID | undo <note ID>]"
 model: opus
 effort: high
@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.3"
+  version: "1.5.4"
 ---
 
 # BIM Fix
@@ -96,15 +96,15 @@ Once per conversation, before the first note:
 - `bim-tag`'s [`tag-rules.md`](../bim-tag/references/tag-rules.md): how to choose any new tag and which tags stay
 - [`docs/ANKI_SYSTEM.md`](../../../docs/ANKI_SYSTEM.md): `meta::` Tag Taxonomy, Changing Cards, Deleting Cards
 
-When a note needs new `topic::` or `bloom::` tags (a legacy card moving into `default`, a split), find and read the
+When a note needs new `topic::` or `bloom::` tags (a card moving into `default`, a split), find and read the
 taxonomy files as `tag-rules.md` says. Use only tags those files define; never invent one.
 
 ## 5. Fix one note
 
 1. **Read** the note with `notes_info` (fields, tags, note type, card IDs). Find its deck and state with `find_notes`:
    `nid:<id> deck:default`, `nid:<id> is:suspended`.
-2. **Read the tags.** For each `meta::` tag, name the intent: a listed tag as it is; a legacy tag or an unknown one
-   (typo, invented) read through the playbook. Say the interpretation in one line.
+2. **Read the tags.** For each `meta::` tag, name the intent: a listed tag as it is; an unknown one (typo,
+   invented) read through the playbook. Say the interpretation in one line.
    **Not `xbasic`** (a cloze note, for example): whatever the tag, follow the playbook's *Cloze and other non-`xbasic`
    notes*. Show the AS IS and ask first whether to keep the fact; only then draft `xbasic` cards for it.
 3. **Diagnose** the card against the tag and the card rules, as
@@ -113,10 +113,10 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
    the cards closest to the note (the playbook's *Tags that come from a pair*).
 4. **Draft the TO BE** under `changing-cards.md` and `card-rules.md`, as HTML exactly as it will be stored, and pick
    the path from Changing Cards: edit + reset (any change to Front or Back), split, or replace (not `xbasic`). Work
-   out the fix's cost. If the only fix needed is a tag (a `source::` tag for `needs-source`, say), the card keeps its
-   scheduling. When this conversation holds a draft that `bim-write` proposed for the note (its **Enhance**,
-   **Merge**, or **Split first** verdict), start the TO BE from that draft. Before showing a split or a replace,
-   compare its new cards with the deck (the playbook's *New cards of a split or a replace*).
+   out the fix's cost. If the only fix needed is a tag, the card keeps its scheduling. When this conversation holds
+   a draft that `bim-write` proposed for the note (its **Enhance**, **Merge**, or **Split first** verdict), start
+   the TO BE from that draft. Before showing a split or a replace, compare its new cards with the deck (the
+   playbook's *New cards of a split or a replace*).
 5. **Show it** in the chat, fields copied character for character (every tag, entity, and line break):
 
    ```
@@ -176,14 +176,14 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
      Tags:                                                │ Tags:
        bloom::apply                                       │   bloom::apply
        meta::needs-layout                                 │ − meta::needs-layout
-       source::docs::maven                                │   source::docs::maven
        topic::maven::repos::local                         │   topic::maven::repos::local
      ```
      ````
    - Only when the card is suspended or outside `default`, a second question `Move`: **Unsuspend + move to default**,
      **Unsuspend only**, **Move only**, **Leave as is**. Offer the move only if the TO BE meets the rules for
-     `default` (see the playbook); otherwise say what's missing in WHY and offer only the unsuspend. Unsuspending
-     makes the reset card active, so it adds to the cost; a card left suspended is reset but costs nothing today.
+     `default` ([Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards)); otherwise say what's missing in WHY
+     and offer only the unsuspend. Unsuspending makes the reset card active, so it adds to the cost; a card left
+     suspended is reset but costs nothing today.
 7. **Refine**: if the user picks **Refine** or types in "Other", ask what to change if they didn't say, revise the TO BE,
    and show the whole block again (step 5). Repeat until they apply or skip.
 8. **Skip**: change nothing, including the `meta::` tag. If the tag is unknown, offer once to replace it with the listed

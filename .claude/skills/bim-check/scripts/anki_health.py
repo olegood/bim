@@ -84,11 +84,9 @@ CHECKS = {
     "missing-topic":       ("error", "no topic:: tag"),
     "too-many-topics":     ("error", "more than 3 topic:: tags"),
     "topic-undefined":     ("error", "topic:: tag that no file in topic/ defines"),
-    "missing-source":      ("error", "no source:: tag"),
     "bloom-count":         ("error", "not exactly one bloom:: tag"),
     "bloom-unknown":       ("error", "bloom:: tag outside the five levels"),
     "meta-unknown":        ("error", "meta:: tag that docs/ANKI_SYSTEM.md doesn't define (typo or invented)"),
-    "meta-legacy":         ("info",  "legacy meta:: tag (no new card gets these)"),
     "delete-multi-reason": ("error", "more than one meta::delete-candidate:: reason"),
     "delete-not-parked":   ("error", "delete candidate that isn't red-flagged and suspended"),
     "delete-anchor":       ("error", "anchor note marked as a delete candidate"),
@@ -150,12 +148,11 @@ def defined_topic_tags() -> set[str]:
     return tags | parents
 
 
-def meta_tags() -> tuple[set[str], set[str]]:
-    """(current, legacy) meta:: tags from the meta:: section of docs/ANKI_SYSTEM.md."""
+def meta_tags() -> set[str]:
+    """The meta:: tags that the meta:: section of docs/ANKI_SYSTEM.md defines."""
     text = SYSTEM_DOC.read_text(encoding="utf-8")
     section = text.split("## `meta::` Tag Taxonomy", 1)[1].split("\n---", 1)[0]
-    before, _, legacy = section.partition("### Legacy")
-    return set(META_DOC_RE.findall(before)), set(META_DOC_RE.findall(legacy))
+    return set(META_DOC_RE.findall(section))
 
 
 # --- text helpers -------------------------------------------------------------------------------------
@@ -297,7 +294,7 @@ def candidates(cards: dict[int, Card]):
 
 # --- checks -------------------------------------------------------------------------------------------
 
-def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[str]) -> list[tuple[str, str]]:
+def check_note(note: dict, topics: set[str], meta_now: set[str]) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     tags = note["tags"]
     front, back = front_back(note)
@@ -310,8 +307,6 @@ def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[s
     for t in topic:
         if t not in topics:
             found.append(("topic-undefined", t))
-    if not any(t.startswith("source::") for t in tags):
-        found.append(("missing-source", ""))
     bloom = [t for t in tags if t.startswith("bloom::")]
     if len(bloom) != 1:
         found.append(("bloom-count", ", ".join(bloom) or "none"))
@@ -321,10 +316,8 @@ def check_note(note: dict, topics: set[str], meta_now: set[str], meta_old: set[s
 
     meta = [t for t in tags if t.startswith("meta::")]
     for t in meta:
-        if t in meta_old:
-            found.append(("meta-legacy", t))
-        elif t not in meta_now:
-            close = difflib.get_close_matches(t, sorted(meta_now | meta_old), n=1, cutoff=0.6)
+        if t not in meta_now:
+            close = difflib.get_close_matches(t, sorted(meta_now), n=1, cutoff=0.6)
             found.append(("meta-unknown", f"{t}" + (f" (closest: {close[0]})" if close else "")))
     reasons = [t for t in meta if t.startswith("meta::delete-candidate::")]
     if len(reasons) > 1:
@@ -469,7 +462,7 @@ def check_drafts(drafts: list[dict], pool: list[dict]) -> list[dict]:
     """Each draft against the notes in Anki and the batch's other drafts: what bim-write reads before it offers
     a card. A draft's own number is `n`; another draft in a row is `draft`, a note in Anki `noteId`."""
     topics = defined_topic_tags()
-    meta_now, meta_old = meta_tags()
+    meta_now = meta_tags()
     notes = [draft_note(d) for d in drafts]
     cards = {n["noteId"]: Card(n) for n in pool if not delete_candidate(n) and n["modelName"] == NOTE_TYPE}
     cards.update({n["noteId"]: Card(n) for n in notes})
@@ -488,7 +481,7 @@ def check_drafts(drafts: list[dict], pool: list[dict]) -> list[dict]:
         tagged = [r for r in rows if r["noteId"] > 0 and r["noteId"] not in listed
                   and same_branch(me.topics, cards[r["noteId"]].topics)]
         out.append({"n": -note["noteId"], "front": snippet(me.front, 90), "answer": snippet(me.back, 60),
-                    "rules": [{"check": c, "detail": d} for c, d in check_note(note, topics, meta_now, meta_old)],
+                    "rules": [{"check": c, "detail": d} for c, d in check_note(note, topics, meta_now)],
                     "close": [row(r) for r in close],
                     "sameTag": {"notes": len(tagged) + sum(1 for r in close if r["noteId"] > 0 and same_branch(
                         me.topics, cards[r["noteId"]].topics)), "closest": [row(r) for r in tagged[:TAG_LIMIT]]}})
@@ -513,7 +506,7 @@ def load(args: argparse.Namespace) -> tuple[list[dict], list[dict], str, bool]:
 
 def run(scope: list[dict], pool: list[dict], name: str, anki: bool) -> dict:
     topics = defined_topic_tags()
-    meta_now, meta_old = meta_tags()
+    meta_now = meta_tags()
     by_id = {n["noteId"]: n for n in pool}
 
     findings: dict[str, list[dict]] = {check: [] for check in CHECKS}
@@ -526,7 +519,7 @@ def run(scope: list[dict], pool: list[dict], name: str, anki: bool) -> dict:
         findings[check].append(hit)
 
     for note in scope:
-        for check, detail in check_note(note, topics, meta_now, meta_old):
+        for check, detail in check_note(note, topics, meta_now):
             add(check, note["noteId"], detail)
         tags = {t.lower() for t in note["tags"]}
         if "leech" in tags:

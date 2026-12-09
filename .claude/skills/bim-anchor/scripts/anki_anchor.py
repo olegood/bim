@@ -20,8 +20,8 @@ bands are the ones the browser shows.
 - anchors past their interval and not reviewed, by recall band: where recall is falling;
 - how many anchors are out of review (suspended or buried) or not started.
 
-`audit` prints the size of the set (and what changed since the last snapshot), the notes per topic, bloom level,
-and source, the tags that hold several anchors, the same risk counts, and what is already queued. With --json it
+`audit` prints the size of the set (and what changed since the last snapshot), the notes per topic and bloom
+level, the tags that hold several anchors, the same risk counts, and what is already queued. With --json it
 also writes every anchor with its full text, for the audit to read. A run over every anchor saves the day's
 snapshot, reports/anchor/YYYY-MM-DD.json (IDs and numbers, no card text).
 
@@ -280,18 +280,17 @@ def summary(rows: list[dict], found: dict[str, list[dict]]) -> dict:
 
 
 def breakdown(rows: list[dict]) -> dict:
-    """Notes per topic root, per topic area (two levels), per bloom level, per source, and the crowded tags."""
+    """Notes per topic root, per topic area (two levels), per bloom level, and the crowded tags."""
     notes = {r["nid"]: r for r in rows}
-    roots, areas, tags, bloom, source = Counter(), Counter(), Counter(), Counter(), Counter()
+    roots, areas, tags, bloom = Counter(), Counter(), Counter(), Counter()
     for r in notes.values():
         parts = [t.split("::") for t in r["topics"]]
         roots.update({p[1] for p in parts if len(p) > 1})
         areas.update({"::".join(p[1:3]) for p in parts if len(p) > 2})
         tags.update(r["topics"])
         bloom.update(t for t in r["tags"] if t.startswith("bloom::"))
-        source.update(t for t in r["tags"] if t.startswith("source::"))
     return {"by_root": dict(roots.most_common()), "by_area": dict(areas.most_common()),
-            "by_bloom": dict(bloom.most_common()), "by_source": dict(source.most_common()),
+            "by_bloom": dict(bloom.most_common()),
             "crowded_tags": {t: n for t, n in tags.most_common() if n >= CROWDED}}
 
 
@@ -447,8 +446,7 @@ def print_audit(r: dict, s: dict, limit: int) -> None:
             print(f"  + {item['nid']}  {item['front']}")
         if change["removed"]:
             print("  − no longer anchors (or deleted): " + ", ".join(map(str, change["removed"])))
-    for title, key in (("By topic", "by_root"), ("By area (two levels)", "by_area"),
-                       ("By bloom level", "by_bloom"), ("By source", "by_source")):
+    for title, key in (("By topic", "by_root"), ("By area (two levels)", "by_area"), ("By bloom level", "by_bloom")):
         if b[key]:
             print_counter(title, b[key], r["notes"], limit)
         if key == "by_root" and len(b[key]) > 1:

@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Note Type
@@ -80,8 +80,8 @@ in the folder says otherwise, as for `gio`:
 `name` is the note type's name in Anki. `templates` maps each card template to the folder that holds its
 `front.html` and `back.html` (`"."` is the note type's own folder). `pull` writes this file when it is needed.
 
-`all` means the folders in `note-types/`. A note type that only Anki has (a legacy one, such as `xcloze`) is listed
-by `diff` and left alone: `pull <name>` brings it into the repo only when the user names it.
+`all` means the folders in `note-types/`. A note type that only Anki has is listed by `diff` and left alone:
+`pull <name>` brings it into the repo only when the user names it.
 
 ## 3. Diff
 
@@ -161,7 +161,7 @@ the repo's files, push again (diff, approval, token), then restore the repo's fi
    and what changed in one or two lines. The pulled text is now a working-tree change to review. Commit only if the
    user asks to.
 
-A note type with no folder is pulled by its name in Anki (`pull xcloze`): the script creates the folder, named after
+A note type with no folder is pulled by its name in Anki (`pull <name>`): the script creates the folder, named after
 the note type in lowercase with hyphens. Do it only when the user names the note type.
 
 ## 6. Changing a template

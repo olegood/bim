@@ -37,7 +37,6 @@ whichever of these it turns out to need.
 | Disambiguate | `meta::ambiguous`      | List the defensible answers; narrow the front until exactly one is right.                                             |
 | Fix layout   | `meta::needs-layout`   | `<code>` / `<pre>` instead of Markdown, `<pre>` lines of 35 characters or fewer, no `&nbsp;`.                         |
 | Check a fact | `meta::not-sure`       | Verify the claim (below); correct it if wrong.                                                                        |
-| Find source  | `meta::needs-source`   | Find the source that supports the claim and propose its `source::` tag. Usually a tag-only change.                    |
 
 While fixing one problem, fix any other rule the card breaks, and say so.
 
@@ -56,9 +55,8 @@ Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards)).
 
 ## Cloze and other non-`xbasic` notes
 
-Q/A on `xbasic` is the only card type, so a cloze note (`xcloze`, `Cloze`) or any other note type is never fixed in
-place. First ask whether the user wants to keep the fact, given in one plain sentence. If so, write it as new `xbasic`
-cards:
+Q/A on `xbasic` is the only card type, so a cloze note or any other note type is never fixed in place. First ask
+whether the user wants to keep the fact, given in one plain sentence. If so, write it as new `xbasic` cards:
 
 - Each cloze deletion that tests a separate fact becomes its own card.
 - The deletion's hint (`{{c1::answer::hint}}`) and an `Extra` / `Description` field are material for the context on
@@ -71,6 +69,6 @@ worth keeping, propose the soft delete with the reason that fits (`low-value`, `
 ## Tags of the changed card
 
 A change to the text doesn't change the classification by itself. When it does (a split card covers a narrower topic,
-a rewrite changes the Bloom's level, a legacy card needs tags), choose the tags under
+a rewrite changes the Bloom's level), choose the tags under
 [`bim-tag`'s tag rules](../../bim-tag/references/tag-rules.md#choose-the-tags). The `bloom::` level follows the
 question: a split card may sit at a different level than the original.

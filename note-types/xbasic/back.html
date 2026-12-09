@@ -83,7 +83,7 @@
     /*
      * Pinned footer, answer side only. One breadcrumb per `topic::` tag (the
      * full path, leaf emphasized), then the `bloom::` level and any `meta::`
-     * tags. `source::` and `anchor` are left out: the anchor has its own mark.
+     * tags. `anchor` is left out: it has its own mark.
      */
     (() => {
         const rawTags = "{{Tags}}".trim();
@@ -96,10 +96,9 @@
         const META_CATEGORIES = {
             structural: ["needs-split", "needs-simplify", "needs-rewrite",
                          "needs-context", "needs-example", "ambiguous", "needs-layout"],
-            accuracy:   ["not-sure", "needs-source"],
+            accuracy:   ["not-sure"],
             workflow:   ["needs-review"],
             deletion:   ["delete-candidate"],
-            legacy:     ["error", "experimental", "needs-cloze", "needs-extra"],
         };
         const META_LOOKUP = Object.entries(META_CATEGORIES).reduce((acc, [category, names]) => {
             names.forEach(name => { acc[name] = category; });

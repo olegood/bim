@@ -102,7 +102,7 @@ STEPS = {  # name -> (what it is, the command that runs it on its own)
     "lint": ("Card tags against the taxonomies", "python3 scripts/lint_taxonomy.py --anki"),
     "check-month": ("Duplicates among the cards added this month", f'/bim-check "{MONTH_QUERY}"'),
     "note-type": ("The card templates against the repo", "/bim-note-type diff"),
-    "retire": ("Topics untouched for 30 days", "/bim-retire <topic or source>"),
+    "retire": ("Topics untouched for 30 days", "/bim-retire <topic>"),
     "audit": ("The audit of the anchor set", "/bim-anchor audit"),
     "handoff": ("Today's fix budget and the oldest queued notes", "/bim-fix"),
 }

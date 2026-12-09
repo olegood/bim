@@ -1,7 +1,7 @@
 ---
 name: bim-write
 description: >
-  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, source::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "cards for this, source::book::kleppmann::ddia", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies. Before offering a card it compares it with the cards already in Anki, and proposes a fix or a replacement of the existing card where one already holds the fact; it proposes a taxonomy leaf where a card needs one that topic/ lacks.
+  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies. Before offering a card it compares it with the cards already in Anki, and proposes a fix or a replacement of the existing card where one already holds the fact; it proposes a taxonomy leaf where a card needs one that topic/ lacks.
 effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -21,7 +21,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # BIM Write
@@ -42,9 +42,9 @@ cards test the same fact is judged under `bim-check`'s [pair rules](../bim-check
 
 This skill adds notes, and adds a card only when no card in Anki tests its fact yet
 ([§ 6](#6-compare-with-the-cards-in-anki)). It never changes the text of a note already in Anki, never changes its
-`topic::`, `source::`, or `bloom::` tags, and never calls `delete_notes`. It makes two changes to an existing note,
-each only after the user agreed to it for that note: a `meta::` tag that queues a fix, and the soft delete of a note
-that a new card replaces. It hands other work to the skill that owns it:
+`topic::` or `bloom::` tags, and never calls `delete_notes`. It makes two changes to an existing note, each only
+after the user agreed to it for that note: a `meta::` tag that queues a fix, and the soft delete of a note that a new
+card replaces. It hands other work to the skill that owns it:
 
 - **A note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
   joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
@@ -115,10 +115,9 @@ is still in your context. The rules that matter most:
 
 ## 5. Tag every card
 
-Every card gets all three namespaces on one `Tags:` line, chosen under
+Every card gets both namespaces on one `Tags:` line, chosen under
 [`bim-tag`'s tag rules › Choose the tags](../bim-tag/references/tag-rules.md#choose-the-tags): 1–3 `topic::` tags
-from the files you read, one `source::` tag (a user-supplied `source::…` tag applied verbatim to the whole batch), and
-exactly one `bloom::` tag. Never a priority tag, and never a `Source:` line on the card.
+from the files you read and exactly one `bloom::` tag. Never a priority tag.
 
 **A missing leaf.** When a file owns a card's fact and none of its tags covers it, follow
 [tag rules › A missing leaf](../bim-tag/references/tag-rules.md#a-missing-leaf): don't make the tag up. Check the
@@ -173,8 +172,8 @@ Follow [references/output-format.md](references/output-format.md):
   asks for a file (the drafts file of step 6 is a working file in the scratchpad). The question dialogs of steps 5
   and 8 are only for deciding on leaves and cards.
 
-The user may steer a batch with modifiers such as `Difficulty level:`, `Target card count:`, `Focus on:` and `Source:`.
-They're listed in the output-format reference.
+The user may steer a batch with modifiers such as `Difficulty level:`, `Target card count:`, and `Focus on:`. They're
+listed in the output-format reference.
 
 ## 8. Offer to add the cards to Anki
 
@@ -201,4 +200,4 @@ Quickly check the batch:
 - Every card passes the [Stand-alone test](references/card-rules.md#stand-alone-test): read alone, among unrelated
   cards, its setting is named, it points to nothing outside itself, and parallel cards differ on the front.
 - No `<pre>` line is over 35 characters.
-- There's no Markdown backtick or `&nbsp;` inside any card, and no `Source:` line.
+- There's no Markdown backtick or `&nbsp;` inside any card.

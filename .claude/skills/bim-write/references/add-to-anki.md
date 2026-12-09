@@ -116,8 +116,8 @@ tool's description (start it, then poll until it finishes).
 ## Rules
 
 - Add only the cards the user chose. Never add cards they didn't pick.
-- Never change the text, the `topic::`, `source::`, or `bloom::` tags, the deck, or the scheduling of a note that is
-  already in Anki. The two changes this step makes to such a note are the ones in § 5, each chosen by the user in
+- Never change the text, the `topic::` or `bloom::` tags, the deck, or the scheduling of a note that is already in
+  Anki. The two changes this step makes to such a note are the ones in § 5, each chosen by the user in
   that note's own question.
 - Never call `delete_notes`. An existing note the new cards replace is soft-deleted only when the user chose it
   ([`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards)).

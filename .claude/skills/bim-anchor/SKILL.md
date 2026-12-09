@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # BIM Anchor
@@ -141,7 +141,7 @@ print an empty table. This mode proposes no tags.
 python3 .claude/skills/bim-anchor/scripts/anki_anchor.py audit --json <scratchpad>/anchor.json [--query '<search>']
 ```
 
-It prints the size of the set, the notes per topic, area, bloom level, and source, the tags that hold four or more
+It prints the size of the set, the notes per topic, area, and bloom level, the tags that hold four or more
 anchors, the risk counts of step 3 over 30 days, and what is already queued. The JSON holds every anchor with its
 full Front and Back (`rows[].fields`), its tags, and its numbers.
 
@@ -159,7 +159,7 @@ The set is meant to be small, so read all of it from the JSON, one note at a tim
 
 **Is it right?** Check the fact against the current official documentation, not against memory, whenever the card
 states something a product defines: a command, a flag, a default, an annotation, a class name, a behavior. Group
-the cards by product so one page serves several cards; the note's `source::docs::` tag names the documentation.
+the cards by product, which the topic root names, so one page serves several cards.
 A fact that is wrong, or that you can't confirm, gets `meta::not-sure`, with what the documentation says now in the
 Finding column. `bim-fix` then checks the fact and corrects the card.
 

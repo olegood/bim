@@ -38,7 +38,7 @@ The numbers run through the whole batch, the cards under **Already in Anki** inc
 ```
 Q: [question]
 A: [answer]
-Tags: topic::... source::... bloom::...
+Tags: topic::... bloom::...
 ```
 
 The format is the same whether or not Anki is reachable. When it isn't, end the batch with this copy hint, in one line:
@@ -50,9 +50,8 @@ the tags field. Fix what the Anki check reported to add cards from here instead 
 
 The user may append any of these to a request to steer output:
 
-| Modifier                         | Example                                 |
-|----------------------------------|-----------------------------------------|
-| Difficulty level                 | `Difficulty level: beginner`            |
-| Target card count                | `Target card count: ~20`                |
-| Focus on a subtopic              | `Focus on: indexing strategies`         |
-| Pre-fill source for entire batch | `Source: source::book::kleppmann::ddia` |
+| Modifier            | Example                         |
+|---------------------|---------------------------------|
+| Difficulty level    | `Difficulty level: beginner`    |
+| Target card count   | `Target card count: ~20`        |
+| Focus on a subtopic | `Focus on: indexing strategies` |
