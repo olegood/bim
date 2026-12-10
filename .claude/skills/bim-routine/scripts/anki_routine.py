@@ -522,7 +522,8 @@ def step_retire(state: dict) -> tuple[dict, str]:
                   for r in rows[:RETIRE_ROWS]]
         if len(rows) > RETIRE_ROWS:
             lines.append(f"  … {len(rows) - RETIRE_ROWS} more, smaller")
-        lines.append("  dormant: every card is suspended. idle: cards are in review, none came up.")
+        lines.append("  dormant: every card is suspended (/bim-revive <topic> brings one back, a batch a day). "
+                     "idle: cards are in review, none came up.")
     if result["suspended_share"] > 0.5:
         lines.append(f"{result['suspended_share']:.0%} of default is suspended: most of this list is cards that "
                      "are parked, not knowledge that is out of date.")
@@ -1126,7 +1127,8 @@ def render(state: dict, carry: dict | None, score: dict | None, trend: list[dict
         if retire.get("candidates"):
             md.extend(["", "## Untouched topics", "",
                        "No review and no new card in 30 days. Untouched is not out of date: `/bim-retire <topic>` "
-                       "only where a version, an edition, or a tool was replaced.", ""])
+                       "only where a version, an edition, or a tool was replaced. A dormant topic that is still "
+                       "current comes back with `/bim-revive <topic>`, a batch a day.", ""])
             md += table(["Topic", "Cards", "Active", "State", "Untouched"],
                         [[r["root"], r["cards"], r["active"], r["state"], f"{r['days']}+ days"]
                          for r in retire["candidates"][:RETIRE_ROWS]])

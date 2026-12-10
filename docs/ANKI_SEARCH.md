@@ -284,7 +284,8 @@ Step 8    tag:topic::* -tag:bloom::*
           → Tag cards with no bloom:: level (/bim-tag)
 
 Step 9    is:suspended -tag:meta::delete-candidate
-          → Delete the parked cards you no longer miss; unsuspend the ones you want back, a batch at a time
+          → Delete the parked cards you no longer miss; bring back the ones you want, a topic at a time
+            and a batch a day (/bim-revive <topic>)
 ```
 
 ---
@@ -292,4 +293,5 @@ Step 9    is:suspended -tag:meta::delete-candidate
 ## Recovery Search Presets
 
 The searches for triaging and recovering an abandoned deck are in [`ANKI_RECOVERY.md`](ANKI_RECOVERY.md), next to the
-mode that uses each one.
+mode that uses each one. `is:due` and `prop:due` skip suspended cards, so they say nothing about a topic that is
+suspended: `/bim-revive <topic>` measures one, and `prop:r` works on suspended cards too.

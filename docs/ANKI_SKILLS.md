@@ -24,6 +24,7 @@
     - [`bim-anchor` — Look After the Anchors](#bim-anchor--look-after-the-anchors)
     - [`bim-retire` — Retire Out-of-Date Knowledge](#bim-retire--retire-out-of-date-knowledge)
     - [`bim-review` — Review a Pile in Batches](#bim-review--review-a-pile-in-batches)
+    - [`bim-revive` — Bring a Topic Back](#bim-revive--bring-a-topic-back)
 - [Measure and Tune](#measure-and-tune)
     - [`bim-stats` — Study Progress](#bim-stats--study-progress)
     - [`bim-fsrs` — Scheduler Settings](#bim-fsrs--scheduler-settings)
@@ -41,6 +42,7 @@
     - [A Framework Moved to a New Major Version](#a-framework-moved-to-a-new-major-version)
     - [Clean Up a Whole Topic](#clean-up-a-whole-topic)
     - [Cards From an Old File](#cards-from-an-old-file)
+    - [Back to a Topic After a Break](#back-to-a-topic-after-a-break)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 
 ---
@@ -67,14 +69,15 @@ python3 scripts/anki_mcp.py check    # ANKI UP, ANKI CLOSED, or ANKI NO-MCP, and
 **Every change asks first.** Nothing is written to a note that exists until you approve it
 ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards)). The question depends on the change:
 
-| The change               | What you see                                    | Your answers                         |
-|--------------------------|-------------------------------------------------|--------------------------------------|
-| New cards                | Each card, front and back                       | Add, Skip                            |
-| The text of a card       | AS IS, TO BE, and WHY, one note at a time       | Apply, Refine, Skip                  |
-| Tags on a batch of notes | One table: note, tags removed, tags added       | Apply all, Review one by one, Cancel |
-| A batch of a card review | A file: every note AS IS, TO BE, and WHY        | "apply B03 except 4, 9", in the chat |
-| A cram deck              | The plan: tiers, card counts, the deck's search | Create, Cancel                       |
-| A card template          | The diff between Anki and the repo              | Push, Cancel                         |
+| The change                 | What you see                                    | Your answers                         |
+|----------------------------|-------------------------------------------------|--------------------------------------|
+| New cards                  | Each card, front and back                       | Add, Skip                            |
+| The text of a card         | AS IS, TO BE, and WHY, one note at a time       | Apply, Refine, Skip                  |
+| Tags on a batch of notes   | One table: note, tags removed, tags added       | Apply all, Review one by one, Cancel |
+| A batch of a card review   | A file: every note AS IS, TO BE, and WHY        | "apply B03 except 4, 9", in the chat |
+| A cram deck                | The plan: tiers, card counts, the deck's search | Create, Cancel                       |
+| A day's batch of a revival | The cards that come back today, and their cost  | Bring back, Cancel                   |
+| A card template            | The diff between Anki and the repo              | Push, Cancel                         |
 
 Every question also has an **Other** field. Type there to change the plan instead of choosing: "move the storage
 tags to tier 1", "make the question shorter". A batch of `bim-review` has no dialog: you read its file and answer
@@ -105,6 +108,7 @@ priority on a card or in `topic/`.
 | `bim-anchor`    | `/bim-anchor [lapsed or audit]`                     | Lists the `anchor` cards at risk; audits the anchor set  | `audit`: `meta::` tags, and `anchor` removed               |
 | `bim-retire`    | `/bim-retire <topic>`, `/bim-retire undo`           | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                |
 | `bim-review`    | `/bim-review <topic, search, file, or review>`      | Goes through a pile of cards in batches, a file each     | Card text (reset), tags, soft deletes, new notes           |
+| `bim-revive`    | `/bim-revive <topic> [<goal> by <date>]`            | Brings a topic's suspended cards back, a batch a day     | Suspension only: the day's batch, after you approve it     |
 | `bim-stats`     | `/bim-stats [week, month, or days] [topic]`         | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                    |
 | `bim-fsrs`      | `/bim-fsrs [check or optimize]`                     | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                     |
 | `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`          | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                    |
@@ -139,6 +143,8 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | Clear out an old framework version                 | `/bim-retire <topic>`                                          |
 | Go through every card of a topic or a deck         | `/bim-review <topic or search>`                                |
 | Turn an old file of cards or notes into cards      | `/bim-review <file>`                                           |
+| Get back into a topic whose cards are suspended    | `/bim-revive <topic>`                                          |
+| Bring a topic back in time for an exam             | `/bim-revive <topic> for <exam> by <date>`                     |
 | See how the week or the month went                 | `/bim-stats`, `/bim-stats month`                               |
 | Know whether my FSRS settings are right            | `/bim-fsrs`                                                    |
 | Undo a change to the deck options                  | `/bim-preset restore`                                          |
@@ -157,6 +163,7 @@ How the skills connect:
 /bim-routine    all of the above, in order, once a week and once a month
 
 /bim-review     a whole topic, a deck, or an old file: every card read, a batch file at a time
+/bim-revive     a topic whose cards are suspended: back into study, a batch a day
 ```
 
 The note IDs, counts, and cards in the examples below are made up.
@@ -490,6 +497,50 @@ where it stopped. Ask for several drafts at once ("draft the next three") when y
 
 For a handful of notes, `/bim-check` and `/bim-fix` are the shorter way.
 
+### `bim-revive` — Bring a Topic Back
+
+Use it when a topic's cards are suspended and you want them in study again: after a break, after a recovery that
+deferred them, after a review that parked them. It unsuspends one batch a day and nothing else: no card is reset,
+retagged, or moved ([`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back)).
+
+```
+/bim-revive git                              # measure the topic, start its revival, show today's batch
+/bim-revive git                              # another day: the progress, and that day's batch
+/bim-revive k8s for the CKAD exam by 2027-02-01    # the exam's tiers come first, with the dates they are back by
+/bim-revive git 40 more                      # more today, at your word: it says what that costs first
+/bim-revive git undo                         # suspend the last batch again, except what you answered
+/bim-revive                                  # the revivals and where each stands
+```
+
+1. It measures the topic: the cards in study, the cards to bring back, their recall now by FSRS, what the topic
+   will cost in reviews a day once it is back, and the cards it holds back.
+2. It asks once in what order: the topic as it is, its core first, or a goal you name. Anchors always come first.
+3. Each day it shows the batch that fits and asks **Bring back** or **Cancel**:
+
+   ```
+   git: 0 of 299 cards in study, 298 to come, 1 held back.
+   Today's batch: 60 cards. 33 not yet due (no review today), 18 overdue (about 20 answers, 5 min),
+   9 never studied. Anchors: 18.
+   Your usual day is 20 answers, and 0 are due now. If each day's batch is answered, the last card is back
+   around 2026-12-28.
+   ```
+
+4. It records the batch, unsuspends its cards, reads Anki back, and updates the progress file,
+   `reports/revive/<topic>.md`. You answer the cards in your normal reviews.
+
+- **The amount is your usual day**, less what is already due, and at most 50 cards that cost a review. Cards that
+  are not yet due cost nothing today and come back at once. Never-studied cards come last, within the same daily
+  budget `bim-fix` uses.
+- **It is safe to ask twice.** A second `/bim-revive git` on the same day says today's batch is out. For a topic
+  that is already in study it says there is nothing to bring back, and starts nothing.
+- **A day you skip costs nothing.** The plan is read from Anki each time, so cards you unsuspended, fixed, or
+  deleted yourself are simply no longer in it.
+- **Some cards stay suspended**, each kind with the command that deals with it: deletion candidates (never
+  brought back), cards that wait for a fix (`/bim-fix`), leeches (`/bim-check`), notes in an open review
+  (`/bim-review`), and cards outside `default`.
+- **A goal's tiers** are kept in the revival's record and nowhere else: no card and no file in `topic/` carries
+  them. Change them any time: `/bim-revive git for the interview on the 20th`.
+
 ---
 
 ## Measure and Tune
@@ -672,6 +723,19 @@ add 7 anyway                           # a skip it proposed because note 1712…
 A package (`.apkg`) is not read as a file: import it in Anki, then review the deck it lands in
 (`/bim-review deck:<name>`).
 
+### Back to a Topic After a Break
+
+```
+/bim-retire spring                     # first, when a version moved on while you were away
+/bim-revive spring                     # the plan: 1,091 cards to bring back; today's batch
+/bim-revive spring                     # each day after your reviews: the next batch
+/bim-fix "tag:topic::spring is:suspended tag:meta"    # the cards it held back for a fix, a few a day
+/bim-revive spring close               # when it says nothing is left
+```
+
+For a whole collection you stepped away from, read [`ANKI_RECOVERY.md`](ANKI_RECOVERY.md) first, then bring back
+one topic at a time: two revivals at once share the same day, so each takes twice as long.
+
 ---
 
 ## When Something Goes Wrong
@@ -690,5 +754,7 @@ A package (`.apkg`) is not read as a file: import it in Anki, then review the de
 | `The token doesn't match` on a template push      | A file or Anki changed after the diff: Claude runs the diff again and asks again                                                          |
 | `pass --profile`                                  | More than one Anki profile has a collection: say which one                                                                                |
 | A review batch `changed since it was rendered`    | A note of the batch changed in Anki after its file was written: Claude writes the file again and asks again                               |
+| `bim-revive` says `NO BATCH TODAY`                | Cards are due now: answer today's reviews, then ask again. Or say how many you want today                                                 |
+| `bim-revive` holds cards back                     | Run the command beside each line: `/bim-fix` for a card that waits for a fix, `/bim-check` for a leech                                    |
 | A tool call was denied                            | The guard blocks destructive calls on purpose: [`ANKI_MCP.md` › Destructive tools are blocked](ANKI_MCP.md#destructive-tools-are-blocked) |
 | A skill proposed something you don't want         | Cancel, or type what you want in Other. Nothing is written before you approve                                                             |

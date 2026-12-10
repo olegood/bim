@@ -16,6 +16,9 @@ The repo holds:
   (out-of-date knowledge by topic: a soft delete, a `meta::not-sure`, or nothing per group, and the undo),
   `bim-review` (a whole topic, an Anki search, or an old file of cards gone through in batches: one file per batch
   for the user to read and answer in the chat, and one progress file per review),
+  `bim-revive` (a topic's suspended cards brought back into study a day's batch at a time: the day's amount from
+  the user's usual day, an order by a goal's tiers when one is named, and one record and one progress file per
+  revival),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
@@ -38,6 +41,8 @@ The repo holds:
   `.claude/skills/bim-review/scripts/anki_review.py` (the batches of a review, each batch's file and the progress
   file, the undo-log entries and the calls of an approved batch, and the check afterwards; it writes nothing to
   Anki),
+  `.claude/skills/bim-revive/scripts/anki_revive.py` (a topic's suspended cards by state, the day's batch, the
+  record of each batch, and the check after it or its undo; it writes nothing to Anki),
   `.claude/skills/bim-routine/scripts/anki_routine.py` (runs the other skills' read-only scripts in order and reads
   their output, keeps a run's state, and works out the carry-over, the month's health score, and the hand-off; it
   measures nothing itself and writes nothing to Anki),
@@ -46,10 +51,11 @@ The repo holds:
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
-  needs Anki closed. Three folders there are not committed: `groom-log/` (the undo log of `bim-fix`, which `bim-review`
+  needs Anki closed. Four folders there are not committed: `groom-log/` (the undo log of `bim-fix`, which `bim-review`
   writes to as well), `note-types/` (the
-  template text each `bim-note-type` push replaced), and `retire-log/` (`bim-retire`'s record of each card's tags,
-  flag, and suspension before a retirement).
+  template text each `bim-note-type` push replaced), `retire-log/` (`bim-retire`'s record of each card's tags,
+  flag, and suspension before a retirement), and `revive-log/` (`bim-revive`'s record of a revival: its scope, its
+  goal's tiers, and the cards of each batch; IDs and numbers, no card text).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
   day, and `reports/anchor/YYYY-MM-DD.json` the anchor set at a `bim-anchor` audit (IDs and numbers, no card text).
   `reports/routine/YYYY-MM-DD-<week|month>.json` is a `bim-routine` run (its steps and their numbers, no card text,
@@ -57,6 +63,8 @@ The repo holds:
   `reports/review/<name>/` is one `bim-review` review: `README.md` (its progress, written by the script),
   `<batch>.md` (a batch for the user to read: every note AS IS / TO BE / WHY, so these hold card text), and
   `batches/` (each batch's decisions, AS IS, and plan as JSON).
+  `reports/revive/<name>.md` is the progress file of one `bim-revive` revival, written by the script from its
+  record.
   Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
@@ -81,8 +89,9 @@ Run the linter after every edit to a file in `topic/`.
   standalone `anchor` tag are optional. See `docs/ANKI_SYSTEM.md` › Required Tag Namespaces.
 - **No priorities anywhere.** No priority tags, no tiers, no exam or purpose notes, neither on cards nor
   in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
-  only in a `#cram-*` filtered deck's search (`reschedule: false`). Don't reintroduce priority material. The linter
-  rejects its usual forms: exam-map sections and `Relevant to:` notes.
+  only in a `#cram-*` filtered deck's search (`reschedule: false`). `bim-revive` works a goal's tiers out the same
+  way, by `bim-cram`'s steps, and keeps them only in that revival's record in `backup/revive-log/`. Don't
+  reintroduce priority material. The linter rejects its usual forms: exam-map sections and `Relevant to:` notes.
 - **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
   `/bim-topic <topic>`, not a guessed tag. If a file covers it and lacks the leaf, the leaf is proposed first and
   used only once it is in the file: the card carries the parent tag until then (`tag-rules.md` › A missing leaf).
@@ -115,9 +124,9 @@ sections you need.
 ## Skills and Anki safety
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
-  `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, `bim-review`, or
-  `bim-routine`. Only `bim-topic` (or an explicit user request) edits `topic/`. One exception in `topic/`:
-  `bim-write` and `bim-review` add a leaf they proposed for a card of a batch, one tag line per leaf the user
+  `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, `bim-review`,
+  `bim-revive`, or `bim-routine`. Only `bim-topic` (or an explicit user request) edits `topic/`. One exception in
+  `topic/`: `bim-write` and `bim-review` add a leaf they proposed for a card of a batch, one tag line per leaf the user
   approved, under `bim-topic`'s *Add one leaf to an existing file*, and run the linter. `bim-fix` and `bim-tag` only
   name a missing leaf and hand it to `/bim-topic`.
   One exception in `docs/`: after a preset change, `bim-fsrs` offers to bring the "This collection" values of
@@ -173,10 +182,20 @@ sections you need.
   asked. Claude makes its writes with the MCP tools, from the calls its script prints; the script writes nothing
   to Anki, refuses a batch whose notes changed since its file was written, and verifies afterwards. It never
   changes a note outside the review's scope, never adds or removes `anchor`, and soft-deletes an `anchor` note
-  only on the user's own yes for that note. `bim-routine` changes nothing in
+  only on the user's own yes for that note. `bim-revive` changes suspension only: it unsuspends the cards of
+  the day's batch the user approved, and its undo suspends again the cards of a batch that were not answered
+  since, never an anchor. It never unsuspends a `meta::delete-candidate` card, and holds back, suspended, the
+  cards that wait for another skill: any other `meta::` tag, a leech, a note in an open `bim-review` batch, a card
+  outside `default`. It never resets a card, changes a tag or a flag, or touches a deck option. The day's amount
+  is the script's (the user's usual day of answers less what is due now, never-studied cards within
+  `groom_budget.py`'s budget, one batch per Anki day), and only the user raises it. Claude makes its writes with
+  the MCP tools, from the calls its script prints; the script writes nothing to Anki, records each batch in
+  `backup/revive-log/` before the write, and verifies the batch and everything outside it afterwards. Asked for a
+  topic that is in study, it reports that and starts nothing. `bim-routine` changes nothing in
   Anki itself: its script reads, and writes only its report. It starts `bim-check`, `bim-fsrs optimize`, and
   `bim-anchor audit` at their place in the order, each under its own rules and its own approval, stops at each one
-  as it comes, and records a declined step as skipped. It never starts `bim-fix`, `bim-tag`, or `bim-retire`: it
+  as it comes, and records a declined step as skipped. It never starts `bim-fix`, `bim-tag`, `bim-retire`, or
+  `bim-revive`: it
   ends by naming `/bim-fix` (the oldest queued notes, with today's budget) and `/bim-tag`, and only lists the
   topics left untouched. Its next steps and its health score are advice in a report, never a tag. Never offer to
   sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.

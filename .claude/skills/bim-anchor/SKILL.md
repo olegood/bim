@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # BIM Anchor
@@ -117,7 +117,8 @@ Judge before you report:
   review, and that anchors stay active through a recovery
   ([`docs/ANKI_RECOVERY.md`](../../../docs/ANKI_RECOVERY.md)). Say how many are suspended and how many of those are
   past their interval, and give the browser search `tag:anchor is:suspended`. Change nothing and don't offer to
-  unsuspend: bringing cards back is the user's step, because every card that returns adds reviews.
+  unsuspend: bringing cards back is the user's step, because every card that returns adds reviews. Name the
+  command for it: `/bim-revive <topic>` brings a topic back a batch a day, its anchors first.
 - **One lapse is ordinary forgetting.** The desired retention in the report's header says how many answers are
   meant to fail: one in twenty at 95%. A single lapse that is relearning needs nothing. Don't propose a fix for it.
 - **Not recovered, and repeat lapsers,** point at the card, not at the memory: too much on one card, a vague

@@ -1,7 +1,7 @@
 # ANKI_RECOVERY.md
 
-> Restoring abandoned decks — triage, four recovery modes, and prevention. Written for FSRS, which is on in every preset
-> of this collection.
+> Restoring abandoned decks — triage, four recovery modes, bringing a topic back in daily batches, and prevention.
+> Written for FSRS, which is on in every preset of this collection.
 
 ---
 
@@ -123,6 +123,8 @@ the intervals from your answers.
 
 **Weeks 3–4 — reintroduce tier 2** once the tier 1 backlog is below 30 cards: unsuspend tier 2 in batches of 50
 (`is:suspended (<tier 2 search>) -tag:meta::delete-candidate`; the last term leaves soft-deleted cards parked).
+`/bim-revive <topic> <goal>` does the reintroduction for you, a day's batch at a time
+([Bringing a Topic Back](#bringing-a-topic-back)).
 
 **Week 5+ — decide on the rest.** For each remaining suspended area, ask whether it is still relevant to your work or
 goals. Delete what has expired; unsuspend the rest in batches once tier 2 is stable, again leaving
@@ -148,6 +150,77 @@ zero. Clearing 2,000 two-year-old overdue cards is almost always slower than res
    20–30 new cards a day; unsuspend tier 2 after four weeks of stable reviews, and the rest only after tier 1 is solid.
 
 **Duration:** 3–6 months. A full reset is a deliberate restart, not a quick fix.
+
+---
+
+## Bringing a Topic Back
+
+Deferred cards are suspended cards: the ones a mode above set aside, the ones a card review parked, or a whole
+collection suspended on the day you stepped away. `/bim-revive <topic>` brings one topic's suspended cards back, a
+batch a day, over as many sessions as it takes. It only unsuspends, and only the batch you approve. A card returns
+as it was, with its interval and its memory state, and FSRS reschedules it from your next answer.
+
+It keeps a record of the revival (`backup/revive-log/`) and a progress file (`reports/revive/<topic>.md`), so
+`/bim-revive <topic>` on another day goes on where you stopped. The plan is read from Anki each time: a day you
+skip costs nothing, and a topic that is already in study gets the answer "nothing to bring back".
+
+### What Stays Suspended
+
+| Card                                                 | Why                                              | Deal with it through             |
+|------------------------------------------------------|--------------------------------------------------|----------------------------------|
+| A deletion candidate (`meta::delete-candidate`)      | It is on its way out. Never unsuspended          | The browser: delete or keep      |
+| A card that waits for a fix (any other `meta::` tag) | The fix resets the card anyway                   | `/bim-fix`, which can unsuspend  |
+| A leech, or a card in learning with 3 or more lapses | It was failing before the break (Mode 2)         | `/bim-check`, the Leech Protocol |
+| A note in an open `/bim-review` batch                | The review may rewrite it, which resets the card | `/bim-review <name>`             |
+| A card in another deck than `default`                | The day's numbers are those of `default`         | `/bim-review deck:<name>`        |
+
+Knowledge that went out of date while you were away is not revived either: retire it first with
+`/bim-retire <topic>`.
+
+### The Order
+
+1. **Anchors first.** They are the cards you can't afford to lose
+   ([`ANKI_SYSTEM.md` › anchor](ANKI_SYSTEM.md#anchor)).
+2. **A goal's tiers, if you name a goal** ("for the CKAD exam by 2027-02-01", "core of the topic"). The tiers are
+   worked out as `/bim-cram` works them out and kept in the revival's record only. Everything else in the topic
+   comes after them: a revival leaves nothing out.
+3. **In each of these, started cards before never-studied ones:**
+   - cards that are **not yet due** come back at once;
+   - **overdue** cards come back with the best remembered first;
+   - **never-studied** cards (and cards a rewrite reset) follow in the order of the map in `topic/`, once the
+     started cards of their stage are back.
+
+### The Day's Amount
+
+- **Overdue cards:** your usual day (the median of graded answers per study day over the last 30 days, at least
+  10) less what is due now, and never more than 50 cards that cost a review. An overdue card counts as one answer
+  plus its chance of being forgotten. With a full queue the room is 0: today's reviews come first.
+- **Cards not yet due:** all of them at the front of the queue. They cost nothing today.
+- **Never-studied cards:** what `bim-fix`'s daily budget leaves ([`ANKI_SYSTEM.md` › Changing
+  Cards](ANKI_SYSTEM.md#changing-cards)): about a quarter of your usual reviews, none while reviews are overdue.
+- **One batch a day.** You can ask for more on a given day; Claude says what it costs first.
+
+A returned backlog raises tomorrow's "due now", so a batch you didn't answer makes the next one smaller. The skill
+also says what the topic costs for good once it is back: its reviews a day on schedule, beside the ones you have.
+
+### Why These Rules
+
+| Rule                               | Why                                                                                                                                                                                                    | How solid                                                   |
+|------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| No reset                           | A right answer after a long gap is the one FSRS rewards most: the lower the recall at the review, the larger the gain in stability. Anki's manual: you "can just start back from where you left"       | FSRS's model, fitted on review data; savings in relearning  |
+| Not-yet-due cards at once          | A suspended card keeps being forgotten: Anki works out recall from the time since the last answer, whatever the queue. Holding the card back only makes its review late                                | How Anki computes retrievability                            |
+| Overdue: best remembered first     | Anki 24.11 added the *descending retrievability* order because "simulations have shown this is a better choice when you have a backlog": the least review time, with true retention kept at the target | Simulation of a standing backlog, not a trial with learners |
+| Never-studied cards last, and few  | Anki's manual: "stop introducing new cards until you catch up with that backlog". New cards add reviews for weeks                                                                                      | A long-standing recommendation; no measured figure per card |
+| The usual day as the limit         | A load you have already carried is one you will carry again; a load you avoid grows ([Coming Back](#coming-back))                                                                                      | Convention. No published data ties session length to recall |
+| Leeches and broken cards held back | Cards that were failing before the break fail again and cost the most reviews (Mode 2)                                                                                                                 | Convention                                                  |
+
+What the simulations don't say: with the best remembered first, the cards you remember least wait longest, and
+other orders end with somewhat more cards remembered at the price of more review time. If a goal needs the weak
+cards early, name the goal: its tiers come before the recall order.
+
+The skill reads recall as Anki's `prop:r` search does. After each batch it compares your first answers on the
+returned cards with what FSRS expected, which stands in for the 20-card sample of [Step 2](#step-2-sample-20-cards):
+a suspended card can't enter a filtered deck, so the sample can't be taken on deferred cards.
 
 ---
 
@@ -223,8 +296,28 @@ STEP 3 — Execute
   Mode 3+:   tier-based reintroduction (tier 1 → tier 2 → the rest)
   Mode 4:    audit → back up → reset → restart from tier 1
 
+BRINGING IT BACK — /bim-revive <topic> [<goal> by <date>]
+  ├─ Each day: anchors → not yet due → overdue (best remembered first) → never studied
+  ├─ Amount: your usual day less what is due now; new cards within bim-fix's budget
+  └─ Held: deletion candidates, cards that wait for a fix, leeches
+
 STEP 4 — After recovery
   ├─ New cards at half rate for 1 week, then normal
   ├─ Run Optimize after 2–4 weeks of consistent reviews
   └─ Post-mortem: what caused the abandonment?
 ```
+
+---
+
+## References
+
+- Anki 24.11 release notes: the *descending retrievability* review order and the simulations behind it.
+  https://github.com/ankitects/anki/releases/tag/24.11
+- open-spaced-repetition, *review-sort-order-comparison*: the simulations.
+  https://github.com/open-spaced-repetition/review-sort-order-comparison
+- Anki manual, *Studying › Falling Behind*: returning after a break, and stopping new cards during a backlog.
+  https://docs.ankiweb.net/studying.html
+- open-spaced-repetition, *The Algorithm*: the forgetting curve, and the stability gain of a review at low recall.
+  https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm
+- The memory research behind spacing, testing, and savings in relearning:
+  [`ANKI_TUNING.md` › References](ANKI_TUNING.md#references).

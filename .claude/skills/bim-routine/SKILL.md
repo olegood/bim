@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # BIM Routine
@@ -38,9 +38,9 @@ that skill's own preview:
 
 The routine never edits a card's text, never changes `topic::` or `bloom::` tags, and never resets a
 card. It ends by handing those to the user: `/bim-fix` and `/bim-tag` are user-invoked, so **never start them**.
-It never pushes a card template, never starts `/bim-retire`, never restores or refreshes the preset backup on its
-own, and **never deletes a note**. It stores no priorities: a next step is advice for this report, never a tag
-and never a line in `topic/`.
+It never pushes a card template, never starts `/bim-retire` or `/bim-revive`, never restores or refreshes the
+preset backup on its own, and **never deletes a note**. It stores no priorities: a next step is advice for this
+report, never a tag and never a line in `topic/`.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill. A skill the
 routine starts keeps its own rules, `bim-fsrs`'s one exception for `docs/ANKI_TUNING.md` included.
@@ -119,7 +119,8 @@ script a second time to "check" it. Open the owning `SKILL.md` only when a numbe
 - **`note-type`**: when the templates differ, name `/bim-note-type diff`. Never push or pull from the routine.
 - **`retire`**: the list is candidates, nothing more. **Untouched is not out of date**: a topic rests because
   its cards are suspended or simply not due. Never start `/bim-retire` and never guess which topic is
-  outdated: the user knows which version, edition, or tool was replaced.
+  outdated: the user knows which version, edition, or tool was replaced. A `dormant` topic that is still current
+  comes back with `/bim-revive <topic>`: name it at most once, as a next step, and never start it.
 
 **When a step fails**, the script records it and goes on: a failed step is in the report with its reason and its
 own command. Don't repair another skill's script from here. **When Anki stops answering**, the script stops
@@ -258,8 +259,8 @@ Report: reports/routine/2026-12-06-week.md
 
 "Oldest" is by when the note was created; when a tag was added is recorded nowhere. The budget is `bim-fix`'s
 own, from its script: don't restate its rules and don't push to use it up. When there is nothing to hand over,
-the line says so. Don't start `/bim-fix`, `/bim-tag`, `/bim-cram`, `/bim-retire`, or `bim-write` yourself, and
-don't offer to sync with AnkiWeb: the user syncs by hand.
+the line says so. Don't start `/bim-fix`, `/bim-tag`, `/bim-cram`, `/bim-retire`, `/bim-revive`, or `bim-write`
+yourself, and don't offer to sync with AnkiWeb: the user syncs by hand.
 
 ## Stopping and picking up
 

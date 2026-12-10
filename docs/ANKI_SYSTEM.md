@@ -60,7 +60,8 @@ bloom::evaluate      Level 5 — judge under competing criteria
 Cards carry **no priority** tag. The collection is a knowledge base, and what matters in
 it depends on the goal of the moment: an exam, an interview, a project, a recovery after a break. `bim-cram` works out
 the priorities for each goal when you drill, from the `topic::` knowledge maps in `topic/`, and stores them only in the
-filtered deck's search. A new goal never means retagging cards.
+filtered deck's search. `bim-revive` works them out the same way when a topic comes back for a goal, and keeps them
+only in that revival's record. A new goal never means retagging cards.
 
 ---
 
@@ -222,18 +223,19 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                   | Rules in                                                | Applied by                                                                                                                                                  |
-|------------------------------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`)      | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                     |
-| `topic::` and `bloom::` tags             | `bim-tag` (`tag-rules.md`)                              | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                 |
-| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)             | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
-| The `anchor` tag                         | [anchor](#anchor)                                       | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                      |
-| Soft delete                              | [Deleting Cards](#deleting-cards)                       | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                  |
-| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)         | `bim-retire`, as you decide each group; its undo brings a run back                                                                                          |
-| A whole pile of notes, a batch at a time | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards) | `bim-review`, as you answer each batch file                                                                                                                 |
-| A topic's tags (the knowledge map)       | `bim-topic`                                             | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                               |
-| Whether two cards test the same fact     | `bim-check` (`pair-rules.md`)                           | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                     |
-| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)          | `bim-note-type`, from the repo's files                                                                                                                      |
+| Change                                      | Rules in                                                                             | Applied by                                                                                                                                                  |
+|---------------------------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Card text, new or changed                   | `bim-write` (`card-rules.md`, `changing-cards.md`)                                   | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                     |
+| `topic::` and `bloom::` tags                | `bim-tag` (`tag-rules.md`)                                                           | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                 |
+| `meta::` tags (the maintenance queue)       | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)                                          | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
+| The `anchor` tag                            | [anchor](#anchor)                                                                    | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                      |
+| Soft delete                                 | [Deleting Cards](#deleting-cards)                                                    | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                  |
+| Out-of-date knowledge, a group at a time    | [Out-of-Date Knowledge](#out-of-date-knowledge)                                      | `bim-retire`, as you decide each group; its undo brings a run back                                                                                          |
+| A whole pile of notes, a batch at a time    | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards)                              | `bim-review`, as you answer each batch file                                                                                                                 |
+| Suspended cards of a topic, back into study | [`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back) | `bim-revive`, a day's batch at a time, as you approve each; its undo suspends a batch again                                                                 |
+| A topic's tags (the knowledge map)          | `bim-topic`                                                                          | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                               |
+| Whether two cards test the same fact        | `bim-check` (`pair-rules.md`)                                                        | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                     |
+| A note type's card templates and styling    | `bim-note-type` (the text is in `note-types/`)                                       | `bim-note-type`, from the repo's files                                                                                                                      |
 
 What the approval shows depends on the change:
 
@@ -404,7 +406,8 @@ its group: it is listed apart, gets its own decision, and keeps the tag.
 `backup/retire-log/` (not committed). `/bim-retire undo` works from that record and undoes only what the run did:
 it removes the tag the run added, puts back the flag each card had, and unsuspends only the cards that were
 active. A card that was already suspended, for a recovery say, stays suspended. What you changed since (another
-flag, a card unsuspended by hand) is left as it is and listed.
+flag, a card unsuspended by hand) is left as it is and listed. The other way round, `/bim-revive` never brings a
+deletion candidate back, whatever topic it revives.
 
 The knowledge map is not edited by a retirement, and tags in `topic/` are never renamed or removed. The report
 names what `/bim-topic` should look at: a Version line that is behind, leaves whose content no longer exists, and
@@ -452,7 +455,9 @@ The weekly list first, then:
    `default`, use the same checks as browser searches ([`ANKI_SEARCH.md` › Monthly Maintenance Search
    Workflow](ANKI_SEARCH.md#monthly-maintenance-search-workflow))
 5. The topics with no review and no new card in 30 days, as candidates for `/bim-retire`. Untouched is not out of
-   date: retire only what you know was replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge))
+   date: retire only what you know was replaced (see [Out-of-Date Knowledge](#out-of-date-knowledge)). A topic
+   whose cards are all suspended and still current comes back with `/bim-revive <topic>`, a batch a day
+   ([`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back))
 6. `/bim-anchor audit`: every anchor checked for accuracy and for whether it still deserves the tag, and the size
    of the set against the last audit
 7. The report: a health score out of 100 with the numbers behind each part, the trend over the earlier months,

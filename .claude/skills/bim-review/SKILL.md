@@ -15,7 +15,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Review
@@ -381,6 +381,10 @@ many of them are new, and prints the `card_unsuspend` calls. `--all` includes th
 before the review started. Every new card released adds learning reviews from that day: say the count, give
 today's room from `python3 .claude/skills/bim-fix/scripts/groom_budget.py`, and suggest a batch at a time. Make the
 calls only after the user confirms, then run the command again: it must find nothing left.
+
+A release brings back the cards of the batches named, all at once. To bring a whole topic back at a daily pace,
+the review's cards and every other suspended card of the topic, name `/bim-revive <topic>`: don't start it. While
+a review is open, `bim-revive` leaves the notes of its unapplied batches suspended.
 
 Don't start `/bim-check`, `/bim-topic`, or `/bim-fix` yourself: name the command. Don't offer to sync with AnkiWeb:
 the user syncs by hand.

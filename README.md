@@ -68,6 +68,8 @@ bim/
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
 │       ├── bim-review/           # /bim-review <topic | search | file> — a pile of cards in batches, a file per batch
 │       │   └── scripts/          #   anki_review.py — the batches, the batch files, the calls of a batch, the check
+│       ├── bim-revive/           # /bim-revive <topic> [<goal> by <date>] — a suspended topic back, a batch a day
+│       │   └── scripts/          #   anki_revive.py — the measurement, the day's batch, its record, the check
 │       ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
 │       │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
@@ -79,11 +81,13 @@ bim/
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
 │   ├── groom-log/                # Undo log of bim-fix and bim-review (not committed)
 │   ├── note-types/               # Template text each bim-note-type push replaced (not committed)
-│   └── retire-log/               # bim-retire records: card states before a retirement (not committed)
+│   ├── retire-log/               # bim-retire records: card states before a retirement (not committed)
+│   └── revive-log/               # bim-revive records: a revival's goal and the cards of each batch (not committed)
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
 │   ├── review/                   # bim-review: a folder per review — README.md (progress) and a .md per batch
+│   ├── revive/                   # bim-revive progress files, one <name>.md per revival
 │   ├── routine/                  # bim-routine reports: YYYY-MM-DD-week|month, a .json (the run) and a .md (to read)
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
 │
@@ -145,7 +149,7 @@ is ready to hand to `bim-write`.
 | [`ANKI_SEARCH.md`](docs/ANKI_SEARCH.md)                 | Search syntax, saved presets, filtered deck recipes, monthly maintenance searches                                                                         |
 | [`ANKI_BEST_PRACTICES.md`](docs/ANKI_BEST_PRACTICES.md) | Habits, mental models, grading discipline, long-term maintenance                                                                                          |
 | [`ANKI_MCP.md`](docs/ANKI_MCP.md)                       | Connecting Claude Code to Anki through the AnkiMCP add-on — install, configure, verify, troubleshoot                                                      |
-| [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, tier-based reintroduction                                                                       |
+| [`ANKI_RECOVERY.md`](docs/ANKI_RECOVERY.md)             | Abandoned deck triage and recovery — four recovery modes, and bringing a topic back in daily batches (`/bim-revive`)                                      |
 
 `/bim-fsrs` applies [`ANKI_TUNING.md`](docs/ANKI_TUNING.md) to your reviews. `check` compares true retention with
 the desired retention and reads the workload, and changes nothing. `optimize` runs Anki's optimizer and simulator on
@@ -160,6 +164,13 @@ duplicates, the card templates, the topics left untouched, and the anchor audit.
 and leaves a report in `reports/routine/`: wins, problems, what is carried over from the last run, next steps, and
 for a month a health score out of 100. It never edits a card's text or retags: it ends by naming the `/bim-fix`
 and `/bim-tag` commands for you to run.
+
+`/bim-revive <topic>` brings a topic's suspended cards back into study after a break, a batch a day: anchors
+first, then the cards that are not yet due, the overdue ones with the best remembered first, and the never-studied
+ones last. The day's amount comes from your usual day of answers, and a goal with a date ("for the CKAD exam by
+2027-02-01") puts that goal's areas first. It only unsuspends, only the batch you approve, and keeps a progress
+file in `reports/revive/` so another day goes on where you stopped
+([`ANKI_RECOVERY.md` › Bringing a Topic Back](docs/ANKI_RECOVERY.md#bringing-a-topic-back)).
 
 ---
 

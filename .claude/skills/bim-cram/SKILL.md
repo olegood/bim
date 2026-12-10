@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "2.4.0"
+  version: "2.4.1"
 ---
 
 # BIM Cram
@@ -206,6 +206,9 @@ Sort the tags into three groups, judged against **this goal**:
 **Selectors.** Write each group as a list of `topic::` tags from the files. A tag includes its subtree, the way
 Anki's `tag:` search does, so use the broadest tag whose whole subtree belongs in the group. Tier 2 may use a parent of
 a tier 1 tag: a card that matches both lands in tier 1, because Anki fills the first search term first.
+
+`bim-revive` follows this step and step 4 to order a topic it brings back for a goal, with no deck built. Keep
+both headings as they are.
 
 **Calibrate with counts.** Run `find_notes` (`limit: 1`, read `total`) for each group's search (step 6). If tier 1
 holds more than about a third of the cards in scope, or more than 300 cards, it isn't a priority any more: move its

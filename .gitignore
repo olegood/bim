@@ -19,5 +19,9 @@ backup/note-types/
 # bim-retire records: each card's tags, flag, and suspension before a retirement (its undo works from them)
 backup/retire-log/
 
-# what the skills report: bim-stats snapshots, bim-routine reports, bim-review batch files (these hold card text)
+# bim-revive records: a revival's scope, its goal's tiers, and the cards of each day's batch (its undo works from them)
+backup/revive-log/
+
+# what the skills report: bim-stats snapshots, bim-routine reports, bim-review batch files (these hold card text),
+# bim-revive progress files
 reports/
