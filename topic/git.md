@@ -40,6 +40,7 @@ and workflows are large enough to justify a third.
 The mental model layer. Cards here answer "what is" and "why does Git work this way."
 
 ```
+topic::git::concepts::distributed     # every clone is a full repo; no central server; upstream is relative
 topic::git::concepts::data-model      # DAG of commits, trees, blobs, tags
 topic::git::concepts::sha             # content-addressed storage, SHA-1/SHA-256
 topic::git::concepts::refs            # branches, tags, HEAD as pointers to commits
