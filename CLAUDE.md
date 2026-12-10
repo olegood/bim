@@ -20,7 +20,9 @@ The repo holds:
   the user's usual day, an order by a goal's tiers when one is named, and one record and one progress file per
   revival),
   `bim-quiz` (a quiz in the chat on the due cards of `default`: a typed answer graded against the card's Back, a
-  rating recorded only when the user chooses one for that card, and one record per session),
+  rating recorded only when the user chooses one for that card, and one record per session; and its `apply` mode:
+  tasks built from the cards the user has learned in a scope, graded and never rated, with proposals for new
+  cards),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
@@ -46,7 +48,8 @@ The repo holds:
   `.claude/skills/bim-revive/scripts/anki_revive.py` (a topic's suspended cards by state, the day's batch, the
   record of each batch, and the check after it or its undo; it writes nothing to Anki),
   `.claude/skills/bim-quiz/scripts/anki_quiz.py` (a quiz session's cards, each side of a card as chat text, the
-  session's record, and the check of every recorded rating against the review log; it writes nothing to Anki),
+  session's record, and the check of every recorded rating against the review log; the pool of an apply session
+  and the record of its tasks; it writes nothing to Anki),
   `.claude/skills/bim-routine/scripts/anki_routine.py` (runs the other skills' read-only scripts in order and reads
   their output, keeps a run's state, and works out the carry-over, the month's health score, and the hand-off; it
   measures nothing itself and writes nothing to Anki),
@@ -70,7 +73,8 @@ The repo holds:
   `reports/revive/<name>.md` is the progress file of one `bim-revive` revival, written by the script from its
   record.
   `reports/quiz/<session>.json` is the record of one `bim-quiz` session: its scope, its cards, and each card's
-  grade and rating (IDs and numbers, no card text).
+  grade and rating; for an apply session its pool, and each task's form, source cards, and grade (IDs and numbers,
+  no card text and no task text).
   Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
@@ -206,14 +210,16 @@ sections you need.
   and checks every recorded rating against the review log; it writes nothing to Anki. Its one other change is a
   `meta::` tag on a card the user keeps failing, from one approved preview under `bim-tag`'s rules; it hands the
   card to `/bim-fix` by name. It never uses `get_due_cards` or `present_card`
-  (`docs/ANKI_MCP.md` › The review tools). `bim-routine` changes nothing in
-  Anki itself: its script reads, and writes only its report. It starts `bim-check`, `bim-fsrs optimize`, and
-  `bim-anchor audit` at their place in the order, each under its own rules and its own approval, stops at each one
-  as it comes, and records a declined step as skipped. It never starts `bim-fix`, `bim-tag`, `bim-retire`, or
-  `bim-revive`: it
-  ends by naming `/bim-fix` (the oldest queued notes, with today's budget) and `/bim-tag`, and only lists the
-  topics left untouched. Its next steps and its health score are advice in a report, never a tag. Never offer to
-  sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
+  (`docs/ANKI_MCP.md` › The review tools). Its `apply` mode asks no card: Claude writes tasks from the scope's
+  answered cards (in study, with an interval of a day or more), each task needing several of them, and grades the
+  answers. An apply session rates nothing and writes nothing to Anki. It ends with at most three proposals for
+  new cards, as facts and not as card text: the cards are `bim-write`'s, started when the user asks for them.
+  `bim-routine` changes nothing in Anki itself: its script reads, and writes only its report. It starts `bim-check`,
+  `bim-fsrs optimize`, and `bim-anchor audit` at their place in the order, each under its own rules and its own
+  approval, stops at each one as it comes, and records a declined step as skipped. It never starts `bim-fix`,
+  `bim-tag`, `bim-retire`, or `bim-revive`: it ends by naming `/bim-fix` (the oldest queued notes, with today's
+  budget) and `/bim-tag`, and only lists the topics left untouched. Its next steps and its health score are advice in
+  a report, never a tag. Never offer to sync with AnkiWeb: the user syncs by hand. Call `sync` only when asked.
 - Q/A on `xbasic` is the only card type. A cloze or other non-`xbasic` note is never fixed in place: ask whether to
   keep the fact, write it as `xbasic` cards if so, and soft-delete the original.
 - **Each kind of rule lives in one skill; the others delegate.** Card text (new or changed): `bim-write`
@@ -222,7 +228,8 @@ sections you need.
   cards test the same fact, and which of the two is the better one: `bim-check` (`references/pair-rules.md`). Adding
   a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). `bim-review` owns only its procedure
   (the batches, the batch file as the place of approval, the progress file) and holds no card, tag, or pair rules.
-  `bim-quiz` owns how a typed answer is graded and when a rating is recorded, and no card or tag rules either.
+  `bim-quiz` owns how a typed answer is graded, when a rating is recorded, and how an apply task is written and
+  graded (`references/apply-tasks.md`), and no card or tag rules either.
   Other skills read those files instead of restating them, and hand notes that need another skill's work to it
   (`/bim-tag`, `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy

@@ -21,7 +21,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # BIM Write
@@ -67,6 +67,9 @@ card replaces. It hands other work to the skill that owns it:
   [changing-cards.md](references/changing-cards.md)).
 - **"One card listing all of them"** or **"one card for the four values"** is honored even though it breaks atomicity.
   See *Enumeration cards* in the card rules.
+- **Proposals from an apply session** (`bim-quiz` lists them, and the user asks for some: "write 1 and 3") are one
+  card each: the fact as proposed, at the level named, with the session's task as the reason and not as the card's
+  text. Add no cards around them. Steps 2 to 8 apply as for any batch.
 - **"Exact names"** means one card per item: the front describes the item's purpose, the back is the exact identifier.
 - If no topic or material was given, ask what to make cards on. Otherwise start right away. There's no
   "acknowledge and wait" step.

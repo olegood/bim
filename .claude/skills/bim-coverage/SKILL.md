@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # BIM Coverage
@@ -156,7 +156,9 @@ parts: `grep -n '^## ' topic/<file>.md` lists the areas.
   [`docs/ANKI_BLOOMS.md` › Which Levels Matter](../../../docs/ANKI_BLOOMS.md#which-levels-matter) for the levels to
   expect. Don't ask for `bloom::evaluate` cards from reading alone
   ([When to Write Each Level](../../../docs/ANKI_BLOOMS.md#when-to-write-each-level)). A tag with a handful of
-  cards says little: lead with the areas and the larger tags.
+  cards says little: lead with the areas and the larger tags. For an area in study that is all recall, name
+  `/bim-quiz <topic> apply` beside the gap: its tasks show which Apply cards are worth writing before any is
+  written.
 - **Overloaded tags.** Not a gap. With tags below it, the cards may belong on them (`/bim-tag`). A leaf needs new
   tags below it first (`/bim-topic`, then `/bim-tag`). Many near-identical cards on one tag are worth a
   `/bim-check "tag:<tag>"`.

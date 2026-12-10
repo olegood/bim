@@ -1,8 +1,8 @@
 ---
 name: bim-quiz
 description: >
-  Quiz the user in the chat on their Anki cards: ask a card's question, grade the free-text answer against the card's Back, explain what was missed, and suggest a rating. Asks the cards that are due in the default deck (everything, one topic, or an Anki search), and records a rating in Anki only for a due card and only when the user chooses one in that card's own dialog; every other answer is practice and leaves the schedule as it is. When too few cards are due, offers to fill up with cards that are not due, as practice only. Checks every recorded rating against Anki's review log at the end, and proposes a meta:: tag for a card the user keeps failing, so bim-fix can fix it. Use when the user wants to be quizzed or tested on their cards or on a topic, to study or do their due reviews in the chat instead of Anki's window, or to practice a topic by typing answers: "quiz me on kafka", "test me on 10 git cards", "do my reviews here". Not for a drill deck inside Anki: that is bim-cram's.
-argument-hint: "[topic or anki search] [n] [practice]"
+  Quiz the user in the chat on their Anki cards: ask a card's question, grade the free-text answer against the card's Back, explain what was missed, and suggest a rating. Asks the cards that are due in the default deck (everything, one topic, or an Anki search), and records a rating in Anki only for a due card and only when the user chooses one in that card's own dialog; every other answer is practice and leaves the schedule as it is. When too few cards are due, offers to fill up with cards that are not due, as practice only. Checks every recorded rating against Anki's review log at the end, and proposes a meta:: tag for a card the user keeps failing, so bim-fix can fix it. Second mode, apply: tasks that Claude builds from the cards the user has already learned in a scope, each one needing several of those cards at once (a command with combined flags, a pipeline, a config fragment, a scenario to decide, a symptom to diagnose, a process step to place), graded in the chat, never rated, and ending with at most three proposals for new cards, which bim-write drafts. Use when the user wants to be quizzed or tested on their cards or on a topic, to study or do their due reviews in the chat instead of Anki's window, or to practice a topic by typing answers: "quiz me on kafka", "test me on 10 git cards", "do my reviews here"; and for apply when they want exercises, tasks, scenarios, or a challenge on a topic beyond its cards: "grep exercises", "challenge me on kafka", "practice combining git commands", "apply what I know about hooks". Not for a drill deck inside Anki: that is bim-cram's.
+argument-hint: "[topic or anki search] [n] [practice | apply]"
 effort: medium
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # BIM Quiz
@@ -35,6 +35,10 @@ the user's own answer:
 - a **`meta::` tag** on a card the user keeps failing, from one preview at the end, which puts the card in
   `bim-fix`'s queue.
 
+**An apply session** (step 8) asks no card. You write tasks from the cards the user has learned in the scope,
+each task needing several of them at once, and grade the answers. It rates nothing and writes nothing to Anki;
+what it leaves is a short list of proposals for new cards, which `bim-write` drafts when the user asks.
+
 It never changes a note's fields, its `topic::` or `bloom::` tags, a flag, suspension, or a deck, never resets a
 card, never adds or removes `anchor`, and **never deletes a note**. Everything else goes to the skill that owns
 it, by naming the command for the user to run:
@@ -43,7 +47,7 @@ it, by naming the command for the user to run:
 - a leech's diagnosis, with its look-alikes → `/bim-check nid:<id>`;
 - a drill inside Anki that doesn't reschedule → `/bim-cram <topic or goal>`;
 - a topic whose cards are suspended → `/bim-revive <topic>`;
-- a wrong `topic::` or `bloom::` tag → `/bim-tag nid:<id>`; a fact with no card → `bim-write`.
+- a wrong `topic::` or `bloom::` tag → `/bim-tag nid:<id>`; a fact with no card, and every new card → `bim-write`.
 
 `topic/` and `docs/` are read-only reference material. Never edit them while using this skill.
 
@@ -57,10 +61,10 @@ says go on. Every skill that needs Anki runs this same check
 appears above, run `python3 scripts/anki_mcp.py check --for "run a quiz"` from the repo root and follow its
 output.
 
-The one tool to load with ToolSearch: `rate_card`. Load `tag_batch` only when a tag proposal is approved (step
-6). The script makes every read itself. **Don't use `get_due_cards` or `present_card`**: the first knows one
-deck's next card and no search, and returns the same card again while it is unrated; the second sends the whole
-card template and stylesheet with every side
+The one tool to load with ToolSearch: `rate_card`, and for an apply session none. Load `tag_batch` only when a
+tag proposal is approved (step 6). The script makes every read itself. **Don't use `get_due_cards` or
+`present_card`**: the first knows one deck's next card and no search, and returns the same card again while it
+is unrated; the second sends the whole card template and stylesheet with every side
 ([`docs/ANKI_MCP.md` › The review tools](../../../docs/ANKI_MCP.md#the-review-tools)).
 
 ## 2. Scope and size
@@ -75,6 +79,11 @@ From `$ARGUMENTS` or the user's message:
 | a number                             | How many cards to ask (1 to 200)                         | `-n <n>`             |
 | `practice`, "don't record anything"  | A session where nothing is rated, due cards included     | `--practice only`    |
 | "due only", "no practice cards"      | Never fill up with cards that are not due                | `--practice no`      |
+| `apply`, "exercises", "tasks"        | An apply session: tasks built from the cards (step 8)    | `--apply`            |
+
+Take `apply` from the user's words, not only from the keyword: exercises, tasks, scenarios, a challenge, "beyond
+the cards", "combine what I know", "hands-on". With `apply`, a number is the number of tasks (5 unless given, 20
+at most), and steps 3 to 5 are replaced by step 8.
 
 A topic becomes a search on its root tag (`tag:topic::git`), and a branch on its own tag; a tag search matches
 the tag and everything under it. Find the root in the topic's file, never from memory, and use a branch tag only
@@ -110,7 +119,9 @@ What the output asks of you:
   Ask with `AskUserQuestion`, with the script's numbers in the question: **Fill up with practice cards** (they
   are never rated, so the schedule stays as it is) or **Due cards only**. When nothing is due, the second option
   is **Cancel**. Then run the command again with the `--practice` value that the script printed. Skip the
-  question when the user already said which they want.
+  question when the user already said which they want. When the script also prints an `--apply` line, the scope
+  has enough answered cards for tasks: add **Apply tasks** as an option ("tasks built from what you have
+  learned here; nothing is rated"), and go to step 8 if they choose it.
 - **`NO SESSION`**: nothing to ask. Say so in a line, with the script's reason (for a suspended topic it names
   `/bim-revive`), and stop.
 - **`QUIZ <session>`**: the session is planned and its record written. Tell the user in two or three lines: how
@@ -309,5 +320,82 @@ Then the next steps, each with its command: `/bim-fix nid:<ids>` for the tagged 
 for a leech left undiagnosed, `/bim-tag nid:<id>` for a wrong tag, and `/bim-quiz` again for the cards still due.
 The tag can't carry what the user's answers showed: say that `/bim-fix`, run in this conversation, has the Finding
 to start from.
+When `close` printed an `Apply:` line and most answers of a topic's session were right, name
+`/bim-quiz <scope> apply` in one line as the step after recall: tasks that need several of these cards at once.
 Don't start `/bim-fix`, `/bim-check`, `/bim-tag`, `/bim-cram`, or `/bim-revive` yourself: name the command and
 let the user run it. Don't offer to sync with AnkiWeb: the user syncs by hand.
+
+## 8. An apply session
+
+For `apply` (step 2). It replaces steps 3 to 5: no card is asked, and **`rate_card` is never called**. The rules
+for the tasks are in [references/apply-tasks.md](references/apply-tasks.md): read it once per conversation,
+before you write the first task.
+
+**Plan.** From the repo root:
+
+```bash
+python3 .claude/skills/bim-quiz/scripts/anki_quiz.py plan --apply [--query '<search>'] [-n <tasks>]
+```
+
+- **`NO SESSION`**: the scope has fewer than 6 answered cards (in study, with an interval of a day or more). Say
+  so with the script's count, and its line on suspended cards when it prints one. A topic the user has not
+  learned yet has nothing to apply.
+- **`APPLY <session>`**: the session's record is written, and the **pool** follows: the answered cards of the
+  scope, numbered, by area of the tag map, each with both sides. A scope of more than 60 cards gives 40 from a
+  few areas. Say which, and that a narrower scope picks the area (`/bim-quiz linux grep apply`).
+
+**The pool is for you.** The user sees no pool card, no card number, and no note ID before they answered the
+task built on it. `pool <session>` prints it again when a long conversation has lost it.
+
+**Write the tasks**, all of them, each with your own reference answer, before you ask the first one. Choose the
+forms from what the pool's Backs hold: commands, patterns, code, configuration, concepts, a method, or terms
+each have their own forms in `apply-tasks.md`. Then save each task's form and source cards:
+
+```bash
+python3 .claude/skills/bim-quiz/scripts/anki_quiz.py tasks <session> 1=combine-flags:8,50,53 2=repair:11,13,28
+```
+
+Each item is `<k>=<form>:<i>,<i>`, the cards by their numbers in the pool. Write fewer tasks than planned when
+the pool gives fewer honest ones, and say so.
+
+**Tell the user** in two lines what comes: how many tasks, built from the cards they have learned in which
+areas; that nothing is rated and no schedule changes; that they answer as they would type it at work, and that
+`skip`, `hint`, and `stop` work as in a quiz.
+
+**Ask** one task at a time, headed `Task 2 of 5`. Give the task and nothing else: no source card, no hint.
+
+**Grade** as `apply-tasks.md` › Grading says: against the goal, so any answer that reaches it is `right`. Then
+show, briefly:
+
+1. the verdict in a word;
+2. an answer that works, and the user's own when it is right and different;
+3. the cards it was built from, each by its fact in a few words;
+4. for each part that was missed: the card behind it, with its Back. A missed part that no pool card holds is
+   not the user's miss by the cards: say so.
+
+There is no dialog and no rating: a task tests several cards at once, so a rating on any one of them would be
+false. A card whose fact was missed stays as it is and comes up in its own reviews.
+
+**Close** after the last task, or when the user stops:
+
+```bash
+python3 .claude/skills/bim-quiz/scripts/anki_quiz.py close <session> 1=right 2=partial:13 3=wrong:8,50
+```
+
+Each item is `<k>=<grade>`, with `:<i>,<i>` for the source cards whose fact the answer missed. In a session of
+more than 10 tasks, save them with `mark` every 10. The script writes the record (each task's form, source
+cards, and grade; no task text and no card text) and reads the review log: an answer on a pool card since the
+session started is a review the user did in Anki meanwhile. Give them the number when there is one.
+
+**Propose cards**, as `apply-tasks.md` › From a task to a card proposal says: at most three, from the misses
+only, and none when the tasks showed no gap. List them numbered, one line each. Write no Front and no Back:
+when the user asks for the cards ("write 1 and 3"), follow `bim-write` from its start with those proposals as
+the request. It checks the facts, compares each draft with the deck, and shows the batch for the user's choice.
+
+**A pool card at fault** (wrong, out of date, or two cards that the user mixed up) goes through step 6: the same
+table, the same preview.
+
+**Report** in a few lines: the tasks and their grades; the cards whose fact was missed, each by its fact and
+note ID; the proposals. Then the next steps: `/bim-quiz <scope> apply` again builds other tasks, and from a
+large scope draws other areas; `/bim-quiz <scope>` asks the cards that are due. Don't offer to sync with
+AnkiWeb.

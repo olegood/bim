@@ -399,6 +399,23 @@ that also failed before (a leech, 3 or more lapses, an Again in the 30 days befo
 proposed for a `meta::` tag in one preview at the end. The tag is chosen by the [Leech Protocol](#leech-protocol)
 from what your wrong answers showed, which no other skill sees. `/bim-fix nid:<id>` then fixes the card.
 
+**Apply: tasks beyond the cards.** `/bim-quiz <topic> apply` asks no card. Claude reads the cards you have
+learned in the scope (in study, with an interval of a day or more) and writes tasks that need several of them at
+once, in a situation no card describes: a command with three flags combined, a pipeline, a fragment of a config
+file, a scenario to decide, a symptom to diagnose, a step of a process to place. The kind of task follows what
+the cards hold, not the topic's name. This is practice at the Apply and Analyze levels
+([`ANKI_BLOOMS.md`](ANKI_BLOOMS.md#practice-above-recall)), built from what recall already holds.
+
+- **Nothing is rated.** A task tests several cards at once, so a rating on any one of them would be false. A card
+  whose fact you missed stays as it is and comes up in its own reviews.
+- **Nothing beyond your cards is asked.** A fact a task needs and no card of yours holds is given in the task.
+- **Any answer that reaches the goal is right**, not only the one Claude had in mind.
+- **It ends with at most three proposals for new cards**, and often none: a fact the tasks showed you lack, or a
+  combination you would use again. They are proposals, as facts. `bim-write` drafts the cards when you ask, and
+  compares each with the deck first.
+- A scope needs 6 answered cards. A large scope gives a pool of 40 from a few areas of the map, other areas next
+  time. The record holds each task's form, source cards, and grade, no text.
+
 ---
 
 ## Deleting Cards

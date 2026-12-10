@@ -162,6 +162,14 @@ it: *this* story → *that* answer. The card still passes, but it now tests Leve
 **Grade Evaluate cards on the reason.** An "A or B?" front can be guessed half the time. Press Good only if you also
 recalled the bracketed reason. The right choice without the reason is Again.
 
+### Practice Above Recall
+
+A scenario card can only ever show one scenario. `/bim-quiz <topic> apply` writes fresh ones each time: tasks that
+need several of the cards you have learned at once, typed and graded in the chat, and never rated
+([`ANKI_SYSTEM.md` › A Quiz in the Chat](ANKI_SYSTEM.md#a-quiz-in-the-chat)). Use it where a topic is all
+`bloom::remember` and you can't yet tell which Apply cards are worth writing: the tasks you miss show the gaps, and
+the session proposes cards only for those.
+
 ---
 
 ## The Bloom's Coverage Audit

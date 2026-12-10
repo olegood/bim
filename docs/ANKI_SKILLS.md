@@ -45,6 +45,7 @@
     - [Cards From an Old File](#cards-from-an-old-file)
     - [Back to a Topic After a Break](#back-to-a-topic-after-a-break)
     - [Reviews Without Anki's Window](#reviews-without-ankis-window)
+    - [From Recall to Use](#from-recall-to-use)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 
 ---
@@ -105,7 +106,7 @@ priority on a card or in `topic/`.
 | `bim-write`     | "Let's learn …", or any request for cards           | Writes tagged Q/A cards, compared with your deck first   | Adds the cards you choose; a `meta::` tag or soft delete   |
 | `bim-coverage`  | `/bim-coverage <topic> [area] [goal]`               | Compares a topic's map with its cards: the gap list      | Nothing                                                    |
 | `bim-cram`      | `/bim-cram <topic and/or goal>`                     | Builds a drill deck that doesn't reschedule              | `#cram-*` filtered decks only                              |
-| `bim-quiz`      | `/bim-quiz [topic or search] [n] [practice]`        | Asks your due cards in the chat and grades your answers  | The rating you choose for a card; `meta::` tags            |
+| `bim-quiz`      | `/bim-quiz [topic] [n] [practice or apply]`         | Asks your due cards in the chat, or sets tasks from them | The rating you choose for a card; `meta::` tags            |
 | `bim-check`     | `/bim-check [search]`                               | Finds card problems, duplicates, and leeches             | `meta::` tags; soft-deletes duplicates                     |
 | `bim-fix`       | `/bim-fix [meta tag, search, or note ID]`           | Fixes the cards that carry a `meta::` tag, one at a time | Card text (the card is reset), tags, a move into `default` |
 | `bim-tag`       | `/bim-tag <search>`                                 | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                  |
@@ -127,35 +128,36 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 
 ## Which Skill Do I Need?
 
-| I want to…                                         | Run                                                            |
-|----------------------------------------------------|----------------------------------------------------------------|
-| Learn something new                                | "Let's learn `<topic>`"                                        |
-| Make cards from a chapter, a doc page, or my notes | Paste it, then "turn this into cards"                          |
-| Start a topic that has no file in `topic/`         | `/bim-topic <topic>`                                           |
-| Add one tag that a topic's file lacks              | Approve the leaf `bim-write` proposes, or `/bim-topic <topic>` |
-| Make a topic's map cover an exam's objectives      | `/bim-topic <topic> --covers <exam>`                           |
-| See what a topic still lacks                       | `/bim-coverage <topic>`                                        |
-| Drill for an exam, an interview, or a project      | `/bim-cram <goal>`                                             |
-| Drill every card of a topic, or my anchors         | `/bim-cram all <topic> cards`, `/bim-cram all my anchor cards` |
-| Spread a big drill evenly over a few days          | `/bim-cram all <topic> cards in 3 batches`                     |
-| Do my due reviews in the chat, typing the answers  | `/bim-quiz`                                                    |
-| Be quizzed on one topic                            | `/bim-quiz <topic> [n]`                                        |
-| Find broken, duplicate, or look-alike cards        | `/bim-check`                                                   |
-| Deal with a leech                                  | `/bim-check tag:leech`, then `/bim-fix`                        |
-| Fix a card's text                                  | Tag it `meta::…` in Anki, then `/bim-fix nid:<id>`             |
-| Take back a fix                                    | `/bim-fix undo <note ID>`                                      |
-| Move cards to other tags                           | `/bim-tag <search>`                                            |
-| Know whether my must-know cards are slipping       | `/bim-anchor`                                                  |
-| Clear out an old framework version                 | `/bim-retire <topic>`                                          |
-| Go through every card of a topic or a deck         | `/bim-review <topic or search>`                                |
-| Turn an old file of cards or notes into cards      | `/bim-review <file>`                                           |
-| Get back into a topic whose cards are suspended    | `/bim-revive <topic>`                                          |
-| Bring a topic back in time for an exam             | `/bim-revive <topic> for <exam> by <date>`                     |
-| See how the week or the month went                 | `/bim-stats`, `/bim-stats month`                               |
-| Know whether my FSRS settings are right            | `/bim-fsrs`                                                    |
-| Undo a change to the deck options                  | `/bim-preset restore`                                          |
-| Change how cards look                              | Edit `note-types/`, then `/bim-note-type push`                 |
-| Do the regular upkeep                              | `/bim-routine week`, `/bim-routine month`                      |
+| I want to…                                          | Run                                                            |
+|-----------------------------------------------------|----------------------------------------------------------------|
+| Learn something new                                 | "Let's learn `<topic>`"                                        |
+| Make cards from a chapter, a doc page, or my notes  | Paste it, then "turn this into cards"                          |
+| Start a topic that has no file in `topic/`          | `/bim-topic <topic>`                                           |
+| Add one tag that a topic's file lacks               | Approve the leaf `bim-write` proposes, or `/bim-topic <topic>` |
+| Make a topic's map cover an exam's objectives       | `/bim-topic <topic> --covers <exam>`                           |
+| See what a topic still lacks                        | `/bim-coverage <topic>`                                        |
+| Drill for an exam, an interview, or a project       | `/bim-cram <goal>`                                             |
+| Drill every card of a topic, or my anchors          | `/bim-cram all <topic> cards`, `/bim-cram all my anchor cards` |
+| Spread a big drill evenly over a few days           | `/bim-cram all <topic> cards in 3 batches`                     |
+| Do my due reviews in the chat, typing the answers   | `/bim-quiz`                                                    |
+| Be quizzed on one topic                             | `/bim-quiz <topic> [n]`                                        |
+| Practice using what I learned: exercises, scenarios | `/bim-quiz <topic> apply`                                      |
+| Find broken, duplicate, or look-alike cards         | `/bim-check`                                                   |
+| Deal with a leech                                   | `/bim-check tag:leech`, then `/bim-fix`                        |
+| Fix a card's text                                   | Tag it `meta::…` in Anki, then `/bim-fix nid:<id>`             |
+| Take back a fix                                     | `/bim-fix undo <note ID>`                                      |
+| Move cards to other tags                            | `/bim-tag <search>`                                            |
+| Know whether my must-know cards are slipping        | `/bim-anchor`                                                  |
+| Clear out an old framework version                  | `/bim-retire <topic>`                                          |
+| Go through every card of a topic or a deck          | `/bim-review <topic or search>`                                |
+| Turn an old file of cards or notes into cards       | `/bim-review <file>`                                           |
+| Get back into a topic whose cards are suspended     | `/bim-revive <topic>`                                          |
+| Bring a topic back in time for an exam              | `/bim-revive <topic> for <exam> by <date>`                     |
+| See how the week or the month went                  | `/bim-stats`, `/bim-stats month`                               |
+| Know whether my FSRS settings are right             | `/bim-fsrs`                                                    |
+| Undo a change to the deck options                   | `/bim-preset restore`                                          |
+| Change how cards look                               | Edit `note-types/`, then `/bim-note-type push`                 |
+| Do the regular upkeep                               | `/bim-routine week`, `/bim-routine month`                      |
 
 How the skills connect:
 
@@ -171,6 +173,7 @@ How the skills connect:
 /bim-review     a whole topic, a deck, or an old file: every card read, a batch file at a time
 /bim-revive     a topic whose cards are suspended: back into study, a batch a day
 /bim-quiz       your due cards asked in the chat: a typed answer, a rating only on your word
+                `apply`: tasks built from the cards you have learned; a gap becomes a card proposal for bim-write
 ```
 
 The note IDs, counts, and cards in the examples below are made up.
@@ -328,7 +331,10 @@ grades the answer against the card's Back and says what you missed. It asks the 
 /bim-quiz kafka 20                     # 20 due cards of one topic
 /bim-quiz "tag:topic::git::rebase"     # an Anki search
 /bim-quiz linux 10 practice            # nothing is rated, due or not
+/bim-quiz grep apply                   # 5 tasks built from the grep cards you have learned
+/bim-quiz "claude hooks" 8 apply       # 8 tasks: fragments to write, cases to decide
 quiz me on kubernetes networking       # a plain request starts it too
+give me some kafka exercises           # ... and this one starts an apply session
 ```
 
 1. It counts what is due in the scope. With fewer due cards than you asked for, it offers cards that are not due:
@@ -364,6 +370,39 @@ quiz me on kubernetes networking       # a plain request starts it too
 - **A card you keep failing** (missed in the quiz, and before) is proposed for a `meta::` tag at the end, chosen
   from what your wrong answers showed. It ends by naming `/bim-fix nid:<id>`.
 - A session's record is `reports/quiz/<date>-<time>.json`: the cards, your grades, and the ratings, no card text.
+
+**`apply`: tasks beyond the cards.** A card asks for one fact. An apply session asks you to use several at once,
+in a situation no card describes. Claude reads the cards you have learned in the scope and builds the tasks from
+them, in the form that suits what the cards hold:
+
+| Your cards hold                            | A task may ask for                                                   |
+|--------------------------------------------|----------------------------------------------------------------------|
+| Commands and flags (`grep`, `git`, `sdk`)  | One command with flags combined, a pipeline, the fix of a broken one |
+| Patterns (regex, SQL, `jq`)                | The pattern for these strings; which strings a pattern matches       |
+| Code and APIs                              | A short snippet, its output, the bug in it                           |
+| Configuration (manifests, hooks, settings) | The fragment that does X; what a fragment does; the wrong key        |
+| Concepts and mechanisms                    | A decision for a scenario, the cause of a symptom, a trade-off       |
+| Methods and processes                      | The next step, who does it, the step that was skipped                |
+| Terms and facts                            | Which term fits each case, a calculation, two neighbors told apart   |
+
+```
+Task 2 of 5
+`deploy.log` and the files in the folders under `logs/` may mention a timeout as `Timeout`, `TIMEOUT`, or
+`timeout`. Print, for each file, how many of its lines do.
+> grep -rc timeout logs/
+Partly. `-r` and `-c` do the walk and the per-file count. The letter case is missing: `grep -ric timeout logs/`.
+Built from your cards on `-r`, `-c`, and `-i`. The one that was missed: case-insensitive matching → `-i`.
+```
+
+- **Nothing is rated**, and no schedule changes: a task tests several cards at once.
+- **Only what you have learned is asked.** The pool is the scope's cards in study with an interval of a day or
+  more, 6 at least. A fact a task needs beyond them is given in the task.
+- **Any answer that works is right.** A longer way counts, and you are shown the shorter one.
+- **A large scope gives some areas at a time**: 40 cards from a few areas of the map, and other areas next time.
+  Name a branch to choose it: `/bim-quiz linux grep apply`.
+- **It ends with at most three card proposals**, and often none: a fact you turned out to lack, or a combination
+  worth a card of its own. Say "write 1 and 3", and `bim-write` drafts them and compares them with the deck.
+- With nothing due in a scope, a plain `/bim-quiz <topic>` offers the apply tasks beside the practice cards.
 
 ---
 
@@ -803,6 +842,18 @@ one topic at a time: two revivals at once share the same day, so each takes twic
 Anki still has to run: the quiz reads and rates through the add-on. New cards, and cards with a picture, wait for
 Anki's own review screen.
 
+### From Recall to Use
+
+```
+/bim-coverage linux                    # grep: 59 cards, 2 of them above recall
+/bim-quiz grep apply                   # five tasks from those cards; two missed
+write 1 and 2                          # the two proposals, drafted by bim-write and compared with the deck
+/bim-quiz grep apply                   # a week later: other tasks from the same cards
+```
+
+Use it once a topic's cards come back easily. The tasks you miss show which Apply cards are worth writing, so you
+write those and not a scenario for every fact.
+
 ---
 
 ## When Something Goes Wrong
@@ -824,6 +875,7 @@ Anki's own review screen.
 | `bim-revive` says `NO BATCH TODAY`                | Cards are due now: answer today's reviews, then ask again. Or say how many you want today                                                 |
 | `bim-revive` holds cards back                     | Run the command beside each line: `/bim-fix` for a card that waits for a fix, `/bim-check` for a leech                                    |
 | `bim-quiz` says `NO SESSION YET`                  | Fewer cards are due than you asked for: choose practice cards as well, or the due ones only                                               |
+| `bim-quiz … apply` says `NO SESSION`              | The scope has fewer than 6 cards you have answered. Learn or revive the topic first, or name a wider scope                                |
 | `bim-quiz` says `DOES NOT MATCH`                  | A rating is not in Anki's review log as it was recorded. The card is still due, or you answered it in Anki meanwhile                      |
 | A tool call was denied                            | The guard blocks destructive calls on purpose: [`ANKI_MCP.md` › Destructive tools are blocked](ANKI_MCP.md#destructive-tools-are-blocked) |
 | A skill proposed something you don't want         | Cancel, or type what you want in Other. Nothing is written before you approve                                                             |

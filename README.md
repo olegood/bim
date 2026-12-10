@@ -64,7 +64,7 @@ bim/
 │       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
-│       ├── bim-quiz/             # /bim-quiz [topic | search] [n] — a quiz in the chat; a rating only on your word
+│       ├── bim-quiz/             # /bim-quiz [topic] [n] [apply] — a quiz in the chat, or tasks from your cards
 │       │   └── scripts/          #   anki_quiz.py — the session's cards, each side as chat text, the check
 │       ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
@@ -180,6 +180,9 @@ what you type against each card's Back, and says what you missed. A rating reach
 for that card; any other answer is practice and leaves the schedule as it is. When too few cards are due, it
 offers cards that are not due, as practice only. A card you keep failing is proposed for a `meta::` tag, for
 `/bim-fix` ([`ANKI_SYSTEM.md` › A Quiz in the Chat](docs/ANKI_SYSTEM.md#a-quiz-in-the-chat)).
+`/bim-quiz <topic> apply` goes a level up: Claude builds tasks from the cards you have already learned, each one
+needing several of them at once (a command with combined flags, a config fragment, a scenario to decide), and
+grades what you type. Nothing is rated, and a gap it finds becomes a proposal for a new card.
 
 ---
 

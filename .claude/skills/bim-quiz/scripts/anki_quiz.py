@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A quiz in the chat on the cards of a scope: which cards a session asks, each card's two sides as chat text, the
-session's record, and the check of every recorded rating against Anki's review log.
+session's record, and the check of every recorded rating against Anki's review log. And an apply session: the
+answered cards that Claude builds tasks from, and the record of those tasks.
 
 It writes nothing to Anki. A quiz has one write, `rate_card`, and Claude makes it: only for a card whose `answer`
 output says a rating is allowed, and only with the rating the user chose for that card. This script plans the
@@ -20,6 +21,12 @@ A session asks two kinds of card:
 Left out of every session: a note that isn't `xbasic`, and a note with a picture or a sound, which the chat can't
 show. New, suspended, and buried cards are not in study, so they are neither due nor practice.
 
+An apply session (`plan --apply`) asks no card. Its pool is the scope's answered cards: in study, with an interval of
+a day or more. A scope of up to 60 such cards is the pool as a whole; a larger one gives 40, drawn area by area of
+the tag map, so the cards of a pool can be combined. Claude writes tasks from two or more of them, the user answers,
+and nothing is rated. The record keeps each task's form, its source cards, its grade, and the source cards whose
+fact was missed: no task text and no card text.
+
 The order: of the due cards, the longest overdue first into the session, cards in a learning step ahead of the
 rest. Of the practice cards, the ones due soonest. Each part is then shuffled, so neighbors on the map don't answer
 each other.
@@ -30,6 +37,8 @@ Commands:
     answer    print a card's Back and whether it may be rated, then the next question
     mark      save grades during a long session
     close     save the grades, check every recorded rating against the review log, print the summary
+    pool      an apply session: print its pool again, and the tasks saved so far
+    tasks     an apply session: save each task's form and source cards, before the first one is asked
 
 The record is reports/quiz/<session>.json: IDs, grades, and ratings, no card text. Not committed.
 
@@ -38,6 +47,9 @@ Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-quiz/scripts/anki_quiz.py plan -n 10 --practice fill     # top up with practice cards
     python3 .claude/skills/bim-quiz/scripts/anki_quiz.py answer 2026-12-10-2231 1
     python3 .claude/skills/bim-quiz/scripts/anki_quiz.py close 2026-12-10-2231 1=right:good 2=wrong:again 3=partial
+    python3 .claude/skills/bim-quiz/scripts/anki_quiz.py plan --apply --query 'deck:default tag:topic::git' -n 5
+    python3 .claude/skills/bim-quiz/scripts/anki_quiz.py tasks 2026-12-10-2240 1=pipeline:3,17 2=repair:5,8,21
+    python3 .claude/skills/bim-quiz/scripts/anki_quiz.py close 2026-12-10-2240 1=right 2=partial:8
 
 Exit code 0 when the command finishes, 1 on an error or when `close` finds a rating that is not in the review log
 as it was recorded, 2 when Anki can't be reached. Standard library only.
@@ -84,6 +96,14 @@ RATINGS = {"again": 1, "hard": 2, "good": 3, "easy": 4}
 RATING_NAMES = {v: k.capitalize() for k, v in RATINGS.items()}
 GRADES = ("right", "partial", "wrong", "skipped")
 MISSES = ("partial", "wrong")
+APPLY = "apply"      # the record's mode of a session of tasks; a session of cards has none
+MIN_POOL = 6         # answered cards an apply session needs: a task combines two or more of them
+POOL_ALL = 60        # a scope with up to this many answered cards is the pool as a whole
+POOL_DRAW = 40       # a larger scope gives this many, drawn area by area, up to half of them from one area
+AREA_MIN = 8         # cards that make a tag an area of its own; a smaller tag counts with its parent
+AREA_DRAW = 4        # an area with fewer cards is not drawn from
+APPLY_N = 5
+APPLY_MAX = 20
 
 
 class Fail(Exception):
@@ -147,6 +167,17 @@ def note_text(nid: int, field: str) -> tuple[str | None, list[str]]:
         return None, []
     value = (found[0].get("fields") or {}).get(field, {}).get("value")
     return value, found[0].get("tags") or []
+
+
+def notes_text(nids: list[int]) -> dict[int, tuple[str, str]]:
+    """{note: (Front, Back)} as Anki holds them now. A note that is gone is not in it."""
+    out = {}
+    for i in range(0, len(nids), 50):
+        for note in call("notes_info", {"notes": nids[i:i + 50], "include_fields": ["Front", "Back"]})["notes"]:
+            fields = note.get("fields") or {}
+            out[note["noteId"]] = (fields.get("Front", {}).get("value") or "",
+                                   fields.get("Back", {}).get("value") or "")
+    return out
 
 
 # --- card HTML as chat text ------------------------------------------------------------------------
@@ -337,7 +368,13 @@ def new_session_id() -> str:
     return name
 
 
+def is_apply(record: dict) -> bool:
+    return record.get("mode") == APPLY
+
+
 def card_of(record: dict, k: int) -> dict:
+    if is_apply(record):
+        raise Fail(f"session {record['id']} is an apply session: it has tasks, not cards (`pool`, `tasks`, `close`)")
     if not 1 <= k <= len(record["cards"]):
         raise Fail(f"session {record['id']} has cards 1 to {len(record['cards'])}, not {k}")
     return record["cards"][k - 1]
@@ -414,7 +451,7 @@ def entry(card: dict, kind: str, why: str | None, snap: dict, again: Counter) ->
 
 
 def open_sessions(skip: str | None = None) -> list[dict]:
-    return [r for r in records() if not r.get("closed") and r["id"] != skip and r["cards"]]
+    return [r for r in records() if not r.get("closed") and r["id"] != skip and (r["cards"] or r.get("tasks"))]
 
 
 def question(record: dict, k: int) -> list[str]:
@@ -432,6 +469,8 @@ def next_step(record: dict, k: int) -> str:
 
 
 def cmd_plan(args) -> int:
+    args.n_given = args.n is not None
+    args.n = args.n if args.n_given else DEFAULT_N
     if not 1 <= args.n <= MAX_N:
         raise Fail(f"-n must be between 1 and {MAX_N}")
     query = (args.query or HOME_SCOPE).strip()
@@ -452,6 +491,10 @@ def cmd_plan(args) -> int:
         print("Left out: " + ", ".join(f"{n} {why}" for why, n in sorted(left.items())) + ". The chat shows "
               f"{NOTE_TYPE} text only: these stay for Anki.")
 
+    pool_cards = answered(found)
+    if args.apply:
+        return plan_apply(args, query, started, snap, pool_cards)
+
     asked = due[:args.n] if args.practice != "only" else []
     short = args.n - len(asked)
     if args.practice == "ask" and short and pool:
@@ -466,6 +509,9 @@ def cmd_plan(args) -> int:
         else:
             print(f"  --practice fill    {fill} card(s) for practice")
             print("  (or stop: with nothing due there is no session without practice cards)")
+        if len(pool_cards) >= MIN_POOL:
+            print(f"  --apply            tasks built from the scope's {len(pool_cards)} answered card(s), in place "
+                  "of card questions: nothing is rated")
         return 0
 
     session = new_session_id()
@@ -489,7 +535,8 @@ def cmd_plan(args) -> int:
 
     record = {"id": session, "started_ms": started, "query": query, "asked_for": args.n,
               "practice": args.practice, "in_scope": {"due": len(due), "not_due": len(pool) - parked,
-                                                      "filtered": parked, "left_out": dict(left)},
+                                                      "filtered": parked, "left_out": dict(left),
+                                                      "answered": len(pool_cards)},
               "cards": cards, "closed": None}
     save(record)
     rated = sum(1 for c in cards if c["kind"] == "due")
@@ -505,6 +552,265 @@ def cmd_plan(args) -> int:
     print("\n".join(question(record, 1)))
     print()
     print(next_step(record, 1))
+    return 0
+
+
+# --- an apply session: the pool, the tasks ---------------------------------------------------------------
+
+def answered(found: dict) -> list[dict]:
+    """The scope's cards the user has learned: in study, with an interval of a day or more."""
+    return [c for c in found["due"] + found["practice"] if c["ivl"] >= 1]
+
+
+def topic_tags(card: dict, snap: dict) -> list[str]:
+    return sorted(t for t in snap["notes"][card["nid"]]["tags"] if t.startswith("topic::"))
+
+
+def areas(cards: list[dict], snap: dict) -> dict[str, list[dict]]:
+    """The cards by area of the tag map. A card's area is the narrowest tag above it that holds AREA_MIN of these
+    cards or more (its root, when none does), so the cards of one area are neighbors that a task can combine."""
+    size: Counter = Counter()
+    for card in cards:
+        seen = set()
+        for tag in topic_tags(card, snap):
+            parts = tag.split("::")
+            seen.update("::".join(parts[:i]) for i in range(2, len(parts) + 1))
+        size.update(seen)
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for card in cards:
+        tags = topic_tags(card, snap)
+        if not tags:
+            groups["(no topic tag)"].append(card)
+            continue
+        parts = tags[0].split("::")  # a card with two tags counts in the first one's area, once
+        key = "::".join(parts[:2])
+        for i in range(len(parts), 2, -1):
+            if size["::".join(parts[:i])] >= AREA_MIN:
+                key = "::".join(parts[:i])
+                break
+        groups[key].append(card)
+    return groups
+
+
+def draw(cards: list[dict], snap: dict, seed: str) -> list[tuple[str, list[dict]]]:
+    """The pool, area by area. A scope of up to POOL_ALL cards is the pool; a larger one gives POOL_DRAW, whole
+    areas in an order that is random and the same for the same session."""
+    share = POOL_DRAW // 2
+    groups = areas(cards, snap)
+    if len(cards) <= POOL_ALL:
+        return [(key, groups[key]) for key in sorted(groups)]
+    rng = random.Random(seed)
+    order = sorted(groups)
+    rng.shuffle(order)
+    picked: list[tuple[str, list[dict]]] = []
+    total = 0
+    for key in order:
+        limit = min(POOL_DRAW - total, share)
+        if limit < 2:
+            break
+        group = groups[key]
+        if len(group) < AREA_DRAW:
+            continue  # too few neighbors to combine
+        take = group if len(group) <= limit else sorted(rng.sample(group, limit), key=lambda c: c["cid"])
+        picked.append((key, take))
+        total += len(take)
+    if total < MIN_POOL:  # a scope of scattered cards: no areas to keep together
+        return [("(mixed)", sorted(rng.sample(cards, POOL_DRAW), key=lambda c: c["cid"]))]
+    return sorted(picked)
+
+
+def used_before(since_ms: int) -> Counter:
+    """How many tasks of the apply sessions since `since_ms` were built from each card."""
+    seen: Counter = Counter()
+    for record in records():
+        if is_apply(record) and record["started_ms"] >= since_ms:
+            for task in record.get("tasks") or []:
+                seen.update(task["sources"])
+    return seen
+
+
+def print_pool(record: dict) -> None:
+    pool = record["pool"]
+    text = notes_text([c["nid"] for c in pool])
+    area = None
+    for i, card in enumerate(pool, 1):
+        if card["area"] != area:
+            area = card["area"]
+            print(f"\n## {area}  ({sum(1 for c in pool if c['area'] == area)} card(s))")
+        marks = [card["bloom"] or "no bloom:: tag", f"interval {card['ivl']} d", f"lapses {card['lapses']}"]
+        if card["used"]:
+            marks.append(f"in {card['used']} earlier task(s)")
+        print(f"\n[{i}] note {card['nid']} · " + " · ".join(marks))
+        if card["nid"] not in text:
+            print("(the note is no longer in Anki: don't build on it)")
+            continue
+        front, back = text[card["nid"]]
+        print("Q: " + to_chat(front).replace("\n", "\n   "))
+        print("A: " + to_chat(back).replace("\n", "\n   "))
+
+
+def plan_apply(args, query: str, started: int, snap: dict, cards: list[dict]) -> int:
+    n = args.n if args.n_given else APPLY_N
+    if not 1 <= n <= APPLY_MAX:
+        raise Fail(f"an apply session has 1 to {APPLY_MAX} tasks")
+    print(f"Answered cards in study (an interval of a day or more): {len(cards)}.")
+    if len(cards) < MIN_POOL:
+        print(f"\nNO SESSION. An apply session builds tasks from cards the user has answered, {MIN_POOL} or more: "
+              "a task combines two or more of them.")
+        parked_away = count(f"({query}) is:suspended")
+        if parked_away:
+            print(f"{parked_away} note(s) of the scope are suspended. /bim-revive <topic> brings a topic back, a "
+                  "batch a day.")
+        return 0
+    session = new_session_id()
+    drawn = draw(cards, snap, session)
+    seen = used_before(started - WINDOW * DAY * 1000)
+    pool = []
+    for area, group in drawn:
+        for card in sorted(group, key=lambda c: (topic_tags(c, snap), c["cid"])):
+            tags = snap["notes"][card["nid"]]["tags"]
+            pool.append({"cid": card["cid"], "nid": card["nid"], "area": area, "ivl": card["ivl"],
+                         "lapses": card["lapses"], "used": seen[card["cid"]],
+                         "bloom": next((t for t in sorted(tags) if t.startswith("bloom::")), None)})
+    tasks = min(n, len(pool) // 2)
+    record = {"id": session, "mode": APPLY, "started_ms": started, "query": query, "asked_for": tasks,
+              "in_scope": {"answered": len(cards)}, "pool": pool, "tasks": [], "cards": [], "closed": None}
+    save(record)
+
+    print(f"\nAPPLY {session}: up to {tasks} task(s), built from a pool of {len(pool)} card(s). Nothing is rated.")
+    if tasks < n:
+        print(f"{n} were asked for: a pool of {len(pool)} gives {tasks}, two cards a task.")
+    if len(pool) < len(cards):
+        print(f"The pool is {len(pool)} of the scope's {len(cards)}, from {len(drawn)} area(s): "
+              + ", ".join(f"{area} ({len(group)})" for area, group in drawn)
+              + ". Another session draws other areas; a narrower scope names the area.")
+    stale = open_sessions(skip=session)
+    if stale:
+        print("Not closed: " + ", ".join(r["id"] for r in stale[-3:]) + f". `python3 {SCRIPT} close <session>` "
+              "keeps its record.")
+    print("\nThe pool: for you, not for the user. They see no card of it, and no note ID, before they answered.")
+    print_pool(record)
+    print(f"\nNext: write the tasks, then save them before you ask the first one:\n"
+          f"  python3 {SCRIPT} tasks {session} 1=<form>:<i>,<i> 2=<form>:<i>,<i>,<i> …   "
+          "(<i>: a card's number in the pool)")
+    return 0
+
+
+def load_apply(session: str) -> dict:
+    record = load(session)
+    if not is_apply(record):
+        raise Fail(f"session {record['id']} is a session of cards, not an apply session")
+    return record
+
+
+def cmd_pool(args) -> int:
+    record = load_apply(args.session)
+    print(f"APPLY {record['id']} · {record['query']} · a pool of {len(record['pool'])} card(s)"
+          + (" · closed" if record.get("closed") else ""))
+    print_pool(record)
+    if record["tasks"]:
+        number = {c["cid"]: i for i, c in enumerate(record["pool"], 1)}
+        print("\nTasks:")
+        for k, task in enumerate(record["tasks"], 1):
+            print(f"  {k} · {task['form']} · cards " + ", ".join(str(number[c]) for c in task["sources"])
+                  + f" · {task['grade'] or 'not graded'}")
+    return 0
+
+
+def cmd_tasks(args) -> int:
+    record = load_apply(args.session)
+    if record.get("closed"):
+        raise Fail(f"session {record['id']} is closed: `plan --apply` starts another")
+    if any(t["grade"] for t in record["tasks"]):
+        raise Fail("a task of this session has its grade already: the tasks can't be replaced now")
+    pool = record["pool"]
+    tasks = []
+    for item in args.tasks:
+        m = re.fullmatch(r"(\d+)=([a-z][a-z-]*):(\d+(?:,\d+)*)", item.strip().lower())
+        if not m:
+            raise Fail(f"'{item}': write <k>=<form>:<i>,<i>, e.g. 2=pipeline:3,17 (the cards' numbers in the pool)")
+        if int(m.group(1)) != len(tasks) + 1:
+            raise Fail(f"'{item}': the tasks are numbered from 1, in the order they are asked")
+        picks = [int(i) for i in m.group(3).split(",")]
+        if len(set(picks)) != len(picks) or not all(1 <= i <= len(pool) for i in picks):
+            raise Fail(f"'{item}': the pool has cards 1 to {len(pool)}, each once in a task")
+        tasks.append({"form": m.group(2), "sources": [pool[i - 1]["cid"] for i in picks], "grade": None,
+                      "missed": []})
+    if len(tasks) > APPLY_MAX:
+        raise Fail(f"an apply session has at most {APPLY_MAX} tasks")
+    record["tasks"] = tasks
+    save(record)
+    single = sum(1 for t in tasks if len(t["sources"]) == 1)
+    cards = {cid for t in tasks for cid in t["sources"]}
+    print(f"Saved: {len(tasks)} task(s) of {record['id']}, built from {len(cards)} of the pool's {len(pool)} "
+          "card(s).")
+    if single * 2 > len(tasks):
+        print(f"{single} of them have one source card. A task is meant to combine: keep a one-card task for a "
+              "principle put to a new case, and rewrite the others.")
+    print("Ask task 1. Name no source card and no note ID before the user answered.")
+    return 0
+
+
+def read_task_results(record: dict, results: list[str]) -> None:
+    """`1=right 2=partial:8 3=wrong:5,21`: a task's grade, and the pool numbers of the source cards whose fact
+    the answer missed."""
+    number = {i: c["cid"] for i, c in enumerate(record["pool"], 1)}
+    for item in results:
+        m = re.fullmatch(r"(\d+)=([a-z]+)(?::([a-z0-9,]+))?", item.strip().lower())
+        if not m:
+            raise Fail(f"'{item}': write <k>=<grade>[:<i>,<i>], e.g. 2=partial:8 or 3=right")
+        k, grade, missed = int(m.group(1)), m.group(2), m.group(3)
+        if grade not in GRADES:
+            raise Fail(f"'{item}': the grade is one of {', '.join(GRADES)}")
+        if not 1 <= k <= len(record["tasks"]):
+            raise Fail(f"'{item}': session {record['id']} has tasks 1 to {len(record['tasks'])}. Save a task's "
+                       "source cards with `tasks` before its grade")
+        task = record["tasks"][k - 1]
+        cids = []
+        if missed:
+            if missed in RATINGS or not re.fullmatch(r"\d+(,\d+)*", missed):
+                raise Fail(f"'{item}': an apply session records no rating. After the grade come the pool numbers "
+                           "of the source cards whose fact was missed. If rate_card was called, say so to the "
+                           "user: Anki's Edit → Undo takes the last answer back.")
+            cids = [number.get(int(i)) for i in missed.split(",")]
+            if not all(cid in task["sources"] for cid in cids):
+                raise Fail(f"'{item}': a missed card is one of the task's own source cards")
+        task["grade"], task["missed"] = grade, cids
+
+
+def close_apply(args, record: dict) -> int:
+    read_task_results(record, args.results)
+    snap = snapshot(args.profile, record["started_ms"])
+    cids = {c["cid"] for c in record["pool"]}
+    logged = sum(1 for _, cid, ease, _ in snap["log"] if cid in cids and ease)
+    record["closed"] = int(time.time() * 1000)
+    record["answers_in_log"] = logged
+    save(record)
+
+    tasks = record["tasks"]
+    asked = [t for t in tasks if t["grade"]]
+    grades = Counter(t["grade"] for t in asked)
+    print(f"APPLY {record['id']} closed · {record['query']}")
+    print(f"Tasks: {len(asked)} asked of {len(tasks)} written" + (": " if asked else "") + ", ".join(
+        f"{grades[g]} {g}" for g in GRADES if grades[g]) + ".")
+    if asked:
+        forms = Counter(t["form"] for t in asked)
+        print("Forms: " + ", ".join(f"{form} {n}" for form, n in forms.most_common()) + ".")
+        print(f"Built from {len({c for t in asked for c in t['sources']})} of the pool's {len(record['pool'])} "
+              "card(s).")
+    note = {c["cid"]: c["nid"] for c in record["pool"]}
+    missed = [(k, cid) for k, t in enumerate(tasks, 1) for cid in t["missed"]]
+    if missed:
+        print(f"Source cards whose fact was missed: {len({cid for _, cid in missed})}.")
+        for k, cid in missed:
+            print(f"  task {k} · note {note[cid]}")
+        print("No tag and no rating: a task is harder than the card. Each comes up in its own reviews.")
+    if logged:
+        print(f"Review log: {logged} answer(s) on the pool's cards since the session started. An apply session "
+              "rates nothing, so they are reviews done in Anki meanwhile: say the number to the user.")
+    else:
+        print("Review log: no answer on the pool's cards since the session started. Nothing was rated.")
+    print(f"\nRecord: {record_path(record['id']).relative_to(REPO)}")
     return 0
 
 
@@ -526,9 +832,9 @@ def still_due(card: dict) -> bool:
 
 def cmd_answer(args) -> int:
     record = load(args.session)
+    card = card_of(record, args.k)
     if record.get("closed"):
         raise Fail(f"session {record['id']} is closed: `plan` starts another")
-    card = card_of(record, args.k)
     back, tags = note_text(card["nid"], "Back")
     total = len(record["cards"])
     if card["kind"] == "due" and not still_due(card):
@@ -586,6 +892,12 @@ def read_results(record: dict, results: list[str]) -> None:
 
 def cmd_mark(args) -> int:
     record = load(args.session)
+    if is_apply(record):
+        read_task_results(record, args.results)
+        save(record)
+        done = sum(1 for t in record["tasks"] if t["grade"])
+        print(f"Saved: {done} of {len(record['tasks'])} task(s) of {record['id']} have a grade.")
+        return 0
     read_results(record, args.results)
     save(record)
     done = sum(1 for c in record["cards"] if c["grade"])
@@ -622,6 +934,8 @@ def verify(record: dict, log: list[tuple]) -> list[str]:
 
 def cmd_close(args) -> int:
     record = load(args.session)
+    if is_apply(record):
+        return close_apply(args, record)
     read_results(record, args.results)
     snap = snapshot(args.profile, record["started_ms"])
     problems = verify(record, snap["log"])
@@ -633,7 +947,7 @@ def cmd_close(args) -> int:
     asked = [c for c in cards if c["revealed"] or c["grade"]]
     grades = Counter(c["grade"] or "no grade" for c in asked)
     print(f"QUIZ {record['id']} closed · {record['query']}")
-    print(f"Asked: {len(asked)} of {len(cards)} card(s). " + ", ".join(
+    print(f"Asked: {len(asked)} of {len(cards)} card(s)" + (": " if asked else "") + ", ".join(
         f"{grades[g]} {g}" for g in (*GRADES, "no grade") if grades[g]) + ".")
     rated = [c for c in cards if c["rating"]]
     by_rating = Counter(RATING_NAMES.get(c["rating"], str(c["rating"])) for c in rated)
@@ -679,6 +993,9 @@ def cmd_close(args) -> int:
             print(f"  card {k} · note {card['nid']} · {card['grade']} · " + ", ".join(history) + queued)
     if once:
         print(f"\nMissed once, with no history: {once}. Ordinary forgetting: no tag.")
+    pool = (record.get("in_scope") or {}).get("answered", 0)
+    if pool >= MIN_POOL:
+        print(f"\nApply: the scope has {pool} answered card(s), enough for a session of tasks (`plan --apply`).")
     print(f"\nRecord: {record_path(record['id']).relative_to(REPO)}")
     return 1 if problems else 0
 
@@ -690,7 +1007,11 @@ def main() -> int:
 
     p = sub.add_parser("plan", help="pick the session's cards, write its record, print the first question")
     p.add_argument("--query", help=f"Anki search for the scope (default: {HOME_SCOPE})")
-    p.add_argument("-n", type=int, default=DEFAULT_N, help=f"cards to ask (default {DEFAULT_N})")
+    p.add_argument("-n", type=int, help=f"cards to ask (default {DEFAULT_N}), or tasks with --apply (default "
+                                        f"{APPLY_N})")
+    p.add_argument("--apply", action="store_true",
+                   help="an apply session: tasks that Claude builds from the scope's answered cards; nothing is "
+                        "rated")
     p.add_argument("--practice", choices=("ask", "fill", "no", "only"), default="ask",
                    help="cards that are not due: ask first when too few are due (default), fill up with them, "
                         "never, or a session where nothing is rated")
@@ -706,7 +1027,18 @@ def main() -> int:
     p.add_argument("k", type=int)
     p.set_defaults(func=cmd_answer)
 
-    results = "<k>=<grade>[:<rating>]: right, partial, wrong, or skipped; again, hard, good, or easy if recorded"
+    results = ("<k>=<grade>[:<rating>]: right, partial, wrong, or skipped; again, hard, good, or easy if recorded. "
+               "An apply session: <k>=<grade>[:<i>,<i>], the pool numbers of the source cards that were missed")
+    p = sub.add_parser("pool", help="an apply session: print its pool again, and the tasks saved so far")
+    p.add_argument("session")
+    p.set_defaults(func=cmd_pool)
+
+    p = sub.add_parser("tasks", help="an apply session: save each task's form and source cards")
+    p.add_argument("session")
+    p.add_argument("tasks", nargs="+", help="<k>=<form>:<i>,<i>: the task's form, and its source cards by their "
+                                            "numbers in the pool")
+    p.set_defaults(func=cmd_tasks)
+
     p = sub.add_parser("mark", help="save grades during a long session")
     p.add_argument("session")
     p.add_argument("results", nargs="+", help=results)
