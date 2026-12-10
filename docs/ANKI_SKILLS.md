@@ -541,6 +541,7 @@ type it.
 /bim-review deck:old                   # what an Anki search matches
 /bim-review ~/old/java-cards.txt       # the entries of a file: each becomes a card, or doesn't
 /bim-review linux                      # a review by its name: go on where it stopped
+/bim-review                            # the one open review, in a new session too
 /bim-review linux release B03          # unsuspend the cards the review parked in one batch
 ```
 

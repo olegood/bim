@@ -15,7 +15,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Review
@@ -90,6 +90,13 @@ Then read `$ARGUMENTS` or the user's message:
 | an Anki search (`deck:old`, `tag:leech added:90`) | A new review of what it matches                                     |
 | a file (`~/old/java-cards.txt`)                   | A new review of the file's entries: [A file review](#a-file-review) |
 | `<name> release [batches]`, `<name> close`        | [Step 9](#9-close-and-release)                                      |
+
+**An open review comes before a new one.** A review is often asked for by its topic and not by its name ("continue
+the vim review", `/bim-review linux vim` for the review named `vim`). Before you start anything, compare the
+request with the scope of each open review in the list: its search or its file, shown after its name. The same
+scope is that review: resume it. A scope that overlaps an open review's (a branch of its topic, or the topic above
+its branch) is a question, with that review named: go on with it, or start a second one. A closed review is never
+resumed: say when it was closed, and ask before a new review of the same scope.
 
 A scope is a topic, a branch, a deck, or a file. Never review the whole `default` deck in one review: ask which
 part. For a handful of notes this skill is too much: `/bim-check <search>` finds the problems and `/bim-fix` fixes

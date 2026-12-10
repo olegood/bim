@@ -1166,8 +1166,10 @@ def cmd_status(args) -> int:
             r = json.loads(path.read_text(encoding="utf-8"))
             done = sum(b["status"] == "applied" for b in r["batches"])
             state = f"closed {r['closed']}" if r.get("closed") else "open"
+            src = r["source"]
+            scope = f"`{src['query']}`" if src["kind"] == "notes" else src["path"]
             print(f"{r['slug']:<20} {state:<18} {done}/{len(r['batches'])} batches applied  started {r['started']}  "
-                  f"{r['title']}")
+                  f"{r['title']}  ·  scope: {scope}")
         return 0
     review = load_review(args.slug)
     save_review(review)  # the README again, from the state
