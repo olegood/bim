@@ -45,7 +45,19 @@ last thing to cut, and each card of a split carries its own: the original's open
 - Open with the product or setting so the card stands alone: "In Kafka, …", "In Python 3.12, …", "In a Dockerfile,
   which instruction …", "In Gradle, …".
 - Say what kind of answer is expected: "which subcommand", "which flag", "which XML element", "which three states",
-  "what command". Leave out "exact": the code on the back is the answer, so the word adds nothing.
+  "what command". Leave out "exact": the code on the back is the answer, so the word adds nothing. Keep it only
+  where it is part of the fact or of the task:
+
+  | Front                                                                                 | "exact"                                                 |
+  |---------------------------------------------------------------------------------------|---------------------------------------------------------|
+  | In Vim, which ~~exact~~ key undoes the last change?                                   | Drop: the key is the answer                             |
+  | In Vagrant, what ~~exact~~ command shuts down the machine gracefully?                 | Drop: the command is the answer                         |
+  | In LangChain, which ~~exact~~ message class represents the model's reply turn?        | Drop: the class name is the answer                      |
+  | In a Deployment's selector, which field lists exact key/value pairs a pod must carry? | Keep: exact match against operators is the fact         |
+  | In `grep` BRE, what is the exact-count quantifier?                                    | Keep: a term                                            |
+  | In a uv project, which file records the exact resolved version of every package?      | Keep: what the lockfile pins is the fact                |
+  | In jq, … Given `data.json` … Produce this exact output: `<pre>…</pre>`                | Keep: the quotes and spacing of the output are the task |
+
 - Never put the answer, or an obvious part of it, on the front. If the answer is `--dry-run`, don't write "do a dry
   run"; if the answer is `git stash`, don't write "stash". Describe the purpose or behavior instead.
 - Disambiguate overloaded words: "container image", not "image", when a disk image could be meant; "Kubernetes
