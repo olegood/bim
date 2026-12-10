@@ -44,8 +44,8 @@ last thing to cut, and each card of a split carries its own: the original's open
   or explains more than the answer needs (narrow it).
 - Open with the product or setting so the card stands alone: "In Kafka, …", "In Python 3.12, …", "In a Dockerfile,
   which instruction …", "In Gradle, …".
-- Say what kind of answer is expected: "which subcommand", "which exact flag", "which XML element", "which three
-  states", "what exact command".
+- Say what kind of answer is expected: "which subcommand", "which flag", "which XML element", "which three states",
+  "what command". Leave out "exact": the code on the back is the answer, so the word adds nothing.
 - Never put the answer, or an obvious part of it, on the front. If the answer is `--dry-run`, don't write "do a dry
   run"; if the answer is `git stash`, don't write "stash". Describe the purpose or behavior instead.
 - Disambiguate overloaded words: "container image", not "image", when a disk image could be meant; "Kubernetes
@@ -138,7 +138,7 @@ make one card whose front avoids both names and whose answer gives both
   card. If a workflow requires multiple commands, split into separate cards.
 - Break complex commands into layers: one card for the base command, separate cards for important flags. For example,
   `<code>mvn clean install</code>` is one card; `<code>-DskipTests</code>` is another.
-- Make explicit when exact syntax is expected: "What exact command …", "Write the YAML frontmatter that …".
+- Make explicit that syntax is expected: "What command …", "Write the YAML frontmatter that …".
 - For CLI flags, name the tool and the goal on the front — "In Gradle, what flag skips test execution during a build?",
   not "What does `<code>-x test</code>` do?"
 - When the answer is a terse flag, option, key, or symbol, append a short mnemonic in square brackets that decodes the

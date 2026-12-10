@@ -208,7 +208,7 @@ Focus on: when the planner skips an index
 Each card comes in the chat as a block, with the HTML that Anki will store:
 
 ```
-Q: In Git, which exact command starts an interactive rebase of the last 3 commits?
+Q: In Git, which command starts an interactive rebase of the last 3 commits?
 A: <code>git rebase -i HEAD~3</code> [-i = "interactive"]
 Tags: topic::git::rewrite::interactive-rebase bloom::remember
 ```

@@ -96,7 +96,7 @@ is still in your context. The rules that matter most:
 - **One atomic fact per card**, answerable in 5–7 seconds. Non-atomic cards are the main cause of leeches. If a card
   takes longer than that, split it.
 - **Self-contained front**: open with the product or setting ("In Gradle, …") and say what kind of answer is expected
-  ("which exact flag", "which XML tag"). Write for someone who last saw this topic 8 months ago.
+  ("which flag", "which XML tag"). Write for someone who last saw this topic 8 months ago.
 - **Stands alone in a mixed review**: every card, new or rewritten, passes the
   [Stand-alone test](references/card-rules.md#stand-alone-test). It comes up between unrelated cards, without its
   batch: no "this" or "the above", no term from the source left unexplained, and a front that tells it apart from its

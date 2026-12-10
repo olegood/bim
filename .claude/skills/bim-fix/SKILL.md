@@ -162,7 +162,7 @@ taxonomy files as `tag-rules.md` says. Use only tags those files define; never i
      ````
      ```text
      AS IS                                                │ TO BE
-     Q: How do you install a local JAR into the Maven     │ Q: In Maven, what exact command adds a JAR file from
+     Q: How do you install a local JAR into the Maven     │ Q: In Maven, what command adds a JAR file from
         local repository manually?                        │    disk to your local repository
                                                           │    (<code>~/.m2</code>)?
                                                           │
