@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Quiz
@@ -201,7 +201,10 @@ can, which is why the choice is theirs.
 What comes back:
 
 - **A rating**: call `rate_card` with the card ID from the `Rating:` line and that rating (Again 1, Hard 2,
-  Good 3, Easy 4). **Once.** Then one line from the result: `Recorded Good · next review 2026-12-24`.
+  Good 3, Easy 4). **Once.** Then one line, from the result's `new_interval`: `Recorded Good · next review in 14
+  days`, or for a card that is now relearning `Recorded Again · relearning today`. Don't quote the result's
+  `next_review` date: it can be a day early
+  ([`docs/ANKI_MCP.md` › The review tools](../../../docs/ANKI_MCP.md#the-review-tools)).
 - **Don't record**: no call. Say "not recorded" in two words.
 - **Other, a rating word** (`easy`, `good`, `3`): that rating.
 - **Other, a question or an objection** ("but `-R` works too?"): answer it, change the grade if they are right,

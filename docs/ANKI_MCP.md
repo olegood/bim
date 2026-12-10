@@ -286,6 +286,9 @@ add-on's source; what a rating does was checked on Anki 26.09, on a copy of the 
 - **A rating carries no answer time.** The tool starts the card's timer and answers at once, so the review log
   holds 0 seconds for it. The answer counts as a review everywhere; the time in `/bim-stats` and in Anki's
   statistics leaves quiz answers out. FSRS doesn't use the answer time.
+- **Its `next_review` date can be a day early.** The tool adds the due day to the collection's creation time. This
+  collection was created at 23:00, an hour before the day that Anki counts from, so the date it returns is the day
+  before the real one. `new_interval` is right, and `bim-quiz` reports that.
 - **Again starts relearning at once.** The card is due again within Anki's learn-ahead time, so a quiz started
   right afterwards may ask it again.
 - **A rating is one undo step.** Anki's `Edit → Undo` takes back the last one. `gui_undo` does the same and
