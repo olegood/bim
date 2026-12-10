@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # BIM Revive
@@ -94,6 +94,15 @@ Then read `$ARGUMENTS` or the user's message:
 
 A revival's name is the topic's root (`git`), or the last parts of a branch with hyphens (`k8s-network`). One
 revival per scope: a second request for the same topic goes on with the first.
+
+**An open revival comes before a new one**, in a later session as in this one. The record is the memory: before
+you start anything, compare the request with the search of each open revival in the list, shown after its name.
+The same scope is that revival: go on with it, whatever name the user used ("continue bringing kubernetes
+networking back" is `k8s-network`). A scope that overlaps an open revival's (a branch of its topic, or the topic
+above its branch) is a question, with that revival named: go on with it, or start a second one, which shares the
+day's room. A closed revival is never reopened: say when it was closed, measure the scope (step 3), and when
+cards are suspended again, ask before a new revival of it under another name. A revival whose last batch is
+`recorded, not verified` was interrupted: step 6 says `PENDING`, and `verify` comes before anything else.
 
 Find a topic's root in its file, never from memory:
 
