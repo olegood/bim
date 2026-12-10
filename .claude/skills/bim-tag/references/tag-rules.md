@@ -13,6 +13,7 @@ all of it. The other skills follow the sections they need instead of keeping the
 | `bim-check`  | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
 | `bim-anchor` | The same section, for its `meta::` tags and the `anchor` tags the user lets go         |
 | `bim-retire` | The same section, for `meta::not-sure` and the tag of its soft deletes                 |
+| `bim-quiz`   | The same section, for the `meta::` tag of a card the user keeps failing                |
 | `bim-tag`    | All                                                                                    |
 
 The vocabulary itself is defined in [`docs/ANKI_SYSTEM.md` › Required Tag

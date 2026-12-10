@@ -223,19 +223,20 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                      | Rules in                                                                             | Applied by                                                                                                                                                  |
-|---------------------------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Card text, new or changed                   | `bim-write` (`card-rules.md`, `changing-cards.md`)                                   | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                     |
-| `topic::` and `bloom::` tags                | `bim-tag` (`tag-rules.md`)                                                           | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                 |
-| `meta::` tags (the maintenance queue)       | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)                                          | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
-| The `anchor` tag                            | [anchor](#anchor)                                                                    | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                      |
-| Soft delete                                 | [Deleting Cards](#deleting-cards)                                                    | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                  |
-| Out-of-date knowledge, a group at a time    | [Out-of-Date Knowledge](#out-of-date-knowledge)                                      | `bim-retire`, as you decide each group; its undo brings a run back                                                                                          |
-| A whole pile of notes, a batch at a time    | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards)                              | `bim-review`, as you answer each batch file                                                                                                                 |
-| Suspended cards of a topic, back into study | [`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back) | `bim-revive`, a day's batch at a time, as you approve each; its undo suspends a batch again                                                                 |
-| A topic's tags (the knowledge map)          | `bim-topic`                                                                          | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                               |
-| Whether two cards test the same fact        | `bim-check` (`pair-rules.md`)                                                        | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                     |
-| A note type's card templates and styling    | `bim-note-type` (the text is in `note-types/`)                                       | `bim-note-type`, from the repo's files                                                                                                                      |
+| Change                                      | Rules in                                                                             | Applied by                                                                                                                                                              |
+|---------------------------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Card text, new or changed                   | `bim-write` (`card-rules.md`, `changing-cards.md`)                                   | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                                 |
+| `topic::` and `bloom::` tags                | `bim-tag` (`tag-rules.md`)                                                           | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                             |
+| `meta::` tags (the maintenance queue)       | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)                                          | `bim-check` adds them, as do `bim-anchor`, `bim-quiz`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
+| The `anchor` tag                            | [anchor](#anchor)                                                                    | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                                  |
+| Soft delete                                 | [Deleting Cards](#deleting-cards)                                                    | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                              |
+| Out-of-date knowledge, a group at a time    | [Out-of-Date Knowledge](#out-of-date-knowledge)                                      | `bim-retire`, as you decide each group; its undo brings a run back                                                                                                      |
+| A whole pile of notes, a batch at a time    | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards)                              | `bim-review`, as you answer each batch file                                                                                                                             |
+| Suspended cards of a topic, back into study | [`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back) | `bim-revive`, a day's batch at a time, as you approve each; its undo suspends a batch again                                                                             |
+| A card's schedule, by an answer in the chat | [A Quiz in the Chat](#a-quiz-in-the-chat)                                            | `bim-quiz`, a due card at a time, with the rating you choose for that card                                                                                              |
+| A topic's tags (the knowledge map)          | `bim-topic`                                                                          | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                                           |
+| Whether two cards test the same fact        | `bim-check` (`pair-rules.md`)                                                        | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                                 |
+| A note type's card templates and styling    | `bim-note-type` (the text is in `note-types/`)                                       | `bim-note-type`, from the repo's files                                                                                                                                  |
 
 What the approval shows depends on the change:
 
@@ -253,6 +254,9 @@ What the approval shows depends on the change:
   `bim-anchor` lists those notes in a table of their own, with its own answer.
 - **Template changes**: the diff between Anki and the files in `note-types/`, then **Push** or **Cancel**. A template
   change touches no note and resets no card: it only changes how cards are shown.
+- **A rating in a quiz** (`bim-quiz`): after your answer, the card's Back, what you missed, and a suggested rating,
+  then **Again**, **Hard**, **Good**, or **Don't record**. Only the rating you choose is recorded, and only for that
+  card (see [A Quiz in the Chat](#a-quiz-in-the-chat)).
 
 **A content change resets the card.** Any change to a card's Front or Back, however small, resets its progress
 (`card_forget`): the old memory state belongs to the old card, so the card starts again as new and comes up within a
@@ -355,6 +359,45 @@ every card of the review, or none. A kept note outside `default` moves into it, 
 card its schedule. A note outside the pile is never changed; where one is the weaker card of a pair, the batch
 names it for `/bim-check`. An `anchor` note keeps its tag, and its soft delete needs your own yes for that note.
 Every changed note can be taken back with `/bim-fix undo <note ID>`.
+
+### A Quiz in the Chat
+
+`/bim-quiz [topic or search] [n]` is a second way to answer your cards: Claude asks a card's question in the chat,
+you type the answer, and it grades the answer against the card's Back and says what you missed. It never shows the
+Back, or hints at it, before you answer.
+
+**An answer is practice unless you rate it.** After a card that is due, a dialog offers a rating, with the one
+Claude suggests first: Again for an answer that was wrong, incomplete, or needed a hint; Good for a right one; Hard
+for a right one you said you struggled with. Easy is yours alone to give, since only you know that the answer was
+there at once ([`ANKI_BEST_PRACTICES.md` › Grading Discipline](ANKI_BEST_PRACTICES.md#6-grading-discipline)). The
+rating you choose is recorded as a normal review, as if you had pressed the button in Anki. **Don't record** leaves
+the card due and its schedule as it was.
+
+| The card                                   | In a quiz                                                                    |
+|--------------------------------------------|------------------------------------------------------------------------------|
+| Due, in its own deck                       | Asked. Rated when you choose a rating                                        |
+| In study and not due                       | Asked only to fill up a session, when you agree. Never rated                 |
+| In a filtered deck (`#cram-*`)             | Practice only. Never rated                                                   |
+| New, suspended, or buried                  | Not asked: learn a new card in Anki; `/bim-revive` brings a topic back       |
+| Not `xbasic`, or with a picture or a sound | Not asked: the chat can't show it                                            |
+
+The two "never" have reasons. A rating on a card that is not due is an early review, and moves its schedule. A
+filtered deck calls every card due whatever its real due day, and a rating in a deck that doesn't reschedule only
+sends the card home, out of your drill.
+
+**What is checked.** Before a rating is allowed, the script asks Anki again whether the card is still due. When the
+session closes, it reads the review log and compares: each rating that was recorded is there once, and no other
+card of the session got an answer. A session's record goes to `reports/quiz/` (not committed, no card text).
+
+**A rating from the chat carries no answer time.** The add-on records the rating and not how long you took, so
+quiz answers count as reviews in `/bim-stats` and in Anki's statistics, and add nothing to the time studied. A
+rating given by mistake is taken back with Anki's `Edit → Undo`, right away. Rating the card again doesn't correct
+it: that records a second answer.
+
+**Cards that keep failing.** A card missed once is ordinary forgetting, and gets nothing. A card missed in a quiz
+that also failed before (a leech, 3 or more lapses, an Again in the 30 days before, a miss in an earlier quiz) is
+proposed for a `meta::` tag in one preview at the end. The tag is chosen by the [Leech Protocol](#leech-protocol)
+from what your wrong answers showed, which no other skill sees. `/bim-fix nid:<id>` then fixes the card.
 
 ---
 

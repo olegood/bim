@@ -17,6 +17,7 @@
     - [`bim-coverage` — Find the Gaps](#bim-coverage--find-the-gaps)
 - [Drill](#drill)
     - [`bim-cram` — Build a Drill Deck](#bim-cram--build-a-drill-deck)
+    - [`bim-quiz` — Quiz in the Chat](#bim-quiz--quiz-in-the-chat)
 - [Maintain](#maintain)
     - [`bim-check` — Find Problems](#bim-check--find-problems)
     - [`bim-fix` — Fix Tagged Cards](#bim-fix--fix-tagged-cards)
@@ -43,6 +44,7 @@
     - [Clean Up a Whole Topic](#clean-up-a-whole-topic)
     - [Cards From an Old File](#cards-from-an-old-file)
     - [Back to a Topic After a Break](#back-to-a-topic-after-a-break)
+    - [Reviews Without Anki's Window](#reviews-without-ankis-window)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 
 ---
@@ -77,6 +79,7 @@ python3 scripts/anki_mcp.py check    # ANKI UP, ANKI CLOSED, or ANKI NO-MCP, and
 | A batch of a card review   | A file: every note AS IS, TO BE, and WHY        | "apply B03 except 4, 9", in the chat |
 | A cram deck                | The plan: tiers, card counts, the deck's search | Create, Cancel                       |
 | A day's batch of a revival | The cards that come back today, and their cost  | Bring back, Cancel                   |
+| A rating in a quiz         | The Back, what you missed, a suggested rating   | Again, Hard, Good, Don't record      |
 | A card template            | The diff between Anki and the repo              | Push, Cancel                         |
 
 Every question also has an **Other** field. Type there to change the plan instead of choosing: "move the storage
@@ -102,6 +105,7 @@ priority on a card or in `topic/`.
 | `bim-write`     | "Let's learn …", or any request for cards           | Writes tagged Q/A cards, compared with your deck first   | Adds the cards you choose; a `meta::` tag or soft delete   |
 | `bim-coverage`  | `/bim-coverage <topic> [area] [goal]`               | Compares a topic's map with its cards: the gap list      | Nothing                                                    |
 | `bim-cram`      | `/bim-cram <topic and/or goal>`                     | Builds a drill deck that doesn't reschedule              | `#cram-*` filtered decks only                              |
+| `bim-quiz`      | `/bim-quiz [topic or search] [n] [practice]`        | Asks your due cards in the chat and grades your answers  | The rating you choose for a card; `meta::` tags            |
 | `bim-check`     | `/bim-check [search]`                               | Finds card problems, duplicates, and leeches             | `meta::` tags; soft-deletes duplicates                     |
 | `bim-fix`       | `/bim-fix [meta tag, search, or note ID]`           | Fixes the cards that carry a `meta::` tag, one at a time | Card text (the card is reset), tags, a move into `default` |
 | `bim-tag`       | `/bim-tag <search>`                                 | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                  |
@@ -134,6 +138,8 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | Drill for an exam, an interview, or a project      | `/bim-cram <goal>`                                             |
 | Drill every card of a topic, or my anchors         | `/bim-cram all <topic> cards`, `/bim-cram all my anchor cards` |
 | Spread a big drill evenly over a few days          | `/bim-cram all <topic> cards in 3 batches`                     |
+| Do my due reviews in the chat, typing the answers  | `/bim-quiz`                                                    |
+| Be quizzed on one topic                            | `/bim-quiz <topic> [n]`                                        |
 | Find broken, duplicate, or look-alike cards        | `/bim-check`                                                   |
 | Deal with a leech                                  | `/bim-check tag:leech`, then `/bim-fix`                        |
 | Fix a card's text                                  | Tag it `meta::…` in Anki, then `/bim-fix nid:<id>`             |
@@ -164,6 +170,7 @@ How the skills connect:
 
 /bim-review     a whole topic, a deck, or an old file: every card read, a batch file at a time
 /bim-revive     a topic whose cards are suspended: back into study, a batch a day
+/bim-quiz       your due cards asked in the chat: a typed answer, a rating only on your word
 ```
 
 The note IDs, counts, and cards in the examples below are made up.
@@ -309,6 +316,54 @@ is in [`ANKI_CRAMMING.md`](ANKI_CRAMMING.md).
 with no card in two of them. Drill one deck a day, in order, and ask Claude to delete each when it is done. Never
 rebuild a batch deck: the cards of a finished batch are back home, and a rebuild can pull them again. Cards in a
 waiting batch miss their normal reviews until you reach it, so keep the batches few.
+
+### `bim-quiz` — Quiz in the Chat
+
+Use it to answer cards by typing instead of pressing a button: Claude asks, you answer in your own words, and it
+grades the answer against the card's Back and says what you missed. It asks the cards that are due
+([`ANKI_SYSTEM.md` › A Quiz in the Chat](ANKI_SYSTEM.md#a-quiz-in-the-chat)).
+
+```
+/bim-quiz                              # 10 of the cards due in default
+/bim-quiz kafka 20                     # 20 due cards of one topic
+/bim-quiz "tag:topic::git::rebase"     # an Anki search
+/bim-quiz linux 10 practice            # nothing is rated, due or not
+quiz me on kubernetes networking       # a plain request starts it too
+```
+
+1. It counts what is due in the scope. With fewer due cards than you asked for, it offers cards that are not due:
+   **Fill up with practice cards** or **Due cards only**.
+2. It asks one question at a time and waits. `skip` passes a card, `hint` gets you one at the price of the card,
+   and `stop` ends the session.
+3. After your answer it shows the verdict, the Back, and what you missed:
+
+   ```
+   3 of 10 · In Vim, after a forward `/` search, which two commands, in order, jump to the file's last
+   occurrence of the pattern?
+   > G then n
+   Partly. Back: `G` then `N`
+   `G` is right. From the last line, `N` searches backward and lands on the last match; `n` wraps to the first.
+   ```
+
+4. For a card that is due, a dialog offers a rating: the one it suggests first, the other two of **Again**,
+   **Hard**, and **Good**, and **Don't record**. In Other, type `easy` for Easy, or a question about the answer.
+5. At the end it checks every recorded rating against Anki's review log, and reports: right and wrong, the
+   ratings recorded, the cards left as practice.
+
+- **Unrated means untouched.** A card you don't rate stays due, with its schedule as it was. Anki or the next
+  quiz asks it again.
+- **Practice cards are never rated**: a card that is not due (a rating would be an early review), and a card that
+  sits in a `#cram-*` deck (a rating there wouldn't reschedule it). A practice card shows no dialog.
+- **Some cards stay for Anki**: new cards, cards with a picture or a sound, and notes that are not `xbasic`. A
+  topic whose cards are suspended has nothing to ask: `/bim-revive <topic>` brings it back.
+- **A rating from the chat has no answer time.** It counts as a review in `/bim-stats` and in Anki's statistics,
+  and adds nothing to the time studied.
+- **A wrong rating** is taken back with Anki's `Edit → Undo`, right away. Rating again would add a second answer.
+- **Not beside Anki's review screen.** Don't answer the same deck in Anki's window while a quiz runs: both answers
+  would be recorded.
+- **A card you keep failing** (missed in the quiz, and before) is proposed for a `meta::` tag at the end, chosen
+  from what your wrong answers showed. It ends by naming `/bim-fix nid:<id>`.
+- A session's record is `reports/quiz/<date>-<time>.json`: the cards, your grades, and the ratings, no card text.
 
 ---
 
@@ -736,6 +791,18 @@ A package (`.apkg`) is not read as a file: import it in Anki, then review the de
 For a whole collection you stepped away from, read [`ANKI_RECOVERY.md`](ANKI_RECOVERY.md) first, then bring back
 one topic at a time: two revivals at once share the same day, so each takes twice as long.
 
+### Reviews Without Anki's Window
+
+```
+/bim-quiz 20                           # 20 of today's due cards: rate each, or leave it as practice
+/bim-quiz 20                           # the next 20: a card you rated is no longer due
+/bim-quiz kafka 10 practice            # before a meeting: ten Kafka cards, and nothing is recorded
+/bim-fix nid:<id>                      # a card you kept failing, once it carries the tag you approved
+```
+
+Anki still has to run: the quiz reads and rates through the add-on. New cards, and cards with a picture, wait for
+Anki's own review screen.
+
 ---
 
 ## When Something Goes Wrong
@@ -750,11 +817,13 @@ one topic at a time: two revivals at once share the same day, so each takes twic
 | `bim-write` says the cards were not compared      | Anki wasn't reachable. Start it and ask again, or run `/bim-check` after adding the cards by hand                                         |
 | `bim-fix` says the budget is 0                    | Come back tomorrow, or do the work that resets nothing: tag fixes, soft deletes                                                           |
 | A fix reports success but the card didn't change  | The note is open in Anki's Browse window: deselect it, then retry                                                                         |
-| A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild (a batch set: delete it and ask for the batches again)        |
+| A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild (a batch set: delete it and ask for the batches again)          |
 | `The token doesn't match` on a template push      | A file or Anki changed after the diff: Claude runs the diff again and asks again                                                          |
 | `pass --profile`                                  | More than one Anki profile has a collection: say which one                                                                                |
 | A review batch `changed since it was rendered`    | A note of the batch changed in Anki after its file was written: Claude writes the file again and asks again                               |
 | `bim-revive` says `NO BATCH TODAY`                | Cards are due now: answer today's reviews, then ask again. Or say how many you want today                                                 |
 | `bim-revive` holds cards back                     | Run the command beside each line: `/bim-fix` for a card that waits for a fix, `/bim-check` for a leech                                    |
+| `bim-quiz` says `NO SESSION YET`                  | Fewer cards are due than you asked for: choose practice cards as well, or the due ones only                                               |
+| `bim-quiz` says `DOES NOT MATCH`                  | A rating is not in Anki's review log as it was recorded. The card is still due, or you answered it in Anki meanwhile                      |
 | A tool call was denied                            | The guard blocks destructive calls on purpose: [`ANKI_MCP.md` › Destructive tools are blocked](ANKI_MCP.md#destructive-tools-are-blocked) |
 | A skill proposed something you don't want         | Cancel, or type what you want in Other. Nothing is written before you approve                                                             |

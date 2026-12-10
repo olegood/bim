@@ -64,6 +64,8 @@ bim/
 │       │   └── scripts/          #   anki_note_type.py — diff / push / pull
 │       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
+│       ├── bim-quiz/             # /bim-quiz [topic | search] [n] — a quiz in the chat; a rating only on your word
+│       │   └── scripts/          #   anki_quiz.py — the session's cards, each side as chat text, the check
 │       ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
 │       ├── bim-review/           # /bim-review <topic | search | file> — a pile of cards in batches, a file per batch
@@ -86,6 +88,7 @@ bim/
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
+│   ├── quiz/                     # bim-quiz session records: cards, grades, and ratings, no card text
 │   ├── review/                   # bim-review: a folder per review — README.md (progress) and a .md per batch
 │   ├── revive/                   # bim-revive progress files, one <name>.md per revival
 │   ├── routine/                  # bim-routine reports: YYYY-MM-DD-week|month, a .json (the run) and a .md (to read)
@@ -171,6 +174,12 @@ ones last. The day's amount comes from your usual day of answers, and a goal wit
 2027-02-01") puts that goal's areas first. It only unsuspends, only the batch you approve, and keeps a progress
 file in `reports/revive/` so another day goes on where you stopped
 ([`ANKI_RECOVERY.md` › Bringing a Topic Back](docs/ANKI_RECOVERY.md#bringing-a-topic-back)).
+
+`/bim-quiz [topic] [n]` is a way to study without Anki's window: Claude asks your due cards in the chat, grades
+what you type against each card's Back, and says what you missed. A rating reaches Anki only when you choose one
+for that card; any other answer is practice and leaves the schedule as it is. When too few cards are due, it
+offers cards that are not due, as practice only. A card you keep failing is proposed for a `meta::` tag, for
+`/bim-fix` ([`ANKI_SYSTEM.md` › A Quiz in the Chat](docs/ANKI_SYSTEM.md#a-quiz-in-the-chat)).
 
 ---
 

@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # BIM Stats
@@ -100,6 +100,9 @@ How to read the output:
   below 21 days, `mature` from 21. Answers in a deck that doesn't reschedule (a cram, an `anchor` drill) stay out of
   it, as they do in Anki.
 - **Lapses** are review cards answered Again.
+- **Time** is the answer time Anki logged. A rating recorded by `/bim-quiz` is logged with none, so quiz answers
+  count as reviews and add nothing to the time
+  ([`docs/ANKI_MCP.md` › The review tools](../../../docs/ANKI_MCP.md#the-review-tools)).
 - **New cards started** are first answers on new cards, including cards that `bim-fix` reset. Anki's `introduced:`
   search leaves the reset ones out, so it can show a few less.
 - **Cards added** are cards created in the period that are still in the collection.

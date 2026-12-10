@@ -187,6 +187,13 @@ The 5 seconds separate Again from Hard. If nothing comes to mind within 5 second
 "Again", even if you work the answer out afterwards: a 30-second struggle that ends in the right answer is reasoning,
 not recall. If the answer starts coming within 5 seconds but takes effort or hesitation to complete, press "Hard".
 
+### Grading in a Chat Quiz
+
+In `/bim-quiz` you type the answer and Claude grades it against the card's Back. It can tell right from wrong, so
+it suggests "Again" or "Good". It can't see the 5 seconds: "Hard" and "Easy" depend on how the answer came, and that
+stays your call in the dialog after each card. A rating is recorded only when you choose one
+([`ANKI_SYSTEM.md` › A Quiz in the Chat](ANKI_SYSTEM.md#a-quiz-in-the-chat)).
+
 ---
 
 ## 7. Memory Techniques

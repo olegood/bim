@@ -1,7 +1,7 @@
 ---
 name: bim-cram
 description: >
-  Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards"). Splits a large drill into even batches that share no card, one filtered deck per batch, all created at once ("all claude cards in 3 batches", "100 cards a day").
+  Create a short-named Anki filtered deck for a cram drill that does not reschedule cards. Works out on the spot which tags matter most for the user's goal (an exam, an interview, a project, a refresher, or just a topic's core) from the knowledge maps in topic/ and the cramming rules in docs/, or takes a whole topic root or a topic's anchor cards as asked. Use when the user wants a cram deck, a drill deck, an exam-prep filtered deck, a no-reschedule review of a topic, a full review of all of a topic's cards ("all kubernetes cards"), or an anchor-card drill ("kafka anchor cards"). Splits a large drill into even batches that share no card, one filtered deck per batch, all created at once ("all claude cards in 3 batches", "100 cards a day"). Not for a quiz in the chat with typed answers: that is bim-quiz's.
 argument-hint: "<topic and/or goal> | all <topic> cards | <topic> anchor cards [tier1] [weak] [<n> days left] [in <n> batches | <n> per batch]"
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -17,7 +17,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "2.4.1"
+  version: "2.4.2"
 ---
 
 # BIM Cram
@@ -36,7 +36,9 @@ moment. This skill works out the priorities for **this** goal, every time, from 
 suspend, flag, or delete notes, and never call `delete_notes`. The only things this skill creates or changes are
 `#cram-*` filtered decks. `filtered_deck_delete` is safe: it removes only a `#cram-*` filtered deck and sends its
 cards home with their scheduling untouched; it never deletes a card. If the user wants cards gone, point to
-[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) instead.
+[`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../docs/ANKI_SYSTEM.md#deleting-cards) instead. A drill is done in
+Anki's window. To be asked in the chat and answer by typing, the command is `/bim-quiz <topic>`: it never rates a
+card that sits in a `#cram-*` deck.
 
 ## 1. Check Anki
 

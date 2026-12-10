@@ -19,6 +19,8 @@ The repo holds:
   `bim-revive` (a topic's suspended cards brought back into study a day's batch at a time: the day's amount from
   the user's usual day, an order by a goal's tiers when one is named, and one record and one progress file per
   revival),
+  `bim-quiz` (a quiz in the chat on the due cards of `default`: a typed answer graded against the card's Back, a
+  rating recorded only when the user chooses one for that card, and one record per session),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
@@ -43,6 +45,8 @@ The repo holds:
   Anki),
   `.claude/skills/bim-revive/scripts/anki_revive.py` (a topic's suspended cards by state, the day's batch, the
   record of each batch, and the check after it or its undo; it writes nothing to Anki),
+  `.claude/skills/bim-quiz/scripts/anki_quiz.py` (a quiz session's cards, each side of a card as chat text, the
+  session's record, and the check of every recorded rating against the review log; it writes nothing to Anki),
   `.claude/skills/bim-routine/scripts/anki_routine.py` (runs the other skills' read-only scripts in order and reads
   their output, keeps a run's state, and works out the carry-over, the month's health score, and the hand-off; it
   measures nothing itself and writes nothing to Anki),
@@ -65,6 +69,8 @@ The repo holds:
   `batches/` (each batch's decisions, AS IS, and plan as JSON).
   `reports/revive/<name>.md` is the progress file of one `bim-revive` revival, written by the script from its
   record.
+  `reports/quiz/<session>.json` is the record of one `bim-quiz` session: its scope, its cards, and each card's
+  grade and rating (IDs and numbers, no card text).
   Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
@@ -125,10 +131,10 @@ sections you need.
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
   `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, `bim-review`,
-  `bim-revive`, or `bim-routine`. Only `bim-topic` (or an explicit user request) edits `topic/`. One exception in
-  `topic/`: `bim-write` and `bim-review` add a leaf they proposed for a card of a batch, one tag line per leaf the user
-  approved, under `bim-topic`'s *Add one leaf to an existing file*, and run the linter. `bim-fix` and `bim-tag` only
-  name a missing leaf and hand it to `/bim-topic`.
+  `bim-revive`, `bim-quiz`, or `bim-routine`. Only `bim-topic` (or an explicit user request) edits `topic/`. One
+  exception in `topic/`: `bim-write` and `bim-review` add a leaf they proposed for a card of a batch, one tag line
+  per leaf the user approved, under `bim-topic`'s *Add one leaf to an existing file*, and run the linter. `bim-fix`
+  and `bim-tag` only name a missing leaf and hand it to `/bim-topic`.
   One exception in `docs/`: after a preset change, `bim-fsrs` offers to bring the "This collection" values of
   `docs/ANKI_TUNING.md` in line with the preset, and edits those values, and nothing else, when the user says yes.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
@@ -191,7 +197,16 @@ sections you need.
   `groom_budget.py`'s budget, one batch per Anki day), and only the user raises it. Claude makes its writes with
   the MCP tools, from the calls its script prints; the script writes nothing to Anki, records each batch in
   `backup/revive-log/` before the write, and verifies the batch and everything outside it afterwards. Asked for a
-  topic that is in study, it reports that and starts nothing. `bim-routine` changes nothing in
+  topic that is in study, it reports that and starts nothing. `bim-quiz` asks cards in the chat and grades the
+  user's typed answers. It is the only skill that rates a card (`rate_card`), and it rates only a card that Anki
+  calls due in its own deck, only with the rating the user chose in that card's own dialog, and once. Every other
+  answer is practice and changes nothing: a card the user left unrated, a card that is not due, and a card that
+  sits in a filtered deck, where a rating would not reschedule it. Its script picks the session's cards, hands out
+  one side of a card at a time (the Back only after the user answered), records the session in `reports/quiz/`,
+  and checks every recorded rating against the review log; it writes nothing to Anki. Its one other change is a
+  `meta::` tag on a card the user keeps failing, from one approved preview under `bim-tag`'s rules; it hands the
+  card to `/bim-fix` by name. It never uses `get_due_cards` or `present_card`
+  (`docs/ANKI_MCP.md` › The review tools). `bim-routine` changes nothing in
   Anki itself: its script reads, and writes only its report. It starts `bim-check`, `bim-fsrs optimize`, and
   `bim-anchor audit` at their place in the order, each under its own rules and its own approval, stops at each one
   as it comes, and records a declined step as skipped. It never starts `bim-fix`, `bim-tag`, `bim-retire`, or
@@ -207,6 +222,7 @@ sections you need.
   cards test the same fact, and which of the two is the better one: `bim-check` (`references/pair-rules.md`). Adding
   a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). `bim-review` owns only its procedure
   (the batches, the batch file as the place of approval, the progress file) and holds no card, tag, or pair rules.
+  `bim-quiz` owns how a typed answer is graded and when a rating is recorded, and no card or tag rules either.
   Other skills read those files instead of restating them, and hand notes that need another skill's work to it
   (`/bim-tag`, `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy

@@ -23,5 +23,5 @@ backup/retire-log/
 backup/revive-log/
 
 # what the skills report: bim-stats snapshots, bim-routine reports, bim-review batch files (these hold card text),
-# bim-revive progress files
+# bim-revive progress files, bim-quiz session records
 reports/
