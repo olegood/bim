@@ -11,6 +11,9 @@ text. Who applies the text depends on where the card is:
   through `/bim-fix nid:<id>`, and offers to tag the note with the matching `meta::` tag below so the change waits in
   the queue (a tag-only change, previewed as in
   [`bim-tag`'s tag rules](../../bim-tag/references/tag-rules.md#change-tags-on-existing-notes)).
+- **A pile of notes in a card review**: `bim-review` drafts the TO BE of every note it rewrites or replaces under
+  this file and [`card-rules.md`](card-rules.md), in a batch file the user answers, and applies an approved batch
+  with `bim-fix`'s undo log and reset. There is no daily budget: the cards it resets end suspended.
 - **A note in Anki that a new card overlaps**: `bim-write` finds it when it compares a batch with the deck
   ([overlap.md](overlap.md)). Where the note should be enhanced, merged with the draft, or split, it proposes the
   `meta::` tag below and `bim-fix` applies the fix; the draft is where the TO BE starts. Where the new card replaces

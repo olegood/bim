@@ -23,7 +23,7 @@ are left out of the pair checks.
 modelName, tags, fields). The file is the scope and the pool. The two checks that need Anki's search (card
 state, edit date) are skipped.
 
---drafts compares cards that are not in Anki yet with the pool, before bim-write or bim-fix adds them. The
+--drafts compares cards that are not in Anki yet with the pool, before bim-write, bim-fix, or bim-review adds them. The
 file is a JSON list of drafts: {"n": <the card's number>, "front": <HTML>, "back": <HTML>, "tags": [<tags>]}.
 For each draft it lists the rules the card breaks (the checks of a note, run on the draft), the cards closest to
 it (the pool's and the batch's other drafts, as --like does), and the closest notes on the draft's own topic::

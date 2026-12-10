@@ -222,17 +222,18 @@ tags it `leech` (with the leech action set to Tag Only). Diagnose before suspend
 Claude never changes a note that is already in Anki without your approval, in any skill. Each kind of change has one
 skill that holds its rules; the others hand the work to it instead of repeating them:
 
-| Change                                   | Rules in                                           | Applied by                                                                                                                    |
-|------------------------------------------|----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`) | `bim-write` (new cards), `bim-fix` (notes in Anki)                                                                            |
-| `topic::` and `bloom::` tags             | `bim-tag` (`tag-rules.md`)                         | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes)                                        |
-| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)        | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-tag`, `bim-write`, and you; `bim-fix` removes them with the fix |
-| The `anchor` tag                         | [anchor](#anchor)                                  | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                        |
-| Soft delete                              | [Deleting Cards](#deleting-cards)                  | `bim-check`, `bim-fix`, `bim-retire`, `bim-write`, or Claude when you ask; always after you confirm the list                  |
-| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)    | `bim-retire`, as you decide each group; its undo brings a run back                                                            |
-| A topic's tags (the knowledge map)       | `bim-topic`                                        | `bim-topic`; `bim-write` for one leaf you approve with a batch                                                                |
-| Whether two cards test the same fact     | `bim-check` (`pair-rules.md`)                      | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split)                            |
-| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)     | `bim-note-type`, from the repo's files                                                                                        |
+| Change                                   | Rules in                                                | Applied by                                                                                                                                                  |
+|------------------------------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Card text, new or changed                | `bim-write` (`card-rules.md`, `changing-cards.md`)      | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                     |
+| `topic::` and `bloom::` tags             | `bim-tag` (`tag-rules.md`)                              | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                 |
+| `meta::` tags (the maintenance queue)    | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)             | `bim-check` adds them, as do `bim-anchor`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
+| The `anchor` tag                         | [anchor](#anchor)                                       | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                      |
+| Soft delete                              | [Deleting Cards](#deleting-cards)                       | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                  |
+| Out-of-date knowledge, a group at a time | [Out-of-Date Knowledge](#out-of-date-knowledge)         | `bim-retire`, as you decide each group; its undo brings a run back                                                                                          |
+| A whole pile of notes, a batch at a time | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards) | `bim-review`, as you answer each batch file                                                                                                                 |
+| A topic's tags (the knowledge map)       | `bim-topic`                                             | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                               |
+| Whether two cards test the same fact     | `bim-check` (`pair-rules.md`)                           | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                     |
+| A note type's card templates and styling | `bim-note-type` (the text is in `note-types/`)          | `bim-note-type`, from the repo's files                                                                                                                      |
 
 What the approval shows depends on the change:
 
@@ -240,6 +241,11 @@ What the approval shows depends on the change:
   fields exactly as they will be written), and **WHY** (what changes and which rule or `meta::` tag it answers). Any
   tag, deck, suspend, or reset change for the same note is listed with it. If the TO BE misses your intent, say what
   you want instead; Claude revises it and shows it again. Nothing is written until you approve the final version.
+- **A batch of a card review** (`bim-review`): the same AS IS / TO BE / WHY per note, written to a file instead of
+  the chat, one file per batch of about 30 notes. You answer the file in the chat: apply it, apply it except the
+  notes you name, or say what to change. Nothing is written until that answer, and a batch whose notes changed in
+  Anki after its file was written is shown again first (see
+  [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards)).
 - **Tag-only changes**: one table for the batch (note ID, the first ~60 characters of the Front, tags removed, tags
   added), then **Apply all**, **Review one by one**, or **Cancel**. Removing `anchor` is never part of such a batch:
   `bim-anchor` lists those notes in a table of their own, with its own answer.
@@ -263,7 +269,8 @@ when new cards are already waiting (the waiting queue stays within one day's new
 up the next day), halves it when today's reviews run well above usual, and stops when reviews are overdue. When the
 budget is spent it stops, and says what is left for another day. Changes that reset nothing (tags, a soft delete) don't
 count. You can ask for more on a given day; Claude says what it will cost first. Run often, it heals the collection
-gradually without forcing it.
+gradually without forcing it. A `bim-review` batch is not paced by the budget. It keeps the load off your queue
+another way: the cards it resets or adds end suspended until you bring them back.
 
 **Undo log.** Before writing a note's fields, `bim-fix` saves the AS IS state (note ID, note type, deck, fields, tags,
 and the change's cost in new cards) to `backup/groom-log/`, one JSON file per change. The folder is not committed. To
@@ -271,6 +278,7 @@ undo a change, run `/bim-fix undo <note ID>`: it shows the logged state as the T
 back as one more change, logged and reset like any other. The log holds text, tags, deck, and suspension, not
 scheduling, so a card whose text is restored starts again as new. An undone split is the exception: its original was
 only soft-deleted, so it comes back with its schedule, and the cards the split added become deletion candidates.
+`bim-review` writes the same entry for every note a batch changes, so the same undo takes such a note back.
 
 **Moving into `default`.** When a fixed card is suspended, or sits in another deck, `bim-fix` offers to unsuspend it
 and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:
@@ -304,7 +312,47 @@ says so. The monthly `/bim-check` stays the net for what slips through: cards ad
 **A missing leaf.** When a card needs a `topic::` tag that its taxonomy lacks, `bim-write` proposes the leaf with the
 batch: the tag, its comment, the file and section, and why no existing tag covers the card. On **Add the leaf** it
 adds that one line to the file and runs the linter; on **Use the parent tag** nothing changes. A tag is never used
-before it is in its file. `bim-fix` and `bim-tag` name the leaf and leave it to `/bim-topic`.
+before it is in its file. `bim-review` proposes a leaf the same way, at the top of the batch file that needs it,
+and adds it when you approve that batch. `bim-fix` and `bim-tag` name the leaf and leave it to `/bim-topic`.
+
+### Reviewing a Pile of Cards
+
+Some work is too big for one card at a time: every card of a topic that grew over the years, a deck imported long
+ago, an old file of cards or notes. `/bim-review <topic, search, or file>` goes through such a pile from the first
+note to the last. It reads every note, and gives each one decision:
+
+| Decision | When                                                     | What happens once you approve the batch                          |
+|----------|----------------------------------------------------------|------------------------------------------------------------------|
+| Keep     | The card is right as it is                               | Nothing                                                          |
+| Retag    | The text is right, the tags are not                      | Tags only; the card keeps its schedule                           |
+| Rewrite  | The text breaks a card rule, or states a fact wrongly    | The fields are edited in place, and the card is reset            |
+| Replace  | Several facts in one note, or a note that isn't `xbasic` | New `xbasic` notes; the original is soft-deleted as `superseded` |
+| Delete   | A duplicate, or not worth a card                         | The soft delete of [Deleting Cards](#deleting-cards)             |
+
+An entry of a file is not in Anki yet. The batch file shows it AS IS, as it was read from the file, and TO BE: the
+card it becomes under the card rules, with tags from `topic/`. Every entry gets its TO BE, and you decide: add it,
+or skip it. A skip is proposed only when the collection already holds the fact and the entry would add nothing to
+it (judged as in [New Cards Against the Deck](#new-cards-against-the-deck), with the note shown beside the entry),
+or when no card can be written: no file in `topic/` covers the subject, or the text holds no fact. A rough,
+long, or simple entry is no reason for one.
+
+**The files carry the work.** The pile is cut into batches of about 30 notes, in the order of the topic's map, so
+cards on the same subject meet in one batch. Each batch is one file in `reports/review/<name>/` (not committed),
+with every note's AS IS, its decision, the TO BE, and the WHY. The chat only names the file and what needs your
+eye. You answer a batch in a line, and it is applied, checked against Anki, and marked in the folder's `README.md`,
+the review's progress file. A review runs over as many sessions as it takes: `/bim-review <name>` goes on where it
+stopped.
+
+**What ends suspended.** A rewrite resets its card and a replacement adds notes, and a big review does that to
+hundreds of cards. So the cards a review resets or adds end suspended, and you bring them back in parts: in the
+browser, or with `/bim-review <name> release <batch>`. You choose at the start: suspend those (the default),
+every card of the review, or none. A kept note outside `default` moves into it, since it ends with the tags
+`default` requires.
+
+**The limits.** A rewrite is proposed for a broken rule or a wrong fact, never for wording taste: it costs the
+card its schedule. A note outside the pile is never changed; where one is the weaker card of a pair, the batch
+names it for `/bim-check`. An `anchor` note keeps its tag, and its soft delete needs your own yes for that note.
+Every changed note can be taken back with `/bim-fix undo <note ID>`.
 
 ---
 

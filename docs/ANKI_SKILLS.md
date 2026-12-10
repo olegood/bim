@@ -23,6 +23,7 @@
     - [`bim-tag` — Retag Notes](#bim-tag--retag-notes)
     - [`bim-anchor` — Look After the Anchors](#bim-anchor--look-after-the-anchors)
     - [`bim-retire` — Retire Out-of-Date Knowledge](#bim-retire--retire-out-of-date-knowledge)
+    - [`bim-review` — Review a Pile in Batches](#bim-review--review-a-pile-in-batches)
 - [Measure and Tune](#measure-and-tune)
     - [`bim-stats` — Study Progress](#bim-stats--study-progress)
     - [`bim-fsrs` — Scheduler Settings](#bim-fsrs--scheduler-settings)
@@ -38,6 +39,8 @@
     - [The Weekly Half Hour](#the-weekly-half-hour)
     - [A Card That Keeps Failing](#a-card-that-keeps-failing)
     - [A Framework Moved to a New Major Version](#a-framework-moved-to-a-new-major-version)
+    - [Clean Up a Whole Topic](#clean-up-a-whole-topic)
+    - [Cards From an Old File](#cards-from-an-old-file)
 - [When Something Goes Wrong](#when-something-goes-wrong)
 
 ---
@@ -51,8 +54,8 @@ in this repository, so there is nothing to install. Type `/bim` in the prompt to
 
 - **A slash command**, with its arguments after the name: `/bim-cram kafka`, `/bim-stats month`.
 - **A plain request.** Claude picks the skill whose description fits: "Let's learn Kafka consumer groups" starts
-  `bim-write`, and "how are my anchors doing?" starts `bim-anchor`. `bim-fix` and `bim-tag` are the exception: they
-  change notes that already exist, so they start only when you type the command.
+  `bim-write`, and "how are my anchors doing?" starts `bim-anchor`. `bim-fix`, `bim-tag`, and `bim-review` are the
+  exception: they change notes that already exist, so they start only when you type the command.
 
 **Most skills need Anki running**, with the AnkiMCP add-on ([`ANKI_MCP.md`](ANKI_MCP.md)). A skill checks this as it
 loads and says what to do when it can't reach Anki. To check it yourself:
@@ -69,11 +72,13 @@ python3 scripts/anki_mcp.py check    # ANKI UP, ANKI CLOSED, or ANKI NO-MCP, and
 | New cards                | Each card, front and back                       | Add, Skip                            |
 | The text of a card       | AS IS, TO BE, and WHY, one note at a time       | Apply, Refine, Skip                  |
 | Tags on a batch of notes | One table: note, tags removed, tags added       | Apply all, Review one by one, Cancel |
+| A batch of a card review | A file: every note AS IS, TO BE, and WHY        | "apply B03 except 4, 9", in the chat |
 | A cram deck              | The plan: tiers, card counts, the deck's search | Create, Cancel                       |
 | A card template          | The diff between Anki and the repo              | Push, Cancel                         |
 
 Every question also has an **Other** field. Type there to change the plan instead of choosing: "move the storage
-tags to tier 1", "make the question shorter".
+tags to tier 1", "make the question shorter". A batch of `bim-review` has no dialog: you read its file and answer
+in the chat, in your own words.
 
 **Skills hand work to each other through you.** A skill ends by naming the next command, such as
 `/bim-fix tag:meta::needs-layout` or `/bim-tag nid:<ids>`. It doesn't start it. Copy the line and run it when you
@@ -99,6 +104,7 @@ priority on a card or in `topic/`.
 | `bim-tag`       | `/bim-tag <search>`                                 | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                  |
 | `bim-anchor`    | `/bim-anchor [lapsed or audit]`                     | Lists the `anchor` cards at risk; audits the anchor set  | `audit`: `meta::` tags, and `anchor` removed               |
 | `bim-retire`    | `/bim-retire <topic>`, `/bim-retire undo`           | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                |
+| `bim-review`    | `/bim-review <topic, search, file, or review>`      | Goes through a pile of cards in batches, a file each     | Card text (reset), tags, soft deletes, new notes           |
 | `bim-stats`     | `/bim-stats [week, month, or days] [topic]`         | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                    |
 | `bim-fsrs`      | `/bim-fsrs [check or optimize]`                     | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                     |
 | `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`          | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                    |
@@ -131,6 +137,8 @@ can give you the search to paste into Anki ("by hand"). `bim-preset` reads the c
 | Move cards to other tags                           | `/bim-tag <search>`                                            |
 | Know whether my must-know cards are slipping       | `/bim-anchor`                                                  |
 | Clear out an old framework version                 | `/bim-retire <topic>`                                          |
+| Go through every card of a topic or a deck         | `/bim-review <topic or search>`                                |
+| Turn an old file of cards or notes into cards      | `/bim-review <file>`                                           |
 | See how the week or the month went                 | `/bim-stats`, `/bim-stats month`                               |
 | Know whether my FSRS settings are right            | `/bim-fsrs`                                                    |
 | Undo a change to the deck options                  | `/bim-preset restore`                                          |
@@ -147,6 +155,8 @@ How the skills connect:
 /bim-tag        cards on wrong tags     /bim-retire  knowledge that went out of date
 /bim-stats, /bim-fsrs, /bim-anchor      how it is going
 /bim-routine    all of the above, in order, once a week and once a month
+
+/bim-review     a whole topic, a deck, or an old file: every card read, a batch file at a time
 ```
 
 The note IDs, counts, and cards in the examples below are made up.
@@ -321,8 +331,8 @@ Use it for a health check, for duplicates, or for a leech's diagnosis. It never 
 
 ### `bim-fix` — Fix Tagged Cards
 
-Use it to work down the `meta::` queue. It is the only skill that changes the text of a card in Anki, and it starts
-only when you type it.
+Use it to work down the `meta::` queue. It changes the text of a card in Anki, one card at a time, and it starts
+only when you type it. (`bim-review` is the other skill that changes text: a whole pile, in batch files.)
 
 ```
 /bim-fix                               # counts the queue per tag and asks where to start
@@ -418,6 +428,67 @@ Use it when you know something was replaced: a framework's major version, a tool
    `/bim-retire undo` brings the run back exactly.
 
 `anchor` notes never follow their group: they are listed apart and get their own decision.
+
+### `bim-review` — Review a Pile in Batches
+
+Use it for a pile too big for the chat: every card of a topic, a deck you imported long ago, an old file of cards
+or notes. Every card is read, and the work is kept in files you read at your own pace. It starts only when you
+type it.
+
+```
+/bim-review sdkman                     # every note under topic::sdkman, in every deck
+/bim-review deck:old                   # what an Anki search matches
+/bim-review ~/old/java-cards.txt       # the entries of a file: each becomes a card, or doesn't
+/bim-review linux                      # a review by its name: go on where it stopped
+/bim-review linux release B03          # unsuspend the cards the review parked in one batch
+```
+
+1. It cuts the pile into batches of about 30, in the order of the topic's map, shows the plan, and asks once which
+   cards should end suspended.
+2. For each batch it writes a file, `reports/review/<name>/B03.md`: every note with its stored text, a decision,
+   the new text where the text changes, and the reason.
+
+   | Decision      | When                                         | What happens once you approve the batch         |
+   |---------------|----------------------------------------------|-------------------------------------------------|
+   | `keep`        | The card is right                            | Nothing                                         |
+   | `retag`       | The text is right, the tags are not          | Tags only; the card keeps its schedule          |
+   | `rewrite`     | It breaks a card rule, or the fact is wrong  | New text and tags; the card is reset            |
+   | `replace`     | Several facts, or a note that isn't `xbasic` | New `xbasic` notes; the old one is soft-deleted |
+   | `delete`      | A duplicate, or not worth a card             | The soft delete: tag, red flag, suspended       |
+   | `add`         | An entry of a file: the card it becomes      | A new note in `default`                         |
+   | `skip`        | An entry whose fact is in Anki already       | Nothing                                         |
+
+3. In the chat it says only where the file is and what needs your eye:
+
+   ```
+   B03 · git: stash, worktree is ready: reports/review/git/B03.md
+   31 notes: 19 kept, 4 retagged, 6 rewritten, 2 soft-deleted.
+   To look at: #7 needs a new leaf (topic::git::stash::pop). #18: I couldn't confirm the default in the docs.
+   Reply "apply B03", "apply B03 except 4, 9", or say what to change.
+   ```
+
+4. You read the file and answer in a line: `apply B03`, `apply B03 except 4, 9`, `B03: for 12 make the answer …`,
+   or a rule for the rest of the review ("drop every acronym card"). Nothing is written to Anki before that.
+5. It applies the batch, reads the result back, updates the progress file, and drafts the next batch.
+
+`reports/review/<name>/README.md` is the progress file: the scope, the batch table with each batch's status, your
+decisions, and the leaves added to `topic/`. A review can run over many sessions: `/bim-review <name>` goes on
+where it stopped. Ask for several drafts at once ("draft the next three") when you want to read ahead.
+
+- **A rewrite resets the card**, and a replacement adds new ones. So that a big review doesn't flood your queue,
+  those cards end **suspended** unless you chose otherwise at the start. Unsuspend them in the browser, or ask:
+  `/bim-review <name> release B03`.
+- **A note outside the pile is never changed.** When one turns out to be the weaker card of a pair, the batch
+  names it for `/bim-check nid:<id>`.
+- **An `anchor` note** keeps its tag. Its soft delete needs your own yes for that note, by its number.
+- **A missing tag** is proposed at the top of the batch file and added to `topic/` when you approve the batch.
+- **An entry of a file** is shown AS IS, as it was read from your file, and TO BE, as the card it becomes under
+  the card rules. Every entry gets its TO BE, however rough it is. A skip is proposed only when your collection
+  already holds the fact and the entry adds nothing to it (the note is shown beside it), or when no card can be
+  written at all. The proposed skips are listed at the top of the file: `add 7 anyway` overrules one.
+- **To take one note back**: `/bim-fix undo <note ID>`. The review writes to the same undo log.
+
+For a handful of notes, `/bim-check` and `/bim-fix` are the shorter way.
 
 ---
 
@@ -576,6 +647,31 @@ Let's learn <what the new version changed>
 /bim-topic spring                      # with the list the retire report gives: new leaves, the Version line
 ```
 
+### Clean Up a Whole Topic
+
+```
+/bim-review linux                      # the plan: 1,021 notes in 33 batches; choose what ends suspended
+apply B01                              # after reading reports/review/linux/B01.md
+apply B02 except 4, 9; drop every card that only expands an acronym
+/bim-review linux                      # another day: goes on at the next batch
+/bim-review linux release B01 B02      # bring the reset cards of two batches back into study
+```
+
+Then browse `tag:meta::delete-candidate` in Anki and delete or keep each note, and commit the leaves the review
+added to `topic/`.
+
+### Cards From an Old File
+
+```
+/bim-review ~/old/java-cards.txt       # each entry AS IS and TO BE: the card it becomes, compared with your deck
+apply B01 except 12                    # add every TO BE but one
+add 7 anyway                           # a skip it proposed because note 1712… holds the fact already
+/bim-topic <topic>                     # for the entries it couldn't tag because no map covers them
+```
+
+A package (`.apkg`) is not read as a file: import it in Anki, then review the deck it lands in
+(`/bim-review deck:<name>`).
+
 ---
 
 ## When Something Goes Wrong
@@ -593,5 +689,6 @@ Let's learn <what the new version changed>
 | A cram deck holds fewer cards than the plan       | Another filtered deck holds them: empty or delete that deck, then rebuild (a batch set: delete it and ask for the batches again)        |
 | `The token doesn't match` on a template push      | A file or Anki changed after the diff: Claude runs the diff again and asks again                                                          |
 | `pass --profile`                                  | More than one Anki profile has a collection: say which one                                                                                |
+| A review batch `changed since it was rendered`    | A note of the batch changed in Anki after its file was written: Claude writes the file again and asks again                               |
 | A tool call was denied                            | The guard blocks destructive calls on purpose: [`ANKI_MCP.md` › Destructive tools are blocked](ANKI_MCP.md#destructive-tools-are-blocked) |
 | A skill proposed something you don't want         | Cancel, or type what you want in Other. Nothing is written before you approve                                                             |

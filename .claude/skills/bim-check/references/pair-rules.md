@@ -5,13 +5,15 @@ whether they only look alike, and which of two cards is the better one. The scri
 (`.claude/skills/bim-check/scripts/anki_health.py`) finds the candidates by their words; this file says how to read
 them. What follows from the judgment depends on where the two cards are, and belongs to the skill that acts on it:
 
-| Skill       | The pair                                       | What it does with the judgment                                                            |
-|-------------|------------------------------------------------|-------------------------------------------------------------------------------------------|
-| `bim-check` | Two notes in Anki                              | A `meta::` tag or a soft delete ([SKILL.md § 4](../SKILL.md#4-map-findings-to-proposals)) |
-| `bim-write` | A draft and a note in Anki, or two drafts      | A verdict per draft ([overlap.md](../../bim-write/references/overlap.md))                 |
-| `bim-fix`   | A new card of a split or a replace, and a note | The card is left out, or its front sharpened ([playbook.md][fix])                         |
+| Skill        | The pair                                                    | What it does with the judgment                                                            |
+|--------------|-------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| `bim-check`  | Two notes in Anki                                           | A `meta::` tag or a soft delete ([SKILL.md § 4](../SKILL.md#4-map-findings-to-proposals)) |
+| `bim-write`  | A draft and a note in Anki, or two drafts                   | A verdict per draft ([overlap.md](../../bim-write/references/overlap.md))                 |
+| `bim-fix`    | A new card of a split or a replace, and a note              | The card is left out, or its front sharpened ([playbook.md][fix])                         |
+| `bim-review` | A note of a batch and any other note; a new card and a note | A decision in the batch file ([SKILL.md][review])                                         |
 
 [fix]: ../../bim-fix/references/playbook.md#new-cards-of-a-split-or-a-replace
+[review]: ../../bim-review/SKILL.md#decide-each-note
 
 Read both cards in full before judging: the script compares words, and two cards can share every word and ask
 different things, or share none and ask the same. Never judge a pair from its score, or from keywords across a batch.

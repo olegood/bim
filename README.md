@@ -66,6 +66,8 @@ bim/
 │       │   └── scripts/          #   anki_preset.py — diff / dump / restore
 │       ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
 │       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
+│       ├── bim-review/           # /bim-review <topic | search | file> — a pile of cards in batches, a file per batch
+│       │   └── scripts/          #   anki_review.py — the batches, the batch files, the calls of a batch, the check
 │       ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
 │       │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
 │       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
@@ -75,12 +77,13 @@ bim/
 │
 ├── backup/                       # Backup artifacts only
 │   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
-│   ├── groom-log/                # bim-fix undo log (not committed)
+│   ├── groom-log/                # Undo log of bim-fix and bim-review (not committed)
 │   ├── note-types/               # Template text each bim-note-type push replaced (not committed)
 │   └── retire-log/               # bim-retire records: card states before a retirement (not committed)
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
+│   ├── review/                   # bim-review: a folder per review — README.md (progress) and a .md per batch
 │   ├── routine/                  # bim-routine reports: YYYY-MM-DD-week|month, a .json (the run) and a .md (to read)
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
 │
@@ -179,6 +182,13 @@ tag only where you decide.
 groups the notes by topic area, checks what is current, and recommends; you decide each group: a soft delete as
 `meta::delete-candidate::obsolete`, a check against the current version (`meta::not-sure`, for `/bim-fix`), or
 nothing. It records each card's flag and suspension first, so `/bim-retire undo` brings a run back as it was.
+
+`/bim-review <topic | search | file>` goes through a big pile of cards from the first to the last: a whole topic,
+a deck imported long ago, or an old file of cards. It cuts the pile into batches and writes one file per batch to
+`reports/review/<name>/`, with every note AS IS / TO BE / WHY and a decision: keep, retag, rewrite, replace, or
+soft-delete. An entry of an old file is shown as it is and as the card it would become, to add or to skip. You
+read a file at your own pace and answer in the chat ("apply B03 except 4, 9"); nothing is written to Anki before
+that. A README in the same folder tracks the batches, so a review runs over several sessions.
 
 ---
 

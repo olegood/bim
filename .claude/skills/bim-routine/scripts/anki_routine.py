@@ -733,7 +733,7 @@ def cmd_record(args) -> int:
 # --- carry-over and the score -----------------------------------------------------------------------
 
 def fixes_since(day: str) -> int:
-    """bim-fix's log entries from that day on (<note ID>-<YYYYMMDD>-<HHMMSS>.json)."""
+    """The undo-log entries of bim-fix and bim-review from that day on (<note ID>-<YYYYMMDD>-<HHMMSS>.json)."""
     stamp = day.replace("-", "")
     return sum(1 for p in GROOM_LOG.glob("*.json") if (m := re.search(r"-(\d{8})-\d{6}$", p.stem))
                and m.group(1) >= stamp)

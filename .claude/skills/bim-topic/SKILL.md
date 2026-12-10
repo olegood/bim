@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # BIM Topic
@@ -109,8 +109,8 @@ still lacks, `bim-write` ("Let's learn <topic>").
 ## Add one leaf to an existing file
 
 The smallest change to a map: one tag line, for a fact that a card needs to be tagged with and no tag covers. This
-skill follows these rules when the user asks for a leaf, and `bim-write` follows them when the user approves a leaf
-it proposed with a batch
+skill follows these rules when the user asks for a leaf, and `bim-write` and `bim-review` follow them when the user
+approves a leaf they proposed with a batch
 ([`bim-tag`'s tag rules › A missing leaf](../bim-tag/references/tag-rules.md#a-missing-leaf)). No other skill edits
 `topic/`.
 

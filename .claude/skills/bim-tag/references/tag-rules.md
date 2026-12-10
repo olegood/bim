@@ -7,8 +7,9 @@ all of it. The other skills follow the sections they need instead of keeping the
 | Skill        | Sections                                                                               |
 |--------------|----------------------------------------------------------------------------------------|
 | `bim-write`  | [Find the taxonomy](#find-the-taxonomy), [Choose the tags](#choose-the-tags)           |
-|              | (with [A missing leaf](#a-missing-leaf): it is the one skill that adds the leaf)       |
+|              | (with [A missing leaf](#a-missing-leaf): it adds the leaf the user approved)           |
 | `bim-fix`    | All, for the tags of a split, a replacement, or a card moving into `default`           |
+| `bim-review` | All, for the notes of a batch; it adds a leaf the user approved with the batch         |
 | `bim-check`  | [Change tags on existing notes](#change-tags-on-existing-notes), for its `meta::` tags |
 | `bim-anchor` | The same section, for its `meta::` tags and the `anchor` tags the user lets go         |
 | `bim-retire` | The same section, for `meta::not-sure` and the tag of its soft deletes                 |
@@ -80,6 +81,9 @@ the leaf really fits, what happens next depends on the skill:
   existing tag covers the card. The user answers per leaf. On **Add the leaf**, `bim-write` adds the line under
   `bim-topic`'s rules, runs the linter on the file, and only then tags the batch's cards with it. On **Use the parent
   tag**, the card keeps the parent, and nothing in `topic/` changes.
+- **`bim-review`** proposes it in the batch file that needs it, at the top, with the same four things. The user
+  approves it with the batch, or declines it in their reply. An approved leaf is added under `bim-topic`'s rules and
+  linted before the batch is applied; with a declined one, the batch's notes keep the parent tag.
 - **`bim-fix`** and **`bim-tag`** don't edit `topic/`. They keep or choose the parent tag, name the leaf they would
   add and the notes it is for, and hand it to `/bim-topic <topic>`; `/bim-tag nid:<ids>` moves the notes afterwards.
 

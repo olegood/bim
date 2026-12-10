@@ -14,6 +14,8 @@ The repo holds:
   `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set), `bim-fsrs` (the FSRS settings
   of the `Default` preset: a read-only check against the reviews, and a tuning proposal), `bim-retire`
   (out-of-date knowledge by topic: a soft delete, a `meta::not-sure`, or nothing per group, and the undo),
+  `bim-review` (a whole topic, an Anki search, or an old file of cards gone through in batches: one file per batch
+  for the user to read and answer in the chat, and one progress file per review),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
   Schedule, and one dated report).
 - `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
@@ -25,7 +27,7 @@ The repo holds:
 - `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, the private copy of the
   collection file, and the review log read from it), `.claude/hooks/anki_guard.py`,
   `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks; `--drafts` compares cards that are not in
-  Anki yet with the deck, for `bim-write` and `bim-fix`),
+  Anki yet with the deck, for `bim-write`, `bim-fix`, and `bim-review`),
   `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
   `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report),
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
@@ -33,6 +35,9 @@ The repo holds:
   `.claude/skills/bim-fsrs/scripts/anki_fsrs.py` (read-only: retention against the desired value and the workload),
   `.claude/skills/bim-retire/scripts/anki_retire.py` (the groups of a topic, the record of each card's
   state, and the check after a retirement or its undo; it writes nothing to Anki),
+  `.claude/skills/bim-review/scripts/anki_review.py` (the batches of a review, each batch's file and the progress
+  file, the undo-log entries and the calls of an approved batch, and the check afterwards; it writes nothing to
+  Anki),
   `.claude/skills/bim-routine/scripts/anki_routine.py` (runs the other skills' read-only scripts in order and reads
   their output, keeps a run's state, and works out the carry-over, the month's health score, and the hand-off; it
   measures nothing itself and writes nothing to Anki),
@@ -41,13 +46,17 @@ The repo holds:
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
-  needs Anki closed. Three folders there are not committed: `groom-log/` (`bim-fix`'s undo log), `note-types/` (the
+  needs Anki closed. Three folders there are not committed: `groom-log/` (the undo log of `bim-fix`, which `bim-review`
+  writes to as well), `note-types/` (the
   template text each `bim-note-type` push replaced), and `retire-log/` (`bim-retire`'s record of each card's tags,
   flag, and suspension before a retirement).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
   day, and `reports/anchor/YYYY-MM-DD.json` the anchor set at a `bim-anchor` audit (IDs and numbers, no card text).
   `reports/routine/YYYY-MM-DD-<week|month>.json` is a `bim-routine` run (its steps and their numbers, no card text,
   and what the next run reads for its carry-over), and the `.md` beside it the report to read.
+  `reports/review/<name>/` is one `bim-review` review: `README.md` (its progress, written by the script),
+  `<batch>.md` (a batch for the user to read: every note AS IS / TO BE / WHY, so these hold card text), and
+  `batches/` (each batch's decisions, AS IS, and plan as JSON).
   Reports never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
@@ -106,10 +115,11 @@ sections you need.
 ## Skills and Anki safety
 
 - `topic/` and `docs/` are read-only while running `bim-write`, `bim-cram`, `bim-tag`, `bim-check`, `bim-fix`,
-  `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, or `bim-routine`. Only
-  `bim-topic` (or an explicit user request) edits `topic/`. One exception in `topic/`: `bim-write` adds a leaf it
-  proposed for a card of its batch, one tag line per leaf the user approved, under `bim-topic`'s *Add one leaf to an
-  existing file*, and runs the linter. `bim-fix` and `bim-tag` only name a missing leaf and hand it to `/bim-topic`.
+  `bim-stats`, `bim-coverage`, `bim-note-type`, `bim-anchor`, `bim-fsrs`, `bim-retire`, `bim-review`, or
+  `bim-routine`. Only `bim-topic` (or an explicit user request) edits `topic/`. One exception in `topic/`:
+  `bim-write` and `bim-review` add a leaf they proposed for a card of a batch, one tag line per leaf the user
+  approved, under `bim-topic`'s *Add one leaf to an existing file*, and run the linter. `bim-fix` and `bim-tag` only
+  name a missing leaf and hand it to `/bim-topic`.
   One exception in `docs/`: after a preset change, `bim-fsrs` offers to bring the "This collection" values of
   `docs/ANKI_TUNING.md` in line with the preset, and edits those values, and nothing else, when the user says yes.
 - **Never delete an Anki note**, not even when the user asks: no `delete_notes` (the guard hook blocks it too), and no
@@ -118,13 +128,14 @@ sections you need.
   (`card_suspend`). The user deletes by hand after review. See `docs/ANKI_SYSTEM.md` › Deleting Cards.
 - **Destructive Anki tools are blocked**: `.claude/hooks/anki_guard.py` (a PreToolUse hook in `.claude/settings.json`),
   `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
-  tools are blocked; keep the three layers in sync. Every skill except `bim-fix` also lists the field and scheduling
-  tools there (`update_note_fields`, `update_notes`, `card_forget`, `card_change_deck`); a new skill does the same
-  unless it edits card text. The hook also blocks the FSRS writes the add-on gets wrong: saving weights, and setting
-  the maximum interval (`docs/ANKI_MCP.md` › The FSRS tools). Don't work around a denial.
+  tools are blocked; keep the three layers in sync. Every skill except `bim-fix` and `bim-review` also lists the field
+  and scheduling tools there (`update_note_fields`, `update_notes`, `card_forget`, `card_change_deck`); a new skill
+  does the same unless it edits card text. The hook also blocks the FSRS writes the add-on gets wrong: saving
+  weights, and setting the maximum interval (`docs/ANKI_MCP.md` › The FSRS tools). Don't work around a denial.
 - **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
-  WHY, and refined until the user approves it; tag-only changes go in one table. See `docs/ANKI_SYSTEM.md` › Changing
-  Cards.
+  WHY, and refined until the user approves it; tag-only changes go in one table. A `bim-review` batch shows the
+  same per-note blocks in its batch file, and the user's reply to that file is the approval. See
+  `docs/ANKI_SYSTEM.md` › Changing Cards.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-write` adds notes, and offers a card as new
   only when no note in `default` tests its fact yet: before a batch is shown it compares each draft with the deck
   (`anki_health.py --drafts`, read-only). Where a note already holds the fact it proposes a fix to that note or a
@@ -132,12 +143,13 @@ sections you need.
   chosen by the user in that note's own question: a `meta::` tag that queues the fix for `bim-fix`, and the soft
   delete (`superseded`) of a note the new card replaces, never of an `anchor` note. `bim-cram` only creates or
   changes `#cram-*` filtered decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked
-  only. `bim-check` changes tags only (and soft-deletes duplicates). `bim-fix` is the only skill that edits fields,
-  is user-invoked only, logs each
-  note's prior state to `backup/groom-log/` (not committed), and is the only user of `card_forget`: every approved
-  change to a card's Front or Back resets the card. It paces itself with a daily budget and never pushes to finish its
-  queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the collection file,
-  which is deleted when the script ends and never enters the repo. `bim-coverage` changes nothing either, in Anki or in
+  only. `bim-check` changes tags only (and soft-deletes duplicates). `bim-fix` and `bim-review` are the only skills
+  that edit fields. Both are user-invoked only, log each note's prior state to `backup/groom-log/` (not committed),
+  and are the only users of `card_forget`: every approved change to a card's Front or Back resets the card.
+  `bim-fix` works on the `meta::` queue one note at a time, paces itself with a daily budget, and never pushes to
+  finish its queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the
+  collection file, which is deleted when the script ends and never enters the repo.
+  `bim-coverage` changes nothing either, in Anki or in
   `topic/`, and keeps no file: it hands its gap list to `bim-write` and its map findings to `/bim-topic` and `/bim-tag`
   by naming the command. `bim-anchor lapsed` changes nothing; `bim-anchor audit` changes tags only: it adds `meta::`
   tags and removes `anchor`, each from an approved list of its own. It is the only skill that removes `anchor`, and no
@@ -152,7 +164,16 @@ sections you need.
   `backup/retire-log/` before the first write, and its undo works from that record: it removes only the tag the run
   added, puts back each card's own flag, and unsuspends only the cards that were active. Claude makes its writes
   with the MCP tools, from the calls its script prints; the script writes nothing to Anki and verifies afterwards.
-  It decides `anchor` notes apart from their group and never removes the tag. `bim-routine` changes nothing in
+  It decides `anchor` notes apart from their group and never removes the tag. `bim-review` goes through a scope
+  (a topic, a search, or a file's entries) a batch at a time. It writes each batch to a file in
+  `reports/review/<name>/` with a decision per note, and writes to Anki only the batch the user approved in their
+  reply to that file: fields with the reset, tags, the soft delete, new `xbasic` notes (a split, a note that isn't
+  `xbasic`, an entry of a file), and a move into `default`. It is not paced by the daily budget: the cards it
+  resets or adds end suspended unless the user chose otherwise at the start, and it unsuspends them only when
+  asked. Claude makes its writes with the MCP tools, from the calls its script prints; the script writes nothing
+  to Anki, refuses a batch whose notes changed since its file was written, and verifies afterwards. It never
+  changes a note outside the review's scope, never adds or removes `anchor`, and soft-deletes an `anchor` note
+  only on the user's own yes for that note. `bim-routine` changes nothing in
   Anki itself: its script reads, and writes only its report. It starts `bim-check`, `bim-fsrs optimize`, and
   `bim-anchor audit` at their place in the order, each under its own rules and its own approval, stops at each one
   as it comes, and records a declined step as skipped. It never starts `bim-fix`, `bim-tag`, or `bim-retire`: it
@@ -165,9 +186,10 @@ sections you need.
   (`references/card-rules.md`, `references/changing-cards.md`). Choosing and changing `topic::` / `bloom::`
   tags, and the preview/apply steps for any tag change: `bim-tag` (`references/tag-rules.md`). Whether two
   cards test the same fact, and which of the two is the better one: `bim-check` (`references/pair-rules.md`). Adding
-  a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). Other skills
-  read those files instead of restating them, and hand notes that need another skill's work to it (`/bim-tag`,
-  `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
+  a leaf to a map: `bim-topic` (*Add one leaf to an existing file*). `bim-review` owns only its procedure
+  (the batches, the batch file as the place of approval, the progress file) and holds no card, tag, or pair rules.
+  Other skills read those files instead of restating them, and hand notes that need another skill's work to it
+  (`/bim-tag`, `/bim-fix`, `/bim-topic`, `bim-write`). The table is in `docs/ANKI_SYSTEM.md` › Changing Cards.
 - **The `meta::` tags are defined in one place and mirrored in five.** `docs/ANKI_SYSTEM.md` › `meta::` Tag Taxonomy
   is the definition, and `anki_health.py` reads the tags from it: keep that heading and the backticked tag names.
   When you add or retire a tag, also update `bim-write`'s `changing-cards.md` (the fix), `bim-fix`'s `playbook.md`
