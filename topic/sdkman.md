@@ -55,6 +55,7 @@ topic::sdkman::concepts::sdkman-dir        # SDKMAN_DIR: root install directory 
 topic::sdkman::install::curl-install       # standard install: curl -s "https://get.sdkman.io" | bash — then source init script
 topic::sdkman::install::source-init        # source ~/.sdkman/bin/sdkman-init.sh — required in every new shell session
 topic::sdkman::install::verify             # sdk version — confirm SDKMAN is active and shows build version
+topic::sdkman::install::help               # sdk help — list subcommands; sdk help install — usage of one subcommand
 topic::sdkman::install::update-sdkman      # sdk selfupdate — upgrade SDKMAN CLI itself; sdk selfupdate force to override
 topic::sdkman::install::uninstall          # remove SDKMAN: delete $SDKMAN_DIR and sourcing lines from shell config files
 topic::sdkman::install::prerequisites      # prerequisites: bash 3.2+, curl, zip/unzip, sed — check before automating installs
