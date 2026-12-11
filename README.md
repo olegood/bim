@@ -1,5 +1,7 @@
 # bim — bear in mind
 
+<img src="assets/bear-in-mind.jpg" alt="A bear in a boy's open head holds a sign that says &quot;Bear in mind!&quot;" width="360" align="right">
+
 Personal Anki knowledge system: conventions, tag taxonomies, Claude Code skills, and note type templates.
 
 Cards are plain Q/A notes (front/back) classified entirely by tags. Every card carries a `topic::` and a `bloom::`
