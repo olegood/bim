@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.5.2"
+  version: "1.5.3"
 ---
 
 # BIM Check
@@ -125,7 +125,9 @@ the flagged notes with `notes_info` and decide one note at a time:
 - **Scope runs** (when the user asks for a review of a topic, not only the script's findings): read up to 25 notes in
   the scope and judge each against the card rules: one fact, an unambiguous question, the answer not given away on the
   front, enough context to survive a mixed review (the card rules'
-  [Stand-alone test](../bim-write/references/card-rules.md#stand-alone-test)). Propose the matching `meta::` tag.
+  [Stand-alone test](../bim-write/references/card-rules.md#stand-alone-test)), a hint that adds something
+  ([Hints](../bim-write/references/card-rules.md#hints); one that repeats the card is `meta::needs-simplify`).
+  Propose the matching `meta::` tag.
   A `bloom::` level that doesn't match the question has no `meta::` tag: recommend `/bim-tag nid:<ids>`, as for
   every `topic::` or `bloom::` finding.
 

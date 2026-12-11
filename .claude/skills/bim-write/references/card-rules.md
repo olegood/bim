@@ -74,9 +74,50 @@ last thing to cut, and each card of a split carries its own: the original's open
 - Answer must be a single word or short phrase (under 10 words). Exceptions: code and CLI answers (see **Code and CLI
   cards**), and enumeration cards the user asked for.
 - Never require multi-step reasoning or computation.
-- Add a brief hint in square brackets after the answer when it aids recall: a mnemonic, the letter-to-word decoding of a
-  flag, or the one detail that prevents a common confusion. Keep hints to a few words, e.g. `[LIFO: last in, first out]`,
-  `[two underscores, twice]`, `[deny beats allow]`.
+- A hint in square brackets may follow the answer, only when it adds something the card lacks: see [Hints](#hints).
+
+## Hints
+
+A hint is a few words in square brackets at the very end of the back. The card shows it as a muted line under the
+answer. It is optional, and it has one job: to give the reader something that the question and the answer don't, so
+that the answer is easier to remember next time.
+
+- **It adds, and never repeats.** Read the front, then the answer, then the hint. A hint that says again what one of
+  them said, in the same or in other words, is cut: the question turned into a decoding, the answer shortened, the
+  answer's rule stated once more.
+- **It is not obvious.** If the reader sees it on the card without being told, it is noise. A letter is decoded only
+  when the card doesn't already say the word: under "which flag streams new output?" `[-f = follow]` gives the word;
+  under "which flag limits entries to the current boot?" `[-b = boot]` gives nothing.
+- **No hint is better than a filler.** Most cards need none. When nothing below fits, leave the hint out.
+- **A few words, one idea, one line.** A hint supports the card's fact and is not graded. A second fact worth
+  knowing is a second card.
+- **It reads without the batch** ([Stand-alone test](#stand-alone-test)), and it comes last on the back, right after
+  the answer's closing `</code>` or `</pre>` when there is one. A square bracket inside a hint has its pair there
+  too: the card finds the hint by its brackets.
+
+What a good hint does. Pick the one that helps this card most:
+
+| The hint                   | Gives                                                            | Example                                                   |
+|----------------------------|------------------------------------------------------------------|-----------------------------------------------------------|
+| Decodes an opaque name     | The word behind a letter or abbreviation, new to the card        | `<code>ss</code> [socket statistics]`                     |
+| Is a mnemonic              | An image, a pattern, or a link to something the reader knows     | `<code>tac</code> [cat spelled backwards]`                |
+| Names the nearest neighbor | The look-alike the answer gets confused with, and how it differs | `<code>2380</code> [clients use 2379]`                    |
+| Gives the reason           | The rule or mechanism the answer follows from                    | `2000 [container overrides pod]`                          |
+| Shows it once              | The smallest example, or the shape of the value                  | `<code>/etc/group</code> [name:x:GID:members]`            |
+| Marks the edge             | The default, the catch, or the step that follows                 | `<code>git reset --soft HEAD~3</code> [then commit once]` |
+
+Hints that fail, and what replaces them:
+
+| Front (short)                                    | Answer and hint that fails                     | Why it fails             | Better                                 |
+|--------------------------------------------------|------------------------------------------------|--------------------------|----------------------------------------|
+| In Vim, which key opens a new line below …?      | `<code>o</code> [o = open a new line below]`   | Repeats the question     | `[capital O opens above]`              |
+| In `journalctl`, which flag … current boot?      | `<code>-b</code> [-b = "boot"]`                | The word is on the front | `[-b -1 = the previous boot]`          |
+| In Claude, what are packaged workflows … called? | `Agent Skills [skills]`                        | Shortens the answer      | `[each is a folder with a SKILL.md]`   |
+| When `allow` and `deny` both match, which wins?  | `<code>deny</code> [deny always wins]`         | States the answer again  | `[checked in order: deny, ask, allow]` |
+| In uv, which flag adds to the `dev` group?       | `<code>--dev</code> [dev = development group]` | Obvious                  | `[same as --group dev]`                |
+| Which command changes the current directory?     | `<code>cd</code> [change directory]`           | Repeats the question     | `[no argument = your home directory]`  |
+
+To test a hint, cover it and ask what the card lost. Nothing: cut it.
 
 ## Content quality
 
@@ -153,22 +194,23 @@ make one card whose front avoids both names and whose answer gives both
 - Make explicit that syntax is expected: "What command …", "Write the YAML frontmatter that …".
 - For CLI flags, name the tool and the goal on the front — "In Gradle, what flag skips test execution during a build?",
   not "What does `<code>-x test</code>` do?"
-- When the answer is a terse flag, option, key, or symbol, append a short mnemonic in square brackets that decodes the
-  letter into the word it stands for — e.g. `<code>-s</code> [-s = "has size"]`. Place it immediately after the closing
-  `</code>` or `</pre>`.
+- When the answer is a terse flag, option, key, or symbol whose letter stands for a word the card doesn't say, add
+  that word as the hint: `<code>-x test</code> [-x = "exclude" a task]`. When the front already says the word, the
+  letter is obvious: give the neighboring flag, the long form, or no hint ([Hints](#hints)).
 - For tag or syntax cards, the answer may be the exact name in `<code>`, followed by the smallest possible example in
   `<pre>`.
 
 ## Examples
 
 Note the HTML tags on both sides, the 35-character line cap inside `<pre>`, the `\` continuation, the escaped angle
-brackets, and the bracketed hints.
+brackets, and the bracketed hints: each adds a word, a neighbor, or a reason its card doesn't state, and two cards
+have none.
 
 ```
 Q: In Gradle, what flag do you pass to <code>gradle build</code> to skip test execution?
 A: <code>-x test</code> [-x = "exclude" a task]
 
-Q: What <code>docker run</code> command starts a detached nginx container named web, mapping host port 8080 to container port 80?
+Q: What <code>docker run</code> command starts an nginx container named web in the background, mapping host port 8080 to container port 80?
 A: <pre>docker run -d \
   --name web \
   -p 8080:80 \
@@ -177,13 +219,13 @@ A: <pre>docker run -d \
 Q: Write a bash <code>if</code> statement that prints "empty" when the file <code>out.log</code> has a size of zero bytes or does not exist.
 A: <pre>if [[ ! -s out.log ]]; then
   echo "empty"
-fi</pre>[-s = "has size" (true when non-empty)]
+fi</pre>[-s is true for a non-empty file; ! flips it]
 
 Q: In this query, which clause filters rows before grouping?<pre>SELECT dept, COUNT(*)
 FROM emp
 WHERE active = 1
 GROUP BY dept;</pre>
-A: <code>WHERE active = 1</code> [WHERE filters rows; HAVING filters groups]
+A: <code>WHERE active = 1</code> [HAVING filters the groups, after GROUP BY]
 
 Q: In git, which <code>git push</code> flag overwrites the remote branch only if nobody has pushed to it since your last fetch?
 A: <code>--force-with-lease</code> [lease = the remote ref you last saw]

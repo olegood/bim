@@ -43,6 +43,9 @@ whichever of these it turns out to need.
 
 While fixing one problem, fix any other rule the card breaks, and say so.
 
+A hint that repeats the question or the answer, or says the obvious, breaks [Hints](card-rules.md#hints). The fix
+is a Simplify: write a hint that adds something, or cut it. The front and the answer stay as they are.
+
 ## Checking facts
 
 The same rule as for new cards ([SKILL.md › Check the facts](../SKILL.md#3-check-the-facts)): verify against the

@@ -21,7 +21,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # BIM Write
@@ -113,7 +113,9 @@ is still in your context. The rules that matter most:
 - **HTML, not Markdown, inside cards**: use `<code>` for inline code and `<pre>` for multi-line, on both the question
   and the answer side. Keep `<pre>` lines to 35 characters or fewer, and split long commands with a trailing `\`.
   Escape angle brackets shown as text (`&lt;role&gt;`).
-- **Bracketed hint** after the answer when it aids recall: `<code>-d</code> [-d = "detached"]`.
+- **Bracketed hint** after the answer, only when it adds what the card lacks: a decoding, a mnemonic, the nearest
+  neighbor, the reason, an example. Never a repeat of the question or the answer, never the obvious; no hint is
+  better than a filler ([Hints](references/card-rules.md#hints)).
 - **Never `&nbsp;`**: use plain spaces only.
 
 ## 5. Tag every card
