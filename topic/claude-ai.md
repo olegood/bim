@@ -762,6 +762,7 @@ topic::claude::skills::context-fork            # context: fork runs the skill in
 topic::claude::skills::allowed-tools           # restrict tools while the skill runs
 topic::claude::skills::invocation-control      # disable-model-invocation; user-invocable
 topic::claude::skills::scripts                 # scripts run outside context; only output costs tokens
+topic::claude::skills::dynamic-context         # !`command` and ```! blocks: shell output inlined before Claude sees the skill; disableSkillShellExecution
 topic::claude::skills::locations               # enterprise > personal ~/.claude/skills > project .claude/skills; plugin skills
 topic::claude::skills::vs-claude-md            # skills on demand vs CLAUDE.md always on vs commands vs subagents vs hooks vs MCP
 topic::claude::skills::as-architecture         # one general agent plus a Skill library instead of many specialized agents; loaded on demand
