@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.5"
+  version: "1.5.6"
 ---
 
 # BIM Fix
@@ -208,7 +208,9 @@ retry on your own.
 3. **Tags**: one `tag_batch` call: remove every `meta::` tag the fix resolves, add the approved tags. A `meta::` tag for
    a problem that remains stays. Mind the parent-tag rule in
    [`tag-rules.md` › Apply](../bim-tag/references/tag-rules.md#apply).
-4. **Reset** (every edit, never skipped): `card_forget` on the note's cards, with the default arguments.
+4. **Reset** (every edit, never skipped): `card_forget` on the note's cards, with `restore_position: false`, so the
+   card goes to the end of the new queue. The default restores the position the card had when it was created, which
+   can be a number over 1,000,000 that Anki flags in Check Database.
 5. **Split / replace**: `add_notes` to deck `default`, note type `xbasic`, with the approved fields and tags
    (`allow_duplicate` false). A new note is added active; it is never suspended. Then soft-delete the original as
    `meta::delete-candidate::superseded`
@@ -246,7 +248,8 @@ same folder, in the same format (their `change` line starts with `bim-review`), 
    log holds no scheduling, so the interval the card had before the fix can't be restored.
 4. **Apply** in the order of [§ 6](#6-apply):
    - **Log** the current state first, so the undo can be undone too.
-   - **Fields**, when Front or Back differ: `update_note_fields` with the logged fields, read back, then `card_forget`.
+   - **Fields**, when Front or Back differ: `update_note_fields` with the logged fields, read back, then `card_forget`
+     with `restore_position: false`.
    - **Tags**: one `tag_batch` call that brings the note's tags back to the logged list. The `meta::` tag the fix
      removed comes back with it, so the note is in the queue again.
    - **A split or replace**: the original was soft-deleted, never edited, so it is not reset and keeps its schedule.

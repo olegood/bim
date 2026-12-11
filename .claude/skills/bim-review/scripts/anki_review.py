@@ -996,8 +996,11 @@ def make_calls(outs: dict[int, dict], notes: dict[int, dict], new: list[dict], h
                        + [("add", t, n, True) for t, n in by_tag(adds).items()]
                        + [("add", t, n, False) for t, n in by_tag(back).items()])
     forget = sorted(c for o in outs.values() for c in o["forget"])
+    # restore_position false: a reset card goes to the end of the new queue. Restoring the position it had when it
+    # was created brings back whatever that was, including a position over 1,000,000 that Anki then flags.
     for part in chunks(forget, ID_CHUNK):
-        calls.append({"tool": "card_forget", "args": {"card_ids": part}, "expect": f"affected_count {len(part)}"})
+        calls.append({"tool": "card_forget", "args": {"card_ids": part, "restore_position": False},
+                      "expect": f"affected_count {len(part)}"})
     for part in chunks(new, ADD_CHUNK):
         calls.append({"tool": "add_notes", "expect": f"created {len(part)}, skipped 0, failed 0",
                       "args": {"deck_name": home, "model_name": NOTE_TYPE,

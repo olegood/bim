@@ -224,6 +224,9 @@ untouched, so no data is lost.
 `card_forget` stays allowed too: `bim-fix` and `bim-review` reset every card whose Front or Back they change,
 because the card's memory state belongs to the old card. They reset only the cards you approved, back to new, and
 the review log keeps their history ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards)).
+Both pass `restore_position: false`, so a reset card goes to the end of the new queue. The default puts it back at
+the position it had when it was created, and a card created while Anki's new-card counter was wrong gets that
+number back: over 1,000,000, which Check Database reports as "a due number >= 1,000,000".
 
 When you add a tool to the list, change all three layers. To hide the tools from every client, not only Claude Code,
 add them to the add-on's `disabled_tools` as well.
