@@ -151,6 +151,7 @@ topic::maven::tooling::wrapper        # mvnw, .mvn/wrapper/maven-wrapper.propert
 topic::maven::tooling::daemon         # Maven Daemon (mvnd), performance comparison
 topic::maven::tooling::extensions     # .mvn/extensions.xml, core extensions, custom lifecycle
 topic::maven::tooling::ci             # caching ~/.m2 in CI, --batch-mode, --no-transfer-progress
+topic::maven::tooling::cli            # mvn options: -X, -e, -q, -o, -T, -fae, -fn, -l, -f, -s, -v
 topic::maven::tooling::gradle-compare # Maven vs Gradle: declarative vs scripted, when to prefer each
 ```
 
