@@ -10,7 +10,7 @@ Search with `tag:topic::istio*` to find every card in the ecosystem.
 upgrade, the full traffic management API (VirtualService, DestinationRule,
 Gateway, ServiceEntry, Sidecar), resilience patterns and fault injection,
 mTLS and zero-trust security, observability, multicluster, ambient mesh
-(sidecarless, 1.21+), and the Envoy extension model.
+(sidecarless, GA since 1.24), and the Envoy extension model.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Traffic management and security each justify a third level throughout.
@@ -118,7 +118,7 @@ topic::istio::traffic::destinationrule::scope    # exportTo: controls which name
 ## Traffic Management — Load Balancing
 
 ```
-topic::istio::lb::algorithms                     # load balancing algorithms: ROUND_ROBIN, LEAST_CONN, RANDOM, PASSTHROUGH
+topic::istio::lb::algorithms                     # load balancing algorithms: LEAST_REQUEST (default; LEAST_CONN is its deprecated name), ROUND_ROBIN, RANDOM, PASSTHROUGH
 topic::istio::lb::consistent-hash                # consistent hash LB: hashOn (header, cookie, sourceIP, query param) — sticky sessions
 topic::istio::lb::locality                       # locality load balancing: prefer endpoints in same region/zone; failover order
 topic::istio::lb::locality::failover             # locality failover: exhausted local endpoints → failover priority list of regions
@@ -295,7 +295,7 @@ topic::istio::multicluster::serviceentry-use     # ServiceEntry for cross-cluste
 ## Ambient Mesh
 
 ```
-topic::istio::ambient::concept                   # ambient mesh: sidecarless data plane (Istio 1.21 stable); no Envoy in pod
+topic::istio::ambient::concept                   # ambient mesh: sidecarless data plane (GA in Istio 1.24); no Envoy in pod
 topic::istio::ambient::ztunnel                   # ztunnel: per-node L4 proxy (DaemonSet); handles mTLS + basic L4 policies for ambient
 topic::istio::ambient::waypoint                  # waypoint proxy: per-namespace/service L7 Envoy proxy; opt-in for L7 features
 topic::istio::ambient::l4-vs-l7                  # ztunnel handles L4 (mTLS, authz); waypoint handles L7 (routing, retries, JWT) — opt-in

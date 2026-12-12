@@ -1,20 +1,21 @@
 # Helm Tag Taxonomy
 
-Tag taxonomy for Helm (the Kubernetes package manager, v3+), following the
+Tag taxonomy for Helm (the Kubernetes package manager, v3 and v4), following the
 `topic::domain::subdomain` convention from `ANKI_SYSTEM.md`.
 
 **Root:** `topic::helm` — all Helm knowledge lives under this single root.
 Search with `tag:topic::helm*` to find every card in the ecosystem.
 
-**Scope:** Helm v3 end to end: architecture and the Tiller-less model, chart structure (`Chart.yaml`, `values.yaml`,
+**Scope:** Helm v3 and v4 end to end: architecture and the Tiller-less model, chart structure (`Chart.yaml`, `values.yaml`,
 `templates/`), the Go template + Sprig engine (built-in objects, functions, pipelines, flow control, scope, named
 templates, `_helpers.tpl`), the values system and overrides, release lifecycle (`install`/`upgrade`/`rollback`/
 `uninstall`) and revision storage, lifecycle hooks, subcharts and dependency management, chart repositories and OCI
 registries, packaging and provenance, testing and linting, and the plugin system. This file is the sole home of Helm
 leaves: every Helm card is tagged under `topic::helm::*`.
 
-**Version:** Helm v3 (OCI registry support stable since v3.8). Where v3 deliberately diverges from Helm v2 (no
-Tiller, three-way merge, OCI support), comments note the comparison.
+**Version:** Helm v4 (4.3) and v3 (OCI registry support stable since v3.8); charts with `apiVersion: v2` work in both.
+Comments note where v4 differs from v3 (renamed flags, server-side apply) and v3 from v2 (no Tiller, three-way merge).
+Checked 2026-12-12 against the Helm 4 overview and command reference.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Templating and release lifecycle each justify a third level throughout.
@@ -58,6 +59,7 @@ topic::helm::arch::values                # values: configuration that parameteri
 topic::helm::arch::cli                   # helm CLI basics: helm version, helm env, global flags --debug, -n, --kube-context, --kubeconfig
 topic::helm::arch::client-only           # Helm v3 is client-only: no Tiller; uses kubeconfig + RBAC like kubectl
 topic::helm::arch::v2-vs-v3              # v3 vs v2: removed Tiller, release info in Secrets, three-way merge, namespaced releases
+topic::helm::arch::v3-vs-v4              # v4 vs v3: server-side apply by default for new releases, renamed flags, kstatus waiting, Wasm plugins, same v2 charts
 topic::helm::arch::render-pipeline       # render flow: load chart → coalesce values → render templates → produce K8s manifests
 topic::helm::arch::three-way-merge       # three-way strategic merge: old manifest, new manifest, live state → reconciles drift on upgrade
 topic::helm::arch::release-storage       # release state stored as Secrets (type helm.sh/release.v1) in the release namespace
@@ -176,13 +178,14 @@ topic::helm::lifecycle::install          # helm install <name> <chart>: create a
 topic::helm::lifecycle::upgrade          # helm upgrade: apply changes to an existing release; bumps revision
 topic::helm::lifecycle::upgrade-install  # helm upgrade --install (-i): install if absent, upgrade if present — idempotent CI pattern
 topic::helm::lifecycle::uninstall        # helm uninstall: remove a release; --keep-history retains revision records
-topic::helm::lifecycle::atomic           # --atomic: auto-rollback the release if install/upgrade fails
-topic::helm::lifecycle::wait             # --wait / --wait-for-jobs: block until resources are Ready before reporting success
+topic::helm::lifecycle::atomic           # --rollback-on-failure (v3: --atomic, deprecated in v4): auto-rollback the release if install/upgrade fails
+topic::helm::lifecycle::wait             # --wait / --wait-for-jobs: block until resources are Ready before reporting success; v4 strategies watcher, hookOnly, legacy
 topic::helm::lifecycle::timeout          # --timeout: how long to wait for resources / hooks before failing (default 5m)
-topic::helm::lifecycle::dry-run          # --dry-run: simulate without applying; render + (optionally) server validation
+topic::helm::lifecycle::dry-run          # --dry-run=client|server: simulate without applying; client avoids the cluster, server validates against it; --hide-secret
 topic::helm::lifecycle::template-cmd     # helm template: render manifests locally to stdout; no cluster, no release recorded
 topic::helm::lifecycle::install-vs-template # install (records release, runs hooks) vs template (pure render — used by Argo CD/GitOps)
-topic::helm::lifecycle::force            # --force: replace resources via delete/recreate on upgrade (immutable-field changes)
+topic::helm::lifecycle::force            # --force-replace (v3: --force, deprecated in v4): replace resources via delete/recreate on upgrade (immutable-field changes)
+topic::helm::lifecycle::server-side-apply # v4 --server-side=true|false|auto, --force-conflicts, --take-ownership; a release created by v3 stays on client-side apply
 topic::helm::lifecycle::reuse-reset-values # --reuse-values vs --reset-values: keep prior overrides or reset to chart defaults on upgrade
 ```
 
@@ -241,6 +244,7 @@ topic::helm::deps::vendored              # vendored subcharts: pre-packaged .tgz
 
 ```
 topic::helm::repo::add                   # helm repo add <name> <url>: register a chart repository locally
+topic::helm::repo::list                  # helm repo list, helm repo remove: show and drop registered chart repositories
 topic::helm::repo::update                # helm repo update: refresh cached index.yaml from all registered repos
 topic::helm::repo::index                 # index.yaml: repo metadata — chart names, versions, digests, download URLs
 topic::helm::repo::search                # helm search repo / helm search hub: find charts locally or on Artifact Hub
@@ -249,7 +253,7 @@ topic::helm::repo::generate-index        # helm repo index: generate/merge index
 topic::helm::repo::oci::concept          # OCI support (v3.8+ stable): store/distribute charts in OCI registries (oci:// URLs)
 topic::helm::repo::oci::push             # helm push <chart.tgz> oci://registry/repo: publish a packaged chart to an OCI registry
 topic::helm::repo::oci::login            # helm registry login / logout: authenticate to an OCI registry
-topic::helm::repo::oci::install          # install from OCI: helm install name oci://registry/repo --version x (no repo add needed)
+topic::helm::repo::oci::install          # install from OCI: helm install name oci://registry/repo --version x, or @sha256:<digest> in v4 (no repo add needed)
 ```
 
 ---

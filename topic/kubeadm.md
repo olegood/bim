@@ -18,6 +18,9 @@ or cloud-managed-cluster specialist. Does **not** cover day-2 workload
 operations via kubectl (see `kubernetes.md` `topic::k8s::*`), nor local dev
 clusters (see `kind.md`, `minikube.md`).
 
+**Version:** kubeadm v1.37 with the `kubeadm.k8s.io/v1beta4` config API; version numbers in the comments are examples
+(checked 2026-12-12 against the Kubernetes documentation).
+
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. init, certificates, upgrade, and config each justify a third level.
 
@@ -66,7 +69,7 @@ topic::kubeadm::model::static-pods            # control-plane components run as 
 topic::kubeadm::model::declarative-config     # kubeadm is driven by a versioned config API (ClusterConfiguration etc.), not just flags
 topic::kubeadm::model::idempotent-phases      # work is split into phases; each phase is runnable on its own for customization and recovery
 topic::kubeadm::model::vs-managed             # vs managed (EKS/GKE/AKS): kubeadm = you own the control plane; managed = provider owns it
-topic::kubeadm::model::version-skew           # version skew: kubeadm, kubelet, and control plane must respect Kubernetes skew policy (±1 minor)
+topic::kubeadm::model::version-skew           # version skew: kubelet up to three minors older than the API server, never newer; controller-manager and scheduler at most one older
 ```
 
 ---
@@ -74,7 +77,7 @@ topic::kubeadm::model::version-skew           # version skew: kubeadm, kubelet, 
 ## Prerequisites and Node Preparation
 
 ```
-topic::kubeadm::prereq::swap-off              # swap must be disabled (swapoff -a + remove from /etc/fstab); kubelet refuses to start otherwise (pre-1.28)
+topic::kubeadm::prereq::swap-off              # the kubelet fails to start with swap on by default: swapoff -a and /etc/fstab, or failSwapOn: false with swapBehavior
 topic::kubeadm::prereq::container-runtime     # a CRI runtime is required: containerd, CRI-O, or cri-dockerd — Docker Engine alone is not CRI
 topic::kubeadm::prereq::cri-socket            # --cri-socket=unix:///run/containerd/containerd.sock — needed when multiple runtimes are present
 topic::kubeadm::prereq::cgroup-driver         # kubelet and runtime must agree on cgroup driver (systemd recommended on systemd hosts)
@@ -85,6 +88,7 @@ topic::kubeadm::prereq::packages              # install kubelet, kubeadm, kubect
 topic::kubeadm::prereq::unique-identity       # each node needs a unique hostname, MAC address, and product_uuid (/sys/class/dmi/id/product_uuid)
 topic::kubeadm::prereq::time-sync             # clocks must be in sync (chrony/ntp); cert validity and etcd depend on accurate time
 topic::kubeadm::prereq::kubelet-enabled       # systemctl enable --now kubelet — it crash-loops until kubeadm writes its config (this is expected)
+topic::kubeadm::prereq::load-balancer         # HA needs one stable API address first: TCP load balancer or virtual IP on 6443 (HAProxy with keepalived, kube-vip), health checks
 ```
 
 ---
@@ -115,12 +119,14 @@ topic::kubeadm::config::file                  # kubeadm init --config kubeadm.ya
 topic::kubeadm::config::init-configuration    # InitConfiguration — node-specific init data: bootstrap token, nodeRegistration, localAPIEndpoint
 topic::kubeadm::config::cluster-configuration # ClusterConfiguration — cluster-wide: networking, etcd, certSANs, apiServer/controllerManager extraArgs
 topic::kubeadm::config::kubelet-configuration # KubeletConfiguration — embeds kubelet settings (cgroupDriver, etc.) applied to all nodes
-topic::kubeadm::config::kube-proxy-config     # KubeProxyConfiguration — mode (iptables/ipvs) and proxy tuning shipped with the cluster
+topic::kubeadm::config::kube-proxy-config     # KubeProxyConfiguration — mode (iptables/nftables; ipvs deprecated since v1.35) and proxy tuning shipped with the cluster
 topic::kubeadm::config::join-configuration    # JoinConfiguration — declarative form of kubeadm join (discovery, controlPlane block)
-topic::kubeadm::config::extra-args            # apiServer.extraArgs / controllerManager.extraArgs — inject flags into control-plane static Pods
+topic::kubeadm::config::extra-args            # apiServer.extraArgs / controllerManager.extraArgs — inject flags into control-plane static Pods (a name/value list in v1beta4)
 topic::kubeadm::config::cert-sans             # apiServer.certSANs — extra DNS/IP SANs in the API server cert (LB hostname, floating IP)
 topic::kubeadm::config::print-default         # kubeadm config print init-defaults / join-defaults — scaffold a config file to edit
 topic::kubeadm::config::migrate               # kubeadm config migrate --old-config old.yaml --new-config new.yaml — upgrade a config to a newer API version
+topic::kubeadm::config::api-version           # kubeadm.k8s.io/v1beta4: UpgradeConfiguration, ResetConfiguration, extraEnvs, timeouts, certificateValidityPeriod, encryptionAlgorithm
+topic::kubeadm::config::patches               # --patches DIR / patches.directory — per-node patches for static Pods, kubeletconfiguration, corednsdeployment (target+patchtype.yaml)
 topic::kubeadm::config::images-list           # kubeadm config images list / pull — list or pre-pull required control-plane images (air-gap prep)
 ```
 
@@ -162,7 +168,7 @@ topic::kubeadm::token::unsafe-skip-verify     # --discovery-token-unsafe-skip-ca
 ```
 topic::kubeadm::certs::location               # PKI lives in /etc/kubernetes/pki: ca.crt/key, apiserver*, front-proxy*, etcd/, sa.key/pub
 topic::kubeadm::certs::ca                      # kubeadm generates a self-signed cluster CA at init; all component certs chain to it
-topic::kubeadm::certs::validity               # leaf certs are valid 1 year; the CA is valid 10 years — renewal is a recurring operational task
+topic::kubeadm::certs::validity               # leaf certs are valid 1 year; the CA is valid 10 years (defaults; certificateValidityPeriod) — renewal is a recurring operational task
 topic::kubeadm::certs::check-expiration       # kubeadm certs check-expiration — table of every cert, expiry date, and residual time
 topic::kubeadm::certs::renew-all              # kubeadm certs renew all — renew all managed certs; restart control-plane static Pods afterward
 topic::kubeadm::certs::renew-on-upgrade       # kubeadm upgrade renews all certificates automatically by default — upgrades double as cert renewal
@@ -172,6 +178,7 @@ topic::kubeadm::certs::upload-certs-cmd       # kubeadm init phase upload-certs 
 topic::kubeadm::certs::certificate-key-ttl    # the uploaded-cert Secret and its certificate-key expire after 2 hours — generate just before a CP join
 topic::kubeadm::certs::sa-keys                # sa.key/sa.pub sign ServiceAccount tokens; losing them invalidates all issued SA tokens
 topic::kubeadm::certs::kubeconfig-certs       # admin.conf/controller-manager.conf/scheduler.conf embed client certs that also expire and renew
+topic::kubeadm::certs::kubelet-certs          # kubelet certificates renew outside kubeadm: kubelet-client-current.pem rotates itself; serving certs need serverTLSBootstrap and CSR approval
 ```
 
 ---
@@ -198,11 +205,12 @@ topic::kubeadm::phase::join-phases            # kubeadm join phase — preflight
 topic::kubeadm::upgrade::plan                 # kubeadm upgrade plan — show current versions and available target versions with component preview
 topic::kubeadm::upgrade::order                # upgrade order: control plane first (one CP at a time), then workers; never skip a minor version
 topic::kubeadm::upgrade::package-first        # bump the kubeadm package itself (apt-mark unhold + install) BEFORE running kubeadm upgrade apply
+topic::kubeadm::upgrade::package-repo         # pkgs.k8s.io has one repository per minor version: change v1.36 to v1.37 in the apt/dnf source before a minor upgrade
 topic::kubeadm::upgrade::apply                # kubeadm upgrade apply v1.30.1 — upgrade the first control plane's components and etcd
 topic::kubeadm::upgrade::node                 # kubeadm upgrade node — on additional control planes and on workers, after the first CP is done
 topic::kubeadm::upgrade::kubelet-kubectl      # after kubeadm upgrade, separately upgrade the kubelet+kubectl packages and restart kubelet
 topic::kubeadm::upgrade::drain-uncordon       # drain the node (kubectl drain) before upgrading the kubelet, then kubectl uncordon afterward
-topic::kubeadm::upgrade::skew-rule            # one minor at a time: 1.29→1.30 ok, 1.29→1.31 not; kubelet may trail the API server by one minor
+topic::kubeadm::upgrade::skew-rule            # one minor at a time: 1.36→1.37 ok, 1.35→1.37 not; a kubelet may trail the API server by up to three minors, never lead it
 topic::kubeadm::upgrade::diff                 # kubeadm upgrade diff — preview the changes an upgrade would make to the static Pod manifests
 topic::kubeadm::upgrade::etcd-backup-first    # back up etcd (etcdctl snapshot save) before any upgrade — the documented safety step
 ```
@@ -244,7 +252,7 @@ topic::kubeadm::addon::no-cni                 # kubeadm does NOT install a CNI p
 topic::kubeadm::addon::cni-after-init         # apply the CNI manifest right after init (kubectl apply -f); CoreDNS Pods stay Pending until pod networking works
 topic::kubeadm::addon::cidr-match             # the CNI's pod CIDR must match --pod-network-cidr (or be configured to agree) or routing breaks
 topic::kubeadm::addon::node-notready          # a node is NotReady with "cni plugin not initialized" until a CNI is installed — expected post-init state
-topic::kubeadm::addon::proxy-mode             # kube-proxy mode iptables (default) vs ipvs — set via KubeProxyConfiguration before init
+topic::kubeadm::addon::proxy-mode             # kube-proxy mode iptables (default), nftables, or ipvs (deprecated since v1.35) — set via KubeProxyConfiguration before init
 ```
 
 ---

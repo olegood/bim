@@ -16,7 +16,9 @@ Kubernetes) and uses etcdctl for backup, inspection, and recovery — not an etc
 or Raft implementation specialist. Does **not** cover the kubeadm bring-up flow
 (see `kubeadm.md`), nor general Kubernetes objects (see `kubernetes.md`).
 
-**Version:** the etcd v3 API (the only supported API line); v2 is noted only where it still matters.
+**Version:** etcd v3.7 and the v3 API (the only supported API line); v2 is noted only where it still matters. Since v3.6
+`etcdctl` no longer has `snapshot status` and `snapshot restore`: both are `etcdutl` commands (checked 2026-12-12 against
+the etcd changelogs).
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. The data model, cluster membership, snapshots, and maintenance each
@@ -117,7 +119,7 @@ topic::etcd::ctl::write-out                    # -w json / -w table / -w fields 
 topic::etcd::ctl::version                      # etcdctl version — client version and the API version it speaks
 topic::etcd::ctl::endpoint-health              # etcdctl endpoint health — quick liveness check of each endpoint
 topic::etcd::ctl::endpoint-status              # etcdctl endpoint status -w table — leader, raft term, DB size, version per endpoint
-topic::etcd::ctl::utility-flag                 # etcdutl: separate tool for offline ops (snapshot restore/status, defrag) split out from etcdctl
+topic::etcd::ctl::utility-flag                 # etcdutl: separate tool for offline ops on a data dir or file (snapshot restore/status, defrag --data-dir, migrate, hashkv)
 ```
 
 ---
@@ -219,12 +221,12 @@ topic::etcd::cluster::move-leader               # etcdctl move-leader <id> — t
 ```
 topic::etcd::snapshot::save                     # etcdctl snapshot save backup.db — point-in-time snapshot of the keyspace; the canonical backup
 topic::etcd::snapshot::save-needs-endpoint      # snapshot save reads from one live member via --endpoints; it is a consistent copy of that member
-topic::etcd::snapshot::status                   # etcdctl snapshot status backup.db -w table — hash, revision, total keys, DB size of a snapshot file
-topic::etcd::snapshot::restore                  # etcdctl/etcdutl snapshot restore backup.db --data-dir=DIR — rebuild a NEW data dir from a snapshot
+topic::etcd::snapshot::status                   # etcdutl snapshot status backup.db -w table — hash, revision, total keys, DB size of a snapshot file (etcdctl before v3.6)
+topic::etcd::snapshot::restore                  # etcdutl snapshot restore backup.db --data-dir=DIR — rebuild a NEW data dir from a snapshot (etcdctl before v3.6)
 topic::etcd::snapshot::restore-offline          # restore is an OFFLINE op: it writes a fresh data dir; you then start etcd pointed at it
 topic::etcd::snapshot::restore-new-cluster      # restore creates a brand-new cluster (new member IDs); restore on all members with matching flags
 topic::etcd::snapshot::restore-flags            # restore --name --initial-cluster --initial-cluster-token --initial-advertise-peer-urls must match the new topology
-topic::etcd::snapshot::etcdutl                  # newer etcd: snapshot status/restore live in etcdutl (offline tool), not etcdctl
+topic::etcd::snapshot::etcdutl                  # snapshot status/restore: deprecated in etcdctl since v3.5, removed in v3.6; etcdutl has them, etcdctl keeps snapshot save
 topic::etcd::snapshot::regular-cadence          # back up on a schedule; the snapshot is the only true recovery point for cluster state
 topic::etcd::snapshot::k8s-restore-flow         # k8s recovery: stop the apiserver, restore snapshot to a new data dir, point etcd at it, restart
 ```
@@ -259,6 +261,7 @@ topic::etcd::sec::users-roles                    # etcdctl user add / role add /
 topic::etcd::sec::role-permissions               # etcdctl role grant-permission read/write/readwrite role key [range] — key-range-scoped grants
 topic::etcd::sec::common-name-identity           # with cert auth, the client cert's CommonName is the etcd username for RBAC mapping
 topic::etcd::sec::k8s-certs                      # in kubeadm clusters etcd certs live in /etc/kubernetes/pki/etcd; the apiserver has apiserver-etcd-client.crt
+topic::etcd::sec::data-dir-permissions           # data dir hardening: /var/lib/etcd owned by etcd:etcd with mode 700; pki/etcd keys mode 600; snapshots hold every Secret
 ```
 
 ---
@@ -314,11 +317,11 @@ operational sequence, not just a flag reference.
 
 ```
 topic::etcd::pattern::snapshot-backup            # etcdctl --endpoints --cacert --cert --key snapshot save /backup/etcd-$(date).db — scheduled backup
-topic::etcd::pattern::verify-snapshot            # etcdctl snapshot status backup.db -w table — confirm revision/keys/hash before trusting a backup
+topic::etcd::pattern::verify-snapshot            # etcdutl snapshot status backup.db -w table — confirm revision/keys/hash before trusting a backup
 topic::etcd::pattern::restore-single             # snapshot restore --data-dir → point etcd at the new dir → start → verify endpoint health
 topic::etcd::pattern::k8s-disaster-recovery      # stop apiserver → restore snapshot to new data dir → update etcd manifest → restart → verify cluster
 topic::etcd::pattern::recover-nospace            # alarm list → compact <rev> → defrag → alarm disarm → confirm writes succeed again
-topic::etcd::pattern::replace-failed-member      # member remove <id> → start a fresh node with --initial-cluster-state existing → member add
+topic::etcd::pattern::replace-failed-member      # member remove <id> → member add → start the fresh node with --initial-cluster-state existing and an empty data dir
 topic::etcd::pattern::rolling-defrag             # defrag each member one at a time (followers first, leader last) to reclaim disk without an outage
 topic::etcd::pattern::check-health               # endpoint health + endpoint status -w table across all endpoints as a routine cluster check
 topic::etcd::pattern::list-k8s-keys              # etcdctl get /registry --prefix --keys-only — enumerate Kubernetes objects stored in etcd

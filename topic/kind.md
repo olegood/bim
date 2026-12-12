@@ -16,8 +16,8 @@ driven cluster — especially for testing in pipelines. Production Kubernetes
 operations live in `kubernetes.md`; the VM/addon-rich local alternative is
 `minikube.md`.
 
-**Version:** Tags target **kind 0.20+** with **Kubernetes 1.2x/1.3x** node
-images. Where behavior depends on the Docker vs Podman provider, or on the
+**Version:** Tags target **kind 0.33** with **Kubernetes 1.37** node images
+(checked 2026-12-12 against the kind release notes). Where behavior depends on the Docker vs Podman provider, or on the
 `kindest/node` image tag, it is noted.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
@@ -98,7 +98,7 @@ topic::kind::config::registry-config   # `containerdConfigPatches`: point contai
 ```
 topic::kind::nodes::multi              # add multiple `role: worker` entries under `nodes:` to create a multi-node cluster — each is one container
 topic::kind::nodes::ha                 # multiple `role: control-plane` nodes create an HA control plane (kind adds a load-balancer container in front)
-topic::kind::nodes::lb-container       # the HA load-balancer is a separate haproxy container kind runs to front the control-plane nodes
+topic::kind::nodes::lb-container       # the HA load-balancer is a separate container kind runs to front the control-plane nodes: Envoy since 0.32, HAProxy before
 topic::kind::nodes::why                # use multi-node to test DaemonSets, anti-affinity, taints/tolerations, and drain/cordon behavior locally
 topic::kind::nodes::version-skew       # all nodes share one node image — kind doesn't model version skew between control plane and workers
 topic::kind::nodes::resource-share     # every node is a container on one host — multi-node shares host CPU/memory; it tests topology, not real capacity
@@ -123,11 +123,12 @@ topic::kind::image::local-registry     # local-registry pattern: run a registry 
 ## Networking and Access
 
 ```
-topic::kind::net::kindnet             # kindnet: kind's default minimal CNI; replace it (disableDefaultCNI) to test Calico/Cilium
+topic::kind::net::kindnet             # kindnet: kind's default minimal CNI, enforces NetworkPolicy since 0.24; replace it (disableDefaultCNI) to test Calico/Cilium
 topic::kind::net::port-mapping        # reach services by mapping node ports to host ports via `extraPortMappings` in the config — set before create
-topic::kind::net::ingress             # ingress on kind: label a node `ingress-ready`, map ports 80/443, then install the NGINX ingress controller manifest
+topic::kind::net::ingress             # ingress on kind: cloud-provider-kind 0.9+ serves Ingress itself; older pattern: map ports 80/443 and install an ingress controller
 topic::kind::net::loadbalancer        # LoadBalancer services stay `<pending>` by default; install Cloud Provider KIND (or MetalLB) to assign external IPs
 topic::kind::net::cloud-provider-kind # `cloud-provider-kind`: a companion binary that watches LoadBalancer services and assigns reachable IPs on the host
+topic::kind::net::gateway-api         # Gateway API on kind: cloud-provider-kind implements it next to Ingress, so Gateway and HTTPRoute work without another controller
 topic::kind::net::nodeport-access     # NodePort is reachable only if that port is in `extraPortMappings` — kind doesn't expose node ports to the host automatically
 topic::kind::net::api-server-address  # `networking.apiServerAddress/Port`: bind the API server to a specific host address/port (e.g. for remote access)
 topic::kind::net::dual-stack          # `ipFamily: dual`: IPv4/IPv6 dual-stack cluster for testing dual-stack networking locally

@@ -15,9 +15,11 @@ The emphasis is on what makes Podman **different from Docker** — the same CLI
 surface is assumed known via `docker.md` and only re-stated where behavior
 diverges.
 
-**Version:** Tags target **Podman 4.x / 5.x** (netavark + aardvark-dns
-default, `pasta` as the 5.x rootless network default, Quadlet GA). Where 3.x
-behavior differs (CNI networking, `podman generate systemd`) it is noted.
+**Version:** Tags target **Podman 5.x / 6.x** (netavark + aardvark-dns,
+`pasta` as the rootless network default, Quadlet GA). Podman 6 removed CNI,
+slirp4netns, cgroups v1, and iptables support; where an older version differs
+(`podman generate systemd`) it is noted. Checked 2026-12-12 against the Podman
+release notes.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Pods, rootless, and systemd integration each justify a third level; the
@@ -58,7 +60,7 @@ topic::podman::concepts::fork-exec     # fork/exec model: podman launches conmon
 topic::podman::concepts::conmon        # conmon: per-container monitor holding the pty, logging, and exit status — keeps containers alive after podman exits
 topic::podman::concepts::vs-docker     # vs Docker: daemonless, rootless-by-default, native pods, no socket-as-root; CLI is otherwise command-compatible
 topic::podman::concepts::crun          # crun: default OCI runtime — C-based, lower memory, supports cgroups v2 and rootless cleanly; runc still selectable
-topic::podman::concepts::cgroups-v2    # Podman is built around cgroups v2 — required for full rootless resource limits; v1 limits rootless features
+topic::podman::concepts::cgroups-v2    # Podman is built around cgroups v2 — required for full rootless resource limits; cgroups v1 support was removed in 6.0
 topic::podman::concepts::rootful-vs-rootless # rootful (run as root) vs rootless (run as user): separate image/container stores; `sudo podman` ≠ `podman`
 topic::podman::concepts::storage-conf  # storage.conf + containers.conf: TOML config; per-user under ~/.config/containers, system under /etc/containers
 topic::podman::concepts::libpod        # libpod: the library underneath; Podman, Buildah, Skopeo share containers/* libraries (image, storage, common)
@@ -76,6 +78,8 @@ topic::podman::images::pull-policy     # `--pull=newer|always|missing|never`: co
 topic::podman::images::short-names     # short-name aliases: unqualified `alpine` resolves via registries.conf; can prompt interactively or be locked to a registry
 topic::podman::images::list-trees      # `podman images --tree`: show layer/parent relationships
 topic::podman::images::mount           # `podman image mount img`: mount an image's rootfs on the host (rootless via unshare) for inspection or patching
+topic::podman::images::save-load       # `podman save --format oci-archive|docker-archive -o img.tar`, `podman load -i`: an image as a file; vs `podman export` of a container
+topic::podman::images::commit          # `podman commit`: an image from a changed container, `--change`; `podman tag` for the new name
 topic::podman::images::sbom-scan       # scan with Trivy/Grype; no built-in scout — image is OCI so any OCI scanner works
 ```
 
@@ -115,13 +119,13 @@ topic::podman::pods::vs-compose        # pods model "containers that must run to
 ```
 topic::podman::net::netavark          # netavark: default network backend in 4.x+ (replaced CNI); Rust-based, paired with aardvark-dns
 topic::podman::net::aardvark-dns      # aardvark-dns: per-network DNS so containers resolve each other by name on user-defined networks
-topic::podman::net::cni-legacy        # CNI: the pre-4.x backend; still selectable but deprecated — netavark is the default and actively developed
+topic::podman::net::cni-legacy        # CNI: the pre-4.x network backend, deprecated in favor of netavark and removed in 6.0
 topic::podman::net::create            # `podman network create mynet`: user-defined network with automatic DNS between attached containers/pods
 topic::podman::net::drivers           # drivers: bridge (default rootful), macvlan, ipvlan; rootless uses a host-side bridge plus pasta/slirp
 topic::podman::net::port-mapping      # `-p host:ctr`: rootless ports <1024 need either privileged binding config or a higher port — kernel restriction
 topic::podman::net::rootless-overview # rootless has no real bridge to the host stack; egress goes through a userspace network helper (pasta or slirp4netns)
 topic::podman::net::pasta             # pasta (passt): default rootless network in 5.x — faster, preserves source IP, supports IPv6 better than slirp4netns
-topic::podman::net::slirp4netns       # slirp4netns: older rootless userspace networking; `--network slirp4netns:port_handler=slirp4netns` options
+topic::podman::net::slirp4netns       # slirp4netns: the rootless userspace networking before pasta; removed in 6.0, so old `--network slirp4netns` options must go
 topic::podman::net::host              # `--network host`: share the host network namespace; rootless host mode still cannot bind privileged ports as non-root
 topic::podman::net::pod-network       # all containers in a pod share one network namespace — they cannot have conflicting published ports
 ```
