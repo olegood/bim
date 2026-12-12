@@ -14,6 +14,11 @@ repository and credential management, RBAC and SSO, health assessment,
 notifications, and the `argocd` CLI. Where Argo CD's pull-based model
 contrasts with push-based CI/CD, comments note the comparison.
 
+**Version:** Argo CD v3.6 (checked 2026-12-12 against the
+[v3.6 documentation](https://argo-cd.readthedocs.io/en/stable/)). Comments name
+the version where a default changed, because older material still shows the
+previous behavior.
+
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Sync and security each justify a third level throughout.
 
@@ -22,6 +27,10 @@ cards. Sync and security each justify a third level throughout.
 - `kubernetes.md` — `topic::k8s::*` Argo CD runs on Kubernetes and reconciles
   K8s manifests; CRDs, RBAC, and namespaces interact directly. It keeps the GitOps overview (`k8s::cncf::gitops`)
   and defers GitOps depth here
+- `argo-rollouts.md` — `topic::argo-rollouts::*` owns the `Rollout` resource, canary, blue-green, and analysis; this
+  file keeps `ApplicationSet` progressive syncs (`appset::strategy`) and how Argo CD assesses health
+- `argo-workflows.md` — `topic::argo-workflows::*` owns the `Workflow` resource; this file keeps its use as a resource
+  hook (`hooks::*`)
 
 ---
 
@@ -49,19 +58,20 @@ cards. Sync and security each justify a third level throughout.
 ## Architecture and Core Concepts
 
 ```
-topic::argocd::arch::what-is              # Argo CD: declarative GitOps continuous delivery tool for Kubernetes
-topic::argocd::arch::pull-model           # pull-based delivery: agent in cluster pulls desired state from Git (vs CI pushing kubectl apply)
-topic::argocd::arch::application-controller # application-controller: core reconciler; compares live vs desired state, drives sync
-topic::argocd::arch::repo-server          # repo-server: clones Git repos, renders manifests (helm template, kustomize build), caches
-topic::argocd::arch::api-server           # argocd-server: gRPC/REST API + Web UI + auth; serves CLI and UI, does not reconcile
-topic::argocd::arch::redis                # Redis: ephemeral cache for repo-server manifests and live state; not source of truth
-topic::argocd::arch::dex                  # Dex: optional OIDC provider for SSO federation (LDAP, SAML, GitHub, etc.)
+topic::argocd::arch::what-is                   # Argo CD: declarative GitOps continuous delivery tool for Kubernetes
+topic::argocd::arch::pull-model                # pull-based delivery: agent in cluster pulls desired state from Git (vs CI pushing kubectl apply)
+topic::argocd::arch::application-controller    # application-controller: core reconciler; compares live vs desired state, drives sync
+topic::argocd::arch::repo-server               # repo-server: clones Git repos, renders manifests (helm template, kustomize build), caches
+topic::argocd::arch::api-server                # argocd-server: gRPC/REST API + Web UI + auth; serves CLI and UI, does not reconcile
+topic::argocd::arch::redis                     # Redis: ephemeral cache for repo-server manifests and live state; not source of truth
+topic::argocd::arch::dex                       # Dex: optional OIDC provider for SSO federation (LDAP, SAML, GitHub, etc.)
 topic::argocd::arch::applicationset-controller # ApplicationSet controller: generates Application resources from generators
-topic::argocd::arch::notifications-controller # notifications-controller: watches app state, sends alerts via triggers + templates
-topic::argocd::arch::crds                 # CRDs: Application, ApplicationSet, AppProject — all namespaced in argocd namespace
-topic::argocd::arch::reconciliation-loop  # reconciliation: poll Git (default 3m) or webhook → render → diff → report/sync
+topic::argocd::arch::notifications-controller  # notifications-controller: watches app state, sends alerts via triggers + templates
+topic::argocd::arch::crds                      # CRDs: Application, ApplicationSet, AppProject — all namespaced in argocd namespace
+topic::argocd::arch::reconciliation-loop       # reconciliation: poll Git (timeout.reconciliation 120s + up to 60s jitter, so 3m at most) or webhook → render → diff → report/sync
+topic::argocd::arch::ignore-resource-updates   # ignoreResourceUpdates (resource.customizations in argocd-cm): no reconcile when only noisy fields (status) change
 topic::argocd::arch::declarative-vs-imperative # declarative setup (apply CRDs to argocd ns) vs imperative (argocd CLI app create)
-topic::argocd::arch::core-mode            # Argo CD Core: headless install, no API server/UI/SSO; CLI talks to K8s API directly
+topic::argocd::arch::core-mode                 # Argo CD Core: headless install, no API server/UI/SSO; CLI talks to K8s API directly
 ```
 
 ---
@@ -69,17 +79,19 @@ topic::argocd::arch::core-mode            # Argo CD Core: headless install, no A
 ## GitOps Principles
 
 ```
-topic::argocd::gitops::definition         # GitOps: operating model using Git as single source of truth for declarative infra + apps
-topic::argocd::gitops::declarative        # principle 1 — declarative: entire system described declaratively (the "what", not "how")
-topic::argocd::gitops::versioned          # principle 2 — versioned & immutable: desired state stored in Git; full history, rollback
-topic::argocd::gitops::pulled             # principle 3 — pulled automatically: agents pull approved changes from the source
-topic::argocd::gitops::reconciled         # principle 4 — continuously reconciled: agents detect drift and converge live → desired
-topic::argocd::gitops::single-source      # single source of truth: Git, not the cluster; cluster is a derived, replaceable artifact
-topic::argocd::gitops::drift              # configuration drift: live state diverges from Git; GitOps detects (OutOfSync) and corrects
-topic::argocd::gitops::push-vs-pull       # push (CI runs kubectl) vs pull (in-cluster agent reconciles) — credentials & blast radius
-topic::argocd::gitops::benefits           # benefits: auditability, easy rollback, disaster recovery, least-privilege (no cluster creds in CI)
-topic::argocd::gitops::repo-structure     # repo layout: app-of-apps, monorepo vs polyrepo, env-per-branch vs env-per-directory
-topic::argocd::gitops::env-per-dir        # environments as directories/overlays (preferred) vs long-lived per-env branches (anti-pattern)
+topic::argocd::gitops::definition     # GitOps: operating model using Git as single source of truth for declarative infra + apps
+topic::argocd::gitops::declarative    # principle 1 — declarative: entire system described declaratively (the "what", not "how")
+topic::argocd::gitops::versioned      # principle 2 — versioned & immutable: desired state stored in Git; full history, rollback
+topic::argocd::gitops::pulled         # principle 3 — pulled automatically: agents pull approved changes from the source
+topic::argocd::gitops::reconciled     # principle 4 — continuously reconciled: agents detect drift and converge live → desired
+topic::argocd::gitops::single-source  # single source of truth: Git, not the cluster; cluster is a derived, replaceable artifact
+topic::argocd::gitops::drift          # configuration drift: live state diverges from Git; GitOps detects (OutOfSync) and corrects
+topic::argocd::gitops::push-vs-pull   # push (CI runs kubectl) vs pull (in-cluster agent reconciles) — credentials & blast radius
+topic::argocd::gitops::benefits       # benefits: auditability, easy rollback, disaster recovery, least-privilege (no cluster creds in CI)
+topic::argocd::gitops::repo-structure # repo layout: app-of-apps, monorepo vs polyrepo, env-per-branch vs env-per-directory
+topic::argocd::gitops::config-repo    # config repo separate from the app source repo: cleaner audit log, separate access, no endless CI loop
+topic::argocd::gitops::ci-handoff     # CI/CD handoff: CI builds and pushes the image, commits the new tag to the config repo; Argo CD deploys (Image Updater writes back)
+topic::argocd::gitops::env-per-dir    # environments as directories/overlays (preferred) vs long-lived per-env branches (anti-pattern)
 ```
 
 ---
@@ -87,18 +99,19 @@ topic::argocd::gitops::env-per-dir        # environments as directories/overlays
 ## Application Resource
 
 ```
-topic::argocd::app::concept               # Application CRD: pairs a source (Git path) with a destination (cluster + namespace)
-topic::argocd::app::spec-source           # spec.source: repoURL, targetRevision, path (or chart) — where desired state lives
-topic::argocd::app::spec-destination      # spec.destination: server (or name) + namespace — where to deploy
-topic::argocd::app::target-revision       # targetRevision: branch, tag, commit SHA, or HEAD; semver ranges for Helm charts
-topic::argocd::app::sources-multi         # spec.sources (plural): multiple sources in one app; ref + value files across repos
-topic::argocd::app::sync-policy           # spec.syncPolicy: manual vs automated; controls when sync happens
-topic::argocd::app::ignore-differences    # spec.ignoreDifferences: jsonPointers/jqPathExpressions to ignore (e.g. mutated replicas)
-topic::argocd::app::info                  # spec.info: arbitrary key/value links shown in UI (runbooks, dashboards)
-topic::argocd::app::finalizer             # resources-finalizer.argocd.argoproj.io: cascade-delete child resources on app deletion
-topic::argocd::app::status-conditions     # status.conditions: warnings/errors (e.g. ComparisonError, OutOfSync) surfaced on the app
-topic::argocd::app::app-of-apps           # app-of-apps pattern: a parent Application whose source is a dir of child Application manifests
-topic::argocd::app::tracking-label        # app instance tracking: app.kubernetes.io/instance label vs argocd.argoproj.io/tracking-id annotation
+topic::argocd::app::concept            # Application CRD: pairs a source (Git path) with a destination (cluster + namespace)
+topic::argocd::app::spec-source        # spec.source: repoURL, targetRevision, path (or chart) — where desired state lives
+topic::argocd::app::spec-destination   # spec.destination: server (or name) + namespace — where to deploy
+topic::argocd::app::target-revision    # targetRevision: branch, tag, commit SHA, or HEAD; semver ranges for Helm charts
+topic::argocd::app::sources-multi      # spec.sources (plural): multiple sources in one app; ref + value files across repos
+topic::argocd::app::sync-policy        # spec.syncPolicy: manual vs automated; controls when sync happens
+topic::argocd::app::ignore-differences # spec.ignoreDifferences: jsonPointers/jqPathExpressions to ignore (e.g. mutated replicas)
+topic::argocd::app::info               # spec.info: arbitrary key/value links shown in UI (runbooks, dashboards)
+topic::argocd::app::finalizer          # resources-finalizer.argocd.argoproj.io: cascade-delete child resources on app deletion
+topic::argocd::app::deletion           # app deletion: cascade vs non-cascade (--cascade=false); propagation foreground (default), background, orphan
+topic::argocd::app::status-conditions  # status.conditions: warnings/errors (e.g. ComparisonError, OutOfSync) surfaced on the app
+topic::argocd::app::app-of-apps        # app-of-apps pattern: a parent Application whose source is a dir of child Application manifests
+topic::argocd::app::tracking-label     # resource tracking: argocd.argoproj.io/tracking-id annotation (default since 3.0) vs app.kubernetes.io/instance label; application.resourceTrackingMethod
 ```
 
 ---
@@ -106,22 +119,35 @@ topic::argocd::app::tracking-label        # app instance tracking: app.kubernete
 ## Sync — Strategies and Options
 
 ```
-topic::argocd::sync::manual               # manual sync: app shows OutOfSync; operator triggers via UI/CLI; safe default
-topic::argocd::sync::automated            # automated sync: controller syncs automatically when live drifts from Git
-topic::argocd::sync::automated::prune     # automated prune: delete resources removed from Git; off by default (safety)
-topic::argocd::sync::automated::self-heal # selfHeal: revert manual cluster changes back to Git state on detected drift
-topic::argocd::sync::apply-vs-hook        # apply strategy: kubectl apply (default); hook strategy for ordered phases
-topic::argocd::sync::option-validate      # syncOption Validate=false: skip kubectl schema validation (CRDs not yet installed)
-topic::argocd::sync::option-create-ns     # syncOption CreateNamespace=true: auto-create the destination namespace
-topic::argocd::sync::option-prune-last    # syncOption PruneLast=true: prune resources only after all others synced healthy
-topic::argocd::sync::option-apply-oob     # syncOption ApplyOutOfSyncOnly=true: only apply resources that are OutOfSync
-topic::argocd::sync::option-replace       # syncOption Replace=true: kubectl replace instead of apply (large/immutable resources)
-topic::argocd::sync::option-server-side   # syncOption ServerSideApply=true: server-side apply; avoids last-applied annotation bloat
-topic::argocd::sync::selective            # selective sync: sync only chosen resources; bypasses hooks; use with care
-topic::argocd::sync::retry                # syncPolicy.retry: limit, backoff (duration, factor, maxDuration) for failed syncs
-topic::argocd::sync::diffing              # diff computation: repo-server renders manifests; controller diffs vs live + normalizes
-topic::argocd::sync::diff-normalization   # diff normalization: built-in + custom; ignore controller-mutated fields to avoid false OutOfSync
-topic::argocd::sync::status               # sync status: Synced / OutOfSync / Unknown — live vs desired comparison result
+topic::argocd::sync::manual                   # manual sync: app shows OutOfSync; operator triggers via UI/CLI; safe default
+topic::argocd::sync::refresh                  # refresh (compare Git with live) vs sync (apply); normal vs hard refresh (drops the manifest cache): --refresh, --hard-refresh, argocd.argoproj.io/refresh
+topic::argocd::sync::automated                # automated sync: syncs when a new Git revision makes the app OutOfSync; changes made in the cluster trigger it only with selfHeal
+topic::argocd::sync::automated::semantics     # auto-sync rules: one attempt per commit SHA + parameters, no new attempt after a failed one, no rollback while it is on; automated.enabled
+topic::argocd::sync::automated::prune         # automated prune: delete resources removed from Git; off by default (safety)
+topic::argocd::sync::automated::allow-empty   # allowEmpty: let automated prune remove every resource; off by default (safety)
+topic::argocd::sync::automated::self-heal     # selfHeal: revert manual cluster changes back to Git state on detected drift
+topic::argocd::sync::apply-vs-hook            # apply strategy: kubectl apply (default); hook strategy for ordered phases
+topic::argocd::sync::option-validate          # syncOption Validate=false: kubectl apply --validate=false, skips schema validation (RawExtension types, partial manifests)
+topic::argocd::sync::option-skip-dry-run      # syncOption SkipDryRunOnMissingResource=true: the CRD is created outside this sync ("could not find the requested resource")
+topic::argocd::sync::option-create-ns         # syncOption CreateNamespace=true: auto-create the destination namespace
+topic::argocd::sync::option-prune-last        # syncOption PruneLast=true: prune resources only after all others synced healthy
+topic::argocd::sync::option-prune             # syncOption Prune=false / Prune=confirm: never prune, or wait for confirmation; per app or per resource (annotation wins)
+topic::argocd::sync::option-prune-propagation # syncOption PrunePropagationPolicy: foreground (default), background, orphan
+topic::argocd::sync::option-delete            # syncOption Delete=false / Delete=confirm: keep a resource (PVC, Namespace) when the app is deleted
+topic::argocd::sync::option-apply-oob         # syncOption ApplyOutOfSyncOnly=true: only apply resources that are OutOfSync
+topic::argocd::sync::option-replace           # syncOption Replace=true: kubectl replace instead of apply (large/immutable resources)
+topic::argocd::sync::option-force             # syncOption Force=true,Replace=true: delete and recreate the resource on every sync (Jobs); destructive
+topic::argocd::sync::option-server-side       # syncOption ServerSideApply=true: server-side apply; avoids last-applied annotation bloat
+topic::argocd::sync::option-fail-shared       # syncOption FailOnSharedResource=true: fail the sync if another Application already applied the resource
+topic::argocd::sync::option-respect-ignore    # syncOption RespectIgnoreDifferences=true: honor ignoreDifferences during sync too, not only in the diff
+topic::argocd::sync::selective                # selective sync: sync only chosen resources; bypasses hooks; use with care
+topic::argocd::sync::retry                    # syncPolicy.retry: limit, backoff (duration, factor, maxDuration) for failed syncs
+topic::argocd::sync::diffing                  # diff computation: repo-server renders manifests; controller diffs vs live + normalizes
+topic::argocd::sync::diff-strategies          # diff strategies: legacy client-side 3-way diff (default) vs server-side diff (dry-run apply, admission controllers take part)
+topic::argocd::sync::diff-normalization       # diff normalization: built-in + custom; ignore controller-mutated fields to avoid false OutOfSync
+topic::argocd::sync::compare-options          # argocd.argoproj.io/compare-options annotation: IgnoreExtraneous (generated ConfigMaps), ServerSideDiff=true/false
+topic::argocd::sync::status                   # sync status: Synced / OutOfSync / Unknown — live vs desired comparison result
+topic::argocd::sync::operation-status         # sync operation status (operationState: did the last sync succeed?) vs sync status (does live match Git?)
 ```
 
 ---
@@ -129,17 +155,19 @@ topic::argocd::sync::status               # sync status: Synced / OutOfSync / Un
 ## Sync — Waves and Resource Hooks
 
 ```
-topic::argocd::hooks::sync-wave           # argocd.argoproj.io/sync-wave annotation: integer order; lower waves apply first
-topic::argocd::hooks::wave-ordering       # within a sync: phases run in order; within a phase, resources ordered by wave then kind
-topic::argocd::hooks::phases              # hook phases: PreSync → Sync → PostSync; plus SyncFail on failure
-topic::argocd::hooks::presync             # PreSync hook: runs before sync (e.g. DB migration Job) — must complete before main apply
-topic::argocd::hooks::sync                # Sync hook: runs alongside the main resources during the Sync phase
-topic::argocd::hooks::postsync            # PostSync hook: runs after all resources healthy (e.g. smoke test, notification)
-topic::argocd::hooks::syncfail            # SyncFail hook: runs only when the sync operation fails; cleanup/alerting
-topic::argocd::hooks::skip                # Skip hook: marks a resource to be skipped during apply
-topic::argocd::hooks::annotation          # argocd.argoproj.io/hook annotation: declares a resource as a hook of a given phase
-topic::argocd::hooks::delete-policy       # argocd.argoproj.io/hook-delete-policy: HookSucceeded / HookFailed / BeforeHookCreation
-topic::argocd::hooks::vs-helm-hooks       # Argo hooks vs Helm hooks: Argo translates Helm hook annotations to Argo phases
+topic::argocd::hooks::sync-wave     # argocd.argoproj.io/sync-wave annotation: integer order; lower waves apply first
+topic::argocd::hooks::wave-ordering # within a sync: phases run in order; within a phase, resources ordered by wave then kind
+topic::argocd::hooks::phases        # hook phases: PreSync → Sync → PostSync, SyncFail on failure; PreDelete and PostDelete run only on app deletion
+topic::argocd::hooks::presync       # PreSync hook: runs before sync (e.g. DB migration Job) — must complete before main apply
+topic::argocd::hooks::sync          # Sync hook: runs alongside the main resources during the Sync phase
+topic::argocd::hooks::postsync      # PostSync hook: runs after all resources healthy (e.g. smoke test, notification)
+topic::argocd::hooks::syncfail      # SyncFail hook: runs only when the sync operation fails; cleanup/alerting
+topic::argocd::hooks::predelete     # PreDelete hook: runs before the app's resources are deleted; a failure blocks the deletion (DeletionError)
+topic::argocd::hooks::postdelete    # PostDelete hook: runs after all app resources are deleted; external cleanup, notifications
+topic::argocd::hooks::skip          # Skip hook: marks a resource to be skipped during apply
+topic::argocd::hooks::annotation    # argocd.argoproj.io/hook annotation: declares a resource as a hook of a given phase
+topic::argocd::hooks::delete-policy # argocd.argoproj.io/hook-delete-policy: HookSucceeded / HookFailed / BeforeHookCreation
+topic::argocd::hooks::vs-helm-hooks # Argo hooks vs Helm hooks: Argo translates Helm hook annotations to Argo phases
 ```
 
 ---
@@ -147,13 +175,14 @@ topic::argocd::hooks::vs-helm-hooks       # Argo hooks vs Helm hooks: Argo trans
 ## Health and Status
 
 ```
-topic::argocd::health::statuses           # health states: Healthy, Progressing, Degraded, Suspended, Missing, Unknown
-topic::argocd::health::builtin            # built-in health checks: Deployment, StatefulSet, Service, Ingress, PVC, Job, etc.
-topic::argocd::health::custom-lua         # custom health checks: Lua scripts in argocd-cm for CRDs without built-in logic
-topic::argocd::health::aggregation        # app health = aggregate of resource healths; worst child status bubbles up
-topic::argocd::health::progressing        # Progressing: rollout in flight (e.g. Deployment not yet at desired replicas)
-topic::argocd::health::degraded           # Degraded: resource failed (e.g. pod CrashLoopBackOff, failed Job)
-topic::argocd::health::vs-sync-status     # health (is it working?) vs sync status (does it match Git?) — orthogonal axes
+topic::argocd::health::statuses       # health states: Healthy, Progressing, Degraded, Suspended, Missing, Unknown
+topic::argocd::health::builtin        # built-in health checks: Deployment, StatefulSet, Service, Ingress, PVC, Job, etc.
+topic::argocd::health::custom-lua     # custom health checks: Lua scripts in argocd-cm for CRDs without built-in logic
+topic::argocd::health::aggregation    # app health = aggregate of resource healths; worst child status bubbles up
+topic::argocd::health::app-of-apps    # health of child Applications: built-in check removed in 1.8; restore it with Lua in argocd-cm so sync waves wait for child apps
+topic::argocd::health::progressing    # Progressing: rollout in flight (e.g. Deployment not yet at desired replicas)
+topic::argocd::health::degraded       # Degraded: resource failed (e.g. pod CrashLoopBackOff, failed Job)
+topic::argocd::health::vs-sync-status # health (is it working?) vs sync status (does it match Git?) — orthogonal axes
 ```
 
 ---
@@ -161,18 +190,24 @@ topic::argocd::health::vs-sync-status     # health (is it working?) vs sync stat
 ## Application Sources
 
 ```
-topic::argocd::source::directory          # plain directory: raw YAML/JSON manifests; recurse, include/exclude globs
-topic::argocd::source::helm               # Helm source: chart from repo path or remote chart; renders via helm template
-topic::argocd::source::helm::values       # Helm values: valueFiles, inline values, valuesObject, parameters, fileParameters
-topic::argocd::source::helm::release-name # Helm releaseName + no Tiller; Argo CD runs helm template, not helm install
-topic::argocd::source::helm::repo         # Helm chart from an OCI/HTTP chart repo: chart + targetRevision (chart version)
-topic::argocd::source::kustomize          # Kustomize source: runs kustomize build on the path; overlays per environment
-topic::argocd::source::kustomize::images  # kustomize images override: pin/replace image tags without editing base
-topic::argocd::source::kustomize::patches # kustomize patches, nameSuffix, commonLabels via Application spec
-topic::argocd::source::plugin             # config management plugin (CMP): custom tool (jsonnet, ytt, cue) via sidecar
-topic::argocd::source::plugin::sidecar    # CMP sidecar: plugin.yaml in repo-server sidecar; discover + generate commands
-topic::argocd::source::jsonnet            # Jsonnet support: tlas (top-level args) and ext vars for parameterization
-topic::argocd::source::tool-detection     # tool auto-detection order: plugin → Helm (Chart.yaml) → Kustomize (kustomization.yaml) → directory
+topic::argocd::source::directory                # plain directory: raw YAML/JSON manifests; recurse, include/exclude globs
+topic::argocd::source::oci                      # OCI artifact as a source: repoURL oci://…, path, targetRevision (tag or digest)
+topic::argocd::source::helm                     # Helm source: chart from repo path or remote chart; renders via helm template
+topic::argocd::source::helm::values             # Helm values: valueFiles, inline values, valuesObject, parameters, fileParameters
+topic::argocd::source::helm::precedence         # Helm value precedence: parameters > valuesObject > values > valueFiles (last file wins) > the chart's values.yaml
+topic::argocd::source::helm::release-name       # Helm releaseName + no Tiller; Argo CD runs helm template, not helm install
+topic::argocd::source::helm::repo               # Helm chart from an OCI/HTTP chart repo: chart + targetRevision (chart version)
+topic::argocd::source::helm::flags              # Helm render flags: skipCrds, ignoreMissingValueFiles, skipSchemaValidation, skipTests, passCredentials, kubeVersion, apiVersions
+topic::argocd::source::kustomize                # Kustomize source: runs kustomize build on the path; overlays per environment
+topic::argocd::source::kustomize::images        # kustomize images override: pin/replace image tags without editing base
+topic::argocd::source::kustomize::patches       # kustomize patches, nameSuffix, commonLabels via Application spec
+topic::argocd::source::kustomize::build-options # kustomize.buildOptions in argocd-cm (--enable-helm for charts in an overlay); kustomize.path.<version> for other versions
+topic::argocd::source::plugin                   # config management plugin (CMP): custom tool (jsonnet, ytt, cue) via sidecar
+topic::argocd::source::plugin::sidecar          # CMP sidecar: plugin.yaml in repo-server sidecar; discover + generate commands
+topic::argocd::source::jsonnet                  # Jsonnet support: tlas (top-level args) and ext vars for parameterization
+topic::argocd::source::tool-detection           # tool auto-detection order: plugin → Helm (Chart.yaml) → Kustomize (kustomization.yaml) → directory
+topic::argocd::source::overrides                # parameter overrides: argocd app set -p, .argocd-source.yaml, .argocd-source-<app>.yaml; why they weaken Git as the source of truth
+topic::argocd::source::build-env                # build environment variables: ARGOCD_APP_NAME, ARGOCD_APP_NAMESPACE, ARGOCD_APP_REVISION, KUBE_VERSION; escape with $$
 ```
 
 ---
@@ -180,16 +215,16 @@ topic::argocd::source::tool-detection     # tool auto-detection order: plugin �
 ## Projects (AppProject)
 
 ```
-topic::argocd::project::concept           # AppProject: logical grouping of Applications with shared restrictions; multi-tenancy boundary
-topic::argocd::project::default           # default project: created automatically; permissive (any repo/cluster/namespace)
-topic::argocd::project::source-repos      # spec.sourceRepos: allowlist of Git repos apps in this project may deploy from
-topic::argocd::project::destinations      # spec.destinations: allowlist of cluster + namespace pairs apps may deploy to
-topic::argocd::project::cluster-whitelist # clusterResourceWhitelist / Blacklist: which cluster-scoped kinds are allowed
+topic::argocd::project::concept             # AppProject: logical grouping of Applications with shared restrictions; multi-tenancy boundary
+topic::argocd::project::default             # default project: created automatically; permissive (any repo/cluster/namespace)
+topic::argocd::project::source-repos        # spec.sourceRepos: allowlist of Git repos apps in this project may deploy from
+topic::argocd::project::destinations        # spec.destinations: allowlist of cluster + namespace pairs apps may deploy to
+topic::argocd::project::cluster-whitelist   # clusterResourceWhitelist / Blacklist: which cluster-scoped kinds are allowed
 topic::argocd::project::namespace-whitelist # namespaceResourceWhitelist / Blacklist: which namespaced kinds are allowed
-topic::argocd::project::roles             # project roles: scoped RBAC + JWT tokens for CI to sync apps within the project
-topic::argocd::project::sync-windows      # syncWindows: allow/deny time windows (cron) to gate when syncs may run
-topic::argocd::project::orphaned          # orphanedResources: warn about resources in a namespace not tracked by any app
-topic::argocd::project::signature-keys    # signatureKeys: require GnuPG-signed commits for sources in this project
+topic::argocd::project::roles               # project roles: scoped RBAC + JWT tokens for CI to sync apps within the project
+topic::argocd::project::sync-windows        # syncWindows: allow/deny time windows (cron) to gate when syncs may run
+topic::argocd::project::orphaned            # orphanedResources: warn about resources in a namespace not tracked by any app
+topic::argocd::project::signature-keys      # signatureKeys: require GnuPG-signed commits; deprecated since 3.5 in favor of spec.sourceIntegrity (per-source policies)
 ```
 
 ---
@@ -231,14 +266,15 @@ topic::argocd::cluster::sharding          # controller sharding: distribute clus
 ## Repositories and Credentials
 
 ```
-topic::argocd::repo::register             # repo registration: argocd repo add; stored as Secret (repository type) in argocd ns
-topic::argocd::repo::https-creds          # HTTPS credentials: username + password/token for private repos
-topic::argocd::repo::ssh-creds            # SSH credentials: private key for git@ URLs; known_hosts config
-topic::argocd::repo::cred-templates       # repository-creds template: shared credentials matched by URL prefix
-topic::argocd::repo::helm-repo            # Helm/OCI repo registration: type helm; for charts pulled as a source
-topic::argocd::repo::webhook              # Git webhook: push event triggers immediate reconcile (vs 3m polling)
-topic::argocd::repo::gpg                  # GnuPG verification: trusted keys for signed-commit enforcement per project
-topic::argocd::repo::private-cert         # custom TLS / self-signed CA for in-house Git servers (argocd-tls-certs-cm)
+topic::argocd::repo::register       # repo registration: argocd repo add; stored as Secret (repository type) in argocd ns
+topic::argocd::repo::https-creds    # HTTPS credentials: username + password/token for private repos
+topic::argocd::repo::ssh-creds      # SSH credentials: private key for git@ URLs; known_hosts config
+topic::argocd::repo::cred-templates # repository-creds template: shared credentials matched by URL prefix
+topic::argocd::repo::helm-repo      # Helm/OCI repo registration: type helm; for charts pulled as a source
+topic::argocd::repo::webhook        # Git webhook: push event triggers immediate reconcile (vs 3m polling)
+topic::argocd::repo::manifest-paths # argocd.argoproj.io/manifest-generate-paths annotation: in a monorepo, only commits that touch these paths reconcile the app
+topic::argocd::repo::gpg            # GnuPG verification: trusted keys for signed-commit enforcement per project
+topic::argocd::repo::private-cert   # custom TLS / self-signed CA for in-house Git servers (argocd-tls-certs-cm)
 ```
 
 ---
@@ -246,21 +282,21 @@ topic::argocd::repo::private-cert         # custom TLS / self-signed CA for in-h
 ## RBAC and Security
 
 ```
-topic::argocd::security::rbac-model       # Argo CD RBAC: subjects (users/groups/roles) → actions on objects (apps, repos, clusters)
-topic::argocd::security::rbac-policy      # policy.csv in argocd-rbac-cm: p, <subject>, <resource>, <action>, <object>, <effect>
-topic::argocd::security::rbac-resources   # resources: applications, projects, repositories, clusters, logs, exec, accounts
-topic::argocd::security::rbac-actions     # actions: get, create, update, delete, sync, override, action/*
+topic::argocd::security::rbac-model        # Argo CD RBAC: subjects (users/groups/roles) → actions on objects (apps, repos, clusters)
+topic::argocd::security::rbac-policy       # policy.csv in argocd-rbac-cm: p, <subject>, <resource>, <action>, <object>, <effect>
+topic::argocd::security::rbac-resources    # resources: applications, applicationsets, projects, clusters, repositories, write-repositories, accounts, certificates, gpgkeys, logs, exec, extensions
+topic::argocd::security::rbac-actions      # actions: get, create, update, delete, sync, rollback, override, action/*, invoke (extensions)
 topic::argocd::security::rbac-object-scope # object scope: <project>/<app> patterns; wildcards for app/cluster matching
-topic::argocd::security::rbac-default     # policy.default: fallback role (e.g. role:readonly) for unmatched requests
-topic::argocd::security::builtin-roles    # built-in roles: role:admin (full), role:readonly (view-only)
-topic::argocd::security::groups           # g, <user/group>, <role>: bind OIDC/SSO groups to Argo CD roles
-topic::argocd::security::sso-oidc         # SSO via OIDC: configure issuer/clientID in argocd-cm; group claims drive RBAC
-topic::argocd::security::dex-connectors   # Dex connectors: GitHub, GitLab, LDAP, SAML federation when IdP lacks native OIDC
-topic::argocd::security::local-accounts   # local accounts: admin + extra accounts in argocd-cm; apiKey vs login capabilities
-topic::argocd::security::project-roles    # AppProject roles + JWT tokens: scoped automation creds for CI pipelines
-topic::argocd::security::admin-disable    # disable built-in admin (admin.enabled=false) once SSO is configured — hardening
-topic::argocd::security::secrets          # secrets handling: Argo CD does NOT manage secrets; integrate SOPS / Sealed Secrets / ESO / Vault
-topic::argocd::security::app-in-any-ns    # apps-in-any-namespace: allow Application CRs outside argocd ns; tenant isolation
+topic::argocd::security::rbac-default      # policy.default: fallback role (e.g. role:readonly) for unmatched requests
+topic::argocd::security::builtin-roles     # built-in roles: role:admin (full), role:readonly (view-only)
+topic::argocd::security::groups            # g, <user/group>, <role>: bind OIDC/SSO groups to Argo CD roles
+topic::argocd::security::sso-oidc          # SSO via OIDC: configure issuer/clientID in argocd-cm; group claims drive RBAC
+topic::argocd::security::dex-connectors    # Dex connectors: GitHub, GitLab, LDAP, SAML federation when IdP lacks native OIDC
+topic::argocd::security::local-accounts    # local accounts: admin + extra accounts in argocd-cm; apiKey vs login capabilities
+topic::argocd::security::project-roles     # AppProject roles + JWT tokens: scoped automation creds for CI pipelines
+topic::argocd::security::admin-disable     # disable built-in admin (admin.enabled=false) once SSO is configured — hardening
+topic::argocd::security::secrets           # secrets handling: Argo CD does NOT manage secrets; integrate SOPS / Sealed Secrets / ESO / Vault
+topic::argocd::security::app-in-any-ns     # apps-in-any-namespace: allow Application CRs outside argocd ns; tenant isolation
 ```
 
 ---

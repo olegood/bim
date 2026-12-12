@@ -24,6 +24,10 @@ Networking, security, and storage each justify a third level throughout.
 - `kubeadm.md` — `topic::kubeadm::*` owns cluster bootstrap and upgrade depth behind `admin::install` and `admin::upgrade`
 - `etcd.md` — `topic::etcd::*` owns etcd and `etcdctl` depth behind `arch::etcd` and `admin::etcd`
 - `argocd.md` — `topic::argocd::*` owns the GitOps depth behind `cncf::gitops`
+- `argo-workflows.md` — `topic::argo-workflows::*` owns the `Workflow` resource, its templates, and `CronWorkflow`; this
+  file keeps Jobs, CronJobs, and the CI/CD overview (`cncf::ci-cd`)
+- `argo-rollouts.md` — `topic::argo-rollouts::*` owns the `Rollout` resource and its canary, blue-green, and analysis;
+  this file keeps the Deployment's own strategies (`workloads::deployment::*`)
 - `docker.md` — `topic::docker::*` owns container images, image builds, and Swarm mode
 - `istio.md` — `topic::istio::*` owns service mesh depth behind `cncf::service-mesh`: mTLS, AuthorizationPolicy, the
   egress gateway, and multicluster; this file keeps the CNI-level side (`security::pod-encryption`, `network::egress`)

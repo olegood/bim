@@ -20,6 +20,8 @@ throughout.
 - `redis.md` — `topic::redis::streams::vs-kafka` contrast tag
 - `spring.md` — `topic::spring::kafka::*` owns Spring for Apache Kafka (`KafkaTemplate`, `@KafkaListener`); this file
   keeps the Kafka client and broker semantics
+- `argo-events.md` — `topic::argo-events::*` owns Kafka as an event source, a trigger, and an EventBus in Argo Events;
+  this file keeps Kafka itself
 
 ---
 

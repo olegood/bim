@@ -32,6 +32,8 @@ further level (`obs::<tool>::<area>::<sub>::<leaf>`).
 - `istio.md` — `topic::istio::observability::*` owns mesh telemetry (scraping istiod and Envoy, the Istio dashboards);
   this file keeps Prometheus scraping and Grafana themselves
 - `argocd.md` — `topic::argocd::observe::*` owns Argo CD's own metrics and dashboards; this file keeps Grafana itself
+- `argo-rollouts.md` — `topic::argo-rollouts::analysis::*` owns metric checks in an `AnalysisTemplate`; this file keeps
+  Prometheus and the PromQL in them
 - `kafka.md` — `topic::kafka::ops::prometheus` owns Kafka's metrics, kafka-exporter, and Kafka dashboards; this file
   keeps the generic jmx_exporter
 - `spring.md` — `topic::spring::boot::actuator` and `topic::spring::cloud::sleuth-micrometer` own Actuator metrics and

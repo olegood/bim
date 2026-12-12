@@ -20,6 +20,8 @@ cards. Traffic management and security each justify a third level throughout.
 - `kubernetes.md` — `topic::k8s::*` Istio runs on Kubernetes; RBAC, namespaces,
   Services, and NetworkPolicy interact directly with mesh behavior. It owns the generic Gateway API
   (`k8s::network::gateway-api`) and the service-mesh overview (`k8s::cncf::service-mesh`)
+- `argo-rollouts.md` — `topic::argo-rollouts::traffic::istio` owns how the Rollouts controller changes route weights
+  during a canary; this file keeps VirtualService and DestinationRule themselves
 
 ---
 
