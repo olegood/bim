@@ -345,6 +345,7 @@ topic::java::security::threats         # denial of service, code injection, inpu
 topic::java::security::data-integrity  # avoiding mutable exposure, defensive copies, StringBuilder misuse
 topic::java::security::policies        # SecurityManager context (deprecated post-17), privilege model overview
 topic::java::security::filesystems     # restricting file access, Path traversal prevention
+topic::java::security::keystore        # java.security.KeyStore, JKS vs PKCS12 (default type since Java 9), .jks / .p12 / .pfx files, private key and trusted certificate entries, truststore and cacerts, keytool
 ```
 
 ---

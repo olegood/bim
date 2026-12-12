@@ -21,13 +21,20 @@ their own files.
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
 Spring Security's filter chain, authentication, and authorization each justify
 a fourth level. Spring Retry (`retry::*`) uses a fourth level throughout, and a fifth for the `@Retryable`
-attributes and the composite and circuit-breaker retry policies. Everything else stays at three.
+attributes and the composite and circuit-breaker retry policies. Elsewhere a tag gets a fourth level only for a
+distinct part of its own subject (`boot::actuator::*`, `boot::autoconfiguration::*`, `boot::properties::*`,
+`data::jpa::*`, `cloud::openfeign::*`, and single leaves such as `core::bean-scope::proxy`). Everything else stays
+at three.
 
 **Related files:**
 
 - `jakarta.md` — `topic::jakarta::persistence::*` owns Jakarta Persistence (JPA / Hibernate) behind `data::jpa`
 - `junit.md` — `topic::junit::*` owns test structure and lifecycle
 - `mockito.md` — `topic::mockito::*` owns mocking and test doubles behind `test::mock-beans` and `testing::*`
+- `observability.md` — `topic::obs::prometheus::instrumentation::java` owns the Micrometer Prometheus registry and
+  scraping; this file keeps Actuator, custom meters (`boot::actuator::metrics`), and Micrometer Tracing in Spring
+- `linux.md` — `topic::linux::cron::*` owns cron expressions, Spring's six-field dialect included; this file keeps
+  `@Scheduled` itself (`core::scheduling`)
 
 ---
 
@@ -74,33 +81,42 @@ The container fundamentals: what a bean is, how it is wired, and the edge cases 
 scoped proxies, lifecycle callbacks).
 
 ```
-topic::spring::core::bean-definition      # BeanDefinition, bean name, aliases, class, scope
-topic::spring::core::bean-lifecycle       # instantiation → populate properties → BeanPostProcessor → init → destroy
-topic::spring::core::bean-scope           # singleton, prototype, request, session, application, websocket — when to use each
-topic::spring::core::bean-scope::proxy    # scoped proxy: why prototype injected into singleton needs a proxy
-topic::spring::core::component-scan       # @ComponentScan, basePackages, filters, @Component stereotypes
-topic::spring::core::configuration        # @Configuration vs @Component for @Bean methods — CGLIB proxy difference
-topic::spring::core::configuration::lite  # lite mode @Bean (on @Component): no CGLIB, inter-bean calls not intercepted
-topic::spring::core::autowiring           # @Autowired resolution order: type → qualifier → name
+topic::spring::core::ioc                   # Inversion of Control, dependency injection as a form of IoC, who creates and wires objects, contrast with new and the Service Locator pattern
+topic::spring::core::bean-definition       # BeanDefinition, bean name, aliases, class, scope
+topic::spring::core::bean-lifecycle        # instantiation → populate properties → BeanPostProcessor → init → destroy
+topic::spring::core::bean-scope            # singleton, prototype, request, session, application, websocket — when to use each
+topic::spring::core::bean-scope::proxy     # scoped proxy: why prototype injected into singleton needs a proxy
+topic::spring::core::component-scan        # @ComponentScan, basePackages, filters, @Component stereotypes
+topic::spring::core::configuration         # @Configuration vs @Component for @Bean methods — CGLIB proxy difference
+topic::spring::core::configuration::lite   # lite mode @Bean (on @Component): no CGLIB, inter-bean calls not intercepted
+topic::spring::core::import                # @Import, @ImportResource, splitting configuration across several @Configuration classes
+topic::spring::core::config-choices        # @Bean methods vs component scanning vs XML: when each fits, mixing them
+topic::spring::core::autowiring            # @Autowired resolution order: type → qualifier → name
 topic::spring::core::autowiring::ambiguity # NoUniqueBeanDefinitionException, @Primary, @Qualifier, @Resource
-topic::spring::core::autowiring::optional # @Autowired(required=false), Optional<T>, ObjectProvider<T>
-topic::spring::core::constructor-inject   # constructor injection as default — why it enables immutability and testability
-topic::spring::core::field-inject         # field injection anti-pattern — why it breaks testability and hides dependencies
-topic::spring::core::setter-inject        # setter injection — when appropriate (optional dependencies)
-topic::spring::core::lazy                 # @Lazy on bean definition vs @Lazy on injection point
-topic::spring::core::depends-on           # @DependsOn — explicit ordering for non-obvious dependencies
-topic::spring::core::factory-method       # @Bean factory methods, static @Bean, FactoryBean<T> contract
-topic::spring::core::profile              # @Profile, spring.profiles.active, default profile, profile expressions
-topic::spring::core::conditional          # @Conditional, Condition interface, @ConditionalOnProperty pattern
-topic::spring::core::environment          # Environment, PropertySource, @PropertySource, property resolution order
-topic::spring::core::spel                 # Spring Expression Language: #{...} in @Value, XML, @PreAuthorize
-topic::spring::core::event                # ApplicationEvent, ApplicationListener, @EventListener, async events
-topic::spring::core::resource             # Resource abstraction, ResourceLoader, classpath: / file: / https: prefixes
-topic::spring::core::beanfactory          # BeanFactory vs ApplicationContext — extra capabilities of AppCtx
-topic::spring::core::beanpostprocessor    # BeanPostProcessor contract, postProcessBeforeInitialization / After
-topic::spring::core::bfpp                 # BeanFactoryPostProcessor, PropertySourcesPlaceholderConfigurer
-topic::spring::core::init-destroy         # @PostConstruct, @PreDestroy, InitializingBean, DisposableBean, init-method
-topic::spring::core::parent-child-ctx     # parent-child ApplicationContext hierarchy, visibility rules
+topic::spring::core::autowiring::optional  # @Autowired(required=false), Optional<T>, ObjectProvider<T>
+topic::spring::core::constructor-inject    # constructor injection as default — why it enables immutability and testability
+topic::spring::core::field-inject          # field injection anti-pattern — why it breaks testability and hides dependencies
+topic::spring::core::setter-inject         # setter injection — when appropriate (optional dependencies)
+topic::spring::core::lazy                  # @Lazy on bean definition vs @Lazy on injection point
+topic::spring::core::depends-on            # @DependsOn — explicit ordering for non-obvious dependencies
+topic::spring::core::creation-order        # dependency-driven singleton order, post-processors first, circular dependencies (BeanCurrentlyInCreationException)
+topic::spring::core::factory-method        # @Bean factory methods, static @Bean, FactoryBean<T> contract
+topic::spring::core::profile               # @Profile, spring.profiles.active, default profile, profile expressions
+topic::spring::core::conditional           # @Conditional, Condition interface, @ConditionalOnProperty pattern
+topic::spring::core::environment           # Environment, PropertySource, @PropertySource, property resolution order
+topic::spring::core::spel                  # Spring Expression Language: #{...} in @Value, XML, @PreAuthorize
+topic::spring::core::event                 # ApplicationEvent, ApplicationListener, @EventListener, async events
+topic::spring::core::async                 # @Async, @EnableAsync, executor selection, return types, AsyncConfigurer, AsyncUncaughtExceptionHandler
+topic::spring::core::scheduling            # @Scheduled, @EnableScheduling, fixedRate vs fixedDelay, initialDelay, ThreadPoolTaskScheduler
+topic::spring::core::caching               # @Cacheable, @CachePut, @CacheEvict, @Caching, @EnableCaching, CacheManager, key and condition
+topic::spring::core::resilience            # Framework 7 built-ins: RetryTemplate in core.retry, @Retryable, @ConcurrencyLimit, @EnableResilientMethods (not the Spring Retry project)
+topic::spring::core::resource              # Resource abstraction, ResourceLoader, classpath: / file: / https: prefixes
+topic::spring::core::beanfactory           # BeanFactory vs ApplicationContext — extra capabilities of AppCtx
+topic::spring::core::application-context   # AnnotationConfigApplicationContext, getBean() variants, close(), registerShutdownHook()
+topic::spring::core::beanpostprocessor     # BeanPostProcessor contract, postProcessBeforeInitialization / After
+topic::spring::core::bfpp                  # BeanFactoryPostProcessor, PropertySourcesPlaceholderConfigurer
+topic::spring::core::init-destroy          # @PostConstruct, @PreDestroy, InitializingBean, DisposableBean, init-method
+topic::spring::core::parent-child-ctx      # parent-child ApplicationContext hierarchy, visibility rules
 ```
 
 ---
@@ -128,22 +144,31 @@ Core auto-configuration, application setup, and operational concerns shared acro
 all Spring Boot applications.
 
 ```
-topic::spring::boot::autoconfiguration   # @EnableAutoConfiguration, @Conditional*, spring.factories / AutoConfiguration.imports
-topic::spring::boot::autoconfiguration::order # @AutoConfigureBefore / After, AutoConfigureOrder
-topic::spring::boot::autoconfig               # @AutoConfiguration classes: conditional beans that back off when the application defines its own
-topic::spring::boot::starters            # starter POMs, transitive dependency management, custom starters
-topic::spring::boot::properties          # application.yml, @ConfigurationProperties, @Value, relaxed binding
-topic::spring::boot::properties::binding # binding validation: @Validated on @ConfigurationProperties, @NotNull etc.
-topic::spring::boot::profiles            # spring.profiles.active, profile groups, profile-specific config files
-topic::spring::boot::beans               # @SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan
-topic::spring::boot::lifecycle           # ApplicationContext events, SpringApplicationRunListener, startup ordering
-topic::spring::boot::actuator            # /actuator endpoints, health, info, metrics, custom HealthIndicator
-topic::spring::boot::actuator::security  # management.endpoints.web.exposure.include, securing /actuator
-topic::spring::boot::testing             # @SpringBootTest, webEnvironment modes, TestRestTemplate
-topic::spring::boot::testing::slices     # @WebMvcTest, @DataJpaTest, @JsonTest — what each loads and excludes
-topic::spring::boot::devtools            # LiveReload, restart, remote debugging
-topic::spring::boot::packaging           # executable JAR, layered JARs, GraalVM native image
-topic::spring::boot::logging             # logback-spring.xml, log groups, LOG_LEVEL_PATTERN, structured logging
+topic::spring::boot::autoconfiguration           # @EnableAutoConfiguration, @Conditional*, spring.factories / AutoConfiguration.imports
+topic::spring::boot::autoconfiguration::order    # @AutoConfigureBefore / After, AutoConfigureOrder
+topic::spring::boot::autoconfiguration::override # exclude / excludeName, spring.autoconfigure.exclude, defining your own @Bean, overriding through properties
+topic::spring::boot::autoconfiguration::report   # why an auto-configuration did or did not apply: --debug, ConditionEvaluationReport, /actuator/conditions
+topic::spring::boot::autoconfig                  # @AutoConfiguration classes: conditional beans that back off when the application defines its own
+topic::spring::boot::starters                    # starter POMs, transitive dependency management, custom starters
+topic::spring::boot::dependency-management       # spring-boot-starter-parent, spring-boot-dependencies BOM, overriding a managed version
+topic::spring::boot::properties                  # application.yml, @ConfigurationProperties, @Value, relaxed binding
+topic::spring::boot::properties::binding         # binding validation: @Validated on @ConfigurationProperties, @NotNull etc.
+topic::spring::boot::properties::sources         # property source precedence, config file locations, spring.config.import, environment variables, command-line arguments
+topic::spring::boot::profiles                    # spring.profiles.active, profile groups, profile-specific config files
+topic::spring::boot::beans                       # @SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan
+topic::spring::boot::lifecycle                   # ApplicationContext events, SpringApplicationRunListener, startup ordering
+topic::spring::boot::actuator                    # /actuator endpoints, health, info, metrics, custom HealthIndicator
+topic::spring::boot::actuator::security          # management.endpoints.web.exposure.include, securing /actuator
+topic::spring::boot::actuator::endpoints         # per-endpoint access (formerly enabled), base-path, management.server.port, custom @Endpoint with @ReadOperation / @WriteOperation
+topic::spring::boot::actuator::metrics           # custom metrics: MeterRegistry, Counter, Gauge, Timer, DistributionSummary, tags, @Timed, MeterBinder, /actuator/metrics
+topic::spring::boot::actuator::health            # custom HealthIndicator, health groups, show-details, status order and HTTP mapping, liveness / readiness probes
+topic::spring::boot::testing                     # @SpringBootTest, webEnvironment modes, TestRestTemplate (deprecated in Boot 4.2) and its successor RestTestClient
+topic::spring::boot::testing::slices             # @WebMvcTest, @DataJpaTest, @JsonTest — what each loads and excludes
+topic::spring::boot::devtools                    # LiveReload, restart, remote debugging
+topic::spring::boot::packaging                   # executable JAR, layered JARs, GraalVM native image
+topic::spring::boot::war-deployment              # WAR for an external container: SpringBootServletInitializer, configure(), provided-scope Tomcat
+topic::spring::boot::embedded-server             # embedded Tomcat by default, swapping in Jetty, server.port (0 = random), server.ssl.*, server.* tuning
+topic::spring::boot::logging                     # logback-spring.xml, log groups, LOG_LEVEL_PATTERN, structured logging
 ```
 
 ---
@@ -151,19 +176,23 @@ topic::spring::boot::logging             # logback-spring.xml, log groups, LOG_L
 ## Spring MVC and REST
 
 ```
-topic::spring::mvc::dispatcher-servlet    # DispatcherServlet, HandlerMapping, HandlerAdapter, ViewResolver chain
-topic::spring::mvc::controller            # @Controller, @RestController, @RequestMapping and composed variants
-topic::spring::mvc::request-mapping       # @GetMapping, @PostMapping, path variables, request params, consumes/produces
-topic::spring::mvc::handler-method        # method arguments: @PathVariable, @RequestParam, @RequestHeader, @RequestBody
-topic::spring::mvc::response              # @ResponseBody, @ResponseStatus, ResponseEntity<T>
-topic::spring::mvc::content-negotiation   # Accept header, produces, HttpMessageConverter, Jackson integration
-topic::spring::mvc::validation            # @Valid, @Validated, BindingResult, ConstraintViolation, @ExceptionHandler
-topic::spring::mvc::exception-handling    # @ExceptionHandler, @ControllerAdvice, @RestControllerAdvice, ProblemDetail
-topic::spring::mvc::filter                # OncePerRequestFilter, Filter vs HandlerInterceptor differences
-topic::spring::mvc::interceptor           # HandlerInterceptor, preHandle / postHandle / afterCompletion
-topic::spring::mvc::cors                  # @CrossOrigin, global CORS config via CorsRegistry
-topic::spring::mvc::async                 # DeferredResult, Callable, ResponseBodyEmitter, SseEmitter
-topic::spring::mvc::testing               # MockMvc, @WebMvcTest, perform(), andExpect(), ResultMatchers
+topic::spring::mvc::dispatcher-servlet  # DispatcherServlet, HandlerMapping, HandlerAdapter, ViewResolver chain
+topic::spring::mvc::config              # WebMvcConfigurer, @EnableWebMvc switching off Boot's MVC auto-configuration, static resources, view controllers
+topic::spring::mvc::controller          # @Controller, @RestController, @RequestMapping and composed variants
+topic::spring::mvc::request-mapping     # @GetMapping, @PostMapping, path variables, request params, consumes/produces
+topic::spring::mvc::handler-method      # method arguments: @PathVariable, @RequestParam, @RequestHeader, @RequestBody
+topic::spring::mvc::response            # @ResponseBody, @ResponseStatus, ResponseEntity<T>, 201 Created with Location (ServletUriComponentsBuilder)
+topic::spring::mvc::views               # returning a view name, Model / ModelAndView, redirect: and forward: prefixes, template engines (Thymeleaf, FreeMarker, Mustache, Groovy), templates folder
+topic::spring::mvc::content-negotiation # Accept header, produces, HttpMessageConverter, Jackson integration
+topic::spring::mvc::validation          # @Valid, @Validated, BindingResult, ConstraintViolation, @ExceptionHandler
+topic::spring::mvc::exception-handling  # @ExceptionHandler, @ControllerAdvice, @RestControllerAdvice, ProblemDetail
+topic::spring::mvc::filter              # OncePerRequestFilter, Filter vs HandlerInterceptor differences
+topic::spring::mvc::interceptor         # HandlerInterceptor, preHandle / postHandle / afterCompletion
+topic::spring::mvc::cors                # @CrossOrigin, global CORS config via CorsRegistry
+topic::spring::mvc::async               # DeferredResult, Callable, ResponseBodyEmitter, SseEmitter
+topic::spring::mvc::rest-template       # RestTemplate: getForObject(), getForEntity(), postForLocation(), exchange(), ResponseErrorHandler; deprecated in Framework 7.1
+topic::spring::mvc::rest-client         # RestClient: retrieve(), exchange(), onStatus(); choosing between RestClient, WebClient, RestTemplate; @HttpExchange interfaces
+topic::spring::mvc::testing             # MockMvc, @WebMvcTest, perform(), andExpect(), ResultMatchers
 ```
 
 ---
@@ -177,23 +206,28 @@ Four-level depth justified by 10+ cards per subtree.
 The mental model layer — understand this before memorizing any configuration.
 
 ```
-topic::spring::security::architecture::filter-chain    # SecurityFilterChain, DelegatingFilterProxy, filter ordering
-topic::spring::security::architecture::security-context # SecurityContextHolder, ThreadLocal strategy, async propagation
-topic::spring::security::architecture::authn-manager   # AuthenticationManager, ProviderManager, provider chain
-topic::spring::security::architecture::authn-provider  # AuthenticationProvider, supports(), authenticate() contract
-topic::spring::security::architecture::authz-manager   # AuthorizationManager (modern) vs AccessDecisionManager (legacy)
-topic::spring::security::architecture::event-model     # AbstractAuthenticationEvent, security event publishing/listening
+topic::spring::security::architecture::filter-chain       # SecurityFilterChain, DelegatingFilterProxy, filter ordering
+topic::spring::security::architecture::concepts           # authentication vs authorization, principal, credentials, GrantedAuthority
+topic::spring::security::architecture::exception-handling # ExceptionTranslationFilter, AuthenticationEntryPoint (401 or login redirect), AccessDeniedHandler (403)
+topic::spring::security::architecture::security-context   # SecurityContextHolder, ThreadLocal strategy, async propagation
+topic::spring::security::architecture::authentication     # Authentication object: getPrincipal(), getCredentials(), getAuthorities(), getDetails(), isAuthenticated(); token classes such as UsernamePasswordAuthenticationToken
+topic::spring::security::architecture::authn-manager      # AuthenticationManager, ProviderManager, provider chain
+topic::spring::security::architecture::authn-provider     # AuthenticationProvider, supports(), authenticate() contract
+topic::spring::security::architecture::authz-manager      # AuthorizationManager (modern) vs AccessDecisionManager (legacy)
+topic::spring::security::architecture::event-model        # AbstractAuthenticationEvent, security event publishing/listening
 ```
 
 ### Configuration
 
 ```
-topic::spring::security::config::filter-chain          # @Bean SecurityFilterChain, http.authorizeHttpRequests()
-topic::spring::security::config::http                  # csrf(), cors(), sessionManagement(), headers(), frameOptions()
-topic::spring::security::config::password-encoder      # BCryptPasswordEncoder, PasswordEncoder contract, encoding vs hashing
-topic::spring::security::config::user-details-service  # UserDetailsService, UserDetails, InMemoryUserDetailsManager
-topic::spring::security::config::method-security       # @EnableMethodSecurity, @PreAuthorize, @PostAuthorize, @Secured
-topic::spring::security::config::multiple-chains       # multiple SecurityFilterChain beans, @Order, request matching
+topic::spring::security::config::filter-chain         # @Bean SecurityFilterChain, http.authorizeHttpRequests()
+topic::spring::security::config::http                 # csrf(), cors(), sessionManagement(), headers(), frameOptions()
+topic::spring::security::config::password-encoder     # BCryptPasswordEncoder, PasswordEncoder contract, encoding vs hashing
+topic::spring::security::config::crypto               # spring-security-crypto module: BytesEncryptor and TextEncryptor, AesGcmBytesEncryptor / AesCbcBytesEncryptor, the Encryptors and KeyGenerators factories, BytesKeyGenerator, StringKeyGenerator
+topic::spring::security::config::user-details-service # UserDetailsService, UserDetails, InMemoryUserDetailsManager
+topic::spring::security::config::method-security      # @EnableMethodSecurity (formerly @EnableGlobalMethodSecurity), @PreAuthorize, @PostAuthorize, @Secured, @RolesAllowed (jsr250Enabled)
+topic::spring::security::config::multiple-chains      # multiple SecurityFilterChain beans, @Order, request matching
+topic::spring::security::config::legacy-dsl           # Security 5 style: WebSecurityConfigurerAdapter, authorizeRequests(), antMatchers() / mvcMatchers(), and their replacements
 ```
 
 ### Authentication
@@ -251,17 +285,19 @@ topic::spring::security::testing::slice               # @WebMvcTest + security c
 ## Spring Data
 
 ```
-topic::spring::data::repositories     # CrudRepository, JpaRepository, custom methods, @Query
-topic::spring::data::jpa              # entity mapping, @Entity, @Id, @GeneratedValue, relationships
-topic::spring::data::jpa::queries     # JPQL, @Query, named queries, native queries, projections
-topic::spring::data::jpa::relations   # @OneToMany, @ManyToMany, fetch types, orphanRemoval
-topic::spring::data::jpa::auditing    # @CreatedDate, @LastModifiedBy, AuditorAware
-topic::spring::data::transactions     # @Transactional, propagation, isolation, read-only
-topic::spring::data::mongodb          # MongoRepository, @Document, @Field, aggregation pipeline
-topic::spring::data::redis            # RedisRepository, @RedisHash, RedisTemplate, TTL
-topic::spring::data::pagination       # Pageable, Page<T>, Slice<T>, sort expressions
-topic::spring::data::specifications   # JPA Specification, Criteria API wrapper, dynamic queries
-topic::spring::data::testing          # @DataJpaTest, @DataMongoTest, embedded DB, rollback
+topic::spring::data::repositories    # CrudRepository, JpaRepository, custom methods, @Query
+topic::spring::data::derived-queries # query methods derived from names: findBy / existsBy / countBy / deleteBy, And / Or, Between, OrderBy, Top / First
+topic::spring::data::jpa             # entity mapping, @Entity, @Id, @GeneratedValue, relationships
+topic::spring::data::jpa::config     # spring-boot-starter-data-jpa, @EntityScan, @EnableJpaRepositories, spring.jpa.hibernate.ddl-auto, spring.jpa.open-in-view
+topic::spring::data::jpa::queries    # JPQL, @Query, named queries, native queries, projections
+topic::spring::data::jpa::relations  # @OneToMany, @ManyToMany, fetch types, orphanRemoval
+topic::spring::data::jpa::auditing   # @CreatedDate, @LastModifiedBy, AuditorAware
+topic::spring::data::transactions    # @Transactional, propagation, isolation, read-only
+topic::spring::data::mongodb         # MongoRepository, @Document, @Field, aggregation pipeline
+topic::spring::data::redis           # RedisRepository, @RedisHash, RedisTemplate, TTL
+topic::spring::data::pagination      # Pageable, Page<T>, Slice<T>, sort expressions
+topic::spring::data::specifications  # JPA Specification, Criteria API wrapper, dynamic queries
+topic::spring::data::testing         # @DataJpaTest, @DataMongoTest, TestEntityManager, embedded DB, @AutoConfigureTestDatabase, rollback
 ```
 
 ---
@@ -282,17 +318,21 @@ topic::spring::data-rest::security    # securing repository endpoints with Sprin
 ## Spring JDBC and Transactions
 
 ```
-topic::spring::jdbc::template             # JdbcTemplate, query(), update(), batchUpdate() — exception translation
-topic::spring::jdbc::named-params         # NamedParameterJdbcTemplate, SqlParameterSource, BeanPropertySqlParameterSource
-topic::spring::jdbc::row-mapper           # RowMapper<T>, ResultSetExtractor<T>, ColumnMapRowMapper
-topic::spring::jdbc::exception-hierarchy  # DataAccessException hierarchy — vendor-neutral checked → unchecked translation
-topic::spring::tx::abstraction            # PlatformTransactionManager, TransactionDefinition, TransactionStatus
-topic::spring::tx::declarative            # @Transactional, @EnableTransactionManagement, proxy-based interception
-topic::spring::tx::propagation            # REQUIRED, REQUIRES_NEW, SUPPORTS, NOT_SUPPORTED, MANDATORY, NEVER, NESTED
-topic::spring::tx::isolation              # READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE
-topic::spring::tx::rollback               # rollback rules: unchecked by default, rollbackFor / noRollbackFor
-topic::spring::tx::readOnly               # readOnly=true: hint for optimization, flushing behavior in JPA
-topic::spring::tx::testing                # @Transactional on test: automatic rollback, @Commit to override
+topic::spring::jdbc::template            # JdbcTemplate, query(), update(), batchUpdate() — exception translation
+topic::spring::jdbc::named-params        # NamedParameterJdbcTemplate, SqlParameterSource, BeanPropertySqlParameterSource
+topic::spring::jdbc::row-mapper          # RowMapper<T>, ResultSetExtractor<T>, RowCallbackHandler, ColumnMapRowMapper: which callback fits which result
+topic::spring::jdbc::exception-hierarchy # DataAccessException hierarchy — vendor-neutral checked → unchecked translation
+topic::spring::jdbc::datasource          # DataSource, spring.datasource.*, connection pooling with HikariCP, EmbeddedDatabaseBuilder
+topic::spring::jdbc::init-scripts        # schema.sql, data.sql, spring.sql.init.mode, platform-specific scripts, defer-datasource-initialization
+topic::spring::tx::abstraction           # PlatformTransactionManager, TransactionDefinition, TransactionStatus
+topic::spring::tx::declarative           # @Transactional, @EnableTransactionManagement, proxy-based interception
+topic::spring::tx::programmatic          # TransactionTemplate, execute(), setRollbackOnly(), when to prefer it over @Transactional
+topic::spring::tx::propagation           # REQUIRED, REQUIRES_NEW, SUPPORTS, NOT_SUPPORTED, MANDATORY, NEVER, NESTED
+topic::spring::tx::isolation             # READ_UNCOMMITTED, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE
+topic::spring::tx::rollback              # rollback rules: unchecked by default, rollbackFor / noRollbackFor
+topic::spring::tx::readOnly              # readOnly=true: hint for optimization, flushing behavior in JPA
+topic::spring::tx::event-listener        # @TransactionalEventListener, phases (AFTER_COMMIT default), fallbackExecution, writing to the DB after commit
+topic::spring::tx::testing               # @Transactional on test: automatic rollback, @Commit to override
 ```
 
 ---
@@ -805,22 +845,25 @@ Cross-cutting test support used across all Spring projects. Cards here don't bel
 to any single Spring module — they're about how the test framework itself works.
 
 ```
-topic::spring::test::context          # @SpringBootTest, @ContextConfiguration, ApplicationContext caching
-topic::spring::test::context::modes   # webEnvironment: MOCK, RANDOM_PORT, DEFINED_PORT, NONE
-topic::spring::test::slices           # @WebMvcTest, @DataJpaTest, @JsonTest, @RestClientTest — what each loads
-topic::spring::test::slices::custom   # @AutoConfigureXxx, custom slice with @ImportAutoConfiguration
-topic::spring::test::mock-mvc         # MockMvc, perform(), andExpect(), ResultMatchers, print()
-topic::spring::test::mock-mvc::setup  # standaloneSetup vs webAppContextSetup, MockMvcBuilders
-topic::spring::test::webtest-client   # WebTestClient, .get().uri().exchange().expectStatus()
-topic::spring::test::mock-beans       # @MockBean, @SpyBean — replace beans in context, reset behavior
-topic::spring::test::testcontainers   # @Testcontainers, @Container, @ServiceConnection, reuse mode
-topic::spring::test::transactions     # @Transactional on tests, rollback by default, @Commit
-topic::spring::test::properties       # @TestPropertySource, @DynamicPropertySource, application-test.yml
-topic::spring::test::events           # ApplicationEvents, @RecordApplicationEvents
-topic::spring::test::rest-client      # @RestClientTest, MockRestServiceServer, WireMock integration
-topic::spring::testing::mock-bean     # @MockBean (Boot): replace a context bean with a Mockito mock; deprecated since Boot 3.4
-topic::spring::testing::mockito-bean  # @MockitoBean (Framework 6.2+): successor to @MockBean, bean overriding in the TestContext
-topic::spring::testing::spy-bean      # @SpyBean (Boot): wrap a context bean in a Mockito spy; deprecated since Boot 3.4
+topic::spring::test::context             # @SpringBootTest, @ContextConfiguration, ApplicationContext caching and its key, @DirtiesContext
+topic::spring::test::context::modes      # webEnvironment: MOCK, RANDOM_PORT, DEFINED_PORT, NONE
+topic::spring::test::spring-extension    # SpringExtension with JUnit Jupiter, @SpringJUnitConfig, @SpringJUnitWebConfig, injection into test classes
+topic::spring::test::slices              # @WebMvcTest, @DataJpaTest, @JsonTest, @RestClientTest — what each loads
+topic::spring::test::slices::custom      # @AutoConfigureXxx, custom slice with @ImportAutoConfiguration
+topic::spring::test::mock-mvc            # MockMvc, perform(), andExpect(), ResultMatchers, print()
+topic::spring::test::mock-mvc::setup     # standaloneSetup vs webAppContextSetup, MockMvcBuilders
+topic::spring::test::webtest-client      # WebTestClient, .get().uri().exchange().expectStatus()
+topic::spring::test::mock-beans          # replacing context beans: @MockitoBean, @MockitoSpyBean (@MockBean, @SpyBean before Boot 4.0), reset behavior
+topic::spring::test::testcontainers      # @Testcontainers, @Container, @ServiceConnection, reuse mode
+topic::spring::test::transactions        # @Transactional on tests, rollback by default, @Commit
+topic::spring::test::sql                 # @Sql, @SqlGroup, executionPhase, @SqlConfig, @SqlMergeMode: scripts run around a test
+topic::spring::test::properties          # @TestPropertySource, @DynamicPropertySource, application-test.yml
+topic::spring::test::active-profiles     # @ActiveProfiles, profile-specific beans and properties in tests, ActiveProfilesResolver
+topic::spring::test::events              # ApplicationEvents, @RecordApplicationEvents
+topic::spring::test::rest-client         # @RestClientTest, MockRestServiceServer, WireMock integration
+topic::spring::testing::mock-bean        # @MockBean (Boot): replace a context bean with a Mockito mock; deprecated since Boot 3.4, removed in 4.0
+topic::spring::testing::mockito-bean     # @MockitoBean (Framework 6.2+): successor to @MockBean, bean overriding in the TestContext
+topic::spring::testing::spy-bean         # @SpyBean (Boot): wrap a context bean in a Mockito spy; deprecated since Boot 3.4, removed in 4.0
 topic::spring::testing::mockito-spy-bean # @MockitoSpyBean (Framework 6.2+): successor to @SpyBean
 ```
 
