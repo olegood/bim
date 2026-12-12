@@ -86,7 +86,9 @@ topic::k8s::kubectl::edit       # changing live objects: edit, patch (strategic/
 topic::k8s::kubectl::output     # -o wide/yaml/json/name, jsonpath, custom-columns, --sort-by, --field-selector, --show-labels, -A
 topic::k8s::kubectl::explain    # finding a field or a resource: kubectl explain --recursive, api-resources, api-versions, short names
 topic::k8s::kubectl::access     # reaching a workload from a workstation: kubectl port-forward, proxy, cp, attach
+topic::k8s::kubectl::delete     # removing objects: kubectl delete by type and name, -f, -l, --all, the all category; --now and --force on a Pod are pod::termination
 topic::k8s::kubectl::wait       # kubectl wait --for=condition/jsonpath/delete, --timeout, get --watch
+topic::k8s::kubectl::client     # the client itself: kubectl version (--client, -o yaml), kubectl options (global flags), --help, shell completion, plugins (krew)
 ```
 
 ---
