@@ -15,7 +15,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # BIM Review
@@ -211,7 +211,8 @@ Ask these in order. The first that applies gives the action:
   answer to the batch decides.
 - **A doubt you can't settle** from the card and the documentation: `retag` with `"meta": ["meta::not-sure"]` (or
   `meta::needs-review`), so the note waits in `bim-fix`'s queue, and say what the doubt is.
-- **An `anchor` note** is reviewed like any other and keeps its tag. Its soft delete (`delete` or `replace`) needs
+- **An `anchor` note** is reviewed like any other and keeps its tag. It meets every card rule, so the tag is never a
+  reason for `keep`: an anchor that breaks a rule gets its `rewrite`. Its soft delete (`delete` or `replace`) needs
   the user's own explicit yes for that note, by number: the batch file lists it apart, and `plan` refuses it until
   the item carries `"anchor_ok": true`. Prefer `rewrite` for an anchor. A new note never gets `anchor`.
 - **A `meta::` tag the note carries**: a rewrite that fixes the problem drops the tag (`"drop"`); one that doesn't
