@@ -9,19 +9,26 @@ Search with `tag:topic::obs*` to find every card in the ecosystem.
 **Scope:** Observability with the Prometheus, Grafana, and OpenTelemetry stacks. Cross-tool concepts (signals,
 observability vs monitoring, cardinality, sampling, exemplars) live once under `obs::concepts`. `obs::prometheus`
 covers the data model, PromQL, scraping, rules, Alertmanager, storage, federation and remote storage, exporters,
-and the Prometheus Operator; `obs::grafana` covers dashboards, panels, variables, data sources, Loki and LogQL,
-Tempo and TraceQL, unified alerting, provisioning as code, and deploying the LGTM stack; `obs::otel` covers the
-specification and API/SDK split, traces, metrics, logs, baggage and context propagation, SDK configuration,
-instrumentation, the Collector, export to backends, and the OTel Operator.
+and the Prometheus Operator; `obs::grafana` covers Grafana itself (dashboards, panels, variables, data sources and
+expressions, the Drilldown apps, sharing, administration and authentication, unified alerting, provisioning as code,
+deployment, and Grafana Cloud) and the Grafana backends: Loki and LogQL, Tempo and TraceQL, Mimir, Pyroscope, and
+Grafana Alloy; `obs::otel` covers the specification and API/SDK split, traces, metrics, logs, baggage and context
+propagation, SDK configuration, instrumentation, the Collector, export to backends, and the OTel Operator. Mimir as
+one remote-storage choice beside Thanos stays at `obs::prometheus::remote::cortex-mimir`; its architecture and
+operation are `obs::grafana::mimir`. Alloy's `otelcol.*` components wrap Collector components, whose behavior lives
+under `obs::otel::collector`; eBPF auto-instrumentation (OBI, which Beyla vendors) is
+`obs::otel::instrumentation::auto::ebpf`. Profiles as a signal are `obs::concepts::signals`; Pyroscope is
+`obs::grafana::pyroscope`.
 
 **Version:** Prometheus 3.17, Alertmanager 0.35, OpenTelemetry specification 1.63, semantic conventions 1.45, and
 Collector 0.167, checked against prometheus.io, opentelemetry.io, and the projects' GitHub repositories on 2026-12-12.
-The Grafana, Loki, and Tempo sections were not rechecked.
+Grafana 13.4, Loki 3.7 (4.0 is a release candidate), Tempo 3.1, Mimir 3.2, Alloy 1.22, and Pyroscope 2.5, checked
+against grafana.com/docs and the projects' GitHub releases on 2026-12-13.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
 Each tool adds one level (`obs::<tool>::<area>::<leaf>`). Prometheus metric types, scrape relabeling, PromQL,
-rules, LogQL, OTel spec, traces, metric instruments, SDK env vars, instrumentation, and the Collector each keep a
-further level (`obs::<tool>::<area>::<sub>::<leaf>`).
+rules, LogQL, TraceQL, Alloy components, OTel spec, traces, metric instruments, SDK env vars, instrumentation, and the
+Collector each keep a further level (`obs::<tool>::<area>::<sub>::<leaf>`).
 
 **Related files:**
 
@@ -31,6 +38,8 @@ further level (`obs::<tool>::<area>::<sub>::<leaf>`).
   auto-instrumentation
 - `istio.md` — `topic::istio::observability::*` owns mesh telemetry (scraping istiod and Envoy, the Istio dashboards);
   this file keeps Prometheus scraping and Grafana themselves
+- `aws.md` — `topic::aws::managed-grafana` owns Amazon Managed Grafana and Amazon Managed Service for Prometheus; this
+  file keeps Grafana and Prometheus themselves
 - `argocd.md` — `topic::argocd::observe::*` owns Argo CD's own metrics and dashboards; this file keeps Grafana itself
 - `argo-rollouts.md` — `topic::argo-rollouts::analysis::*` owns metric checks in an `AnalysisTemplate`; this file keeps
   Prometheus and the PromQL in them
@@ -57,9 +66,14 @@ further level (`obs::<tool>::<area>::<sub>::<leaf>`).
 - [Grafana Core and Dashboards](#grafana-core-and-dashboards)
 - [Grafana Panels and Variables](#grafana-panels-and-variables)
 - [Grafana Data Sources and PromQL](#grafana-data-sources-and-promql)
+- [Grafana Sharing and Administration](#grafana-sharing-and-administration)
 - [Loki and LogQL](#loki-and-logql)
 - [Tempo and TraceQL](#tempo-and-traceql)
+- [Mimir](#mimir)
+- [Pyroscope and Profiling](#pyroscope-and-profiling)
+- [Grafana Alloy](#grafana-alloy)
 - [Grafana Alerting, as Code, and Deployment](#grafana-alerting-as-code-and-deployment)
+- [Grafana Cloud](#grafana-cloud)
 - [OpenTelemetry Specification and API Model](#opentelemetry-specification-and-api-model)
 - [OpenTelemetry Traces](#opentelemetry-traces)
 - [OpenTelemetry Metrics and Logs](#opentelemetry-metrics-and-logs)
@@ -256,21 +270,31 @@ topic::obs::prometheus::ops::otlp-receiver        # --web.enable-otlp-receiver, 
 ## Grafana Core and Dashboards
 
 ```
-topic::obs::grafana::core::overview           # Grafana: open-source observability platform, connects to many data sources
-topic::obs::grafana::core::lgtm               # LGTM stack: Loki (logs) + Grafana (UI) + Tempo (traces) + Mimir (metrics)
-topic::obs::grafana::core::data-sources       # data sources: Prometheus, Loki, Tempo, Elasticsearch, Jaeger, InfluxDB, PostgreSQL
-topic::obs::grafana::core::explore            # Explore mode: ad-hoc query and correlation without a dashboard
-topic::obs::grafana::core::correlations       # correlations: link from metric to logs, logs to traces — Grafana 9+
-topic::obs::grafana::core::organisations      # organizations: multi-tenancy in Grafana, separate dashboards and data sources
-topic::obs::grafana::core::rbac               # RBAC: roles (Admin/Editor/Viewer), fine-grained with Grafana Enterprise
-topic::obs::grafana::dashboard::structure     # dashboard structure: rows, panels, variables, time range, refresh interval
-topic::obs::grafana::dashboard::json-model    # JSON model: every dashboard is JSON — version-controlled, diffable
-topic::obs::grafana::dashboard::import-export # import/export: Grafana.com community dashboards, JSON file, dashboard ID
-topic::obs::grafana::dashboard::folders       # folders: organize dashboards, assign permissions per folder
-topic::obs::grafana::dashboard::time-range    # time range: relative (last 1h) vs absolute, time zone, global vs per-panel
-topic::obs::grafana::dashboard::annotations   # annotations: mark events (deployments, incidents) on time axis
-topic::obs::grafana::dashboard::links         # dashboard links and panel links: navigate between dashboards, open URLs
-topic::obs::grafana::dashboard::design        # good dashboard design: one question per dashboard, top-level summary + drill-down
+topic::obs::grafana::core::overview             # Grafana: open-source observability platform, connects to many data sources
+topic::obs::grafana::core::lgtm                 # LGTM stack: Loki (logs) + Grafana (UI) + Tempo (traces) + Mimir (metrics); Pyroscope (profiles) and Alloy (collection) beside it
+topic::obs::grafana::core::navigation           # navigating Grafana: main menu, Home, search by name and tag, starred dashboards, Shared with me, kiosk mode, keyboard shortcuts
+topic::obs::grafana::core::data-sources         # data sources: Prometheus, Loki, Tempo, Elasticsearch, Jaeger, InfluxDB, PostgreSQL
+topic::obs::grafana::core::explore              # Explore mode: ad-hoc query and correlation without a dashboard
+topic::obs::grafana::core::drilldown            # Grafana Drilldown apps (formerly Explore Metrics/Logs/Traces/Profiles): queryless Metrics, Logs, Traces, Profiles Drilldown
+topic::obs::grafana::core::inspect              # panel inspect: Data (download CSV), Stats, JSON, Query request and response — debugging a panel's query
+topic::obs::grafana::core::correlations         # correlations: link from metric to logs, logs to traces — Grafana 9+
+topic::obs::grafana::core::assistant            # Grafana Assistant: AI agent for queries, dashboards, investigations; Cloud, and OSS/Enterprise connected to a Cloud stack
+topic::obs::grafana::core::organisations        # organizations: multi-tenancy in Grafana, separate dashboards and data sources
+topic::obs::grafana::core::rbac                 # RBAC: basic roles Admin/Editor/Viewer/No basic role per org; fine-grained and custom roles in Enterprise and Cloud
+topic::obs::grafana::dashboard::structure       # dashboard structure: rows, panels, variables, time range, refresh interval
+topic::obs::grafana::dashboard::json-model      # JSON model: every dashboard is JSON — version-controlled, diffable
+topic::obs::grafana::dashboard::schema-v2       # dashboard schema v2: Kubernetes-style kinds (dashboard.grafana.app), elements vs layout, migration of v1 JSON on open
+topic::obs::grafana::dashboard::dynamic         # dynamic dashboards (GA 13.0): layouts Custom grid, Auto grid, Rows, Tabs; nested rows and tabs
+topic::obs::grafana::dashboard::show-hide-rules # show/hide rules (conditional rendering): show a panel, row, or tab by variable value, data presence, time range size
+topic::obs::grafana::dashboard::import-export   # import/export: Grafana.com community dashboards, JSON file, dashboard ID
+topic::obs::grafana::dashboard::folders         # folders: organize dashboards, nested folders, assign permissions per folder
+topic::obs::grafana::dashboard::time-range      # time range: relative (last 1h) vs absolute, time zone, global vs per-panel
+topic::obs::grafana::dashboard::annotations     # annotations: mark events (deployments, incidents) on time axis
+topic::obs::grafana::dashboard::links           # dashboard links and panel links: navigate between dashboards, open URLs
+topic::obs::grafana::dashboard::library-panels  # library panels: one panel reused across dashboards, edit once and every dashboard changes, unlink
+topic::obs::grafana::dashboard::versions        # version history: Versions tab, compare two versions as JSON diff, restore; Recently deleted dashboards
+topic::obs::grafana::dashboard::playlists       # playlists: rotate dashboards on an interval, Normal vs Kiosk mode, auto fit for TV screens
+topic::obs::grafana::dashboard::design          # good dashboard design: one question per dashboard, top-level summary + drill-down, golden signals per service
 ```
 
 ---
@@ -278,24 +302,42 @@ topic::obs::grafana::dashboard::design        # good dashboard design: one quest
 ## Grafana Panels and Variables
 
 ```
-topic::obs::grafana::panels::time-series     # time series panel: primary panel for metrics over time, multiple queries
-topic::obs::grafana::panels::stat            # stat panel: single value with color threshold — current value, rate
-topic::obs::grafana::panels::gauge           # gauge panel: arc or bar, min/max range, thresholds
-topic::obs::grafana::panels::bar-chart       # bar chart: categorical data, compare across dimensions
-topic::obs::grafana::panels::table           # table panel: multi-column, transform results, links from cells
-topic::obs::grafana::panels::logs            # logs panel: Loki log stream, colored by level, filter
-topic::obs::grafana::panels::node-graph      # node graph panel: service topology, Tempo service map
-topic::obs::grafana::panels::geomap          # geomap panel: geographic data, point or region layer
-topic::obs::grafana::panels::thresholds      # thresholds: color panels by value (green/yellow/red), absolute or percentage
-topic::obs::grafana::panels::overrides       # field overrides: per-series config (color, unit, alias) without separate panel
-topic::obs::grafana::panels::transformations # transformations: join queries, filter, rename, calculate new fields — no PromQL needed
-topic::obs::grafana::variables::types        # variable types: query, custom, constant, datasource, interval, textbox, adhoc
-topic::obs::grafana::variables::query        # query variable: execute PromQL/LogQL to populate list (e.g. all environments)
-topic::obs::grafana::variables::chained      # chained variables: second variable filters based on first (region → cluster → namespace)
-topic::obs::grafana::variables::multi-value  # multi-value: select multiple values, joins as regex for PromQL label matcher
-topic::obs::grafana::variables::all-option   # All option: select all values, uses $__all or regex wildcard
-topic::obs::grafana::variables::use-in-query # using variables: ${var} or [[var]] in query, label_values(), datasource var
-topic::obs::grafana::variables::interval     # interval variable: $__interval, $__rate_interval — auto-adjust to time range
+topic::obs::grafana::panels::time-series        # time series panel: primary panel for metrics over time, multiple queries
+topic::obs::grafana::panels::stat               # stat panel: single value with color threshold — current value, rate
+topic::obs::grafana::panels::gauge              # gauge panel: arc or bar, min/max range, thresholds
+topic::obs::grafana::panels::bar-gauge          # bar gauge: one bar per series, basic/gradient/LCD mode, compare current values
+topic::obs::grafana::panels::bar-chart          # bar chart: categorical data, compare across dimensions
+topic::obs::grafana::panels::pie-chart          # pie chart: share of a whole, pie vs donut, reduce each series to one value
+topic::obs::grafana::panels::state-timeline     # state timeline and status history: discrete states over time, value mappings to text and color
+topic::obs::grafana::panels::heatmap            # heatmap and histogram: value distribution over time, Prometheus le buckets vs calculate from data
+topic::obs::grafana::panels::xy-chart           # XY chart (scatter, X not time), trend (any numeric X), candlestick (open/high/low/close)
+topic::obs::grafana::panels::table              # table panel: multi-column, transform results, links from cells
+topic::obs::grafana::panels::logs               # logs panel: Loki log stream, colored by level, filter
+topic::obs::grafana::panels::traces             # traces panel (span waterfall from Tempo) and flame graph panel (profiles from Pyroscope)
+topic::obs::grafana::panels::node-graph         # node graph panel: service topology, Tempo service map
+topic::obs::grafana::panels::geomap             # geomap panel: geographic data, point or region layer
+topic::obs::grafana::panels::canvas             # canvas: free-form elements (text, metric value, icons, connections) bound to data
+topic::obs::grafana::panels::list-text          # text (Markdown/HTML), dashboard list, alert list, annotations list, news panels
+topic::obs::grafana::panels::query-options      # multiple queries per panel (A, B, …), hide a query, max data points, min interval, relative time, time shift
+topic::obs::grafana::panels::standard-options   # standard options: unit, min/max, decimals, display name, color scheme, no value
+topic::obs::grafana::panels::value-mappings     # value mappings: value, range, regex, special (null, NaN, true/false) → display text and color
+topic::obs::grafana::panels::thresholds         # thresholds: color panels by value (green/yellow/red), absolute or percentage
+topic::obs::grafana::panels::overrides          # field overrides: per-series config (color, unit, alias) without separate panel
+topic::obs::grafana::panels::data-links         # data links: per-field links with ${__field.labels.<name>}, ${__value.raw}, ${__url_time_range}; to Explore or another dashboard
+topic::obs::grafana::panels::transformations    # transformations: join queries, filter, rename, calculate new fields — no PromQL needed
+topic::obs::grafana::panels::repeat             # repeat options: one panel or row per value of a multi-value variable, direction, max per row
+topic::obs::grafana::variables::types           # variable types: query, custom, textbox, constant, data source, interval, switch, Filter and Group by (formerly ad hoc filters)
+topic::obs::grafana::variables::query           # query variable: execute PromQL/LogQL to populate list (e.g. all environments)
+topic::obs::grafana::variables::chained         # chained variables: second variable filters based on first (region → cluster → namespace)
+topic::obs::grafana::variables::multi-value     # multi-value: select multiple values, joins as regex for PromQL label matcher
+topic::obs::grafana::variables::all-option      # All option: select all values, uses $__all or regex wildcard
+topic::obs::grafana::variables::use-in-query    # using variables: ${var} or [[var]] in query, label_values(), datasource var
+topic::obs::grafana::variables::format          # format options: ${var:csv}, ${var:regex}, ${var:pipe}, ${var:json}, ${var:queryparam}, ${var:raw}
+topic::obs::grafana::variables::built-in        # built-in variables: $__from/$__to, $__range, $__dashboard, $__user, $__org, $__timeFilter in SQL
+topic::obs::grafana::variables::interval        # interval variable: $__interval, $__rate_interval — auto-adjust to time range
+topic::obs::grafana::variables::filter-group-by # Filter and Group by (ad hoc filters): label filters applied to every query of a data source, group by for Prometheus and Loki
+topic::obs::grafana::variables::switch          # switch variable (GA 12.3): two values toggled on and off in the dashboard controls
+topic::obs::grafana::variables::scopes          # variable scope: dashboard, section (row or tab), cross-dashboard Global or Folder variables at Dashboards > Variables
 ```
 
 ---
@@ -303,13 +345,46 @@ topic::obs::grafana::variables::interval     # interval variable: $__interval, $
 ## Grafana Data Sources and PromQL
 
 ```
-topic::obs::grafana::datasource::prometheus  # Prometheus datasource: scrape interval, query options, exemplars, Thanos/Mimir
-topic::obs::grafana::datasource::loki        # Loki datasource: HTTP URL, derived fields for trace ID extraction
-topic::obs::grafana::datasource::tempo       # Tempo datasource: query type (TraceQL/search/upload), service graph
-topic::obs::grafana::datasource::mixed       # mixed datasource: combine multiple data sources in one panel
-topic::obs::grafana::datasource::expressions # server-side expressions: math, reduce, resample across datasource results
-topic::obs::grafana::promql::rate-interval   # $__rate_interval: use in rate() for correct interval with scrape alignment
-topic::obs::grafana::promql::legend-format   # legend format: {{label_name}} to customize series legend
+topic::obs::grafana::datasource::prometheus      # Prometheus datasource: scrape interval, query options, exemplars, Thanos/Mimir
+topic::obs::grafana::datasource::loki            # Loki datasource: HTTP URL, derived fields for trace ID extraction
+topic::obs::grafana::datasource::tempo           # Tempo datasource: query type (TraceQL/search/upload), service graph
+topic::obs::grafana::datasource::sql             # SQL data sources (PostgreSQL, MySQL, MS SQL): $__timeFilter, $__timeGroup macros, Time series vs Table format
+topic::obs::grafana::datasource::mixed           # mixed datasource: combine multiple data sources in one panel
+topic::obs::grafana::datasource::expressions     # server-side expressions: Math, Reduce, Resample, Threshold, Classic condition across datasource results
+topic::obs::grafana::datasource::sql-expressions # SQL expressions (GA 13.1): query results as tables, joined and filtered with SQL in Grafana
+topic::obs::grafana::datasource::saved-queries   # saved queries (Cloud/Enterprise, GA 13.2): reusable query library across Explore and dashboards
+topic::obs::grafana::promql::query-editor        # Prometheus query editor: Builder vs Code mode, metrics browser, Explain, Range vs Instant, Format time series/table/heatmap
+topic::obs::grafana::promql::rate-interval       # $__rate_interval: use in rate() for correct interval with scrape alignment
+topic::obs::grafana::promql::legend-format       # legend format: {{label_name}} to customize series legend
+```
+
+---
+
+## Grafana Sharing and Administration
+
+```
+topic::obs::grafana::sharing::internal       # Share internally: link with locked time range, shortened URL, panel link, theme
+topic::obs::grafana::sharing::external       # externally shared dashboards (formerly public dashboards): anyone with the link vs only specific people, [public_dashboards]
+topic::obs::grafana::sharing::snapshots      # snapshots: point-in-time copy with its data, no live queries, local or external, expiry
+topic::obs::grafana::sharing::embed          # Share embed: iframe of a dashboard or panel, allow_embedding, anonymous access for viewers
+topic::obs::grafana::sharing::export         # Export as code (JSON, export for sharing externally with data source inputs), Export as PDF (Enterprise), Export as image
+topic::obs::grafana::sharing::reporting      # reporting (Enterprise/Cloud): Schedule a report, PDF/CSV/image by email, recipients, schedule, time range
+topic::obs::grafana::admin::config           # config: defaults.ini, custom.ini or /etc/grafana/grafana.ini, GF_<SECTION>_<KEY> env vars, __FILE suffix, $__env{} and $__file{}
+topic::obs::grafana::admin::database         # [database] type sqlite3/mysql/postgres: SQLite not for production, shared database for HA; unified storage for dashboards
+topic::obs::grafana::admin::users-teams      # users, teams (Member/Admin), org membership; Grafana server administrator vs org Admin role
+topic::obs::grafana::admin::permissions      # dashboard and folder permissions View/Edit/Admin for user, team, or role; inherited through nested folders
+topic::obs::grafana::admin::service-accounts # service accounts and service account tokens for automation; API keys deprecated and migrated to them
+topic::obs::grafana::admin::plugins          # plugin types panel, data source, app; catalog, grafana cli plugins install, [plugins] preinstall, signing, AngularJS removed in 12.0
+topic::obs::grafana::admin::cli              # grafana server and grafana cli (grafana-cli and grafana-server removed in 13.0): admin reset-admin-password, plugins
+topic::obs::grafana::admin::http-api         # HTTP API: /api (deprecated in 13.0) vs Kubernetes-style /apis/<group>/<version>/namespaces/<ns>/<resource>; token auth
+topic::obs::grafana::admin::ha               # high availability: several instances on one MySQL/Postgres behind a load balancer, alerting HA sends each notification once
+topic::obs::grafana::admin::image-rendering  # Grafana Image Renderer service for PNG/PDF: [rendering] server_url, callback_url, renderer_token; plugin removed in 13.0
+topic::obs::grafana::admin::advisor          # Grafana Advisor (GA 13.0): instance health checks of data sources, plugins, and configuration
+topic::obs::grafana::auth::basic             # built-in login and basic auth, admin password, disable_login_form, anonymous access ([auth.anonymous] org and role)
+topic::obs::grafana::auth::oauth             # OAuth/OIDC: Generic OAuth, GitHub, GitLab, Google, Okta, Entra ID; role_attribute_path maps claims to org roles
+topic::obs::grafana::auth::ldap              # LDAP: ldap.toml, bind DN, search filter, group_mappings to org roles and Grafana Admin
+topic::obs::grafana::auth::saml-scim         # SAML, Team Sync, and SCIM user and group provisioning (Enterprise/Cloud) with Entra ID or Okta
+topic::obs::grafana::auth::proxy-jwt         # auth proxy (user from a reverse-proxy header, X-WEBAUTH-USER) and JWT auth (token header, jwk_set_url)
 ```
 
 ---
@@ -317,17 +392,34 @@ topic::obs::grafana::promql::legend-format   # legend format: {{label_name}} to 
 ## Loki and LogQL
 
 ```
-topic::obs::grafana::loki::architecture    # Loki architecture: index-free, chunks in object store (S3/GCS), no full-text index
-topic::obs::grafana::loki::labels          # Loki labels: low cardinality, identify log streams — don't put dynamic values in labels
-topic::obs::grafana::loki::log-pipeline    # Loki log pipeline: log → Promtail/OTel collector → Loki → Grafana
-topic::obs::grafana::loki::promtail        # Promtail: log scraper agent, tails files, forwards to Loki with labels
-topic::obs::grafana::loki::logql::stream   # LogQL stream selector: {app="myapp", env="prod"}
-topic::obs::grafana::loki::logql::filter   # LogQL filter: |= "error", != "debug", |~ "regex"
-topic::obs::grafana::loki::logql::parser   # LogQL parsers: | json, | logfmt, | pattern, | regexp
-topic::obs::grafana::loki::logql::metric   # LogQL metric queries: rate(), count_over_time(), sum by() — create metrics from logs
-topic::obs::grafana::loki::logql::pipeline # LogQL pipeline: stream | filter | parser | label_filter | line_format | label_format
-topic::obs::grafana::loki::retention       # Loki retention: by stream labels, configure per-tenant or global
-topic::obs::grafana::loki::cardinality     # cardinality: high-cardinality labels (trace ID, user ID) kill Loki — keep label count low
+topic::obs::grafana::loki::architecture          # Loki architecture: index only labels, compressed chunks in object store (S3/GCS/Azure), no full-text index
+topic::obs::grafana::loki::components            # distributor, ingester, querier, query frontend, query scheduler, index gateway, compactor, ruler, pattern ingester; hash ring
+topic::obs::grafana::loki::deployment-modes      # monolithic (-target=all), simple scalable read/write/backend (deprecated, removed in 4.0), microservices
+topic::obs::grafana::loki::schema                # schema_config: store tsdb, schema v13, index period 24h, a new period starts on a future date; boltdb-shipper deprecated
+topic::obs::grafana::loki::storage               # storage_config and common.storage: S3, GCS, Azure, filesystem; chunks and TSDB index in the object store
+topic::obs::grafana::loki::labels                # Loki labels: low cardinality, identify log streams — don't put dynamic values in labels
+topic::obs::grafana::loki::structured-metadata   # structured metadata: per-line key-value pairs, not indexed, filtered after the stream selector; needs tsdb and v13
+topic::obs::grafana::loki::log-pipeline          # Loki log pipeline: app → Alloy or OTel Collector → Loki (push API or /otlp) → Grafana
+topic::obs::grafana::loki::otlp                  # OTLP ingestion at /otlp: default resource attributes → index labels (service.name → service_name), the rest structured metadata, otlp_config
+topic::obs::grafana::loki::promtail              # Promtail: file-tailing agent, end of life since 2026-03-02 — replaced by Alloy, alloy convert --source-format=promtail
+topic::obs::grafana::loki::logql::stream         # LogQL stream selector: {app="myapp", env="prod"}
+topic::obs::grafana::loki::logql::filter         # LogQL filter: |= "error", != "debug", |~ "regex"
+topic::obs::grafana::loki::logql::pattern-filter # pattern line filters: |> "<_> error <_>", !> — faster than a regex
+topic::obs::grafana::loki::logql::parser         # LogQL parsers: | json (with expressions), | logfmt (--strict, --keep-empty), | pattern, | regexp, | unpack
+topic::obs::grafana::loki::logql::label-filter   # label filter expressions after a parser: ==, !=, =~, >, <, duration and bytes values, and/or
+topic::obs::grafana::loki::logql::formatting     # line_format and label_format templates ({{.label}}, __line__, __timestamp__), | drop, | keep, | decolorize
+topic::obs::grafana::loki::logql::errors         # __error__ and __error_details__ labels from failed parsing, dropping them with | __error__=""
+topic::obs::grafana::loki::logql::metric         # LogQL metric queries: rate(), count_over_time(), sum by() — create metrics from logs
+topic::obs::grafana::loki::logql::unwrap         # unwrapped ranges: | unwrap latency, duration_seconds(), bytes(); sum/avg/max/quantile_over_time, rate_counter
+topic::obs::grafana::loki::logql::aggregation    # sum, avg, min, max, topk, bottomk, sort by/without; offset; bytes_rate, bytes_over_time, absent_over_time
+topic::obs::grafana::loki::logql::pipeline       # LogQL pipeline: stream | filter | parser | label_filter | line_format | label_format
+topic::obs::grafana::loki::limits                # limits_config: ingestion_rate_mb, per_stream_rate_limit, max_label_names_per_series, max_global_streams_per_user, max_line_size; 429 errors
+topic::obs::grafana::loki::multi-tenancy         # auth_enabled, X-Scope-OrgID tenant header, tenant fake when auth is off, per-tenant overrides in runtime_config
+topic::obs::grafana::loki::retention             # Loki retention: by stream labels, configure per-tenant or global
+topic::obs::grafana::loki::ruler                 # ruler: LogQL alerting and recording rules, recording rule results remote-written to Prometheus or Mimir
+topic::obs::grafana::loki::cardinality           # cardinality: high-cardinality labels (trace ID, user ID) kill Loki — keep label count low
+topic::obs::grafana::loki::patterns              # pattern ingester: detects log line patterns for Logs Drilldown; bloom filters (experimental) for structured-metadata queries
+topic::obs::grafana::loki::logcli                # logcli: query, labels, series against the Loki API, --addr, --org-id; Loki canary for end-to-end ingest checks
 ```
 
 ---
@@ -335,11 +427,75 @@ topic::obs::grafana::loki::cardinality     # cardinality: high-cardinality label
 ## Tempo and TraceQL
 
 ```
-topic::obs::grafana::tempo::architecture  # Tempo architecture: object storage backend (S3), ingest via OTLP/Jaeger/Zipkin, Grafana datasource
-topic::obs::grafana::tempo::traceql       # TraceQL: Tempo's trace query language — {service.name="api"} | select(duration > 1s)
-topic::obs::grafana::tempo::search        # tag-based search: search by service, duration, status — no full-text
-topic::obs::grafana::tempo::service-graph # service graph: topology derived from spans, request rate + error rate + duration
-topic::obs::grafana::tempo::trace-to-logs # trace to logs correlation: click span in Tempo → jump to matching Loki logs
+topic::obs::grafana::tempo::architecture        # Tempo 3: distributor → Kafka → block-builder (blocks in object storage) and live-store (recent data); no ingesters
+topic::obs::grafana::tempo::components          # query-frontend, querier, backend-scheduler and backend-worker (formerly compactor), optional metrics-generator
+topic::obs::grafana::tempo::deployment          # monolithic (-target=all, no Kafka) vs microservices, tempo-distributed Helm chart; ingest via OTLP, Jaeger, Zipkin
+topic::obs::grafana::tempo::block-format        # Parquet blocks: vParquet5 default from 3.1, vParquet4 supported; dedicated attribute columns
+topic::obs::grafana::tempo::traceql             # TraceQL: Tempo's trace query language — spansets in braces, { resource.service.name = "api" && duration > 1s }
+topic::obs::grafana::tempo::traceql::attributes # scoped attributes span., resource., event., link., instrumentation., unscoped ., nil checks
+topic::obs::grafana::tempo::traceql::intrinsics # span:name, span:status, span:duration, span:kind, trace:rootService, trace:duration, event:name, link:traceID
+topic::obs::grafana::tempo::traceql::structural # structural operators: >> descendant, > child, ~ sibling, << ancestor; union forms &>>, &>
+topic::obs::grafana::tempo::traceql::aggregates # spanset combination && ||; pipelines with count(), avg(), min(), max(), sum(), by(), select()
+topic::obs::grafana::tempo::traceql::metrics    # TraceQL metrics: rate(), count_over_time(), quantile_over_time(), histogram_over_time(), compare(), by(), topk
+topic::obs::grafana::tempo::search              # tag-based search: search by service, duration, status — no full-text
+topic::obs::grafana::tempo::metrics-generator   # metrics-generator: service-graphs and span-metrics processors, traces_spanmetrics_calls_total, remote write to Prometheus or Mimir
+topic::obs::grafana::tempo::service-graph       # service graph: topology derived from spans, request rate + error rate + duration
+topic::obs::grafana::tempo::trace-to-logs       # trace to logs correlation: click span in Tempo → jump to matching Loki logs
+topic::obs::grafana::tempo::trace-to-metrics    # trace to metrics and trace to profiles links in the Tempo data source: span's labels into a PromQL query or Pyroscope
+topic::obs::grafana::tempo::multi-tenancy       # multitenancy_enabled, X-Scope-OrgID tenant header, per-tenant overrides
+```
+
+---
+
+## Mimir
+
+```
+topic::obs::grafana::mimir::architecture     # Mimir: horizontally scalable, multi-tenant long-term Prometheus storage; write path, read path, TSDB blocks in object storage
+topic::obs::grafana::mimir::components       # distributor, ingester, querier, query-frontend, query-scheduler, store-gateway, compactor; optional ruler, alertmanager, overrides-exporter
+topic::obs::grafana::mimir::ingest-storage   # ingest storage (3.0): Kafka between distributors and ingesters, partitions ring, eventual reads, X-Read-Consistency: strong
+topic::obs::grafana::mimir::hash-ring        # hash ring over memberlist, replication_factor 3, zone-aware replication, shuffle sharding per tenant
+topic::obs::grafana::mimir::deployment-modes # monolithic (-target=all) vs microservices, read-write mode removed in 3.0; mimir-distributed Helm chart
+topic::obs::grafana::mimir::multi-tenancy    # X-Scope-OrgID tenant header, multitenancy_enabled, authentication in a gateway in front of Mimir
+topic::obs::grafana::mimir::limits           # per-tenant limits and runtime overrides: ingestion_rate, max_global_series_per_user, max_label_names_per_series, out_of_order_time_window
+topic::obs::grafana::mimir::query-engine     # Mimir Query Engine (MQE, default since 3.0), -querier.query-engine=prometheus; query sharding and results cache in the query-frontend
+topic::obs::grafana::mimir::compactor        # compactor: merges and deduplicates blocks, split-and-merge, compactor_blocks_retention_period for retention
+topic::obs::grafana::mimir::ruler            # Mimir ruler and Alertmanager: Prometheus recording and alerting rules per tenant, data source-managed rules in Grafana
+topic::obs::grafana::mimir::mimirtool        # mimirtool: rules load/sync/diff/lint, alertmanager load, analyze grafana and analyze prometheus for unused metrics
+```
+
+---
+
+## Pyroscope and Profiling
+
+```
+topic::obs::grafana::pyroscope::overview      # Pyroscope: continuous profiling database, profiles as the fourth signal, which code uses the CPU or memory
+topic::obs::grafana::pyroscope::profile-types # profile types: CPU, wall time, alloc and in-use objects and space, goroutines, mutex, block, lock, exceptions
+topic::obs::grafana::pyroscope::collection    # push with language SDKs vs pull with Alloy (pyroscope.scrape of pprof endpoints, pyroscope.ebpf, pyroscope.java)
+topic::obs::grafana::pyroscope::architecture  # v2: distributor, segment-writer, metastore (Raft), compaction-worker, query-frontend, query-backend; v1 ingester-based
+topic::obs::grafana::pyroscope::flame-graph   # reading a flame graph: width is the share of the resource, self vs total, top table, diff flame graph of two ranges
+topic::obs::grafana::pyroscope::span-profiles # span profiles: span IDs in profile samples, traces to profiles from a Tempo span to the code that ran
+```
+
+---
+
+## Grafana Alloy
+
+```
+topic::obs::grafana::alloy::overview              # Grafana Alloy: OTel Collector distribution with Prometheus pipelines; replaces Grafana Agent (EOL 2025-11-01) and Promtail
+topic::obs::grafana::alloy::syntax                # Alloy syntax: blocks, attributes, labels, expressions, references to exports (prometheus.remote_write.default.receiver), alloy fmt
+topic::obs::grafana::alloy::components            # components: name and label, arguments and exports, pipelines wired by references, stability levels, --stability.level
+topic::obs::grafana::alloy::components::metrics   # prometheus.scrape, prometheus.relabel, prometheus.remote_write, prometheus.exporter.unix, prometheus.operator.servicemonitors
+topic::obs::grafana::alloy::components::discovery # discovery.kubernetes, discovery.relabel, local.file_match: targets as label sets with __address__
+topic::obs::grafana::alloy::components::logs      # loki.source.file, loki.source.kubernetes, loki.process stages, loki.relabel, loki.write
+topic::obs::grafana::alloy::components::otel      # otelcol.receiver.otlp, otelcol.processor.batch, otelcol.processor.tail_sampling, otelcol.connector.spanmetrics, otelcol.exporter.otlp
+topic::obs::grafana::alloy::components::profiles  # pyroscope.scrape, pyroscope.ebpf, pyroscope.java, pyroscope.write; beyla.ebpf and faro.receiver
+topic::obs::grafana::alloy::modules               # custom components: declare, argument, export; import.file, import.git, import.http, import.string; foreach
+topic::obs::grafana::alloy::run                   # alloy run: UI on --server.http.listen-addr (127.0.0.1:12345) with the component graph, livedebugging, /-/reload
+topic::obs::grafana::alloy::clustering            # clustering: --cluster.enabled, scrape targets distributed among peers, horizontal scaling
+topic::obs::grafana::alloy::convert               # alloy convert --source-format=prometheus|promtail|static|otelcol, --report, --bypass-errors; run --config.format
+topic::obs::grafana::alloy::otel-engine           # OpenTelemetry Engine (public preview, 1.21): alloy otel --config= with OpenTelemetry Collector YAML
+topic::obs::grafana::alloy::fleet-management      # Fleet Management: remotecfg block, configuration pipelines from Grafana Cloud assigned to collectors by attributes
+topic::obs::grafana::alloy::k8s-monitoring        # k8s-monitoring Helm chart: Alloy collectors for cluster metrics, pod logs, events, and OTLP from apps; destinations
 ```
 
 ---
@@ -347,24 +503,53 @@ topic::obs::grafana::tempo::trace-to-logs # trace to logs correlation: click spa
 ## Grafana Alerting, as Code, and Deployment
 
 ```
-topic::obs::grafana::alerting::architecture             # unified alerting: Grafana manages alerts from all datasources, replaces per-datasource alerts
+topic::obs::grafana::alerting::architecture             # unified alerting: Grafana manages alerts from all datasources; legacy dashboard alerts removed in 11.0
+topic::obs::grafana::alerting::rule-types               # Grafana-managed vs data source-managed alert rules (Mimir/Loki ruler); Grafana-managed vs data source-managed recording rules
 topic::obs::grafana::alerting::alert-rule               # alert rule: query + condition + evaluation interval + pending period
 topic::obs::grafana::alerting::condition                # alert condition: threshold, reduce (last, avg, max), math expression
+topic::obs::grafana::alerting::evaluation               # evaluation group and interval, keep firing for, one alert instance per series, multi-dimensional rules
 topic::obs::grafana::alerting::pending-period           # pending period: alert must be in breach for this long before firing — avoid flapping
+topic::obs::grafana::alerting::states                   # states Normal, Pending, Alerting, Recovering, No Data, Error; no data and error handling: Alerting, Normal, Keep last state
+topic::obs::grafana::alerting::labels-annotations       # labels route and silence; annotations summary, description, runbook URL, dashboard and panel link; {{ $labels }}, {{ $values }}
 topic::obs::grafana::alerting::contact-points           # contact points: email, Slack, PagerDuty, OpsGenie, webhook — where alerts go
+topic::obs::grafana::alerting::templates                # notification templates: Go templating, {{ define }}, default.title and default.message, .Alerts, .CommonLabels
 topic::obs::grafana::alerting::notification-policies    # notification policies: route alerts to contact points by label matchers
+topic::obs::grafana::alerting::time-intervals           # mute timings and active time intervals on notification policies: no notifications outside or inside a window
 topic::obs::grafana::alerting::silences                 # silences: mute alerts during maintenance, by label matcher, time-bounded
+topic::obs::grafana::alerting::inhibition               # inhibition rules (13.0): suppress target alerts while a source alert with matching labels fires
 topic::obs::grafana::alerting::alert-groups             # alert groups: group related alerts, reduce noise, group by label
 topic::obs::grafana::alerting::state-history            # alert state history: track OK/Pending/Firing transitions, visible in UI
+topic::obs::grafana::alerting::alertmanagers            # built-in Grafana Alertmanager vs Alertmanager data source (Mimir, Cortex, Prometheus), Receive Grafana Alerts
+topic::obs::grafana::alerting::import                   # Import to Grafana-managed rules from Mimir, Loki, or Prometheus rule YAML; /api/convert/prometheus
 topic::obs::grafana::alerting::recording-rules-alerting # recording rules for alerting: pre-aggregate, evaluate alert on lighter query
 topic::obs::grafana::as-code::provisioning              # provisioning: YAML config files for datasources, dashboards, alert rules on startup
 topic::obs::grafana::as-code::dashboard-json            # dashboard JSON in version control: export, commit, redeploy — single source of truth
-topic::obs::grafana::as-code::grafonnet                 # Grafonnet: Jsonnet library for generating Grafana dashboard JSON programmatically
+topic::obs::grafana::as-code::git-sync                  # Git Sync (GA 13.0): dashboards and folders synced with a GitHub, GitLab, Bitbucket, or git repository; save as a pull request
+topic::obs::grafana::as-code::foundation-sdk            # Foundation SDK: typed dashboard builders in Go, TypeScript, Python, Java, PHP
+topic::obs::grafana::as-code::grafonnet                 # Grafonnet: Jsonnet library generating dashboard JSON, no longer officially supported
+topic::obs::grafana::as-code::gcx                       # gcx (GA 2026, replaces grafanactl): CLI that manages Grafana resources as files through the /apis API
 topic::obs::grafana::as-code::grafana-operator          # Grafana Operator (k8s): manage Grafana resources as Kubernetes CRDs
 topic::obs::grafana::as-code::terraform-provider        # Grafana Terraform provider: manage datasources, dashboards, alerts as Terraform resources
+topic::obs::grafana::deployment::docker                 # grafana/grafana image: volume for /var/lib/grafana, GF_ env vars, GF_PLUGINS_PREINSTALL, provisioning mounts
 topic::obs::grafana::deployment::helm                   # Grafana Helm charts: kube-prometheus-stack includes Prometheus+Grafana+Alertmanager
+topic::obs::grafana::deployment::backend-charts         # Helm charts for the backends: loki, tempo-distributed, mimir-distributed, pyroscope; one object storage bucket each
 topic::obs::grafana::deployment::grafana-cloud          # Grafana Cloud: managed LGTM stack, free tier, OTLP push endpoint
 topic::obs::grafana::deployment::sizing                 # sizing Loki/Tempo: chunk size, retention, query parallelism — object store scales
+```
+
+---
+
+## Grafana Cloud
+
+```
+topic::obs::grafana::cloud::stack                # Cloud Portal, org and stacks per region, hosted Prometheus/Loki/Tempo/Pyroscope endpoints, access policies and tokens
+topic::obs::grafana::cloud::cost                 # cost management: Adaptive Metrics, Adaptive Logs, Adaptive Traces, usage and cardinality dashboards; billing by active series and GB
+topic::obs::grafana::cloud::slo                  # Grafana SLO: SLI ratio query, objective and window, error budget, generated multi-window burn-rate alert rules
+topic::obs::grafana::cloud::synthetic-monitoring # Synthetic Monitoring: HTTP, ping, DNS, TCP, traceroute, MultiHTTP, scripted and browser checks from public or private probes
+topic::obs::grafana::cloud::app-o11y             # Application Observability: services from OTel traces and span metrics, RED per service, service map, links to logs and profiles
+topic::obs::grafana::cloud::frontend             # Frontend Observability: Faro Web SDK, real user monitoring, Web Vitals, errors and sessions; faro.receiver in Alloy
+topic::obs::grafana::cloud::irm                  # Grafana IRM (OnCall + Incident): schedules, escalation chains, incidents; OnCall OSS archived 2026-03-24
+topic::obs::grafana::cloud::k6                   # Grafana k6 and Grafana Cloud k6: JavaScript load tests, VUs, iterations, checks, thresholds; k6 run vs k6 cloud run
 ```
 
 ---
@@ -572,8 +757,9 @@ Observability decks are overwhelmingly `bloom::remember` (what does a Counter do
 SpanKind) and nearly empty at `bloom::apply` (write a PromQL query for p95 latency per service; configure a Collector
 pipeline that receives OTLP, adds resource attributes, batches, and exports to two backends; build a RED dashboard
 with a Loki link per panel) and `bloom::analyze` (why an alert with `for: 5m` fired late or never; why spans arrive
-without a parent; why high-cardinality Loki labels cause ingestion rejection). PromQL, Collector config, and context
-propagation are where the gap costs most: writing correct rate and aggregation queries and debugging pipelines under
+without a parent; why high-cardinality Loki labels cause ingestion rejection). LogQL and TraceQL have the same gap: a metric
+query with `| unwrap` or a structural `>>` query is an apply card, not a recall one. PromQL, Collector config, and
+context propagation are where the gap costs most: writing correct rate and aggregation queries and debugging pipelines under
 pressure is the real skill, and dashboard design is an apply skill most practitioners cargo-cult from examples.
 
 | Level               | Example card type                                                                                              |
