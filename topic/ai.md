@@ -79,6 +79,8 @@ topic::ai::ml::unsupervised             # unsupervised learning: no labels, find
 topic::ai::ml::semi-supervised          # semi-supervised: few labeled + many unlabeled — self-training, pseudo-labels
 topic::ai::ml::self-supervised          # self-supervised: labels derived from data itself — masked prediction, contrastive — pretraining paradigm
 topic::ai::ml::reinforcement            # RL: agent, environment, state, action, reward, policy, value function
+topic::ai::ml::ai-types                 # AI types and how they nest: AI ⊃ machine learning ⊃ deep learning ⊃ generative AI; rule-based systems vs learned models; statistical learning (linear and logistic regression, Naive Bayes, HMMs) vs deep learning
+topic::ai::ml::generative-models        # generative vs discriminative models: discriminative learn p(y|x) to classify (spam, malware, fraud classifiers); generative learn p(x) or p(x, y) and sample new data (GANs, VAEs, diffusion models, LLMs)
 topic::ai::ml::bias-variance            # bias-variance tradeoff: high bias = underfitting, high variance = overfitting — irreducible error
 topic::ai::ml::no-free-lunch            # No Free Lunch theorem: no algorithm is best on all problems — domain knowledge matters
 topic::ai::ml::curse-of-dimensionality # curse of dimensionality: distance metrics fail in high dims, data sparsity, volume grows exponentially
@@ -118,6 +120,7 @@ topic::ai::eval::experiment-tracking    # experiment tracking: MLflow, Weights &
 
 ```
 topic::ai::eda::concept            # EDA: inspect distributions, relationships, and anomalies before modeling
+topic::ai::eda::data-types         # data types: structured (tables, fixed schema), semi-structured (JSON, XML, logs — tagged, flexible schema), unstructured (text, images, audio, video) — each needs its own preparation
 topic::ai::eda::descriptive-stats  # descriptive statistics: mean, median, mode, std, percentiles — describe() in pandas/cuDF
 topic::ai::eda::correlation        # correlation: Pearson (linear), Spearman (rank) — correlation matrix, multicollinearity check
 topic::ai::eda::histogram          # histogram: distribution of a single feature — bin choice changes the interpretation
@@ -218,6 +221,7 @@ topic::ai::training::momentum           # momentum: accumulate gradient history,
 topic::ai::training::adaptive-lr        # adaptive LR: Adam, AdaGrad, RMSProp — per-parameter learning rates
 topic::ai::training::lr-schedule        # LR schedules: constant, step decay, cosine annealing, warmup + decay — cosine standard for LLMs
 topic::ai::training::batch-size         # batch size: larger = more stable gradients, less noise, more memory — diminishing returns past ~1024
+topic::ai::training::epoch              # epoch: one full pass over the training set; iterations per epoch = samples / batch size; more epochs fit the training data closer until validation loss turns up — early stopping
 topic::ai::training::warmup             # learning rate warmup: start small, ramp up — stabilizes Transformer training, prevents early divergence
 topic::ai::training::gradient-flow      # gradient flow: healthy gradients — neither vanishing nor exploding — monitor via grad norm
 topic::ai::training::loss-curves        # reading loss curves: train/val diverge = overfitting, both high = underfitting, spikes = LR issue
@@ -263,6 +267,7 @@ topic::ai::llm::arch::cross-attention   # cross-attention: decoder queries atten
 topic::ai::llm::arch::residual          # residual connections: x + SubLayer(x) around attention and FFN — gradient highway that keeps deep stacks trainable
 topic::ai::llm::arch::parameter-count   # parameter count: 7B, 13B, 70B — weights memory ≈ params × bytes per param (BF16 = 2 bytes); drives GPU count
 topic::ai::llm::families                # LLM families: open (Llama, Mistral, Falcon, Gemma, Phi) vs commercial (GPT-4, Claude, Gemini)
+topic::ai::llm::slm                     # small language models (SLMs): a few billion parameters or fewer (Phi, Gemma, Llama 3.2 1B/3B) — run on-device or on one GPU, cheap to fine-tune and serve, narrower knowledge than LLMs
 topic::ai::llm::context-vs-params       # in-context vs parametric knowledge: facts in the prompt vs facts in the weights — RAG bridges the gap
 ```
 
@@ -309,6 +314,7 @@ topic::ai::llm::infer::throughput-vs-latency # throughput (tokens/sec/batch) vs 
 topic::ai::llm::infer::autoregressive       # autoregressive generation: predict a token, append it, repeat until a stop token or max_new_tokens
 topic::ai::llm::infer::sampling             # choosing a decoding strategy: greedy, beam search, top-k, top-p — quality and determinism vs diversity
 topic::ai::llm::infer::quantisation-methods # quantization methods: PTQ (post-training) vs QAT (quantization-aware training); GPTQ, AWQ for LLM weights
+topic::ai::llm::infer::pruning          # pruning: remove low-magnitude weights (unstructured sparsity) or whole heads, neurons, or layers (structured) — smaller, faster model; SparseGPT, Wanda; fine-tune afterwards to recover accuracy
 topic::ai::llm::infer::constrained-decoding # constrained decoding: mask tokens so output follows a grammar or JSON schema (outlines, guidance)
 ```
 
@@ -372,6 +378,8 @@ topic::ai::prompt::self-consistency     # self-consistency: sample multiple CoT 
 topic::ai::prompt::tree-of-thought      # Tree of Thought (ToT): explore multiple reasoning paths, backtrack — for complex planning
 topic::ai::prompt::role                 # role prompting: "You are an expert in..." — sets persona, improves domain performance
 topic::ai::prompt::system-message       # system message: persistent instructions before conversation — personality, constraints, format
+topic::ai::prompt::message-roles        # message roles: system (operator instructions), user (end-user input), assistant (model turns), tool (tool results) — the role sets how far the model trusts the text
+topic::ai::prompt::template             # prompt template: fixed instructions with placeholders for user input and context (f-strings, Jinja) — consistent prompts, user input confined to a slot
 topic::ai::prompt::output-format        # output format: specify JSON/XML/markdown, give schema — improves parsability
 topic::ai::prompt::negative-prompting   # negative instructions: "Do not..." — less reliable than positive framing, better to redirect
 topic::ai::prompt::prompt-injection     # prompt injection: malicious input overrides system prompt — sanitize user input, use delimiters
