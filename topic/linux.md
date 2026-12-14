@@ -1822,6 +1822,7 @@ topic::linux::grep::output::null-separator # --null / -Z — separate filenames 
 topic::linux::grep::output::label         # --label=NAME — use NAME as filename for stdin matches (useful in scripts)
 topic::linux::grep::output::color         # --color=auto/always/never — highlight matched text (GNU grep)
 topic::linux::grep::output::byte-offset   # -b / --byte-offset — print byte offset of match before each line
+topic::linux::grep::output::no-messages   # -s / --no-messages — suppress errors about missing or unreadable files (grep -rs over /etc); exit 2 still reported
 ```
 
 ---
@@ -1881,6 +1882,7 @@ topic::linux::grep::pipe::count-occurrences # grep -o 'pat' file | wc -l — cou
 topic::linux::grep::pipe::extract-field   # grep -o '[0-9]\+' file — extract all numbers; combine with sort | uniq -c
 topic::linux::grep::pipe::process-substitution # grep 'pat' <(command) — grep output of a command without temp file
 topic::linux::grep::pipe::parallel        # parallel grep 'pat' ::: file1 file2 file3 — GNU parallel for speed
+topic::linux::grep::pipe::line-buffered   # --line-buffered — flush each line: tail -f app.log | grep --line-buffered ERROR | awk … shows matches live instead of in delayed buffered blocks
 ```
 
 ---
@@ -1894,6 +1896,7 @@ pattern, not just a flag reference.
 topic::linux::grep::pattern::ip-address   # grep -E '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b' — extract IPv4 addresses
 topic::linux::grep::pattern::email        # grep -E '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}' — email extract
 topic::linux::grep::pattern::blank-lines  # grep -c '^$' file — count blank lines; grep -v '^$' — remove blank lines
+topic::linux::grep::pattern::config-active-lines # grep -Ev '^[[:space:]]*(#|;|$)' file.conf — only the active settings: drops comments, indented comments, blank lines
 topic::linux::grep::pattern::todo-comments # grep -rn 'TODO\|FIXME\|HACK' --include='*.java' . — find code annotations
 topic::linux::grep::pattern::log-errors   # grep -i 'error\|exception\|fatal' app.log — broad error scan in logs
 topic::linux::grep::pattern::between-patterns # grep -A 100 'START' file | grep -B 100 'END' — extract between markers
