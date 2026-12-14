@@ -24,7 +24,9 @@ different library wearing the same import: `.dict()`, `@validator`, `class Confi
 behaves differently — which is the worst kind of incompatibility. Features added mid-2.x are flagged on the cards that
 carry them (callable discriminators in 2.5, `Field(deprecated=)` and serialization context in 2.7, data-aware
 `default_factory` in 2.10, `validate_by_name` in 2.11). `pydantic-settings` is versioned separately and ships its own
-release cadence.
+release cadence. Checked 2026-12-14 against the Pydantic history: 2.14.4 is current (2.12 added `exclude_if` and
+the `MISSING` sentinel, 2.13 polymorphic serialization, 2.14 Python 3.15 support), V1 reached end of life with
+1.10.27, and V3 is not released.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `validators::*`, `serialize::*`,
 `config::*`, and `gotchas::*` each earn their own subtree; individual field types stay inside `types::*` rather than
@@ -94,6 +96,7 @@ topic::pydantic::concepts::still-mutable       # a validated model is an ordinar
 topic::pydantic::model::define           # class User(BaseModel) with annotated attributes: the annotation gives the type, the presence of a default gives optionality
 topic::pydantic::model::init             # User(name="alice"): the generated __init__ is keyword-only and validates — positional arguments are a TypeError, not a shortcut
 topic::pydantic::model::validate         # model_validate(obj): the classmethod for validating a dict, a mapping, or (with from_attributes) any attribute-bearing object
+topic::pydantic::model::validate-extra   # Model.model_validate(data, extra="forbid") (2.12): per-call override of the model's extra setting
 topic::pydantic::model::validate-json    # model_validate_json(raw): parse and validate straight from JSON bytes inside Rust — one pass, no intermediate Python objects
 topic::pydantic::model::validate-strings # model_validate_strings(data): every value arrives as a string (env, query string, CSV) and is coerced per the annotation
 topic::pydantic::model::construct        # model_construct(): build WITHOUT validation — a deliberate fast path for data already known good, and a foot-gun everywhere else
@@ -116,6 +119,7 @@ topic::pydantic::model::rootmodel        # RootModel[list[Item]]: a model whose 
 ```
 topic::pydantic::fields::required            # x: int is required; x: int = 0 is optional — the presence of a default decides, and nothing else does
 topic::pydantic::fields::optional-required   # x: int | None is a NULLABLE REQUIRED field in v2 — Optional no longer implies a None default the way it did in v1
+topic::pydantic::fields::missing-sentinel    # x: int | MISSING = MISSING (experimental 2.12, stable 2.14): left out of dumps and the JSON Schema, so absent differs from None
 topic::pydantic::fields::field               # Field(): default, description, constraints, aliases, examples, exclusion, and schema extras — everything about one field in one call
 topic::pydantic::fields::annotated           # Annotated[int, Field(gt=0)] is the modern form: metadata rides on the type, so it composes, gets a name, and is reusable
 topic::pydantic::fields::default-factory     # default_factory=list for anything mutable or computed per instance; since 2.10 the factory can take the already-validated data
@@ -227,12 +231,14 @@ topic::pydantic::serialize::mode-json            # model_dump(mode="json"): the 
 topic::pydantic::serialize::dump-json            # model_dump_json(): serialize directly in Rust with no intermediate dict — the fastest path, and the one that honors every serializer
 topic::pydantic::serialize::filters              # include and exclude select fields; exclude_unset, exclude_defaults, and exclude_none shrink the payload by different rules
 topic::pydantic::serialize::exclude-unset        # exclude_unset=True is the PATCH idiom: only the fields the client actually sent are emitted, so "absent" and "null" stay distinct
+topic::pydantic::serialize::exclude-if           # Field(exclude_if=lambda v: v == 0) (2.12; computed fields 2.13): conditional per-field exclusion at dump time
 topic::pydantic::serialize::by-alias             # aliases apply on output ONLY with by_alias=True — forgetting it is why a camelCase contract silently ships in snake_case
 topic::pydantic::serialize::field-serializer     # @field_serializer("x"): custom output for one field — money as a string, an enum as its label, a datetime in a legacy format
 topic::pydantic::serialize::model-serializer     # @model_serializer: take over the whole output shape, with mode="wrap" to post-process the default result rather than replace it
 topic::pydantic::serialize::annotated-serializer # PlainSerializer and WrapSerializer inside Annotated: the serialization half of a reusable domain type
 topic::pydantic::serialize::subclass-dropped     # a field annotated as the parent serializes ONLY the parent's fields even when the value is a subclass — v1 duck-typed here, v2 does not
 topic::pydantic::serialize::serialize-as-any     # SerializeAsAny[T] opts back into duck-typed serialization for the cases where the subclass's extra fields really are the payload
+topic::pydantic::serialize::polymorphic          # model_dump(polymorphic_serialization=True) (2.13): include subclass fields; narrower than serialize_as_any
 topic::pydantic::serialize::warnings             # a value that does not match its declared type serializes with a UserWarning rather than an error — treat those warnings as bugs and fail on them
 topic::pydantic::serialize::round-trip           # round_trip=True keeps the output re-validatable, which matters for unions and custom serializers that would otherwise be lossy
 topic::pydantic::serialize::context              # serialization context (2.7+): pass a flag such as "redact PII" into serializers instead of maintaining a second model
@@ -261,6 +267,7 @@ topic::pydantic::config::protected-namespaces # fields starting with model_ coll
 topic::pydantic::config::defer-build          # defer_build=True postpones schema construction until first use, which is how a large model package stops dominating import time
 topic::pydantic::config::hide-input           # hide_input_in_errors=True keeps the offending value out of the error report — the switch to flip before any error crosses a boundary
 topic::pydantic::config::json-encoders        # json_encoders survives from v1 as a legacy hook; field serializers and Annotated serializers are the v2 answer
+topic::pydantic::config::temporal             # ser_json_temporal and val_temporal_unit="milliseconds" (2.12): how dates and timestamps cross JSON
 ```
 
 ---
@@ -442,7 +449,8 @@ topic::pydantic::v1v2::str-coercion  # str no longer accepts int, and several ot
 topic::pydantic::v1v2::unions        # smart union is the default; v1's left-to-right first match must now be requested explicitly
 topic::pydantic::v1v2::root          # __root__ → RootModel[T], with a different API for getting the value back out
 topic::pydantic::v1v2::errors        # .errors() entries changed shape: type is a string code, ctx replaced ad-hoc keys, and every message was rewritten
-topic::pydantic::v1v2::shim          # import pydantic.v1 to run v1 models beside v2 during a migration — and never mix the two universes inside one model tree
+topic::pydantic::v1v2::shim          # import pydantic.v1 to run v1 models beside v2 during a migration — unsupported since V1 end of life and removed in V3; never mix the two inside one model tree
+topic::pydantic::v1v2::v1-eol        # V1 end of life: 1.10.27 is the last release; the pydantic.v1 namespace is unsupported and removed in V3
 topic::pydantic::v1v2::bump-pydantic # the bump-pydantic codemod handles the mechanical renames; the semantic changes (Optional, coercion, unions) are the manual part
 topic::pydantic::v1v2::deprecations  # v1-style methods still exist in v2 and emit DeprecationWarning — turn warnings into errors in CI or the migration never actually finishes
 topic::pydantic::v1v2::tutorial-lag  # most tutorials and answers online are still v1: the code imports cleanly under v2 and behaves differently, which is the worst failure mode

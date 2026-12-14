@@ -18,14 +18,16 @@ isolation semantics, what a DDL statement costs — belongs to `sql.md`. Most fa
 silent (a query fired from a template, a rename rendered as DROP plus ADD), so the file stresses which layer owns the
 current behavior and which generated line to distrust.
 
-**Version:** Tags target **SQLAlchemy 2.0** — `DeclarativeBase`, `Mapped[]` annotations with `mapped_column()`,
-`select()` executed through `session.execute()` / `session.scalars()`, and the fully typed API. **1.4** was the
-transition release that introduced the 2.0 style behind `future=True`; anything written for **1.3 or earlier** is a
-meaningfully different library — `session.query()`, `declarative_base()`, implicit autocommit, and `Column()` without
-annotations. The legacy `Query` API still works and still dominates search results, so cards flag it where the two
-styles diverge. **Alembic 1.x** versions independently of SQLAlchemy, requires SQLAlchemy 1.4+, and works with 2.0;
-the async `env.py` template and `render_as_batch` are assumed available, and later additions are flagged where it
-matters — `alembic check` (1.9+) is the most important.
+**Version:** Tags target **SQLAlchemy 2.x** — 2.1 (2.1.10, 2026-12-04; Python 3.11+) with 2.0 still patched — checked
+2026-12-14 against the 2.1 migration notes and the Alembic changelog: `DeclarativeBase`, `Mapped[]` annotations with
+`mapped_column()`, `select()` executed through `session.execute()` / `session.scalars()`, and the fully typed API. 2.1
+changes defaults (psycopg 3 for `postgresql://`, greenlet only with the `asyncio` extra, autoflush before every
+execution) and adds t-string SQL and view DDL; those cards name 2.1. **1.4** was the transition release that
+introduced the 2.0 style behind `future=True`; anything written for **1.3 or earlier** is a meaningfully different
+library — `session.query()`, `declarative_base()`, implicit autocommit, and `Column()` without annotations. The legacy
+`Query` API still works and still dominates search results, so cards flag it where the two styles diverge. **Alembic
+1.x** (1.20.1) versions independently and requires SQLAlchemy 2.0+ since 1.20; pyproject configuration (1.16+), the
+autogenerate plugin system (1.18), and `alembic check` (1.9+) are flagged where they matter.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `session::*`, `rel::*`, `load::*`,
 and `gotchas::*` each earn their own subtree; individual column types stay inside `types::*` rather than growing a
@@ -101,18 +103,18 @@ growing a fifth.
 ## Core Concepts
 
 ```
-topic::sqlalchemy::concepts::what-is      # SQLAlchemy: Python SQL toolkit AND Object Relational Mapper, by Mike Bayer — two libraries under one name
-topic::sqlalchemy::concepts::two-layers   # Core (schema + SQL expression language) and ORM (mapping + unit of work) — the ORM is built ON Core, and Core is usable alone
-topic::sqlalchemy::concepts::not-hiding   # design philosophy: SQL is exposed, not hidden — the ORM maps objects to rows, it does not free you from relational thinking
-topic::sqlalchemy::concepts::data-mapper  # Data Mapper pattern: the class and the table are separate, joined by a mapping — unlike Active Record, where the class IS the table
-topic::sqlalchemy::concepts::unit-of-work # Unit of Work: the Session accumulates changes and emits them as one ordered batch at flush — you never write the INSERT order
-topic::sqlalchemy::concepts::identity-map # Identity Map: one Python object per primary key per Session — fetching the same row twice returns the same object
-topic::sqlalchemy::concepts::three-objects # the three objects to keep straight: Engine (factory + pool), Connection (one DBAPI connection), Session (unit of work over a connection)
-topic::sqlalchemy::concepts::declarative  # declarative mapping: a class with Mapped[] annotations describes the table, the Python types, and the mapping at once
-topic::sqlalchemy::concepts::two-oh-style # 2.0 style: select() built once, executed via session.execute() or session.scalars() — one statement API for Core and ORM
-topic::sqlalchemy::concepts::dbapi        # sits on PEP 249 DB-API drivers; the dialect turns a statement into that database's SQL and types
-topic::sqlalchemy::concepts::typing       # fully typed in 2.0: Mapped[int] tells mypy the attribute type and SQLAlchemy the column type from one annotation
-topic::sqlalchemy::concepts::versions     # 1.4 was the transition, 2.0 the target; pre-1.4 material (session.query, implicit autocommit) describes a different library
+topic::sqlalchemy::concepts::what-is        # SQLAlchemy: Python SQL toolkit AND Object Relational Mapper, by Mike Bayer — two libraries under one name
+topic::sqlalchemy::concepts::two-layers     # Core (schema + SQL expression language) and ORM (mapping + unit of work) — the ORM is built ON Core, and Core is usable alone
+topic::sqlalchemy::concepts::not-hiding     # design philosophy: SQL is exposed, not hidden — the ORM maps objects to rows, it does not free you from relational thinking
+topic::sqlalchemy::concepts::data-mapper    # Data Mapper pattern: the class and the table are separate, joined by a mapping — unlike Active Record, where the class IS the table
+topic::sqlalchemy::concepts::unit-of-work   # Unit of Work: the Session accumulates changes and emits them as one ordered batch at flush — you never write the INSERT order
+topic::sqlalchemy::concepts::identity-map   # Identity Map: one Python object per primary key per Session — fetching the same row twice returns the same object
+topic::sqlalchemy::concepts::three-objects  # the three objects to keep straight: Engine (factory + pool), Connection (one DBAPI connection), Session (unit of work over a connection)
+topic::sqlalchemy::concepts::declarative    # declarative mapping: a class with Mapped[] annotations describes the table, the Python types, and the mapping at once
+topic::sqlalchemy::concepts::two-oh-style   # 2.0 style: select() built once, executed via session.execute() or session.scalars() — one statement API for Core and ORM
+topic::sqlalchemy::concepts::dbapi          # sits on PEP 249 DB-API drivers; the dialect turns a statement into that database's SQL and types
+topic::sqlalchemy::concepts::typing         # fully typed in 2.0: Mapped[int] tells mypy the attribute type and SQLAlchemy the column type from one annotation
+topic::sqlalchemy::concepts::versions       # 1.4 was the transition, 2.0 the target, 2.1 (Sept 2026) the current release; pre-1.4 material (session.query, implicit autocommit) is a different library
 ```
 
 ---
@@ -120,19 +122,20 @@ topic::sqlalchemy::concepts::versions     # 1.4 was the transition, 2.0 the targ
 ## Engine and Connections
 
 ```
-topic::sqlalchemy::engine::create         # create_engine(url): a lazy factory plus a connection pool — created ONCE per process, never per request
-topic::sqlalchemy::engine::url            # URL form: dialect+driver://user:password@host:port/database — the driver half selects the DBAPI module
-topic::sqlalchemy::engine::dialects       # a dialect is SQL generation plus type handling for one database — the reason one codebase targets Postgres and SQLite
-topic::sqlalchemy::engine::drivers        # drivers are separate dependencies: psycopg (3), psycopg2, asyncpg, pymysql, aiosqlite — the URL must match what is installed
-topic::sqlalchemy::engine::connect        # engine.connect(): a Connection in "commit as you go" mode — nothing is durable until you call commit()
-topic::sqlalchemy::engine::begin          # engine.begin(): a context manager that commits on success and rolls back on exception — the "begin once" framing
-topic::sqlalchemy::engine::execute        # conn.execute(stmt, params) → Result; parameters are always bound by the driver, never interpolated into the string
-topic::sqlalchemy::engine::result         # Result and Row: .scalars() for single values, .mappings() for dict-like rows, .all()/.one()/.first() to consume
-topic::sqlalchemy::engine::echo           # echo=True logs every emitted statement — the first diagnostic to reach for, and never enabled in production
-topic::sqlalchemy::engine::exec-options   # execution_options(): isolation_level, stream_results, yield_per, schema_translate_map — per-connection or per-statement behavior
-topic::sqlalchemy::engine::connect-args   # connect_args: driver-specific options (sslmode, statement_timeout, application_name) passed straight through
-topic::sqlalchemy::engine::dispose        # engine.dispose(): discard pooled connections — mandatory after os.fork, and after a container resumes in some serverless runtimes
-topic::sqlalchemy::engine::lazy-connect   # create_engine does NOT connect: the first connection happens on first use, so a bad URL fails at query time, not at startup
+topic::sqlalchemy::engine::create             # create_engine(url): a lazy factory plus a connection pool — created ONCE per process, never per request
+topic::sqlalchemy::engine::url                # URL form: dialect+driver://user:password@host:port/database — the driver half selects the DBAPI module
+topic::sqlalchemy::engine::dialects           # a dialect is SQL generation plus type handling for one database — the reason one codebase targets Postgres and SQLite
+topic::sqlalchemy::engine::drivers            # drivers are separate dependencies: psycopg (3), psycopg2, asyncpg, pymysql, aiosqlite — the URL must match what is installed
+topic::sqlalchemy::engine::default-pg-driver  # 2.1: postgresql:// defaults to psycopg (3), not psycopg2 — write postgresql+psycopg2:// to keep the old driver
+topic::sqlalchemy::engine::connect            # engine.connect(): a Connection in "commit as you go" mode — nothing is durable until you call commit()
+topic::sqlalchemy::engine::begin              # engine.begin(): a context manager that commits on success and rolls back on exception — the "begin once" framing
+topic::sqlalchemy::engine::execute            # conn.execute(stmt, params) → Result; parameters are always bound by the driver, never interpolated into the string
+topic::sqlalchemy::engine::result             # Result and Row: .scalars() for single values, .mappings() for dict-like rows, .all()/.one()/.first() to consume
+topic::sqlalchemy::engine::echo               # echo=True logs every emitted statement — the first diagnostic to reach for, and never enabled in production
+topic::sqlalchemy::engine::exec-options       # execution_options(): isolation_level, stream_results, yield_per, schema_translate_map — per-connection or per-statement behavior
+topic::sqlalchemy::engine::connect-args       # connect_args: driver-specific options (sslmode, statement_timeout, application_name) passed straight through
+topic::sqlalchemy::engine::dispose            # engine.dispose(): discard pooled connections — mandatory after os.fork, and after a container resumes in some serverless runtimes
+topic::sqlalchemy::engine::lazy-connect       # create_engine does NOT connect: the first connection happens on first use, so a bad URL fails at query time, not at startup
 ```
 
 ---
@@ -159,20 +162,21 @@ topic::sqlalchemy::pool::events           # pool events (connect, checkout) are 
 ## Schema, Metadata, and DDL
 
 ```
-topic::sqlalchemy::schema::metadata       # MetaData: the in-memory catalog of Table objects — what create_all emits and what Alembic autogenerate diffs against
-topic::sqlalchemy::schema::table          # Table("users", metadata, Column(...)): the Core schema object; a declarative class builds one of these underneath
-topic::sqlalchemy::schema::column         # Column / mapped_column: type, primary_key, nullable, unique, index, default, server_default — the DDL in Python
-topic::sqlalchemy::schema::create-all     # metadata.create_all(engine): correct for tests and prototypes, wrong for production — schema change is Alembic's job
-topic::sqlalchemy::schema::drop-all       # metadata.drop_all(): the teardown counterpart; destructive by definition, so never point it at a shared database
-topic::sqlalchemy::schema::naming-convention # MetaData(naming_convention=...): deterministic constraint names — without it Alembic cannot generate a DROP for an unnamed constraint
-topic::sqlalchemy::schema::constraints    # UniqueConstraint, CheckConstraint, ForeignKeyConstraint, PrimaryKeyConstraint — declared in __table_args__ for composite cases
-topic::sqlalchemy::schema::index          # Index(): composite, functional, and partial (postgresql_where) indexes declared next to the table they serve
-topic::sqlalchemy::schema::default-server # default= runs in Python on INSERT; server_default= is DDL that also applies to rows written by anything else
-topic::sqlalchemy::schema::onupdate       # onupdate= (Python) vs server_onupdate= (DDL): the same distinction for updated_at columns
-topic::sqlalchemy::schema::qualified      # schema="analytics" on a Table, and schema_translate_map to retarget it at runtime — the multi-tenant hook
-topic::sqlalchemy::schema::reflection     # Table(..., autoload_with=engine) and metadata.reflect(): build the schema objects from an existing database
-topic::sqlalchemy::schema::automap        # automap_base(): generate mapped classes from reflection — good for scripts against a legacy schema, poor as an application's model layer
-topic::sqlalchemy::schema::comment        # comment= on tables and columns: documentation that lives in the database and survives the codebase
+topic::sqlalchemy::schema::metadata           # MetaData: the in-memory catalog of Table objects — what create_all emits and what Alembic autogenerate diffs against
+topic::sqlalchemy::schema::table              # Table("users", metadata, Column(...)): the Core schema object; a declarative class builds one of these underneath
+topic::sqlalchemy::schema::column             # Column / mapped_column: type, primary_key, nullable, unique, index, default, server_default — the DDL in Python
+topic::sqlalchemy::schema::create-all         # metadata.create_all(engine): correct for tests and prototypes, wrong for production — schema change is Alembic's job
+topic::sqlalchemy::schema::create-view        # CreateView, CreateTableAs, select().into() (2.1): DDL from a SELECT, with a Table object generated for the result
+topic::sqlalchemy::schema::drop-all           # metadata.drop_all(): the teardown counterpart; destructive by definition, so never point it at a shared database
+topic::sqlalchemy::schema::naming-convention  # MetaData(naming_convention=...): deterministic constraint names — without it Alembic cannot generate a DROP for an unnamed constraint
+topic::sqlalchemy::schema::constraints        # UniqueConstraint, CheckConstraint, ForeignKeyConstraint, PrimaryKeyConstraint — declared in __table_args__ for composite cases
+topic::sqlalchemy::schema::index              # Index(): composite, functional, and partial (postgresql_where) indexes declared next to the table they serve
+topic::sqlalchemy::schema::default-server     # default= runs in Python on INSERT; server_default= is DDL that also applies to rows written by anything else
+topic::sqlalchemy::schema::onupdate           # onupdate= (Python) vs server_onupdate= (DDL): the same distinction for updated_at columns
+topic::sqlalchemy::schema::qualified          # schema="analytics" on a Table, and schema_translate_map to retarget it at runtime — the multi-tenant hook
+topic::sqlalchemy::schema::reflection         # Table(..., autoload_with=engine) and metadata.reflect(): build the schema objects from an existing database
+topic::sqlalchemy::schema::automap            # automap_base(): generate mapped classes from reflection — good for scripts against a legacy schema, poor as an application's model layer
+topic::sqlalchemy::schema::comment            # comment= on tables and columns: documentation that lives in the database and survives the codebase
 ```
 
 ---
@@ -215,6 +219,7 @@ topic::sqlalchemy::core::set-ops          # union(), union_all(), intersect(), e
 topic::sqlalchemy::core::exists           # exists() and the relationship-level .any() / .has(): EXISTS predicates, usually cheaper than IN over a large set
 topic::sqlalchemy::core::dml              # insert(), update(), delete(): Core DML, dialect-aware, parameterized, and usable without any mapped class
 topic::sqlalchemy::core::text             # text("... :param"): raw SQL with bound parameters — the escape hatch; an f-string here is an injection
+topic::sqlalchemy::core::tstring          # tstring(t"... WHERE id = {user_id}") (2.1, Python 3.14+, PEP 750): interpolated values become bound parameters
 topic::sqlalchemy::core::compile          # str(stmt) shows the SQL; stmt.compile(engine, compile_kwargs={"literal_binds": True}) inlines the values for pasting into a client
 topic::sqlalchemy::core::composable       # statements are objects: build them in functions, pass them around, and add criteria conditionally — the reason Core beats string building
 ```
@@ -270,26 +275,26 @@ topic::sqlalchemy::rel::string-refs       # relationships take class names as st
 ## The Session and Unit of Work
 
 ```
-topic::sqlalchemy::session::what          # Session: the unit of work — it tracks objects, orders and batches changes, holds the identity map, and owns a transaction
-topic::sqlalchemy::session::sessionmaker  # sessionmaker(engine): a configured factory; the module-level object application code imports and calls
-topic::sqlalchemy::session::lifecycle     # `with Session(engine) as s:` — a Session is short-lived, scoped to one logical operation, then closed and discarded
-topic::sqlalchemy::session::add           # session.add(obj): the object becomes pending; nothing has reached the database and it has no primary key yet
-topic::sqlalchemy::session::flush         # flush(): emits INSERT/UPDATE/DELETE inside the transaction, in dependency order — writes without committing
-topic::sqlalchemy::session::commit        # commit(): flushes, then commits; afterwards every object in the session is expired by default
-topic::sqlalchemy::session::rollback      # rollback(): reverts the transaction AND returns the Session to a usable state — required after any failed flush
-topic::sqlalchemy::session::autoflush     # autoflush=True by default: issuing a query flushes pending changes first, so the ORDER of add and query is observable
-topic::sqlalchemy::session::autobegin     # the Session begins its transaction lazily on first use; there is no library-level autocommit mode any more
-topic::sqlalchemy::session::expire-on-commit # expire_on_commit=True: attribute access after commit re-SELECTs — turn it off knowingly, accepting possibly stale objects
-topic::sqlalchemy::session::states        # object states: transient → pending → persistent → deleted / detached; almost every confusing ORM error names one of them
-topic::sqlalchemy::session::detached      # DetachedInstanceError: touching an expired attribute on an object whose Session has been closed — the classic web-app failure
-topic::sqlalchemy::session::identity-map  # the identity map: within one Session a primary key maps to exactly one object, so two queries return the same instance
-topic::sqlalchemy::session::get           # session.get(User, pk): primary-key lookup that checks the identity map before the database — the 2.0 replacement for Query.get()
-topic::sqlalchemy::session::refresh       # refresh(obj) re-SELECTs now; expire(obj) marks it stale so the next attribute access re-loads it
-topic::sqlalchemy::session::merge         # merge(detached_obj): copy state into a session-attached instance; a real tool, and often a signal the boundaries are wrong
-topic::sqlalchemy::session::expunge-close # expunge() detaches one object; close() releases the connection and detaches everything the session held
-topic::sqlalchemy::session::scoped        # scoped_session / async_scoped_session: a registry keyed by thread or task — the machinery Flask-SQLAlchemy hides
-topic::sqlalchemy::session::thread-safety # a Session is NOT thread-safe or task-safe: one per thread, task, or request — a module-level shared Session is a bug
-topic::sqlalchemy::session::no-session-in-view # keep the session out of templates and serializers: lazy loads there are invisible queries in the render path
+topic::sqlalchemy::session::what                # Session: the unit of work — it tracks objects, orders and batches changes, holds the identity map, and owns a transaction
+topic::sqlalchemy::session::sessionmaker        # sessionmaker(engine): a configured factory; the module-level object application code imports and calls
+topic::sqlalchemy::session::lifecycle           # `with Session(engine) as s:` — a Session is short-lived, scoped to one logical operation, then closed and discarded
+topic::sqlalchemy::session::add                 # session.add(obj): the object becomes pending; nothing has reached the database and it has no primary key yet
+topic::sqlalchemy::session::flush               # flush(): emits INSERT/UPDATE/DELETE inside the transaction, in dependency order — writes without committing
+topic::sqlalchemy::session::commit              # commit(): flushes, then commits; afterwards every object in the session is expired by default
+topic::sqlalchemy::session::rollback            # rollback(): reverts the transaction AND returns the Session to a usable state — required after any failed flush
+topic::sqlalchemy::session::autoflush           # autoflush=True by default: a query flushes pending changes first (in 2.1 before every execution, text() and Core included), so the ORDER of add and query is observable
+topic::sqlalchemy::session::autobegin           # the Session begins its transaction lazily on first use; there is no library-level autocommit mode any more
+topic::sqlalchemy::session::expire-on-commit    # expire_on_commit=True: attribute access after commit re-SELECTs — turn it off knowingly, accepting possibly stale objects
+topic::sqlalchemy::session::states              # object states: transient → pending → persistent → deleted / detached; almost every confusing ORM error names one of them
+topic::sqlalchemy::session::detached            # DetachedInstanceError: touching an expired attribute on an object whose Session has been closed — the classic web-app failure
+topic::sqlalchemy::session::identity-map        # the identity map: within one Session a primary key maps to exactly one object, so two queries return the same instance
+topic::sqlalchemy::session::get                 # session.get(User, pk): primary-key lookup that checks the identity map before the database — the 2.0 replacement for Query.get()
+topic::sqlalchemy::session::refresh             # refresh(obj) re-SELECTs now; expire(obj) marks it stale so the next attribute access re-loads it
+topic::sqlalchemy::session::merge               # merge(detached_obj): copy state into a session-attached instance; a real tool, and often a signal the boundaries are wrong
+topic::sqlalchemy::session::expunge-close       # expunge() detaches one object; close() releases the connection and detaches everything the session held
+topic::sqlalchemy::session::scoped              # scoped_session / async_scoped_session: a registry keyed by thread or task — the machinery Flask-SQLAlchemy hides
+topic::sqlalchemy::session::thread-safety       # a Session is NOT thread-safe or task-safe: one per thread, task, or request — a module-level shared Session is a bug
+topic::sqlalchemy::session::no-session-in-view  # keep the session out of templates and serializers: lazy loads there are invisible queries in the render path
 ```
 
 ---
@@ -297,22 +302,22 @@ topic::sqlalchemy::session::no-session-in-view # keep the session out of templat
 ## Querying with the ORM
 
 ```
-topic::sqlalchemy::query::execute         # session.execute(select(...)) → Result of Row objects: the universal 2.0 entry point for every statement type
-topic::sqlalchemy::query::scalars         # session.scalars(select(User)) → ScalarResult of entities: what you want when the select has one entity column
-topic::sqlalchemy::query::row-vs-entity   # select(User) yields Rows containing a User; select(User.name, User.id) yields value tuples — a constant source of confusion
-topic::sqlalchemy::query::one-first       # .one() (exactly one, else raise), .one_or_none(), .first(), .all() — pick the one whose failure mode you want
-topic::sqlalchemy::query::first-no-limit  # Result.first() returns the first row of an already-executed statement and does NOT add LIMIT 1 the way Query.first() did
-topic::sqlalchemy::query::unique          # .unique() is REQUIRED on a Result when joined eager loading hit a collection, or the same parent appears once per child row
-topic::sqlalchemy::query::where-vs-filter-by # .where(User.name == x) takes expressions; legacy .filter_by(name=x) takes keywords and only works on the primary entity
-topic::sqlalchemy::query::legacy-query    # session.query(User): the 1.x Query API — still functional, still most of the internet, no longer the documented path
-topic::sqlalchemy::query::join-relationship # .join(User.addresses): join along a relationship rather than restating the ON clause — shorter and refactor-safe
-topic::sqlalchemy::query::rel-predicates  # filter by relationship with .any() and .has(): an EXISTS subquery, which does not multiply rows the way a join does
-topic::sqlalchemy::query::count           # select(func.count()).select_from(User) is the honest count; legacy Query.count() wraps the whole query in a subquery
-topic::sqlalchemy::query::limit-offset    # .limit()/.offset(): correct, and progressively slower at depth — keyset pagination once the table is large
-topic::sqlalchemy::query::order-by        # .order_by(): results are unordered without it, and LIMIT over an unordered query returns arbitrary rows
-topic::sqlalchemy::query::distinct        # .distinct(): interacts badly with joined eager loading and with ORDER BY on columns that are not selected
-topic::sqlalchemy::query::yield-per       # .execution_options(yield_per=1000): stream in batches instead of materializing the whole result set
-topic::sqlalchemy::query::populate-existing # populate_existing(): overwrite identity-mapped objects with fresh database state instead of getting the cached instance
+topic::sqlalchemy::query::execute             # session.execute(select(...)) → Result of Row objects: the universal 2.0 entry point for every statement type
+topic::sqlalchemy::query::scalars             # session.scalars(select(User)) → ScalarResult of entities: what you want when the select has one entity column
+topic::sqlalchemy::query::row-vs-entity       # select(User) yields Rows containing a User; select(User.name, User.id) yields value tuples — a constant source of confusion
+topic::sqlalchemy::query::one-first           # .one() (exactly one, else raise), .one_or_none(), .first(), .all() — pick the one whose failure mode you want
+topic::sqlalchemy::query::first-no-limit      # Result.first() returns the first row of an already-executed statement and does NOT add LIMIT 1 the way Query.first() did
+topic::sqlalchemy::query::unique              # .unique() is REQUIRED on a Result when joined eager loading hit a collection, or the same parent appears once per child row
+topic::sqlalchemy::query::where-vs-filter-by  # .where(User.name == x) takes expressions; .filter_by(name=x) takes keywords — the primary entity only before 2.1, every FROM entity since
+topic::sqlalchemy::query::legacy-query        # session.query(User): the 1.x Query API — still functional, still most of the internet, no longer the documented path
+topic::sqlalchemy::query::join-relationship   # .join(User.addresses): join along a relationship rather than restating the ON clause — shorter and refactor-safe
+topic::sqlalchemy::query::rel-predicates      # filter by relationship with .any() and .has(): an EXISTS subquery, which does not multiply rows the way a join does
+topic::sqlalchemy::query::count               # select(func.count()).select_from(User) is the honest count; legacy Query.count() wraps the whole query in a subquery
+topic::sqlalchemy::query::limit-offset        # .limit()/.offset(): correct, and progressively slower at depth — keyset pagination once the table is large
+topic::sqlalchemy::query::order-by            # .order_by(): results are unordered without it, and LIMIT over an unordered query returns arbitrary rows
+topic::sqlalchemy::query::distinct            # .distinct(): interacts badly with joined eager loading and with ORDER BY on columns that are not selected
+topic::sqlalchemy::query::yield-per           # .execution_options(yield_per=1000): stream in batches instead of materializing the whole result set
+topic::sqlalchemy::query::populate-existing   # populate_existing(): overwrite identity-mapped objects with fresh database state instead of getting the cached instance
 ```
 
 ---
@@ -381,19 +386,20 @@ topic::sqlalchemy::dml::batching          # batch writes: one transaction per N 
 ## Async SQLAlchemy
 
 ```
-topic::sqlalchemy::async::ext             # the asyncio extension: create_async_engine, AsyncSession, async_sessionmaker — the same API, awaited
-topic::sqlalchemy::async::greenlet        # implemented with a greenlet bridge, not a rewrite: the synchronous internals run inside a greenlet that yields to the loop
-topic::sqlalchemy::async::driver          # an async driver is mandatory (asyncpg, psycopg async, aiosqlite, aiomysql) — a sync driver blocks the event loop silently
-topic::sqlalchemy::async::session-use     # `async with AsyncSession(engine) as s:` then `await s.execute(...)` and `await s.commit()` — awaits at every IO point
-topic::sqlalchemy::async::lazy-load       # lazy loading raises MissingGreenlet under async: implicit IO cannot happen inside a plain attribute access
-topic::sqlalchemy::async::eager-required  # async makes eager loading a requirement rather than an optimization — every relationship you touch must be loaded deliberately
-topic::sqlalchemy::async::awaitable-attrs # AsyncAttrs plus `await obj.awaitable_attrs.children`: the explicit escape hatch for one deferred load
-topic::sqlalchemy::async::run-sync        # conn.run_sync(Base.metadata.create_all) and session.run_sync(): run sync-only APIs — including reflection — from async code
-topic::sqlalchemy::async::no-concurrent   # an AsyncSession must not be used by two concurrent tasks: asyncio.gather over one session corrupts its state
-topic::sqlalchemy::async::session-per-task # one session per task: fan out with a session each, never share one across a gather
-topic::sqlalchemy::async::scoped          # async_scoped_session with scopefunc=current_task, when a framework needs an implicit per-task session
-topic::sqlalchemy::async::sync-in-async   # a synchronous Session inside an async handler blocks the loop — single-user testing will never reveal it
-topic::sqlalchemy::async::worth-it        # async pays off for high-concurrency I/O-bound services; it costs eager-loading discipline and a narrower driver ecosystem
+topic::sqlalchemy::async::ext               # the asyncio extension: create_async_engine, AsyncSession, async_sessionmaker — the same API, awaited
+topic::sqlalchemy::async::greenlet          # implemented with a greenlet bridge, not a rewrite: the synchronous internals run inside a greenlet that yields to the loop
+topic::sqlalchemy::async::asyncio-extra     # 2.1: greenlet is no longer installed by default — pip install "sqlalchemy[asyncio]"
+topic::sqlalchemy::async::driver            # an async driver is mandatory (asyncpg, psycopg async, aiosqlite, aiomysql) — a sync driver blocks the event loop silently
+topic::sqlalchemy::async::session-use       # `async with AsyncSession(engine) as s:` then `await s.execute(...)` and `await s.commit()` — awaits at every IO point
+topic::sqlalchemy::async::lazy-load         # lazy loading raises MissingGreenlet under async: implicit IO cannot happen inside a plain attribute access
+topic::sqlalchemy::async::eager-required    # async makes eager loading a requirement rather than an optimization — every relationship you touch must be loaded deliberately
+topic::sqlalchemy::async::awaitable-attrs   # AsyncAttrs plus `await obj.awaitable_attrs.children`: the explicit escape hatch for one deferred load
+topic::sqlalchemy::async::run-sync          # conn.run_sync(Base.metadata.create_all) and session.run_sync(): run sync-only APIs — including reflection — from async code
+topic::sqlalchemy::async::no-concurrent     # an AsyncSession must not be used by two concurrent tasks: asyncio.gather over one session corrupts its state
+topic::sqlalchemy::async::session-per-task  # one session per task: fan out with a session each, never share one across a gather
+topic::sqlalchemy::async::scoped            # async_scoped_session with scopefunc=current_task, when a framework needs an implicit per-task session
+topic::sqlalchemy::async::sync-in-async     # a synchronous Session inside an async handler blocks the loop — single-user testing will never reveal it
+topic::sqlalchemy::async::worth-it          # async pays off for high-concurrency I/O-bound services; it costs eager-loading discipline and a narrower driver ecosystem
 ```
 
 ---
@@ -600,8 +606,9 @@ topic::sqlalchemy::alembic::concepts::small-tool      # the tool is small and th
 
 ```
 topic::sqlalchemy::alembic::layout::init              # alembic init alembic: creates alembic.ini, the script directory, env.py, script.py.mako, and versions/
-topic::sqlalchemy::alembic::layout::templates         # init -t async / -t multidb / -t generic: starting env.py variants for async engines and for several databases
+topic::sqlalchemy::alembic::layout::templates         # init -t generic / -t async / -t multidb / -t pyproject: starting env.py variants for async engines, several databases, or config in pyproject.toml
 topic::sqlalchemy::alembic::layout::ini-file          # alembic.ini: the configuration the CLI reads; script_location and the URL are the two settings that matter first
+topic::sqlalchemy::alembic::layout::pyproject         # Alembic 1.16+: config in pyproject.toml [tool.alembic] (alembic init -t pyproject); alembic.ini keeps only the URL and logging
 topic::sqlalchemy::alembic::layout::env-py            # env.py: the runtime entry point, executed for EVERY command — the connection and target_metadata come from here
 topic::sqlalchemy::alembic::layout::script-mako       # script.py.mako: the template for generated revisions — edit it to add standard imports or a house docstring format
 topic::sqlalchemy::alembic::layout::versions-dir      # versions/: revision scripts, which are ordinary Python modules and belong in version control like any other code
@@ -718,7 +725,8 @@ topic::sqlalchemy::alembic::autogen::detects          # reliably detects added a
 topic::sqlalchemy::alembic::autogen::misses-rename    # does NOT detect renames: a rename becomes DROP plus ADD, which applies without error and destroys the column's data
 topic::sqlalchemy::alembic::autogen::misses-default   # server defaults are not compared unless compare_server_default is enabled
 topic::sqlalchemy::alembic::autogen::misses-type      # type changes are not compared unless compare_type is enabled, and the comparison is dialect-dependent even then
-topic::sqlalchemy::alembic::autogen::misses-objects   # views, triggers, functions, stored procedures, sequences, and CHECK constraints are invisible in most dialects
+topic::sqlalchemy::alembic::autogen::misses-objects   # views, triggers, functions, stored procedures, sequences, and most CHECK constraints are invisible; named CHECKs only via an opt-in plugin (1.19)
+topic::sqlalchemy::alembic::autogen::plugins          # autogenerate plugin system (1.18): opt-in comparators such as alembic.ext.checkconstraint_byname for named CHECK constraints
 topic::sqlalchemy::alembic::autogen::enum-values      # adding a value to a Postgres ENUM is not detected and needs a hand-written ALTER TYPE — a routine change autogenerate silently skips
 topic::sqlalchemy::alembic::autogen::compare-type     # compare_type=True or a callable: catches more real drift at the cost of dialect false positives that churn migrations
 topic::sqlalchemy::alembic::autogen::compare-default  # compare_server_default: the same tradeoff with a worse false-positive rate — enable it deliberately, not by default

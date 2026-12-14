@@ -18,10 +18,13 @@ mentioned only as contrast. Most `pyproject.toml` breakage is TOML breakage (an 
 a header the tool ignores, a mangled Windows path), so knowing the format's rules turns "the config is not being
 picked up" into a short diagnosis.
 
-**Version:** Tags target **TOML v1.0.0** (released January 2021, the current stable spec). Where v0.5.0 behavior
-differs — homogeneous-only arrays being the big one — it is called out explicitly, because older parsers and old Stack
-Overflow answers still describe it. The Python layer targets **`tomllib` in CPython 3.11+**; the `tomli` backport is
-the 3.10-and-below path.
+**Version:** Tags target **TOML v1.1.0** (released 2025-12-18), checked 2026-12-14 against the TOML changelog and the
+`tomllib` docs. v1.1 is backward-compatible with **v1.0.0** (January 2021): it adds multi-line inline tables with
+trailing commas, the `\e` and `\xHH` escapes, and optional seconds. Most parsers still speak 1.0, so 1.1-only syntax
+is labeled on its cards. Where v0.5.0 behavior differs (homogeneous-only arrays being the big one) it is called out,
+because older parsers and old answers still describe it. The Python layer targets **`tomllib`**: TOML 1.0 in CPython
+3.11–3.14 and 1.1 from 3.15; `tomli` is the backport for 3.10 and below, and `tomli>=2.4` the TOML 1.1 path on
+3.11–3.14.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `topic::toml::python::*` and
 `topic::toml::pyproject::*` each earn their own subtree; individual `[tool.*]` sections stay at
@@ -69,7 +72,8 @@ topic::toml::concepts::what-is            # TOML: minimal configuration file for
 topic::toml::concepts::design-goals       # design goals: obvious to read, unambiguous types, easy to parse; a config format, NOT a data-interchange format
 topic::toml::concepts::hash-table-model   # data model: a TOML document is exactly one hash table (dict) — keys mapping to values, tables, or arrays
 topic::toml::concepts::root-table         # root table: key/value pairs before the first [header] belong to the top-level table; there is no explicit root marker
-topic::toml::concepts::spec-version       # TOML v1.0.0 (Jan 2021) is the current spec; v0.5.0 and earlier differ (homogeneous arrays, no mixed-type lists)
+topic::toml::concepts::spec-version       # TOML v1.1.0 (Dec 2025) is the current spec, v1.0.0 (Jan 2021) the one most parsers speak; v0.5.0 and earlier differ (homogeneous arrays)
+topic::toml::concepts::v1-1               # TOML v1.1.0 (2025-12-18): backward-compatible — multi-line inline tables with trailing commas, \e and \xHH escapes, optional seconds
 topic::toml::concepts::file-format        # file format: must be valid UTF-8; newline LF or CRLF; extension .toml; MIME type application/toml
 topic::toml::concepts::whitespace         # whitespace: tab or space, insignificant — indentation is purely cosmetic; nesting comes from headers and dots, not indentation
 topic::toml::concepts::case-sensitive     # case sensitivity: keys and literals are case-sensitive; `true` is a boolean, `True` is a parse error
@@ -102,19 +106,20 @@ topic::toml::keys::ordering               # key order: the spec makes no orderin
 ## Strings
 
 ```
-topic::toml::string::basic                # basic string ("..."): supports escape sequences; the default choice for ordinary values
-topic::toml::string::escapes              # escapes in basic strings: \b \t \n \f \r \" \\ plus \uXXXX and \UXXXXXXXX; any other backslash sequence is an error
-topic::toml::string::unicode-escape       # unicode escape: \u00E9 (4 hex digits) and \U0001F600 (8 hex digits); or just write the character — the file is UTF-8
-topic::toml::string::literal              # literal string ('...'): NO escaping at all; every character is taken verbatim; cannot contain a single quote
-topic::toml::string::multiline-basic      # multi-line basic ("""..."""): spans lines, keeps escapes; the form used for long descriptions and embedded scripts
-topic::toml::string::multiline-literal    # multi-line literal ('''...'''): spans lines with no escaping; the safe form for regex blocks and shell snippets
-topic::toml::string::first-newline        # opening-delimiter newline: a newline immediately after """ or ''' is trimmed, so content can start on the next line
-topic::toml::string::line-ending-backslash # line-ending backslash: in a multi-line BASIC string, a trailing \ eats the newline and following whitespace — reflow long text without adding newlines
-topic::toml::string::quotes-inside        # quotes inside multi-line: one or two adjacent quotes are fine; three must be escaped (\"\"\") or split
-topic::toml::string::control-chars        # control characters: raw control chars (except tab) are forbidden in strings; use escapes in basic strings
-topic::toml::string::windows-paths        # Windows paths: use a literal string — 'C:\Users\dev' is correct; "C:\Users\dev" fails on the invalid \U escape
-topic::toml::string::regex                # regex values: always a literal string — '\d+\.\d+' avoids doubling every backslash
-topic::toml::string::choosing             # choosing a form: literal unless you need escapes; multi-line only when the value genuinely spans lines
+topic::toml::string::basic                  # basic string ("..."): supports escape sequences; the default choice for ordinary values
+topic::toml::string::escapes                # escapes in basic strings: \b \t \n \f \r \" \\ plus \uXXXX and \UXXXXXXXX; v1.1 adds \e and \xHH; any other backslash sequence is an error
+topic::toml::string::unicode-escape         # unicode escape: \u00E9 (4 hex digits) and \U0001F600 (8 hex digits); or just write the character — the file is UTF-8
+topic::toml::string::escapes-v1-1           # v1.1 adds \e (ESC, U+001B) and \xHH (codepoints up to 255) to basic strings
+topic::toml::string::literal                # literal string ('...'): NO escaping at all; every character is taken verbatim; cannot contain a single quote
+topic::toml::string::multiline-basic        # multi-line basic ("""..."""): spans lines, keeps escapes; the form used for long descriptions and embedded scripts
+topic::toml::string::multiline-literal      # multi-line literal ('''...'''): spans lines with no escaping; the safe form for regex blocks and shell snippets
+topic::toml::string::first-newline          # opening-delimiter newline: a newline immediately after """ or ''' is trimmed, so content can start on the next line
+topic::toml::string::line-ending-backslash  # line-ending backslash: in a multi-line BASIC string, a trailing \ eats the newline and following whitespace — reflow long text without adding newlines
+topic::toml::string::quotes-inside          # quotes inside multi-line: one or two adjacent quotes are fine; three must be escaped (\"\"\") or split
+topic::toml::string::control-chars          # control characters: raw control chars (except tab) are forbidden in strings; use escapes in basic strings
+topic::toml::string::windows-paths          # Windows paths: use a literal string — 'C:\Users\dev' is correct; "C:\Users\dev" fails on the invalid \U escape
+topic::toml::string::regex                  # regex values: always a literal string — '\d+\.\d+' avoids doubling every backslash
+topic::toml::string::choosing               # choosing a form: literal unless you need escapes; multi-line only when the value genuinely spans lines
 ```
 
 ---
@@ -146,6 +151,7 @@ topic::toml::datetime::local-date         # local date: 1979-05-27 — a calenda
 topic::toml::datetime::local-time         # local time: 07:32:00 or 00:32:00.999999 — a time of day with no date
 topic::toml::datetime::space-separator    # separator: a space may replace the T (1979-05-27 07:32:00Z); both forms parse identically
 topic::toml::datetime::precision          # fractional seconds: any number of digits accepted; parsers may truncate beyond their precision (Python: microseconds)
+topic::toml::datetime::optional-seconds   # v1.1: 2010-02-03 14:15 and 14:15 are valid; the seconds may be omitted
 topic::toml::datetime::python-mapping     # Python mapping: offset → aware datetime, local date-time → naive datetime, date → date, time → time (see pytypes::*)
 topic::toml::datetime::when-quote         # quote it when you want a string: a build tag or version date read back as a datetime object usually is not what you want
 ```
@@ -158,7 +164,7 @@ topic::toml::datetime::when-quote         # quote it when you want a string: a b
 topic::toml::array::basic                 # array: [1, 2, 3] — an ordered list of values, mapping to a Python list
 topic::toml::array::heterogeneous         # mixed types ALLOWED in TOML 1.0.0: [1, "two", 3.0] is valid; v0.5.0 required homogeneous arrays — old parsers reject it
 topic::toml::array::multiline             # multi-line arrays: newlines may appear anywhere between brackets; the standard shape for long dependency lists
-topic::toml::array::trailing-comma        # trailing comma ALLOWED in arrays: ["a", "b",] parses fine — the opposite of JSON and of TOML inline tables
+topic::toml::array::trailing-comma        # trailing comma ALLOWED in arrays: ["a", "b",] parses fine — the opposite of JSON and of TOML 1.0 inline tables
 topic::toml::array::comments-inside       # comments inside arrays: # comments may sit between elements of a multi-line array — useful for annotating pinned deps
 topic::toml::array::nested                # nested arrays: [[1, 2], [3, 4]] is an array of arrays — do NOT confuse with the [[header]] array-of-tables syntax
 topic::toml::array::empty                 # empty array: [] is valid and distinct from an absent key
@@ -187,8 +193,9 @@ topic::toml::table::quoted-segment        # quoted header segment: [project.entr
 
 ```
 topic::toml::inline::syntax               # inline table: { key = "v", other = 1 } — a table written on one line, mapping to a Python dict
-topic::toml::inline::single-line          # single-line rule: no newlines between the braces (TOML 1.0.0); a long inline table must become a [header] table
-topic::toml::inline::no-trailing-comma    # NO trailing comma in inline tables: {a = 1,} is a parse error — the opposite of arrays, and a common slip
+topic::toml::inline::single-line          # single-line rule in TOML 1.0.0: no newlines between the braces; lifted in v1.1 (see inline::multiline), so 1.0 parsers still reject it
+topic::toml::inline::no-trailing-comma    # no trailing comma in TOML 1.0 inline tables: {a = 1,} is a parse error there; valid in v1.1
+topic::toml::inline::multiline            # v1.1: newlines and a trailing comma are allowed between the braces; TOML 1.0 parsers (tomllib 3.11–3.14) reject it
 topic::toml::inline::self-contained       # inline tables are self-contained and immutable: you cannot add a key later with [x.y] or a dotted key
 topic::toml::inline::nested               # nesting: inline tables may contain arrays and other inline tables; readability degrades fast beyond one level
 topic::toml::inline::array-of-inline      # array of inline tables: authors = [{name = "A", email = "a@x"}] — the standard pyproject shape for short records
@@ -215,11 +222,12 @@ topic::toml::aot::mypy-overrides          # real example: [[tool.mypy.overrides]
 
 ```
 topic::toml::python::tomllib              # tomllib: TOML parser in the standard library since Python 3.11 (PEP 680); READ-ONLY by design, no writer
+topic::toml::python::tomllib-v1-1         # tomllib parses TOML 1.1 from Python 3.15; 3.11–3.14 parse 1.0 only — tomli>=2.4 is the 1.1 path there
 topic::toml::python::load-binary          # tomllib.load(fp) requires a BINARY file: open(path, "rb") — text mode raises TypeError; the parser owns UTF-8 decoding
 topic::toml::python::loads                # tomllib.loads(s): parse a str already in memory; the text-mode path when you read the file yourself
 topic::toml::python::decode-error         # tomllib.TOMLDecodeError: subclass of ValueError; raised on any syntax error, including duplicate keys
 topic::toml::python::error-attrs          # error attributes (3.14+): TOMLDecodeError carries msg, doc, and pos like JSONDecodeError, for precise error reporting
-topic::toml::python::tomli-backport       # tomli: the backport tomllib was derived from; same API — the dependency to add for Python 3.10 and older
+topic::toml::python::tomli-backport       # tomli: the backport tomllib was derived from; same API — the dependency for Python 3.10 and older, and tomli>=2.4 for TOML 1.1 on 3.11–3.14
 topic::toml::python::conditional-import   # conditional import: `if sys.version_info >= (3, 11): import tomllib else: import tomli as tomllib` — pair with an environment marker in the dependency
 topic::toml::python::parse-float          # parse_float hook: tomllib.load(f, parse_float=Decimal) to avoid binary-float rounding on money or precise thresholds
 topic::toml::python::no-parse-int         # no parse_int hook: integers are always Python ints (arbitrary precision), so no override is needed
@@ -337,22 +345,23 @@ topic::toml::vs::when-to-use              # decision rule: hand-edited project/t
 ## Gotchas and Common Pitfalls
 
 ```
-topic::toml::gotchas::text-mode           # "File must be opened in binary mode" — tomllib.load() on a text handle; fix with open(path, "rb") or use loads()
-topic::toml::gotchas::inline-extend       # extending an inline table: after `a = {x = 1}` you cannot write [a.y] or a.y = 2 — convert to a [header] table
-topic::toml::gotchas::inline-trailing-comma # trailing comma in an inline table is an error, while in an array it is fine — the inconsistency bites in generated files
-topic::toml::gotchas::duplicate-table     # "cannot declare table twice": a repeated [header], or a [header] over a path already built with dotted keys
-topic::toml::gotchas::wrong-table-scope   # pairs landing in the wrong table: a key added after a [header] joins that table — check what header precedes it before debugging the tool
-topic::toml::gotchas::backslash           # backslash in a basic string: "C:\new" contains a newline; \U starts a Unicode escape — use a literal 'C:\new' string
-topic::toml::gotchas::float-version       # `version = 1.10` is the float 1.1; every version, specifier, and Python version must be a quoted string
-topic::toml::gotchas::capitalised-bool    # True/False/yes/no are not booleans; True parses as an invalid bare value and errors out
-topic::toml::gotchas::datetime-surprise   # unquoted 2026-01-15 becomes a datetime.date, which then breaks json.dumps() or a string comparison downstream
-topic::toml::gotchas::no-null             # no way to express "explicitly unset": omit the key, or agree on a sentinel like "" — a config schema must define the difference
-topic::toml::gotchas::comment-loss        # tomllib → tomli-w round trip destroys comments and layout; use tomlkit whenever you rewrite a file a human maintains
-topic::toml::gotchas::pytest-table        # [tool.pytest] instead of [tool.pytest.ini_options]: silently ignored, no warning — settings just never apply
-topic::toml::gotchas::heterogeneous-array # mixed-type arrays are valid in 1.0.0 but rejected by 0.5-era parsers (the old `toml` package) — a portability trap
-topic::toml::gotchas::aot-vs-nested-array # [[x]] is an array of TABLES; [[1,2]] inside a value is a nested array — same brackets, unrelated meanings
-topic::toml::gotchas::env-vars            # no ${ENV_VAR} expansion: layer environment variables over parsed config in code, or the tool must implement it itself
-topic::toml::gotchas::leading-zero        # file modes and zero-padded numbers: 0644 is a parse error; write 0o644 or "0644"
+topic::toml::gotchas::text-mode              # "File must be opened in binary mode" — tomllib.load() on a text handle; fix with open(path, "rb") or use loads()
+topic::toml::gotchas::inline-extend          # extending an inline table: after `a = {x = 1}` you cannot write [a.y] or a.y = 2 — convert to a [header] table
+topic::toml::gotchas::inline-trailing-comma  # a trailing comma in an inline table fails every TOML 1.0 parser (tomllib before 3.15), while in an array it is fine
+topic::toml::gotchas::v1-1-portability       # 1.1-only syntax in a shared pyproject.toml breaks tools reading it with tomllib on 3.11–3.14 — keep shared files 1.0-compatible
+topic::toml::gotchas::duplicate-table        # "cannot declare table twice": a repeated [header], or a [header] over a path already built with dotted keys
+topic::toml::gotchas::wrong-table-scope      # pairs landing in the wrong table: a key added after a [header] joins that table — check what header precedes it before debugging the tool
+topic::toml::gotchas::backslash              # backslash in a basic string: "C:\new" contains a newline; \U starts a Unicode escape — use a literal 'C:\new' string
+topic::toml::gotchas::float-version          # `version = 1.10` is the float 1.1; every version, specifier, and Python version must be a quoted string
+topic::toml::gotchas::capitalised-bool       # True/False/yes/no are not booleans; True parses as an invalid bare value and errors out
+topic::toml::gotchas::datetime-surprise      # unquoted 2026-01-15 becomes a datetime.date, which then breaks json.dumps() or a string comparison downstream
+topic::toml::gotchas::no-null                # no way to express "explicitly unset": omit the key, or agree on a sentinel like "" — a config schema must define the difference
+topic::toml::gotchas::comment-loss           # tomllib → tomli-w round trip destroys comments and layout; use tomlkit whenever you rewrite a file a human maintains
+topic::toml::gotchas::pytest-table           # [tool.pytest] instead of [tool.pytest.ini_options]: silently ignored, no warning — settings just never apply
+topic::toml::gotchas::heterogeneous-array    # mixed-type arrays are valid in 1.0.0 but rejected by 0.5-era parsers (the old `toml` package) — a portability trap
+topic::toml::gotchas::aot-vs-nested-array    # [[x]] is an array of TABLES; [[1,2]] inside a value is a nested array — same brackets, unrelated meanings
+topic::toml::gotchas::env-vars               # no ${ENV_VAR} expansion: layer environment variables over parsed config in code, or the tool must implement it itself
+topic::toml::gotchas::leading-zero           # file modes and zero-padded numbers: 0644 is a parse error; write 0o644 or "0644"
 ```
 
 ---

@@ -22,14 +22,15 @@ all.
 changed how correct concurrent code is written rather than merely how it looks. Cards should teach the 3.11 idiom
 first and mention the older `gather`/`wait_for` form as the compatibility path. Anything written against
 `@asyncio.coroutine`, a `loop=` parameter, or manual `get_event_loop()` predates the current API; the `versions::*`
-subtree exists so that material can be dated rather than trusted.
+subtree exists so that material can be dated rather than trusted. Checked 2026-12-14 against the What's New pages
+through Python 3.15 (`TaskGroup.cancel()`); the policy system is removed in 3.16.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `topic::asyncio::cancel::shield` is
 justified; `topic::asyncio::task::cancel::shield::nested` is not.
 
 **Related files:**
 
-- `python.md` — `topic::python::concurrency::*` threads, the GIL, and multiprocessing; `topic::python::stdlib::*` the language machinery (generators, context managers, `contextvars`) asyncio is built from
+- `python.md` — `topic::python::concurrency::*` threads, the GIL, and multiprocessing; `functions::generators`, `oop-adv::context-managers`, and `concurrency::contextvars` the language machinery asyncio is built from
 - `fastapi.md` — `topic::fastapi::*` the framework that runs your coroutines, and its threadpool fallback for `def` handlers
 - `sqlalchemy.md` — `topic::sqlalchemy::async::*` the async engine and session, and why a driver must be async all the way down
 
@@ -101,7 +102,7 @@ topic::asyncio::coro::not-concurrent    # `await a(); await b()` is sequential �
 topic::asyncio::coro::sleep             # `asyncio.sleep(delay)` suspends without blocking; `asyncio.sleep(0)` is the explicit "let other tasks run" yield
 topic::asyncio::coro::return-value      # a coroutine returns normally; the value is what `await` evaluates to, or what `task.result()` yields
 topic::asyncio::coro::single-use        # a coroutine object is single-use — awaiting it twice raises RuntimeError; call the function again instead
-topic::asyncio::coro::detect            # `inspect.iscoroutinefunction` distinguishes an `async def` from a plain callable that happens to return a coroutine
+topic::asyncio::coro::detect            # `inspect.iscoroutinefunction` distinguishes an `async def` from a plain callable returning a coroutine; `asyncio.iscoroutinefunction` is deprecated (3.14), removed in 3.16
 topic::asyncio::coro::generator-history # pre-3.5 coroutines were generators with `yield from` and `@asyncio.coroutine` — the syntax is gone, the execution model is not
 ```
 
@@ -119,7 +120,7 @@ topic::asyncio::loop::time               # `loop.time()` is monotonic and unrela
 topic::asyncio::loop::run-until-complete # `loop.run_until_complete(aw)` and `loop.run_forever()` are the low-level entry points `asyncio.run` wraps
 topic::asyncio::loop::implementations    # SelectorEventLoop (epoll/kqueue/select) on Unix, ProactorEventLoop (IOCP) as the Windows default since 3.8
 topic::asyncio::loop::windows            # Windows caveats: the Proactor loop has no `add_reader` and no signal handlers, and some libraries still require the Selector loop
-topic::asyncio::loop::policy-deprecated  # the event-loop policy system is deprecated in 3.14 — pass `loop_factory` to `run`/`Runner` instead of installing a policy
+topic::asyncio::loop::policy-deprecated  # the event-loop policy system is deprecated in 3.14 and removed in 3.16 — pass `loop_factory` to `run`/`Runner` instead of installing a policy
 topic::asyncio::loop::one-per-thread     # a loop belongs to the thread running it; other threads must go through `call_soon_threadsafe` or `run_coroutine_threadsafe`
 topic::asyncio::loop::no-reentry         # a running loop cannot be re-entered — `asyncio.run` inside a coroutine raises, and `nest_asyncio` only patches around it
 topic::asyncio::loop::fd-watchers        # `loop.add_reader`/`add_writer` register raw file descriptors — how a C library or an exotic transport joins the loop
@@ -150,6 +151,7 @@ topic::asyncio::task::create-task      # `asyncio.create_task(coro)` schedules a
 topic::asyncio::task::is-a-future      # a Task is a Future wrapping a coroutine: the loop steps it forward and stores the result or exception it ends with
 topic::asyncio::task::starts-later     # the coroutine does not begin at `create_task` — it begins the next time the creating coroutine suspends
 topic::asyncio::task::eager-factory    # `asyncio.eager_task_factory` (3.12) runs the coroutine synchronously until its first real suspension, saving a loop trip
+topic::asyncio::task::eager-start      # create_task(coro, eager_start=True) (3.14): one eager task without installing a task factory
 topic::asyncio::task::strong-reference # keep a reference to every task you create: a fire-and-forget task can be garbage-collected mid-flight and simply stop
 topic::asyncio::task::background-set   # the idiom: hold tasks in a module-level `set` and `discard` them from a done callback — bounded, and collectible when finished
 topic::asyncio::task::name             # `create_task(coro, name="poller")` with `get_name`/`set_name` — names are what make a task dump readable
@@ -187,6 +189,7 @@ topic::asyncio::taskgroup::structured        # structured concurrency: task life
 topic::asyncio::taskgroup::vs-gather         # prefer it to `gather`: gather leaves siblings running after a failure and surfaces only the first exception
 topic::asyncio::taskgroup::no-late-add       # adding a task once the group has started shutting down raises — the boundary is enforced, not advisory
 topic::asyncio::taskgroup::cancellation      # cancelling the enclosing task cancels the group, which cancels its children and waits for them before propagating
+topic::asyncio::taskgroup::cancel-method     # tg.cancel() (3.15): early exit without an error — cancels unfinished tasks and the body, the block exits without CancelledError
 topic::asyncio::taskgroup::results           # the group returns nothing: keep the Task objects, or write into a list, and read results after the block exits
 topic::asyncio::taskgroup::nursery-origin    # the design comes from trio's nurseries by way of anyio — asyncio adopted the model, not merely the spelling
 ```
@@ -300,6 +303,7 @@ topic::asyncio::streams::start-server    # `await asyncio.start_server(handler, 
 topic::asyncio::streams::read-methods    # `read(n)`, `readexactly(n)`, `readline()`, `readuntil(sep)` — framing is your responsibility, and `read` may return short
 topic::asyncio::streams::write-drain     # `writer.write(data)` only buffers; `await writer.drain()` is where backpressure is applied, and skipping it grows the buffer without bound
 topic::asyncio::streams::close           # `writer.close()` followed by `await writer.wait_closed()` — closing without awaiting can discard buffered data
+topic::asyncio::streams::close-clients   # Server.close_clients() / abort_clients() (3.13): close or abort every connected client, which server.close() leaves open
 topic::asyncio::streams::eof             # an empty `read()` and `reader.at_eof()` mean the peer closed; `readexactly` raises IncompleteReadError in the same situation
 topic::asyncio::streams::tls             # pass `ssl=` to open_connection/start_server, or call `writer.start_tls()` to upgrade a connection already established
 topic::asyncio::streams::unix-sockets    # `open_unix_connection` / `start_unix_server` for local IPC without paying for the TCP stack
@@ -400,15 +404,16 @@ topic::asyncio::lifecycle::container         # in a container SIGTERM arrives wi
 ## Debugging and Introspection
 
 ```
-topic::asyncio::debug::mode          # debug mode via `asyncio.run(debug=True)`, `PYTHONASYNCIODEBUG=1`, or `-X dev` — off by default because it costs
-topic::asyncio::debug::slow-callback # it logs any callback or task step longer than `loop.slow_callback_duration` (0.1s) — the blocking-call detector
-topic::asyncio::debug::never-awaited # debug mode attaches the creation traceback to "coroutine was never awaited", turning a vague warning into a location
-topic::asyncio::debug::task-dump     # `asyncio.all_tasks()` with `task.get_coro()` and `get_stack()` prints what every task is currently waiting on
-topic::asyncio::debug::ps-pstree     # `python -m asyncio ps <pid>` and `pstree <pid>` (3.14) inspect the tasks of a *running* process from outside it
-topic::asyncio::debug::call-graph    # `asyncio.print_call_graph()` (3.14) renders the chain of awaits that led to the current task
-topic::asyncio::debug::names         # naming tasks is the difference between a readable dump and forty lines of `Task-17`
-topic::asyncio::debug::hang          # a hung service is usually one awaited future that nothing will ever complete — dump tasks before reaching for a profiler
-topic::asyncio::debug::tools         # `aiomonitor` opens a live console into a running loop; loop-lag metrics turn the same information into a dashboard
+topic::asyncio::debug::mode                # debug mode via `asyncio.run(debug=True)`, `PYTHONASYNCIODEBUG=1`, or `-X dev` — off by default because it costs
+topic::asyncio::debug::slow-callback       # it logs any callback or task step longer than `loop.slow_callback_duration` (0.1s) — the blocking-call detector
+topic::asyncio::debug::never-awaited       # debug mode attaches the creation traceback to "coroutine was never awaited", turning a vague warning into a location
+topic::asyncio::debug::task-dump           # `asyncio.all_tasks()` with `task.get_coro()` and `get_stack()` prints what every task is currently waiting on
+topic::asyncio::debug::ps-pstree           # `python -m asyncio ps <pid>` and `pstree <pid>` (3.14) inspect the tasks of a *running* process from outside it
+topic::asyncio::debug::call-graph          # `asyncio.print_call_graph()` (3.14) renders the chain of awaits that led to the current task
+topic::asyncio::debug::capture-call-graph  # asyncio.capture_call_graph() (3.14): the await graph as data, the programmatic twin of print_call_graph()
+topic::asyncio::debug::names               # naming tasks is the difference between a readable dump and forty lines of `Task-17`
+topic::asyncio::debug::hang                # a hung service is usually one awaited future that nothing will ever complete — dump tasks before reaching for a profiler
+topic::asyncio::debug::tools               # `aiomonitor` opens a live console into a running loop; loop-lag metrics turn the same information into a dashboard
 ```
 
 ---
@@ -478,6 +483,7 @@ topic::asyncio::versions::3-11           # 3.11 is the watershed: TaskGroup, `as
 topic::asyncio::versions::3-12           # 3.12 added `loop_factory` to `run`, the eager task factory, and deprecated `get_event_loop` outside a running loop
 topic::asyncio::versions::3-13           # 3.13 added `Queue.shutdown` and made `as_completed` usable as an async iterator over the original awaitables
 topic::asyncio::versions::3-14           # 3.14 added external introspection (`python -m asyncio ps`/`pstree`, call graphs) and deprecated the event-loop policy system
+topic::asyncio::versions::3-15           # 3.15 added TaskGroup.cancel(); the policy system and asyncio.iscoroutinefunction are removed in 3.16
 topic::asyncio::versions::target         # target 3.11+ where you can: TaskGroup and `timeout` change how correct code is written, not merely how it reads
 topic::asyncio::versions::free-threading # the free-threaded build removes the GIL but not the one-loop-per-thread model — asyncio and threads stay complementary
 ```

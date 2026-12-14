@@ -12,14 +12,16 @@ dates, lists, tuples), commands and mounted sub-applications, group callbacks an
 prompts, Rich integration, exits and exit codes, shell completion, testing with `CliRunner`, packaging as a console
 script, Click interoperability, and the pitfalls that bite in real tools. The Python language itself, Click's own API
 surface, and general CLI design theory are out of scope — see related files. In Typer the function signature is the
-CLI contract, so a type-hint change is an interface change; it is a thin, opinionated layer over Click, and the file
-stresses where that layer leaks.
+CLI contract, so a type-hint change is an interface change; it is a thin, opinionated layer over its own vendored copy
+of Click, and the file stresses where that layer leaks.
 
-**Version:** Typer is **pre-1.0** and still moving. Tags target the **0.1x line (0.15+)**, where `Annotated` is the
-recommended parameter style, and the `typer` package ships Rich and shellingham by default (`typer-slim` is the
-minimal install). Older material shows the default-value style (`name: str = typer.Option(...)`) — still supported, no
-longer recommended. Behavior that changed across minor releases (dashed command names, Click 8.x stderr handling) is
-called out explicitly on the cards it affects.
+**Version:** Typer is **pre-1.0** and still moving. Tags target the **0.2x line (0.29.3, 2026-11-26)**, checked
+2026-12-14 against the Typer release notes and PyPI. `Annotated` is the recommended parameter style; Typer needs
+Python 3.11+, vendors Click since 0.26 (no Click plugins, no adding a Typer app to an external Click group), validates
+parameters with Pydantic since 0.29 (`click_type=` removed), supports `Literal` choices since 0.19, and ships only as
+`typer` (`typer-slim` and `typer-cli` were discontinued in 0.24.1). Older material shows the default-value style
+(`name: str = typer.Option(...)`), still supported and no longer recommended, and Click-interop recipes that no longer
+work. Behavior that changed across minor releases is called out on the cards it affects.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `topic::typer::opt::*` and
 `topic::typer::types::*` earn their own subtrees; individual helper functions stay inside `topic::typer::out::*`
@@ -64,13 +66,14 @@ rather than growing a fourth level.
 topic::typer::concepts::what-is           # Typer: Python library for building CLIs from type hints; by Sebastián Ramírez (tiangolo), the FastAPI author
 topic::typer::concepts::type-hints        # type hints drive everything: parameter types become parsers, validators, help text, and completion
 topic::typer::concepts::declarative       # the function signature IS the CLI contract — changing an annotation changes the command-line interface
-topic::typer::concepts::built-on-click    # built on Click: Typer generates Click commands; Click's parsing, exit codes, and CliRunner are what actually run
+topic::typer::concepts::built-on-click    # built on Click: Typer generates Click commands; since 0.26 it vendors Click inside the package instead of depending on it
+topic::typer::concepts::vendored-click    # since 0.26 Typer vendors Click: no click dependency, no Click plugins, no adding Typer apps to external Click groups
 topic::typer::concepts::args-vs-options   # arguments vs options: a parameter with no `--name` is positional (Argument); a `--flag` form is an Option
 topic::typer::concepts::minimal-app       # minimal app: `def main(name: str): print(name)` plus `typer.run(main)` — a complete CLI with help and validation
 topic::typer::concepts::typer-run         # typer.run(func): one-shot helper that wraps a single function; fine for scripts, replaced by a Typer app when it grows
 topic::typer::concepts::app-object        # app object: `app = typer.Typer()` then `@app.command()` — the form every non-trivial CLI uses
 topic::typer::concepts::help-generated    # help is generated, not written: docstring → command help, type + default → parameter help, all for free
-topic::typer::concepts::packages          # packages: `typer` bundles Rich and shellingham; `typer-slim` is the dependency-minimal build for constrained installs
+topic::typer::concepts::packages          # packages: `typer` always brings Rich and shellingham; `typer-slim` and `typer-cli` were discontinued in 0.24.1
 topic::typer::concepts::pre-one-zero      # pre-1.0: 0.x versions have shipped behavior changes (command naming, Click majors) — pin the version in real tools
 ```
 
@@ -111,7 +114,7 @@ topic::typer::param::hidden               # hidden=True: keep a parameter functi
 topic::typer::param::rich-help-panel      # rich_help_panel="Advanced": group parameters (and commands) into named sections in Rich-rendered help
 topic::typer::param::envvar               # envvar="APP_TOKEN": read the value from an environment variable when the flag is absent
 topic::typer::param::callback-validation  # callback=fn: run a validator after parsing; raise typer.BadParameter for a clean usage error
-topic::typer::param::parser-custom        # parser=fn: convert the raw string into a custom type; click_type= to hand over a full Click ParamType
+topic::typer::param::parser-custom        # parser=fn: convert the raw string into a custom type; click_type= was removed in 0.29
 topic::typer::param::name-conversion      # name conversion: a `max_size` parameter becomes `--max-size`; pass an explicit name to control it
 ```
 
@@ -172,8 +175,10 @@ topic::typer::types::uuid                 # uuid.UUID: validated and converted; 
 topic::typer::types::list                 # List[X]: a variadic argument or a repeatable option, depending on where it is declared
 topic::typer::types::tuple                # Tuple[X, Y]: a fixed-arity group of values consumed together
 topic::typer::types::bool                 # bool: always a flag, never a value — `--flag true` is not the interface Typer builds
-topic::typer::types::custom-parser        # custom types: parser=fn for a simple conversion, click_type=MyParamType for full control including completion
-topic::typer::types::unsupported          # unsupported shapes: dicts, nested models, and Literal have no CLI mapping — take a string and parse it yourself
+topic::typer::types::custom-parser        # custom types: parser=fn for a conversion; click_type= is gone since 0.29, so full Click ParamTypes no longer plug in
+topic::typer::types::unsupported          # unsupported shapes: dicts and nested models have no CLI mapping — take a string and parse it yourself (Literal is supported, see types::literal)
+topic::typer::types::literal              # Literal["dev", "prod"] (0.19): a fixed choice set without defining an Enum
+topic::typer::types::pydantic-validation  # since 0.29 parameter values are validated by Pydantic: stricter conversion, Pydantic datetime parsing; click_type= removed
 ```
 
 ---
@@ -189,6 +194,7 @@ topic::typer::cmd::short-help             # short_help="...": override the one-l
 topic::typer::cmd::epilog                 # epilog="...": trailing text under the help body — the place for examples and links
 topic::typer::cmd::hidden                 # hidden=True: keep the command callable but out of the listing
 topic::typer::cmd::deprecated             # deprecated=True: marks the command in help; announce the replacement in the docstring
+topic::typer::cmd::typo-suggestions       # a mistyped command name gets "did you mean" suggestions, on by default since 0.20
 topic::typer::cmd::rich-help-panel        # rich_help_panel="Management": group commands into sections so a large CLI's help stays readable
 topic::typer::cmd::add-typer              # app.add_typer(sub_app, name="users"): mount a whole Typer app as a command group — `tool users list`
 topic::typer::cmd::sub-app-help           # sub-app help: pass help= to add_typer or give the sub-app a callback with a docstring
@@ -252,9 +258,10 @@ topic::typer::errors::exit-codes-map      # exit codes: 0 success, 1 abort or un
 topic::typer::errors::usage-error         # usage errors print usage plus the message and exit 2 — CI scripts that only check `!= 0` are fine, `== 1` are not
 topic::typer::errors::unhandled           # unhandled exception: Typer prints a Rich traceback and exits 1 — catch expected failures and convert them to messages
 topic::typer::errors::pretty-exceptions   # pretty exceptions: Rich-formatted tracebacks are on by default; readable locally, noisy in logs
-topic::typer::errors::show-locals         # pretty_exceptions_show_locals defaults to True — tracebacks can print tokens and passwords; disable it for anything shipped
+topic::typer::errors::show-locals         # pretty_exceptions_show_locals: off by default since 0.23 (True before) — when on, tracebacks can print tokens and passwords
 topic::typer::errors::disable-pretty      # pretty_exceptions_enable=False: plain Python tracebacks; the right choice for tools whose output is collected by machines
 topic::typer::errors::env-standard-tb     # TYPER_STANDARD_TRACEBACK=1: environment escape hatch to get the plain traceback without changing code
+topic::typer::errors::use-rich-env        # TYPER_USE_RICH=0 disables Rich output entirely; TYPER_STANDARD_TRACEBACK gives plain tracebacks
 topic::typer::errors::message-vs-trace    # error UX rule: expected failures get a one-line stderr message and a non-zero exit; only bugs deserve a traceback
 ```
 
@@ -284,7 +291,7 @@ topic::typer::test::cli-runner            # typer.testing.CliRunner: invokes the
 topic::typer::test::invoke                # runner.invoke(app, ["users", "create", "--name", "a"]): arguments as a LIST of strings, exactly as argv would hold them
 topic::typer::test::exit-code             # assert result.exit_code == 0 first: it catches failures that a stdout assertion would silently pass
 topic::typer::test::stdout                # result.stdout / result.output: captured text; assert on stable fragments, not on full Rich-formatted layout
-topic::typer::test::stderr                # stderr capture: separated from stdout in recent Click versions — check the behavior for your pinned Click major
+topic::typer::test::stderr                # stderr capture: CliRunner keeps result.stderr separate from result.output; mix_stderr was removed in 0.16
 topic::typer::test::input                 # input="y\n": drive interactive prompts and confirmations from a test
 topic::typer::test::env                   # env={"APP_TOKEN": "x"}: exercise envvar-backed options without touching the real environment
 topic::typer::test::exception             # result.exception and result.exc_info: inspect what actually blew up when exit_code is unexpectedly 1
@@ -307,7 +314,7 @@ topic::typer::dist::uv-tool               # uv tool install / uvx: the modern eq
 topic::typer::dist::pep-723               # PEP 723 script: inline `# /// script` metadata declaring typer as a dependency, run with `uv run tool.py`
 topic::typer::dist::version-metadata      # version reporting: importlib.metadata.version("mypkg") — read the installed version, never hardcode a second copy
 topic::typer::dist::pin-typer             # pin the dependency: Typer is pre-1.0, so `typer>=0.15,<0.16`-style bounds prevent a minor release changing your CLI
-topic::typer::dist::slim-dependency       # typer-slim: drop Rich and shellingham when image size or dependency count matters, accepting plainer help
+topic::typer::dist::slim-dependency       # typer-slim was discontinued in 0.24.1; when install size matters, argparse is the lighter choice
 topic::typer::dist::startup-time          # startup cost: import time is user-visible on every invocation — see advanced::lazy-imports before adding heavy dependencies
 ```
 
@@ -317,13 +324,13 @@ topic::typer::dist::startup-time          # startup cost: import time is user-vi
 
 ```
 topic::typer::click::relationship         # Typer builds Click objects: every Typer decorator ends up as a Click Command or Group at runtime
-topic::typer::click::get-command          # typer.main.get_command(app): obtain the underlying Click object — the bridge to anything Click-shaped
-topic::typer::click::mix-into-group       # mixing: convert the Typer app and add it to an existing click.Group, so a legacy CLI can grow Typer commands
+topic::typer::click::get-command          # typer.main.get_command(app): the underlying command object; since 0.26 it is the vendored Click, so external Click tooling does not accept it
+topic::typer::click::mix-into-group       # mixing a Typer app into an external click.Group stopped working in 0.26 (vendored Click); migrate the legacy CLI instead
 topic::typer::click::exceptions           # typer.Exit/Abort/BadParameter wrap Click's equivalents — Click-based advice about exceptions applies directly
 topic::typer::click::helpers-reexported   # echo, secho, style, prompt, confirm, progressbar are Click functions re-exported by Typer, not reimplementations
-topic::typer::click::params-passthrough   # passthrough: click_type=, context_settings=, and callback= expose Click features Typer has no shorthand for
-topic::typer::click::version-compat       # Click majors leak through: parsing details, stderr capture, and help formatting change with Click 8.x — pin both
-topic::typer::click::ecosystem            # Click ecosystem: plugin and completion packages assume Click objects; reach them via get_command when needed
+topic::typer::click::params-passthrough   # passthrough: context_settings= and callback= expose features Typer has no shorthand for; click_type= was removed in 0.29
+topic::typer::click::version-compat       # Click is vendored since 0.26, so its version no longer floats under you; pin Typer itself, which still changes behavior in minors
+topic::typer::click::ecosystem            # Click ecosystem: Click plugins and extension packages do not work with Typer since 0.26 (vendored Click)
 ```
 
 ---
@@ -350,10 +357,10 @@ topic::typer::advanced::forwarding        # wrapping another tool: ignore_unknow
 
 ```
 topic::typer::vs::argparse                # vs argparse: argparse is stdlib and dependency-free but imperative and verbose; Typer trades a dependency for the signature-as-interface model
-topic::typer::vs::click                   # vs Click: Typer IS Click with a type-hint front end — less boilerplate; Click gives finer control and a bigger plugin ecosystem
+topic::typer::vs::click                   # vs Click: Typer started as Click with a type-hint front end; since 0.26 it carries its own copy, so the Click plugin ecosystem is out of reach
 topic::typer::vs::fire                    # vs Fire: Fire exposes objects automatically with no declaration; Typer's interface is explicit, reviewable, and stable
 topic::typer::vs::task-runners            # vs Make/Task/just: task runners orchestrate project commands; Typer is for a program you ship and version
-topic::typer::vs::dependency-weight       # dependency weight: full `typer` pulls Rich and shellingham; typer-slim or argparse when the install budget is tight
+topic::typer::vs::dependency-weight       # dependency weight: `typer` pulls Rich, shellingham, and Pydantic (0.29); argparse when the install budget is tight
 topic::typer::vs::when-not                # when not to use it: a ten-line script (sys.argv), a plugin for a Click-based host, or an environment that forbids dependencies
 topic::typer::vs::migration               # migrating from argparse: port one command at a time behind the same entry point; the CLI contract is what must not change
 ```
@@ -372,12 +379,12 @@ topic::typer::gotchas::optional-required  # Optional[str] does NOT mean optional
 topic::typer::gotchas::list-default       # list-valued parameters: default to None and normalize inside the body; a mutable [] default is a lint error and a shared-state trap
 topic::typer::gotchas::underscore-rename  # command name churn: underscore-to-dash conversion changed across 0.x releases — always pass an explicit command name
 topic::typer::gotchas::prompt-in-ci       # prompt=True hangs or fails in CI: always pair an interactive option with an envvar and a non-interactive flag
-topic::typer::gotchas::locals-leak        # Rich tracebacks with show_locals print variable contents — including tokens — into logs; disable before shipping
+topic::typer::gotchas::locals-leak        # Rich tracebacks with show_locals print variable contents — including tokens — into logs; leave it off (the default since 0.23)
 topic::typer::gotchas::rich-markup        # Rich markup eats text: with rich_markup_mode set, a literal [tag] in help or output disappears — escape it or turn markup off
 topic::typer::gotchas::exit-code-two      # usage errors exit with 2, not 1: shell wrappers testing for exactly 1 misclassify bad-flag failures as success
 topic::typer::gotchas::return-vs-exit     # returning a value does nothing and `return typer.Exit(1)` exits 0 — Exit must be RAISED
 topic::typer::gotchas::completion-missing # completion silently absent when the tool is run as a .py file, or when the shell config was not reloaded after install
-topic::typer::gotchas::annotated-import   # Annotated comes from typing on modern Python and typing_extensions on older ones — add the dependency if you support 3.8
+topic::typer::gotchas::annotated-import   # Annotated comes from typing; Typer needs Python 3.11+ and dropped its typing_extensions dependency (0.21.2)
 topic::typer::gotchas::docstring-format   # the whole docstring becomes help text: a long implementation-detail docstring turns into user-facing noise
 topic::typer::gotchas::stdout-piping      # Rich output detects non-TTY and drops styling and table borders — never let scripts parse the human format
 topic::typer::gotchas::version-pinning    # pre-1.0 upgrades have changed defaults and naming; an unpinned Typer means a CLI that can change under your users

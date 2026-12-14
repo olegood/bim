@@ -16,11 +16,13 @@ the pitfalls that make a matrix pass while testing nothing. pytest itself, testi
 out of scope — see related files. tox is where a library's support matrix becomes something CI proves, through
 isolation (a scrubbed environment and a built distribution) and one definition for laptop and pipeline.
 
-**Version:** this taxonomy targets the **tox 4.x** line. tox 4 (December 2022) was a ground-up rewrite: the plugin API
-changed completely, config parsing became strict, PEP 517 isolated builds became the default, and `setup.cfg`
-configuration was dropped. Native TOML configuration (`tox.toml` and a real `[tool.tox]` table) arrived later in the
-4.2x line — older material shows only the `legacy_tox_ini` string bridge. Config keys carry both a tox 3 and a tox 4
-spelling (`setenv`/`set_env`); cards should use the tox 4 name and mention the alias.
+**Version:** this taxonomy targets the **tox 4.x** line (4.68.4, 2026-12-13; Python 3.11+), checked 2026-12-14 against
+the tox changelog and configuration reference. tox 4 (December 2022) was a ground-up rewrite: the plugin API changed
+completely, config parsing became strict, and PEP 517 isolated builds became the default. Native TOML configuration
+(`tox.toml` and a real `[tool.tox]` table) arrived in the 4.2x line, and since 4.59 INI (`tox.ini`, `setup.cfg`,
+`legacy_tox_ini`) is deprecated and frozen: new features such as `product` env lists, `env_base` templates, and
+`pylock` inputs land in TOML only. Config keys carry both a tox 3 and a tox 4 spelling (`setenv`/`set_env`); cards
+should use the tox 4 name and mention the alias.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `topic::tox::config::pyproject` is
 justified; `topic::tox::config::files::pyproject` is not.
@@ -88,7 +90,7 @@ topic::tox::install::pipx                # `pipx install tox` — the recommende
 topic::tox::install::uv-tool             # `uv tool install tox --with tox-uv` (or `uvx --with tox-uv tox`) — tox as a managed tool with its plugins attached
 topic::tox::install::pip                 # `pip install tox` into a project venv works, but couples the runner to the environment it is supposed to create
 topic::tox::install::requires            # `requires = ["tox>=4.21", "tox-uv"]` — tox auto-provisions a matching tox when the running one is too old or lacks plugins
-topic::tox::install::min-version         # `min_version` (`minversion`) fails fast with a clear message instead of surfacing as a confusing config error
+topic::tox::install::min-version         # `min_version` (`minversion`) fails fast on an old tox; deprecated since 4.28 in favor of `requires = ["tox>=4.x"]`
 topic::tox::install::provision-env       # the provisioned tox lives in `.tox/.tox`; `--no-provision` turns auto-provisioning into an error (and can dump the requirements)
 topic::tox::install::pin-in-ci           # pin tox's own version in CI — strictness and defaults do move across 4.x releases
 topic::tox::install::version-plugins     # `tox --version` prints tox's version *and* every loaded plugin — the first step when a plugin key is "unknown"
@@ -100,7 +102,7 @@ topic::tox::install::version-plugins     # `tox --version` prints tox's version 
 
 ```
 topic::tox::cli::bare                    # bare `tox` runs every env in `env_list` in order and ends with a summary table of per-env result and duration
-topic::tox::cli::run                     # tox 4 has subcommands: `run` (`r`), `run-parallel` (`p`), `list` (`l`), `config` (`c`), `devenv`, `depends`, `quickstart`
+topic::tox::cli::run                     # tox 4 subcommands: `run` (`r`), `run-parallel` (`p`), `list` (`l`), `config` (`c`), `exec` (`e`), `devenv`, `depends`, `schema`, `quickstart`
 topic::tox::cli::select                  # `-e py311` / `-e py311,lint` runs only the named envs; `-e ALL` expands to every defined env regardless of `env_list`
 topic::tox::cli::factor-select           # `-f lint` / `-f py311 django42` selects by factor instead of exact name — the matrix-friendly filter
 topic::tox::cli::list                    # `tox list` shows envs with descriptions; `-a`/`--listenvs-all` includes those not in `env_list`
@@ -120,17 +122,18 @@ topic::tox::cli::depends-cmd             # `tox depends` renders the dependency 
 ## Configuration Files
 
 ```
-topic::tox::config::tox-ini              # `tox.ini` with `[tox]` and `[testenv*]` sections — the original format and still the most widely seen
+topic::tox::config::tox-ini              # `tox.ini` with `[tox]` and `[testenv*]` sections — the original format, still the most widely seen; INI is deprecated and frozen
 topic::tox::config::pyproject            # `pyproject.toml` under `[tool.tox]` — native TOML config from the 4.2x line; keeps all project config in one file
 topic::tox::config::tox-toml             # `tox.toml` — standalone TOML with the same keys as the INI, but typed values instead of parsed strings
 topic::tox::config::legacy-ini-in-toml   # `[tool.tox] legacy_tox_ini = """..."""` — the older bridge embedding INI text inside pyproject.toml
-topic::tox::config::setup-cfg            # `setup.cfg` `[tox:tox]` support was dropped in tox 4 — config left there stops applying, without an error
-topic::tox::config::discovery            # discovery order: tox.ini → tox.toml → pyproject.toml, walking up from the cwd; `-c` targets another file or directory
-topic::tox::config::root-section         # `[tox]` (`[tool.tox]`) holds globals: `env_list`, `requires`, `min_version`, `skip_missing_interpreters`, `labels`
+topic::tox::config::setup-cfg            # `setup.cfg` `[tox:tox]` is still read by tox 4 but deprecated with the rest of INI; move it to `tox.toml` or `[tool.tox]`
+topic::tox::config::discovery            # discovery order: tox.ini → setup.cfg → pyproject `[tool.tox]` → pyproject `legacy_tox_ini` → tox.toml, walking up from the cwd; `-c` targets another file
+topic::tox::config::root-section         # `[tox]` (`[tool.tox]`) holds globals: `env_list`, `requires`, `skip_missing_interpreters`, `labels`; `min_version` is deprecated
 topic::tox::config::env-list             # `env_list` (`envlist`) is the default set and order of environments a bare `tox` runs — not the set of envs that exist
 topic::tox::config::tox-root             # `tox_root` is the config file's directory; every relative path in the config resolves against it
 topic::tox::config::work-dir             # `work_dir` (default `{tox_root}/.tox`) holds the environments; `TOX_WORK_DIR` relocates it for containers or read-only trees
 topic::tox::config::ini-vs-toml          # INI values are strings tox parses; TOML values carry real types — TOML removes a class of quoting and list-splitting mistakes
+topic::tox::config::ini-deprecated       # INI (tox.ini, setup.cfg, legacy_tox_ini) is deprecated and frozen (4.59) — new features land in TOML only
 topic::tox::config::gitignore            # `.tox/` is build output: gitignore it, never ship it, and expect it to be reconstructible from config alone
 ```
 
@@ -164,6 +167,7 @@ topic::tox::deps::requirements-file      # `deps = -r requirements/test.txt` reu
 topic::tox::deps::constraints            # `deps = -c constraints.txt` applies constraints without adding requirements — how transitive versions get pinned
 topic::tox::deps::extras                 # `extras = test,docs` installs the project's own optional-dependency groups rather than restating them
 topic::tox::deps::dependency-groups      # `dependency_groups = ["test"]` consumes PEP 735 `[dependency-groups]` from pyproject.toml (recent 4.x)
+topic::tox::deps::pylock                 # pylock = "pylock.toml" (4.44): a PEP 751 lock file as input, exclusive with deps, filtered by extras, groups, markers
 topic::tox::deps::factor-conditional     # `django42: Django>=4.2,<5` — a factor prefix limits a dependency to environments carrying that factor
 topic::tox::deps::negated-factor         # `!py39: tomli-w` applies to every environment *without* the factor — the "everything except" form
 topic::tox::deps::change-detection       # tox re-installs when `deps` values change, but not when a referenced requirements file's contents change — `-r` is the fix
@@ -182,6 +186,7 @@ topic::tox::commands::basic              # `commands` is a newline-separated lis
 topic::tox::commands::failure            # a non-zero exit marks the environment FAIL and stops it — later command lines do not run
 topic::tox::commands::ignore-prefix      # a leading `-` ignores that line's exit code (`- coverage report`); keep it rare, it hides real failures
 topic::tox::commands::pre-post           # `commands_pre` and `commands_post` bracket `commands`; `commands_post` still runs after a failure, which is what makes cleanup reliable
+topic::tox::commands::lifecycle-hooks    # extra_setup_commands (4.37), recreate_commands (4.42), commands_retry (4.40), interrupt_post_commands (4.50)
 topic::tox::commands::posargs            # `pytest {posargs}` forwards CLI arguments; `{posargs:tests}` supplies a default when none were given
 topic::tox::commands::allowlist          # `allowlist_externals` permits commands from outside the env (`git`, `make`, `docker`) — without it tox warns about the escape
 topic::tox::commands::envpython          # invoke `python` (resolved to the env's interpreter), never a system path — running inside the env is the entire point
@@ -207,6 +212,7 @@ topic::tox::subst::path-sep              # `{/}` is the OS path separator and `{
 topic::tox::subst::package               # `{package}` is the built distribution's path; `{work_dir}` and `{env_name}` complete the everyday set
 topic::tox::subst::tty                   # `{tty:on:off}` chooses a value depending on whether tox has a terminal — typically for `--color` flags
 topic::tox::subst::escaping              # `\{` escapes a literal brace; unescaped braces inside a regex or format string are the usual substitution error
+topic::tox::subst::toml-if               # { replace = "if", condition = "factor.linux and env.CI", then = ..., else = ... } — TOML's factor conditionals
 topic::tox::subst::lazy-resolution       # substitutions resolve per environment and recursively — `tox config -e <env>` is how you see the final value
 ```
 
@@ -239,7 +245,9 @@ topic::tox::factors::py-factor           # a `pyXY` factor implies the interpret
 topic::tox::factors::conditional-values  # factor-prefixed `deps`, `set_env`, and `commands` lines let a single `[testenv]` serve the entire matrix
 topic::tox::factors::negation            # `!django50: ...` applies to every env lacking the factor — how "all but the newest" is expressed
 topic::tox::factors::multi-factor        # `py311-django42: ...` requires *both* factors present, narrowing a value to specific matrix cells
-topic::tox::factors::exclusion           # there is no "minus" operator: exclude a combination by enumerating `env_list` explicitly instead of generating it
+topic::tox::factors::exclusion           # INI has no "minus" operator — enumerate `env_list`; in TOML, `product` takes an `exclude` list (4.43)
+topic::tox::factors::toml-product        # env_list = [{ product = [["3.13", "3.14"], ["django42", "django50"]], exclude = [...] }] (4.43); range dicts { prefix, start, stop }
+topic::tox::factors::env-base            # [env_base.test] with factors = [...] (4.46): a named template generating test-3.13, test-3.14; lookup env → env_base → env_run_base
 topic::tox::factors::readability-limit   # three generative dimensions produce dozens of envs; past that, explicit sections or a CI-side matrix read better
 topic::tox::factors::naming-convention   # factor names become CI job names and `-f` filter keys — choose short, stable, meaningful ones
 ```
@@ -251,7 +259,7 @@ topic::tox::factors::naming-convention   # factor names become CI job names and 
 ```
 topic::tox::package::why                 # tox builds and installs a distribution so tests catch missing package data, bad entry points, and broken metadata
 topic::tox::package::pep517              # PEP 517/518 isolated builds are the tox 4 default; tox 3's `isolated_build` opt-in is now a no-op key
-topic::tox::package::modes               # `package = wheel` (default), `sdist`, `editable`, `editable-legacy`, `skip`, `external` — chosen per environment
+topic::tox::package::modes               # `package = wheel` (default), `sdist`, `sdist-wheel`, `editable`, `editable-legacy`, `deps-only`, `skip`, `external` — chosen per environment
 topic::tox::package::wheel-vs-sdist      # an `sdist` env proves the source archive is complete (MANIFEST, build files); wheels are faster and what consumers install
 topic::tox::package::pkg-env             # the build runs in a hidden `.pkg` environment holding the backend's build requirements, shared across test envs
 topic::tox::package::wheel-build-env     # `wheel_build_env` shares one built wheel between compatible environments instead of rebuilding per env
@@ -267,15 +275,16 @@ topic::tox::package::backend-agnostic    # setuptools, hatchling, flit, poetry-c
 ## Interpreter Discovery
 
 ```
-topic::tox::interp::basepython           # `base_python` (`basepython`) names the interpreter: `python3.12`, an absolute path, or a spec tox resolves
-topic::tox::interp::implicit             # the `pyXY` factor sets `base_python` implicitly — setting it in `[testenv]` pins the whole matrix to one interpreter, usually by mistake
-topic::tox::interp::conflict             # `ignore_base_python_conflict = true` lets the env name win over a conflicting `base_python` rather than erroring out
-topic::tox::interp::discovery            # discovery runs through virtualenv: PATH, the running interpreter, the Windows `py` launcher, and (with tox-uv) uv's managed builds
-topic::tox::interp::skip-missing         # `skip_missing_interpreters = true` turns "3.9 not installed" into SKIP instead of FAIL — reasonable locally
-topic::tox::interp::ci-strict            # set `skip_missing_interpreters = false` in CI so a missing interpreter fails the build instead of quietly passing
-topic::tox::interp::multiple-installed   # every interpreter in the matrix must already exist on the machine — pyenv, uv, deadsnakes, or one CI job per version supplies them
-topic::tox::interp::other-implementations # `pypy311`, `graalpy`, and free-threaded CPython are addressable as factors; the matrix is not CPython-only
-topic::tox::interp::not-a-version-manager # tox does not install interpreters itself (tox-uv aside) — provisioning them belongs to the environment around it
+topic::tox::interp::basepython             # `base_python` (`basepython`) names the interpreter: `python3.12`, an absolute path, or a spec tox resolves
+topic::tox::interp::default-base-python    # default_base_python (4.42) and base_python_file = ".python-version" (4.51): the interpreter when no factor names one
+topic::tox::interp::implicit               # the `pyXY` factor sets `base_python` implicitly — setting it in `[testenv]` pins the whole matrix to one interpreter, usually by mistake
+topic::tox::interp::conflict               # `ignore_base_python_conflict = true` lets the env name win over a conflicting `base_python` rather than erroring out
+topic::tox::interp::discovery              # discovery runs through virtualenv: PATH, the running interpreter, the Windows `py` launcher, and (with tox-uv) uv's managed builds
+topic::tox::interp::skip-missing           # `skip_missing_interpreters = true` turns "3.9 not installed" into SKIP instead of FAIL — reasonable locally
+topic::tox::interp::ci-strict              # set `skip_missing_interpreters = false` in CI so a missing interpreter fails the build instead of quietly passing
+topic::tox::interp::multiple-installed     # every interpreter in the matrix must already exist on the machine — pyenv, uv, deadsnakes, or one CI job per version supplies them
+topic::tox::interp::other-implementations  # `pypy311`, `graalpy`, and free-threaded CPython are addressable as factors; the matrix is not CPython-only
+topic::tox::interp::not-a-version-manager  # tox does not install interpreters itself (tox-uv aside) — provisioning them belongs to the environment around it
 ```
 
 ---
@@ -377,7 +386,7 @@ topic::tox::migrate::mostly-compatible   # most tox 3 configs run unchanged on t
 topic::tox::migrate::key-renames         # keys gained snake_case names — `setenv`→`set_env`, `passenv`→`pass_env`, `changedir`→`change_dir`; the old spellings still work
 topic::tox::migrate::allowlist           # `whitelist_externals` became `allowlist_externals` — a rename that must actually be applied
 topic::tox::migrate::isolated-build      # `isolated_build = true` is the tox 4 default and the key is inert; PEP 517 builds are no longer opt-in
-topic::tox::migrate::setup-cfg           # `[tox:tox]` in `setup.cfg` is no longer read, so that configuration silently stops applying
+topic::tox::migrate::setup-cfg           # `[tox:tox]` in `setup.cfg` still works in tox 4 but is deprecated INI; migrate it to `tox.toml` or `[tool.tox]`
 topic::tox::migrate::strict-config       # tox 4 errors on unknown or malformed keys tox 3 ignored — the first run after upgrading is where they all surface
 topic::tox::migrate::plugin-rewrite      # tox 3 plugins do not load on tox 4; verify every plugin has a 4.x release before upgrading a repository's CI
 topic::tox::migrate::parallel-flags      # `--parallel--safe-build` is gone — parallel builds are safe by default in tox 4

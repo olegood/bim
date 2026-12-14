@@ -17,13 +17,15 @@ full API surface are out of scope — see related files. It is the framework lay
 the route table, request parser, validation layer and API docs into one function signature, so most production
 surprises come from not knowing which layer — Starlette, Pydantic, the DI system, or the event loop — is in charge.
 
-**Version:** Tags target the **modern FastAPI line** — Pydantic **v2** (required since 0.100), the `lifespan` context
-manager (since 0.93, replacing `@app.on_event`), OpenAPI **3.1** output (since 0.99), the `Annotated` parameter style
-(recommended since 0.95), and the `fastapi` CLI shipped in the `fastapi[standard]` extra. FastAPI is still **0.x**:
-minor releases have deprecated APIs and changed defaults, so pin it. Older material is easy to spot and will mislead —
-Pydantic v1 (`@validator`, `.dict()`, `orm_mode`), `@app.on_event("startup")`, and the pre-`Annotated` `q: str =
-Query(None)` style. Where behavior changed across releases (dependency teardown moving after the response, form and
-query models) it is called out on the card it affects.
+**Version:** Tags target the **modern FastAPI line** (0.168.0, 2026-12-11; Python 3.11+), checked 2026-12-14 against
+the FastAPI release notes: Pydantic **v2** only (v1 support was dropped in 0.126, the `pydantic.v1` namespace in
+0.128), the `lifespan` context manager (since 0.93, replacing `@app.on_event`), OpenAPI **3.1** output (since 0.99),
+the `Annotated` parameter style (recommended since 0.95), the `fastapi` CLI in the `fastapi[standard]` extra,
+`Depends(scope=)` for dependency lifetimes, and native SSE and OpenTelemetry. FastAPI is still **0.x**: minor releases
+have deprecated APIs and changed defaults, so pin it. Older material is easy to spot and will mislead — Pydantic v1
+(`@validator`, `.dict()`, `orm_mode`), `@app.on_event("startup")`, `ORJSONResponse` for speed, and the pre-`Annotated`
+`q: str = Query(None)` style. Where behavior changed across releases (dependency teardown moving before and back after
+the response, strict JSON content types) it is called out on the card it affects.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards. `deps::*`, `security::*`,
 `gotchas::*`, and `params::*` each earn their own subtree; individual response classes stay inside `response::*`
@@ -102,7 +104,7 @@ topic::fastapi::app::router-dependencies  # dependencies= on the router: run for
 topic::fastapi::app::global-dependencies  # FastAPI(dependencies=[...]): app-wide dependencies; execution order is app → router → path operation
 topic::fastapi::app::mount                # app.mount("/static", ...): attach any ASGI app under a path — StaticFiles, another framework, or a WSGI app via WSGIMiddleware
 topic::fastapi::app::sub-apps             # sub-applications: mount a second FastAPI app to get an independently versioned surface with its own /docs
-topic::fastapi::app::root-path            # root_path="/api": tells the app it is served under a prefix stripped by a proxy — without it, docs and generated URLs break
+topic::fastapi::app::root-path            # root_path: the app is served under a prefix a proxy strips; FastAPI(root_path=) is deprecated (0.146) — use `fastapi run --root-path`
 topic::fastapi::app::state                # app.state: a namespace for process-wide objects (clients, pools) set at startup; per-process, not shared across workers
 topic::fastapi::app::openapi-tags         # openapi_tags=[{"name": ..., "description": ...}]: descriptions and ordering for the tag sections in the docs
 topic::fastapi::app::redirect-slashes     # redirect_slashes (Starlette default True): /items/ redirects to /items — surprising behind proxies and in strict clients
@@ -171,6 +173,7 @@ topic::fastapi::body::upload-file         # UploadFile: a spooled temporary file
 topic::fastapi::body::multiple-files      # list[UploadFile]: multi-file upload from one form field
 topic::fastapi::body::multipart-dep       # Form and File need `python-multipart` installed — missing it is a startup error, not a request error
 topic::fastapi::body::get-no-body         # GET with a body: technically expressible, rejected by proxies and clients in practice — use query parameters or POST a search
+topic::fastapi::body::strict-content-type # JSON bodies require a JSON Content-Type by default (0.132); strict_content_type=False for sloppy clients
 ```
 
 ---
@@ -201,25 +204,26 @@ topic::fastapi::validation::v1-v2         # Pydantic v1 vs v2: .dict()→.model_
 ## Responses and Status Codes
 
 ```
-topic::fastapi::response::return-annotation # the return type annotation IS the response model in modern FastAPI — validated, filtered, and documented from the signature
-topic::fastapi::response::response-model  # response_model= on the decorator: the explicit form; still needed when the return annotation cannot express the wire shape
-topic::fastapi::response::filtering       # the response model FILTERS the output: fields not on it are dropped, which is why it is a security boundary, not documentation
-topic::fastapi::response::separate-models # separate input and output models: UserCreate accepts a password, UserPublic cannot express one — the shape enforces the rule
-topic::fastapi::response::exclude-unset   # response_model_exclude_unset=True: omit fields the handler never set, so defaults do not masquerade as real values
-topic::fastapi::response::exclude-none    # response_model_exclude_none / _exclude_defaults / _include / _exclude: finer output shaping for one operation
-topic::fastapi::response::status-code     # status_code on the decorator sets the success status; errors set theirs by raising, never by returning
-topic::fastapi::response::status-constants # `from fastapi import status` then status.HTTP_201_CREATED — readable and greppable instead of bare integers
-topic::fastapi::response::no-content      # 204 No Content must have an empty body — return None; returning a value produces a malformed response
-topic::fastapi::response::classes         # Response classes: JSONResponse, PlainTextResponse, HTMLResponse, RedirectResponse, FileResponse, StreamingResponse
-topic::fastapi::response::orjson          # ORJSONResponse / UJSONResponse: faster serializers for large payloads; each needs its own dependency installed
-topic::fastapi::response::streaming       # StreamingResponse(generator): stream a body that is not fully in memory — exports, proxied downloads, token streams
-topic::fastapi::response::file            # FileResponse(path): send a file with correct headers; the reverse proxy or object storage usually does this better
-topic::fastapi::response::direct          # returning a Response object BYPASSES the response model and serialization entirely — fast, and a silent way to leak fields
-topic::fastapi::response::response-param  # `response: Response` parameter: set status_code, headers, or cookies while still returning a normal model
-topic::fastapi::response::headers-cookies # headers= / set_cookie(): response headers and cookies; cookies need Secure, HttpOnly, and SameSite set deliberately
-topic::fastapi::response::extra-responses # responses={404: {"model": Error}}: document error responses so generated clients and consumers know what to expect
-topic::fastapi::response::default-class   # default_response_class on the app or router: change the serializer once instead of per route
-topic::fastapi::response::jsonable-encoder # jsonable_encoder(obj): convert models, datetimes, and UUIDs to JSON-safe primitives — needed when writing JSON yourself
+topic::fastapi::response::return-annotation       # the return type annotation IS the response model in modern FastAPI — validated, filtered, and documented from the signature
+topic::fastapi::response::response-model          # response_model= on the decorator: the explicit form; still needed when the return annotation cannot express the wire shape
+topic::fastapi::response::pydantic-serialization  # a declared response model or return type is serialized to JSON by Pydantic in Rust (0.130), about twice as fast
+topic::fastapi::response::filtering               # the response model FILTERS the output: fields not on it are dropped, which is why it is a security boundary, not documentation
+topic::fastapi::response::separate-models         # separate input and output models: UserCreate accepts a password, UserPublic cannot express one — the shape enforces the rule
+topic::fastapi::response::exclude-unset           # response_model_exclude_unset=True: omit fields the handler never set, so defaults do not masquerade as real values
+topic::fastapi::response::exclude-none            # response_model_exclude_none / _exclude_defaults / _include / _exclude: finer output shaping for one operation
+topic::fastapi::response::status-code             # status_code on the decorator sets the success status; errors set theirs by raising, never by returning
+topic::fastapi::response::status-constants        # `from fastapi import status` then status.HTTP_201_CREATED — readable and greppable instead of bare integers
+topic::fastapi::response::no-content              # 204 No Content must have an empty body — return None; returning a value produces a malformed response
+topic::fastapi::response::classes                 # Response classes: JSONResponse, PlainTextResponse, HTMLResponse, RedirectResponse, FileResponse, StreamingResponse
+topic::fastapi::response::orjson                  # ORJSONResponse / UJSONResponse: deprecated since 0.131, because a declared response model is now serialized by Pydantic in Rust
+topic::fastapi::response::streaming               # StreamingResponse(generator): stream a body that is not fully in memory — exports, proxied downloads, token streams
+topic::fastapi::response::file                    # FileResponse(path): send a file with correct headers; the reverse proxy or object storage usually does this better
+topic::fastapi::response::direct                  # returning a Response object BYPASSES the response model and serialization entirely — fast, and a silent way to leak fields
+topic::fastapi::response::response-param          # `response: Response` parameter: set status_code, headers, or cookies while still returning a normal model
+topic::fastapi::response::headers-cookies         # headers= / set_cookie(): response headers and cookies; cookies need Secure, HttpOnly, and SameSite set deliberately
+topic::fastapi::response::extra-responses         # responses={404: {"model": Error}}: document error responses so generated clients and consumers know what to expect
+topic::fastapi::response::default-class           # default_response_class on the app or router: change the serializer once instead of per route
+topic::fastapi::response::jsonable-encoder        # jsonable_encoder(obj): convert models, datetimes, and UUIDs to JSON-safe primitives — needed when writing JSON yourself
 ```
 
 ---
@@ -227,24 +231,26 @@ topic::fastapi::response::jsonable-encoder # jsonable_encoder(obj): convert mode
 ## Dependency Injection
 
 ```
-topic::fastapi::deps::depends             # Depends(callable): FastAPI calls it per request, resolves its parameters the same way, and injects the result
-topic::fastapi::deps::annotated           # Annotated[Session, Depends(get_db)]: the recommended style — the default slot stays free and the function is still callable
-topic::fastapi::deps::reusable-alias      # `DbSession = Annotated[Session, Depends(get_db)]`: a named type alias reused across every endpoint — the highest-leverage FastAPI idiom
-topic::fastapi::deps::sub-dependencies    # dependencies can declare dependencies: a tree resolved depth-first before the path operation runs
-topic::fastapi::deps::own-params          # a dependency's own parameters become part of the endpoint's contract — a dependency can add query parameters and docs to every route using it
-topic::fastapi::deps::yield               # `yield` dependencies: code before yield is setup, after yield is teardown — the sessions, files, and clients pattern
-topic::fastapi::deps::yield-after-response # since 0.106 teardown runs AFTER the response is sent: raising HTTPException there cannot reach the client any more
-topic::fastapi::deps::caching             # per-request caching: the same dependency requested twice in one request is called ONCE — that is why get_current_user is cheap everywhere
-topic::fastapi::deps::no-cache            # Depends(fn, use_cache=False): opt out when each call must produce a fresh value
-topic::fastapi::deps::class-dependency    # a class as a dependency: FastAPI reads __init__'s signature, and the instance is what gets injected
-topic::fastapi::deps::parameterised       # a callable INSTANCE as a dependency (__call__): the way to configure a dependency, e.g. RoleChecker(["admin"])
-topic::fastapi::deps::side-effect-only    # dependencies=[Depends(verify_token)] on the decorator: run it for its effect when the return value is not needed
-topic::fastapi::deps::levels              # three scopes: app-wide, router-wide, and per-operation — resolved outermost first
-topic::fastapi::deps::async-vs-sync       # an `async def` dependency runs on the event loop, a `def` one in the threadpool — the same rule as path operations
-topic::fastapi::deps::overrides           # app.dependency_overrides[get_db] = fake: substitute any dependency in tests — the reason DI matters here more than the indirection costs
-topic::fastapi::deps::security-dep        # Security(fn, scopes=[...]): a Depends variant that also declares OAuth2 scopes in the OpenAPI security scheme
-topic::fastapi::deps::global-state-alt    # DI vs module-level singletons: both work, only one is substitutable in a test without monkeypatching imports
-topic::fastapi::deps::not-a-container     # not a general-purpose IoC container: request-scoped, no singleton lifecycle management — long-lived objects belong in lifespan
+topic::fastapi::deps::depends               # Depends(callable): FastAPI calls it per request, resolves its parameters the same way, and injects the result
+topic::fastapi::deps::annotated             # Annotated[Session, Depends(get_db)]: the recommended style — the default slot stays free and the function is still callable
+topic::fastapi::deps::reusable-alias        # `DbSession = Annotated[Session, Depends(get_db)]`: a named type alias reused across every endpoint — the highest-leverage FastAPI idiom
+topic::fastapi::deps::sub-dependencies      # dependencies can declare dependencies: a tree resolved depth-first before the path operation runs
+topic::fastapi::deps::own-params            # a dependency's own parameters become part of the endpoint's contract — a dependency can add query parameters and docs to every route using it
+topic::fastapi::deps::yield                 # `yield` dependencies: code before yield is setup, after yield is teardown — the sessions, files, and clients pattern
+topic::fastapi::deps::yield-after-response  # yield teardown timing: 0.106 moved it before the response is sent, 0.118 moved it back to after; Depends(scope=) now chooses (see deps::scope)
+topic::fastapi::deps::scope                 # Depends(scope="function" | "request" | "lifespan") (0.121, lifespan 0.166): teardown before the response, after it, or once per app
+topic::fastapi::deps::caching               # per-request caching: the same dependency requested twice in one request is called ONCE — that is why get_current_user is cheap everywhere
+topic::fastapi::deps::no-cache              # Depends(fn, use_cache=False): opt out when each call must produce a fresh value
+topic::fastapi::deps::class-dependency      # a class as a dependency: FastAPI reads __init__'s signature, and the instance is what gets injected
+topic::fastapi::deps::parameterised         # a callable INSTANCE as a dependency (__call__): the way to configure a dependency, e.g. RoleChecker(["admin"])
+topic::fastapi::deps::side-effect-only      # dependencies=[Depends(verify_token)] on the decorator: run it for its effect when the return value is not needed
+topic::fastapi::deps::levels                # three scopes: app-wide, router-wide, and per-operation — resolved outermost first
+topic::fastapi::deps::async-vs-sync         # an `async def` dependency runs on the event loop, a `def` one in the threadpool — the same rule as path operations
+topic::fastapi::deps::overrides             # app.dependency_overrides[get_db] = fake: substitute any dependency in tests — the reason DI matters here more than the indirection costs
+topic::fastapi::deps::security-dep          # Security(fn, scopes=[...]): a Depends variant that also declares OAuth2 scopes in the OpenAPI security scheme
+topic::fastapi::deps::global-state-alt      # DI vs module-level singletons: both work, only one is substitutable in a test without monkeypatching imports
+topic::fastapi::deps::not-a-container       # not a general-purpose IoC container: request-scoped by default; Depends(scope="lifespan") (0.166) covers app-lifetime objects
+topic::fastapi::deps::max-concurrency       # Depends(dep, max_concurrency=N) (0.163): cap concurrent executions of one dependency
 ```
 
 ---
@@ -464,6 +470,7 @@ topic::fastapi::obs::structured-logs      # structured JSON logs: one event per 
 topic::fastapi::obs::correlation-id       # correlation ID per request, propagated to downstream calls and included in every log line and error response
 topic::fastapi::obs::access-logs          # uvicorn's access log is separate from your application logger: configure both, or half the picture is missing
 topic::fastapi::obs::otel                 # OpenTelemetry FastAPI/ASGI instrumentation: automatic server spans, with the client libraries instrumented to continue the trace
+topic::fastapi::obs::native-otel          # native OpenTelemetry (0.142); exporter auto-setup is opt-in: FASTAPI_OTEL_AUTO_CONFIGURE=true or telemetry={"auto_configure": True}
 topic::fastapi::obs::metrics              # RED metrics per endpoint — request rate, error rate, duration histogram — as the default service dashboard
 topic::fastapi::obs::route-labels         # label metrics and spans with the ROUTE TEMPLATE (/users/{id}), never the raw path — raw paths explode cardinality
 topic::fastapi::obs::error-tracking       # exception tracking (Sentry or equivalent) with the request context attached; 500s should page, 422s should not
@@ -484,7 +491,8 @@ topic::fastapi::ws::exceptions            # HTTPException does not apply once co
 topic::fastapi::ws::connection-manager    # a connection manager holding active sockets: fine for one process, wrong the moment there are two replicas
 topic::fastapi::ws::scaling               # scaling WebSockets needs an external bus (Redis pub/sub, NATS) plus sticky routing — the in-memory example does not survive a second pod
 topic::fastapi::ws::streaming-response    # StreamingResponse over an async generator: chunked HTTP output for exports and proxied downloads
-topic::fastapi::ws::sse                   # server-sent events: StreamingResponse with text/event-stream, one-way and far simpler than WebSockets when the client only listens
+topic::fastapi::ws::sse                   # server-sent events, the hand-rolled form: StreamingResponse with text/event-stream; since 0.135 prefer EventSourceResponse (see ws::event-source-response)
+topic::fastapi::ws::event-source-response # response_class=EventSourceResponse with yield; ServerSentEvent(data=, event=, id=, retry=) from fastapi.sse (0.135)
 topic::fastapi::ws::llm-stream            # LLM token streaming: SSE or chunked responses, flush per token, and handle client disconnect so generation stops
 topic::fastapi::ws::proxy-buffering       # proxies buffer and time out streams: disable buffering and raise read timeouts, or streaming works locally and stalls in production
 ```
