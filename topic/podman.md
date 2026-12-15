@@ -29,6 +29,7 @@ Docker-compatible CLI verbs stay at two.
 
 - `linux.md` — `topic::linux::systemd::*` the init system Quadlet generates units for; `topic::linux::cont::*` owns
   namespaces, cgroups, and the OCI image and runtime specs; this file keeps Podman's use of them
+- `colima.md` — `topic::colima::*` owns Colima's VM on macOS; this file keeps `podman machine`, Podman's own VM
 
 ---
 

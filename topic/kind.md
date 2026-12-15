@@ -27,6 +27,8 @@ cards. Cluster config, images, and networking each justify a third level.
 
 - `kubernetes.md` — `topic::k8s::*` owns the Kubernetes objects and `kubectl`; this file owns only how kind creates and
   configures the cluster
+- `colima.md` — `topic::colima::k8s::vs-kind-minikube` owns when to choose Colima's built-in Kubernetes over kind; this
+  file keeps kind's own clusters, also when their nodes run on Colima's Docker
 
 ---
 

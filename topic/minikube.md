@@ -29,6 +29,8 @@ cards. Drivers, addons, and service access each justify a third level.
   and configures the cluster
 - `kind.md` — `topic::kind::concepts::vs-minikube` owns the kind vs minikube comparison; this file keeps
   minikube's own drivers, addons, and access model
+- `colima.md` — `topic::colima::k8s::vs-kind-minikube` owns when to choose Colima's built-in Kubernetes over minikube;
+  this file keeps minikube's own clusters, also when they run on Colima's Docker
 
 ---
 

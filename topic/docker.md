@@ -29,6 +29,8 @@ Images and networking each justify a third level; CLI commands stay at two.
   and runtime specs); this file keeps how Docker uses them (architecture, storage drivers, runtime)
 - `ollama.md` — `topic::ollama::install::docker*` owns the `ollama/ollama` image and its GPU run recipes; this file
   keeps volumes, port mapping, and container mechanics in general
+- `colima.md` — `topic::colima::*` owns the VM that runs the daemon on a Mac and the context, socket, and mounts Colima
+  sets up; this file keeps the `docker` CLI, `daemon.json` options, and `docker context` in general
 
 ---
 
