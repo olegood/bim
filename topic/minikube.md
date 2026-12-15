@@ -15,10 +15,9 @@ loop. The target audience is a developer who runs a throwaway cluster on their
 laptop to test manifests, Helm charts, and images — not someone operating a
 production Kubernetes cluster (that lives in `kubernetes.md`).
 
-**Version:** Tags target **minikube 1.3x+** (the `docker` driver as the
-common default, the registry/ingress addons, `minikube image load`, multi-node
-support). Where a feature is driver-specific (e.g. `tunnel` for LoadBalancer)
-it is noted.
+**Version:** minikube 1.39.0 (checked 2026-12-15 against the [changelog](https://github.com/kubernetes/minikube/blob/master/CHANGELOG.md),
+the [minikube documentation](https://minikube.sigs.k8s.io/docs/), the v1.39.0 source, and the help of CLI 1.38.1).
+Where a feature is driver-specific (e.g. `tunnel` for LoadBalancer) it is noted.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+
 cards. Drivers, addons, and service access each justify a third level.
@@ -56,6 +55,7 @@ cards. Drivers, addons, and service access each justify a third level.
 
 ```
 topic::minikube::concepts::what          # minikube: tool that spins up a local Kubernetes cluster (in a VM or container) for development and learning
+topic::minikube::concepts::install       # `brew install minikube`; needs 2 CPUs, 2 GB memory, 20 GB disk, and a container or VM manager; `minikube version`, `minikube update-check`
 topic::minikube::concepts::vs-prod       # a dev cluster, not production: single host, no real HA, LoadBalancer needs `tunnel` — never run workloads for users on it
 topic::minikube::concepts::node-as-container # with the docker/podman driver the "node" is a single container running the full control plane + kubelet
 topic::minikube::concepts::host-vs-cluster # the host runs `minikube`/`kubectl`; the cluster runs inside the VM/container — networking between them needs explicit bridging
@@ -85,9 +85,10 @@ topic::minikube::lifecycle::start-idempotent # `minikube start` on an existing c
 ```
 topic::minikube::driver::concept         # driver: how minikube hosts the node — a container runtime (docker/podman) or a hypervisor (kvm2/hyperkit/qemu/hyperv)
 topic::minikube::driver::docker          # `--driver=docker`: run the node as a Docker container; fast, no separate VM; the common cross-platform default
-topic::minikube::driver::podman          # `--driver=podman`: rootless container node; needs cgroups v2 and crun for full functionality
+topic::minikube::driver::podman          # `--driver=podman`: container node, experimental; runs Podman with `sudo` unless `minikube config set rootless true`; CRI-O recommended as the runtime, containerd when rootless
 topic::minikube::driver::kvm2            # `--driver=kvm2`: Linux KVM hypervisor — a true VM, stronger isolation than the container drivers
-topic::minikube::driver::hyperkit       # `--driver=hyperkit`: legacy macOS hypervisor (Intel); largely superseded by docker/qemu on Apple Silicon
+topic::minikube::driver::hyperkit       # `--driver=hyperkit`: deprecated macOS hypervisor (Intel only), driver builds removed in 1.38; use vfkit, qemu, or docker instead
+topic::minikube::driver::vfkit          # `--driver=vfkit`: the preferred VM driver on macOS; `--network vmnet-shared` (needs vmnet-helper) for multi-node clusters
 topic::minikube::driver::qemu           # `--driver=qemu`: cross-platform VM driver, common on Apple Silicon macOS; often paired with the socket_vmnet network
 topic::minikube::driver::hyperv         # `--driver=hyperv`: Windows hypervisor driver; alternative to the docker driver on Windows
 topic::minikube::driver::none           # `--driver=none`: run components directly on the host (bare metal, as root); used in CI, no isolation
@@ -116,10 +117,10 @@ topic::minikube::addons::concept         # addons: bundled cluster features mini
 topic::minikube::addons::list            # `minikube addons list`: show every addon and whether it is enabled
 topic::minikube::addons::enable          # `minikube addons enable ingress`: turn on an addon; minikube deploys its manifests into the cluster
 topic::minikube::addons::disable         # `minikube addons disable name`: remove an addon's resources
-topic::minikube::addons::ingress         # `ingress` addon: installs an NGINX ingress controller so Ingress objects resolve on the minikube IP
+topic::minikube::addons::ingress         # `ingress` addon: installs the ingress-nginx controller so Ingress objects resolve on the minikube IP; upstream ingress-nginx was retired in March 2026 (no more fixes); 1.39 adds a Traefik addon
 topic::minikube::addons::registry        # `registry` addon: in-cluster image registry — push local images for pods to pull without an external registry
 topic::minikube::addons::metrics-server  # `metrics-server` addon: enables `kubectl top` and HPA by serving pod/node resource metrics
-topic::minikube::addons::dashboard       # `dashboard` addon + `minikube dashboard`: launch the Kubernetes web UI in a browser
+topic::minikube::addons::dashboard       # `dashboard` addon + `minikube dashboard` (`--url`): launch the Kubernetes web UI in a browser; the upstream Dashboard project is archived, the `headlamp` addon is an alternative
 topic::minikube::addons::storage         # `storage-provisioner` / `default-storageclass`: dynamic PersistentVolume provisioning, enabled by default
 topic::minikube::addons::start-with      # `minikube start --addons=ingress,metrics-server`: enable addons at cluster creation time
 ```
@@ -135,7 +136,7 @@ topic::minikube::access::tunnel          # `minikube tunnel`: run a privileged p
 topic::minikube::access::tunnel-why      # LoadBalancer services stay `<pending>` locally; `tunnel` is what gives them an external IP on a dev cluster
 topic::minikube::access::ip              # `minikube ip`: the cluster node's IP — the base address for NodePort/Ingress access
 topic::minikube::access::nodeport        # NodePort reachable at `minikube ip`:nodePort (or via `minikube service`); the simplest external access path
-topic::minikube::access::ingress-host    # with the ingress addon, map a hostname to `minikube ip` in /etc/hosts to hit Ingress rules by name
+topic::minikube::access::ingress-host    # with the ingress addon, map a hostname to `minikube ip` in /etc/hosts to hit Ingress rules by name; docker driver on macOS: run `minikube tunnel` and map it to 127.0.0.1
 topic::minikube::access::port-forward    # `kubectl port-forward` works as on any cluster — driver-agnostic way to reach a single pod/service locally
 topic::minikube::access::docker-driver-caveat # on the docker driver, `minikube ip` is often not directly routable from the host — prefer `minikube service`/tunnel
 ```
@@ -149,8 +150,8 @@ topic::minikube::image::problem          # the cluster can't see images in your 
 topic::minikube::image::load             # `minikube image load myapp:tag`: push a locally built image into the cluster's runtime — skip an external registry
 topic::minikube::image::build            # `minikube image build -t myapp:tag .`: build an image directly inside the cluster's container runtime
 topic::minikube::image::ls               # `minikube image ls`: list images present inside the cluster node
-topic::minikube::image::docker-env       # `eval $(minikube docker-env)`: point your host Docker CLI at the cluster's daemon so `docker build` lands inside it
-topic::minikube::image::podman-env       # `eval $(minikube podman-env)`: the podman-driver equivalent of docker-env
+topic::minikube::image::docker-env       # `eval $(minikube docker-env)`: point your host Docker CLI at the cluster's daemon so `docker build` lands inside it; needs `--container-runtime=docker` (containerd support is experimental); lasts for the current shell
+topic::minikube::image::podman-env       # `eval $(minikube podman-env)`: point the host Podman client at the node's Podman service; works only with the CRI-O runtime, whatever the driver
 topic::minikube::image::pull-policy      # set `imagePullPolicy: IfNotPresent` (or Never) so pods use the loaded local image instead of re-pulling
 topic::minikube::image::registry-addon   # alternatively enable the `registry` addon and push to it as an in-cluster registry
 ```
@@ -163,7 +164,7 @@ topic::minikube::image::registry-addon   # alternatively enable the `registry` a
 topic::minikube::mount::ssh             # `minikube ssh`: shell into the node VM/container to inspect the running cluster host directly
 topic::minikube::mount::cp              # `minikube cp file node:/path`: copy a file from the host into the node filesystem
 topic::minikube::mount::mount-cmd       # `minikube mount /host/dir:/cluster/dir`: bind a host directory into the node (long-running 9p mount process)
-topic::minikube::mount::start-mount     # `minikube start --mount --mount-string="/host:/vm"`: configure a host mount at cluster start
+topic::minikube::mount::start-mount     # `minikube start --mount-string="/host:/guest"`: configure a single host mount at cluster start; `--mount` is ignored since 1.37; container volume (docker, podman) or virtiofs (vfkit), faster than the 9p of `minikube mount`
 topic::minikube::mount::hostpath        # mounted host paths back hostPath volumes in pods — edit code on the host, see it live in the container
 topic::minikube::mount::caveat         # the `minikube mount` process must stay running for the mount to persist; closing it unmounts the directory
 ```
@@ -173,7 +174,7 @@ topic::minikube::mount::caveat         # the `minikube mount` process must stay 
 ## Multi-Node Clusters
 
 ```
-topic::minikube::nodes::create          # `minikube start --nodes 3`: create a multi-node cluster (1 control plane + N workers) on one host
+topic::minikube::nodes::create          # `minikube start --nodes 3`: create a multi-node cluster on one host; the number is the total: 1 control plane + 2 workers
 topic::minikube::nodes::add             # `minikube node add`: add a worker node to a running cluster
 topic::minikube::nodes::delete          # `minikube node delete name`: remove a node from the cluster
 topic::minikube::nodes::list            # `kubectl get nodes` shows them; `minikube node list` shows minikube's view with IPs
@@ -189,7 +190,7 @@ topic::minikube::nodes::limits          # multi-node minikube approximates a rea
 topic::minikube::config::set            # `minikube config set memory 8192`: persist defaults (driver, cpus, memory) across future `start` invocations
 topic::minikube::config::view           # `minikube config view`: show the persisted configuration defaults
 topic::minikube::config::cpus-memory    # `--cpus`, `--memory`: per-cluster resource allocation; the default is often too small for Helm-heavy workloads
-topic::minikube::config::container-runtime # `--container-runtime=containerd|cri-o|docker`: choose the in-node runtime independent of the driver
+topic::minikube::config::container-runtime # `--container-runtime=containerd|cri-o|docker`: choose the in-node runtime independent of the driver; the default is containerd since 1.39 (docker before)
 topic::minikube::config::extra-config   # `--extra-config=kubelet.max-pods=200`: pass through component flags to apiserver/kubelet/scheduler
 topic::minikube::config::feature-gates  # `--feature-gates=...`: enable alpha/beta Kubernetes features for testing
 topic::minikube::config::home-dir       # MINIKUBE_HOME / ~/.minikube: where ISO/cache, profiles, and certs live; deleting it resets everything
