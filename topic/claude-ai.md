@@ -658,6 +658,7 @@ topic::claude::code::subagents              # .claude/agents/*.md: name, descrip
 topic::claude::code::subagents::built-in    # Explore (read-only discovery), Plan, general-purpose
 topic::claude::code::subagents::explore     # Explore isolates verbose discovery output from the main context
 topic::claude::code::agent-teams            # experimental teams with a shared task list
+topic::claude::code::dynamic-workflows      # JS scripts orchestrating many subagents: /workflows view, ultracode, .claude/workflows/, workflowSizeGuideline, disableWorkflows
 topic::claude::code::plugins                # plugins bundle commands, skills, agents, hooks, MCP servers
 topic::claude::code::plugins::marketplaces  # marketplace.json; org-approved marketplaces
 topic::claude::code::plugins::dependencies  # plugin dependencies and versioning
@@ -688,6 +689,7 @@ topic::claude::code::mcp::scopes             # local (default), project (.mcp.js
 topic::claude::code::mcp::env-expansion      # ${VAR} expansion keeps secrets out of .mcp.json
 topic::claude::code::mcp::adding             # claude mcp add --transport http|stdio
 topic::claude::code::mcp::discovery          # tools from all servers available at once; rich descriptions avoid fallback to Grep
+topic::claude::code::mcp::tool-search        # deferred MCP tools loaded on demand; ENABLE_TOOL_SEARCH (auto, auto:N, false); alwaysLoad per server; anthropic/alwaysLoad in a tool's _meta
 topic::claude::code::mcp::resources-prompts  # @-mention resources; prompts as /mcp__server__prompt
 topic::claude::code::mcp::serve              # claude mcp serve exposes Claude Code as an MCP server
 ```
