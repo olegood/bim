@@ -51,6 +51,8 @@ Collector each keep a further level (`obs::<tool>::<area>::<sub>::<leaf>`).
   instrumentation model
 - `langchain.md` — `topic::langchain::langsmith::integration::*` owns LangSmith's OTLP ingest and export and its GenAI
   semantic-convention mapping; this file keeps OTLP and semantic conventions in general
+- `langfuse.md` — `topic::langfuse::otel::*` owns Langfuse's OTLP endpoint, its `langfuse.*` attribute mapping, and its
+  SDKs' span processor and export filter; this file keeps the OTel SDK, sampling, baggage, and the Collector in general
 
 ---
 

@@ -56,6 +56,9 @@ root, so its leaves sit at four levels (`langchain::langsmith::<area>::<leaf>`) 
   teaming
 - `ollama.md` — `topic::ollama::*` owns the Ollama server, its models, and its API; this file keeps `ChatOllama`
   and the `langchain-ollama` package (`models::ollama`)
+- `langfuse.md` — `topic::langfuse::*` owns Langfuse, including its `CallbackHandler` for LangChain and LangGraph and the
+  Langfuse-or-LangSmith choice; this file keeps LangSmith (`langsmith::*`, with the overview of its rivals in
+  `langsmith::concepts::alternatives`) and LangChain's callback system (`callbacks::*`)
 
 ---
 

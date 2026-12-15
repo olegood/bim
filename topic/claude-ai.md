@@ -40,6 +40,9 @@ Claude Code, the API, and tools justify a third level; most areas stay at two.
 - `langgraph.md` — `topic::langgraph::*` owns the LangGraph agent framework
 - `ollama.md` — `topic::ollama::*` owns Ollama's Anthropic-compatible `/v1/messages` endpoint and
   `ollama launch claude`; `code::llm-gateway` here keeps Claude Code's `ANTHROPIC_BASE_URL` setting
+- `langfuse.md` — `topic::langfuse::*` owns Langfuse, including its Claude Code plugin and its tracing of the Claude
+  Agent SDK; this file keeps Claude Code's own hooks, plugins, and telemetry, and what to instrument and evaluate in a
+  Claude application (`claude::observability::*`, `claude::eval::*`)
 
 ---
 

@@ -29,6 +29,7 @@ level.
 - `langchain.md`, `langgraph.md` — `topic::langchain::*` owns the LangChain library in depth (models, loaders, splitters, vector stores, retrievers), `topic::langgraph::*` owns LangGraph; this file keeps vendor-neutral RAG and agent architecture
 - `docker.md` — `topic::docker::*` owns containers and the Docker CLI; this file keeps NVIDIA's GPU-optimized NGC images
 - `ollama.md` — `topic::ollama::*` owns Ollama itself (CLI, Modelfile, REST and compatible APIs, `OLLAMA_*` config, GPU and memory); this file keeps the theory behind its parameters (`llm::infer::*`) and self-hosting vs hosted APIs (`sysdesign::self-hosted`, `sysdesign::openai-compat`)
+- `langfuse.md` — `topic::langfuse::*` owns Langfuse itself (tracing, evaluators, datasets and experiments, prompt management, AI Gateway); this file keeps the vendor-neutral side: evaluation theory (`eval-ai::*`), LLM system design (`sysdesign::observability`, `sysdesign::prompt-versioning`), and the gateway pattern (`llm-gateways`)
 
 ---
 
