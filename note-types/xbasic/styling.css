@@ -46,6 +46,7 @@
     /* marks */
     --anchor: #2f7d3b;      /* anchor edge + label */
     --warn: #a3520b;        /* NEEDS WORK label */
+    --star: #a87900;        /* Anki's own star on a marked card */
 
     /* bloom:: — cool → warm ramp, low → high */
     --bloom-remember: #5a6f8c;
@@ -83,6 +84,7 @@
     --accent: #f0a43a;
     --anchor: #6cc27a;
     --warn: #f0a43a;
+    --star: #f5d477;
 
     --bloom-remember: #9ab0c8;
     --bloom-understand: #8cb6e8;
@@ -109,6 +111,7 @@
         --accent: #f0a43a;
         --anchor: #6cc27a;
         --warn: #f0a43a;
+        --star: #f5d477;
 
         --bloom-remember: #9ab0c8;
         --bloom-understand: #8cb6e8;
@@ -365,6 +368,25 @@ pre code {
     height: 5px;
     background: var(--anchor);
     z-index: 10;
+}
+
+/* Marked (Anki's own `marked` tag): the desktop reviewer draws a star, #_mark,
+   in its own page and shows or hides it as the note is marked. Here it only gets
+   the card's color, loses its black outline, and moves into the left margin
+   beside the first line, where it can't cover the text of a card that scrolls.
+   Offsets: 20px is the reviewer's body margin, 30px the card's top padding.
+   Never set `display` here: Anki hides the star with the `hidden` attribute.
+   .card is needed to outrank Anki's own [dir] #_mark rule. */
+.card #_mark {
+    top: 50px;
+    left: 20px;
+    right: auto;
+    width: 24px;
+    text-align: center;
+    font-size: 24px;
+    line-height: calc(var(--font-size-base) * var(--line-height));
+    color: var(--star);
+    -webkit-text-stroke-width: 0;
 }
 
 /* ── Footer (answer side only) ──────────────────────── */
