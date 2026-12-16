@@ -41,52 +41,64 @@ Sources: [Merriam-Webster](https://www.merriam-webster.com/dictionary/bear%20in%
 
 ```
 bim/
-├── README.md
-├── CLAUDE.md                     # Guidance for Claude Code in this repository
-├── .mcp.json                     # Anki MCP server (local, http://127.0.0.1:3141/)
-│
 ├── .claude/
-│   ├── settings.json             # Deny rules and the PreToolUse hook for Anki tools
 │   ├── hooks/
 │   │   └── anki_guard.py         # Blocks destructive Anki MCP calls (see docs/ANKI_MCP.md)
-│   └── skills/                   # Claude Code skills
-│       ├── bim-anchor/           # /bim-anchor [lapsed | audit] — anchors at risk, and the audit of the anchor set
-│       │   └── scripts/          #   anki_anchor.py — lapses, stability, recall bands, the audit's facts
-│       ├── bim-coverage/         # /bim-coverage <topic> [branch] — a topic's map against its cards, read-only
-│       │   └── scripts/          #   anki_coverage.py — cards per tag, bloom balance, the ranked gap list
-│       ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
-│       ├── bim-write/            # Write tagged Q/A cards, compared with the deck first; owns the card-text rules
-│       ├── bim-fix/              # /bim-fix [meta tag | search | undo <id>] — fix cards in the meta:: queue, or undo a fix
-│       │   └── scripts/          #   groom_budget.py — today's reset budget
-│       ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
-│       │   └── scripts/          #   anki_health.py — read-only card checks; --drafts compares new cards with the deck
-│       ├── bim-fsrs/             # /bim-fsrs [check | optimize] — FSRS settings against your reviews, tuning proposal
-│       │   └── scripts/          #   anki_fsrs.py — retention, workload, optimizer dry run, workload simulator
-│       ├── bim-note-type/        # /bim-note-type [diff | push | pull] [type] — keep templates and Anki the same
-│       │   └── scripts/          #   anki_note_type.py — diff / push / pull
-│       ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
-│       │   └── scripts/          #   anki_preset.py — diff / dump / restore
-│       ├── bim-quiz/             # /bim-quiz [topic] [n] [apply] — a quiz in the chat, or tasks from your cards
-│       │   └── scripts/          #   anki_quiz.py — the session's cards, each side as chat text, the check
-│       ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
-│       │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
-│       ├── bim-review/           # /bim-review <topic | search | file> — a pile of cards in batches, a file per batch
-│       │   └── scripts/          #   anki_review.py — the batches, the batch files, the calls of a batch, the check
-│       ├── bim-revive/           # /bim-revive <topic> [<goal> by <date>] — a suspended topic back, a batch a day
-│       │   └── scripts/          #   anki_revive.py — the measurement, the day's batch, its record, the check
-│       ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
-│       │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
-│       ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
-│       │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
-│       ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
-│       └── bim-topic/            # /bim-topic <topic> — create a taxonomy file in topic/, or extend one
+│   ├── skills/                   # Claude Code skills
+│   │   ├── bim-anchor/           # /bim-anchor [lapsed | audit] — anchors at risk, and the audit of the anchor set
+│   │   │   └── scripts/          #   anki_anchor.py — lapses, stability, recall bands, the audit's facts
+│   │   ├── bim-check/            # /bim-check [search] — find card problems, propose meta:: tags
+│   │   │   ├── references/       #   pair-rules.md — whether two cards test the same fact, and which is better
+│   │   │   └── scripts/          #   anki_health.py — read-only card checks; --drafts compares new cards with the deck
+│   │   ├── bim-coverage/         # /bim-coverage <topic> [branch] — a topic's map against its cards, read-only
+│   │   │   └── scripts/          #   anki_coverage.py — cards per tag, bloom balance, the ranked gap list
+│   │   ├── bim-cram/             # /bim-cram <topic and/or goal> — no-reschedule cram filtered deck
+│   │   ├── bim-fix/              # /bim-fix [meta tag | search | undo <id>] — fix cards in the meta:: queue, or undo a fix
+│   │   │   ├── references/       #   playbook.md — the path for each meta:: tag
+│   │   │   └── scripts/          #   groom_budget.py — today's reset budget
+│   │   ├── bim-fsrs/             # /bim-fsrs [check | optimize] — FSRS settings against your reviews, tuning proposal
+│   │   │   └── scripts/          #   anki_fsrs.py — retention, workload, optimizer dry run, workload simulator
+│   │   ├── bim-note-type/        # /bim-note-type [diff | push | pull] [type] — keep templates and Anki the same
+│   │   │   └── scripts/          #   anki_note_type.py — diff / push / pull
+│   │   ├── bim-preset/           # /bim-preset — back up / restore the Default deck preset
+│   │   │   └── scripts/          #   anki_preset.py — diff / dump / restore
+│   │   ├── bim-quiz/             # /bim-quiz [topic] [n] [apply] — a quiz in the chat, or tasks from your cards
+│   │   │   ├── references/       #   apply-tasks.md — how an apply task is written and graded
+│   │   │   └── scripts/          #   anki_quiz.py — the session's cards, each side as chat text, the check
+│   │   ├── bim-retire/           # /bim-retire <topic> | undo — retire out-of-date cards, or bring them back
+│   │   │   └── scripts/          #   anki_retire.py — the groups, the record of each card's state, the check
+│   │   ├── bim-review/           # /bim-review <topic | search | file> — a pile of cards in batches, a file per batch
+│   │   │   └── scripts/          #   anki_review.py — the batches, the batch files, the calls of a batch, the check
+│   │   ├── bim-revive/           # /bim-revive <topic> [<goal> by <date>] — a suspended topic back, a batch a day
+│   │   │   └── scripts/          #   anki_revive.py — the measurement, the day's batch, its record, the check
+│   │   ├── bim-routine/          # /bim-routine week | month — the upkeep routine: the other skills in order, one report
+│   │   │   └── scripts/          #   anki_routine.py — the run's state, carry-over, the health score, the hand-off
+│   │   ├── bim-stats/            # /bim-stats [week | month | <days>] [topic] — read-only progress report
+│   │   │   └── scripts/          #   anki_stats.py — reviews, retention, card counts, the dated snapshot
+│   │   ├── bim-tag/              # /bim-tag <search> — retag notes in Anki; owns the tag rules
+│   │   │   └── references/       #   tag-rules.md — choosing and changing topic:: and bloom:: tags
+│   │   ├── bim-topic/            # /bim-topic <topic> — create a taxonomy file in topic/, or extend one
+│   │   │   └── references/       #   template.md — the structure of a taxonomy file
+│   │   └── bim-write/            # Write tagged Q/A cards, compared with the deck first; owns the card-text rules
+│   │       └── references/       #   card-rules.md, changing-cards.md, overlap.md, output-format.md, add-to-anki.md
+│   └── settings.json             # Deny rules and the PreToolUse hook for Anki tools
+│
+├── assets/
+│   └── bear-in-mind.jpg          # The image at the top of this README
 │
 ├── backup/                       # Backup artifacts only
-│   ├── anki-default-preset.json  # The Default deck-options preset (bim-preset)
 │   ├── groom-log/                # Undo log of bim-fix and bim-review (not committed)
 │   ├── note-types/               # Template text each bim-note-type push replaced (not committed)
 │   ├── retire-log/               # bim-retire records: card states before a retirement (not committed)
-│   └── revive-log/               # bim-revive records: a revival's goal and the cards of each batch (not committed)
+│   ├── revive-log/               # bim-revive records: a revival's goal and the cards of each batch (not committed)
+│   └── anki-default-preset.json  # The Default deck-options preset (bim-preset)
+│
+├── docs/                         # System documentation (see below)
+│
+├── note-types/                   # Anki note type templates kept under version control
+│   ├── gio/                      # Number / Picture, and reversed (two card templates, see note-type.json)
+│   │   └── card-2/               #   The second card template, reversed
+│   └── xbasic/                   # Extended Basic (Front / Back) — the Q/A type in daily use
 │
 ├── reports/                      # What the skills report (not committed)
 │   ├── anchor/                   # bim-anchor audit snapshots: the anchor set of the day, no card text
@@ -96,17 +108,17 @@ bim/
 │   ├── routine/                  # bim-routine reports: YYYY-MM-DD-week|month, a .json (the run) and a .md (to read)
 │   └── stats/                    # bim-stats snapshots, one YYYY-MM-DD.json per day
 │
-├── docs/                         # System documentation (see below)
-│
-├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
-│
 ├── scripts/
 │   ├── anki_mcp.py               # Shared Anki check (UP / CLOSED / NO-MCP), AnkiMCP client, collection copy, revlog
 │   └── lint_taxonomy.py          # Checks topic/ files against the taxonomy template
 │
-└── note-types/                   # Anki note type templates kept under version control
-    ├── xbasic/                   # Extended Basic (Front / Back) — the Q/A type in daily use
-    └── gio/                      # Number / Picture, and reversed (two card templates, see note-type.json)
+├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
+│
+├── .gitignore                    # Leaves out the undo logs, reports/, and local settings
+├── .mcp.json                     # Anki MCP server (local, http://127.0.0.1:3141/)
+├── CLAUDE.md                     # Guidance for Claude Code in this repository
+├── LICENSE                       # MIT
+└── README.md
 ```
 
 ---
