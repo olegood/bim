@@ -290,6 +290,10 @@ The report gives the cards per area, then a ranked gap list. Its last column is 
 | 1   | `topic::k8s::network::gateway-api` | no cards: Gateway, HTTPRoute     | "Let's learn the Gateway API"        |
 | 2   | `topic::k8s::arch::node`           | 18 cards, none at apply or above | "Scenario cards on kubelet failures" |
 
+A tag with 5 or more cards is also a gap when none of them is at Understand, or none at Apply or above. With a goal, the
+report compares the topic's mix of levels with that goal's rough mix ([`ANKI_BLOOMS.md` › Which Levels
+Matter](ANKI_BLOOMS.md#which-levels-matter)).
+
 It also lists map upkeep: tags with 10 or more cards (`/bim-topic` adds leaves below them), and card tags the file
 doesn't define (`/bim-tag` moves the cards, or `/bim-topic` adds the tag).
 

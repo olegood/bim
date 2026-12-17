@@ -154,7 +154,15 @@ To test a hint, cover it and ask what the card lost. Nothing: cut it.
       requirement on the front, the best fix on the back.
     - Favor the fix the official exam guide or docs recommend, and a fix that removes the cause over one that works
       around it.
-- Keep most cards at `bloom::remember` or `bloom::understand`.
+- Keep most cards at `bloom::remember` or `bloom::understand`, but don't let a subject stop at recall. A batch of 5 or
+  more new cards on one subject moves it toward
+  [the minimum per tag](../../../../docs/ANKI_BLOOMS.md#the-minimum-per-tag):
+    - At least one `bloom::understand` card: why it works that way, or what goes wrong without it.
+    - At least one `bloom::apply` card when the subject is something the user does (a command, a config, an API) and
+      this isn't their first pass: the request says so, or the deck already holds recall cards on it.
+    - The level comes from the question. Never reword a recall question to look like a higher level, and never go over
+      a card count the user set. When the material holds no honest card for a level, or the deck already has one,
+      leave it out and say so in one line of the notes.
 
 ## Enumeration cards
 

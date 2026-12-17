@@ -178,8 +178,27 @@ The most practical use of Bloom's taxonomy in this system is the **coverage audi
 whether you have cards at each level that matters for your goal.
 
 `/bim-coverage <topic>` does the counting: the cards per level for the topic, for each area of its taxonomy file, and
-for each tag, with the tags whose cards are all Level 1 listed as gaps. It changes nothing. The judgment below stays
-yours.
+for each tag, with the tags below the minimum listed as gaps. It changes nothing. The judgment below stays yours.
+
+### The Minimum per Tag
+
+A tag with **5 or more cards** should have:
+
+- at least one **Understand** card: why it works that way;
+- at least one card at **Apply or above**: what to do, what went wrong, or which to choose.
+
+Check this before any percentage. A topic can have a good mix overall and still hold a tag that is all recall.
+
+Recall cards don't add up to the levels above them. In Agarwal's 2019 study of retrieval practice, fact quizzes improved
+the recall of facts but not higher-order performance; practice at the level of the final test did ([a
+summary](https://www.learningscientists.org/blog/2019/6/27-1)).
+
+The minimum has exceptions:
+
+- A tag of pure lookup facts (port numbers, abbreviations) may have nothing to explain or to apply.
+- On a first reading, the Apply card can wait for the second pass (see [When to Write Each
+  Level](#when-to-write-each-level)).
+- For background reading, Apply and above are optional.
 
 ### Coverage Matrix
 
@@ -203,13 +222,22 @@ topic::sql::indexes
 Your goal for the topic decides which levels the audit should expect. The goal isn't stored anywhere: it is whatever
 you are studying the topic for right now.
 
-| Goal                                          | Levels to expect                                    |
-|-----------------------------------------------|-----------------------------------------------------|
-| Recall-heavy exam (definitions, names, flags) | 1–2 broadly; a few Level 3 for the core             |
-| Hands-on exam (CKAD, CKA, RHCSA)              | 1–3; a Level 3 command card for every core task     |
-| Scenario-based exam, or interview prep        | 1–2 as foundation; 3–5 for every core area          |
-| Daily work                                    | 1–4; Level 5 only where you have made the decisions |
-| Background reading                            | 1–2; upper levels are optional                      |
+| Goal                                          | Levels to expect                                    | Rough mix, % |
+|-----------------------------------------------|-----------------------------------------------------|--------------|
+| Recall-heavy exam (definitions, names, flags) | 1–2 broadly; a few Level 3 for the core             | 65 / 25 / 10 |
+| Hands-on exam (CKAD, CKA, RHCSA)              | 1–3; a Level 3 command card for every core task     | 45 / 20 / 35 |
+| Scenario-based exam, or interview prep        | 1–2 as foundation; 3–5 for every core area          | 40 / 25 / 35 |
+| Daily work                                    | 1–4; Level 5 only where you have made the decisions | 50 / 25 / 25 |
+| Background reading                            | 1–2; upper levels are optional                      | 70 / 25 / 5  |
+
+The mix is the share of a topic's cards at Remember / Understand / Apply and above. **The numbers are starting guesses,
+not research**: no established ratio exists, so change them when your own results say otherwise. How to use them:
+
+- **To choose what to write next**, never as a quota. Chasing a percentage produces recall cards dressed up as Apply.
+- **Per topic, from about 30 cards.** Below that, a few cards move the percentages too much. A difference under 10
+  points means nothing.
+- **Never remove a good Remember card to fix the mix.** One Apply card draws on several facts, so a wide base is normal.
+- **Cards aren't the only practice.** `/bim-quiz <topic> apply` trains the upper levels too and doesn't show in the mix.
 
 ### Level 3 is the Most Common Gap
 
@@ -344,11 +372,14 @@ Run this during quarterly reviews for each major `topic::` domain:
   (/bim-coverage <topic>, or the search presets: tag:topic::X tag:bloom::Y)
   Compare against the levels your goal calls for (see Which Levels Matter)
 
+□ Does every tag with 5+ cards have an Understand card and a card at Apply or above?
+  If not → write the missing one first (see The Minimum per Tag)
+
 □ Are Level 1–2 cards present for all core concepts?
   If not → write definition and why cards
 
-□ Are Level 3 Apply cards present?
-  If not → write at least 2–3 scenario-based cards per sub-topic
+□ Are Level 3 Apply cards present for the core sub-topics?
+  If not → write 2–3 scenario-based cards for each
 
 □ Are Level 4 Analyze cards present?
   If not → add distinguish and diagnose cards

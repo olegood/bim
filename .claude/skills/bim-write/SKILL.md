@@ -19,7 +19,7 @@ disallowed-tools:
   - mcp__anki__update_notes
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 
 # BIM Write

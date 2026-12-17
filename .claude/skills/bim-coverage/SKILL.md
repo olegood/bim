@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.5"
+  version: "1.1.0"
 ---
 
 # BIM Coverage
@@ -101,12 +101,15 @@ How to read the output:
   more than the total.
 - **Empty**: a tag with no card on it or below it. **Thin**: a leaf with 1–2 cards. **Overloaded**: a tag with 10 or
   more cards on the tag itself, the number at which the file's depth rule allows a level below it.
-- **`rem und app ana eva`** are the cards per `bloom::` level. The flags `remember only` and `no apply+` appear on
-  an area with 10 or more cards.
+- **`rem und app ana eva`** are the cards per `bloom::` level. The flags `remember only`, `no apply+`, and
+  `no understand` appear on an area with 10 or more cards.
+- **`Mix`** in the header is the same count as percentages in three groups, remember / understand / apply and up, the
+  form the goal table in `docs/ANKI_BLOOMS.md` uses. Like every count here, it includes the suspended cards.
 - **Gaps** come in this order: (1) empty tags in a branch that already has cards, the branch with the most cards
   first (`[75 cards around]` is the cards under the tag's parent, or in its area for a second-level tag); a run of
   empty tags under one parent is one line (`…::csi::* (4 tags: …)`); (2) Bloom gaps: tags with 5 or more cards that
-  are all `bloom::remember`, or with 10 or more and none at apply or above; (3) thin tags; (4) areas with no cards
+  miss [the minimum per tag](../../../docs/ANKI_BLOOMS.md#the-minimum-per-tag), first `remember only`, then
+  `no apply or above`, then `no understand`; (3) thin tags; (4) areas with no cards
   at all, as a list.
 - **Map upkeep** is not about missing cards: overloaded tags; cards on a branch tag that the file doesn't list as a
   tag of its own (allowed, but a tag below it usually fits better); listed tags that differ only by letter case
@@ -151,14 +154,17 @@ parts: `grep -n '^## ' topic/<file>.md` lists the areas.
   counts; don't present them as certain.
 - **Thin tags.** Compare the comment with the count. A comment that names five commands and has one card is thin. A
   tag for a single fact with one card is complete: leave it out.
-- **Bloom balance.** Read the level counts against the file's own guidance, which names the levels this topic's
-  decks miss. When the user named a goal, use
-  [`docs/ANKI_BLOOMS.md` › Which Levels Matter](../../../docs/ANKI_BLOOMS.md#which-levels-matter) for the levels to
-  expect. Don't ask for `bloom::evaluate` cards from reading alone
-  ([When to Write Each Level](../../../docs/ANKI_BLOOMS.md#when-to-write-each-level)). A tag with a handful of
-  cards says little: lead with the areas and the larger tags. For an area in study that is all recall, name
-  `/bim-quiz <topic> apply` beside the gap: its tasks show which Apply cards are worth writing before any is
-  written.
+- **Bloom balance.** The tags come first, the mix second. A tag in the Bloom gaps is a real gap when its comment names
+  something to explain (`no understand`) or something to do (`no apply or above`); a tag of pure lookup facts, such as
+  port numbers, is complete without them. Read the level counts against the file's own guidance, which names the
+  levels this topic's decks miss. When the user named a goal, compare the mix with that goal's row in
+  [`docs/ANKI_BLOOMS.md` › Which Levels Matter](../../../docs/ANKI_BLOOMS.md#which-levels-matter), and drop the `no
+  apply or above` gaps for background reading. The mix is a rough guide: skip it under 30 cards, report only a group
+  that is 10 points or more off, and never turn the difference into a number of cards to write or a reason to remove
+  any. Without a goal, give the mix and judge only the tags. Don't ask for `bloom::evaluate` cards from reading alone
+  ([When to Write Each Level](../../../docs/ANKI_BLOOMS.md#when-to-write-each-level)). A tag with a handful of cards
+  says little: lead with the areas and the larger tags. For an area in study that is all recall, name `/bim-quiz
+  <topic> apply` beside the gap: its tasks show which Apply cards are worth writing before any is written.
 - **Overloaded tags.** Not a gap. With tags below it, the cards may belong on them (`/bim-tag`). A leaf needs new
   tags below it first (`/bim-topic`, then `/bim-tag`). Many near-identical cards on one tag are worth a
   `/bim-check "tag:<tag>"`.
@@ -188,8 +194,8 @@ that matter most. Then:
 
    The last column is a request the user can paste for `bim-write`: it names the content from the tag's comment, so
    `bim-write` finds the same tag. Say how many more gaps the JSON holds.
-3. **Bloom balance**: the level counts for the topic, what the file's guidance asks for, and the areas flagged
-   `remember only` or `no apply+`.
+3. **Bloom balance**: the level counts and the mix for the topic, beside the goal's mix when the user named a goal,
+   what the file's guidance asks for, and the areas flagged `remember only`, `no apply+`, or `no understand`.
 4. **Map upkeep**: overloaded tags, cards on branch tags, case-only tag groups, and the linter's drift verdict,
    each with its command. Leave out a list that is empty, except drift: always say what the linter found.
 5. **Untouched areas and dormant cards**, in a line or two.

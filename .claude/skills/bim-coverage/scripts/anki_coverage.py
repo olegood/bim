@@ -10,8 +10,8 @@ Two sources, both read-only:
 What it reports:
 - per area (a `##` section of the file): tags, tags with cards, empty, thin, and overloaded tags, cards, and the
   cards per bloom:: level;
-- gaps, ranked: empty tags where the surrounding branch already has cards, tags whose cards stop at the lower
-  bloom:: levels, thin tags, and last the areas with no cards at all;
+- gaps, ranked: empty tags where the surrounding branch already has cards, tags below the bloom:: minimum (one card
+  at understand and one at apply or above, from 5 cards up), thin tags, and last the areas with no cards at all;
 - map upkeep: tags with too many cards of their own, cards that sit on a branch tag the file doesn't list,
   listed tags that differ only by letter case, and card tags the file doesn't define (with the number of cards;
   the verdict is lint_taxonomy.py --anki's).
@@ -51,8 +51,9 @@ UPPER = ("apply", "analyze", "evaluate")
 DELETE_PREFIX = "meta::delete-candidate"
 THIN = 2             # a leaf with this many cards or fewer is thin
 OVERLOADED = 10      # the depth rule: a tag with 10+ cards of its own can take a level below it
-BLOOM_TAG_MIN = 5    # a tag needs this many cards before "only remember" says anything
-BLOOM_WIDE_MIN = 10  # an area or a tag needs this many before "nothing at apply or above" does
+BLOOM_TAG_MIN = 5    # from this many cards a tag should have one at understand and one at apply or above
+BLOOM_WIDE_MIN = 10  # an area needs this many cards before the same flags say anything
+BLOOM_KINDS = ("remember only", "no apply or above", "no understand")  # the order of the Bloom gaps
 LIMIT = 15           # rows per list in the text report of a whole topic; the JSON always holds every row
 
 
@@ -149,6 +150,16 @@ def all_cards(deck: str) -> list[dict]:
 
 def blank() -> dict:
     return dict.fromkeys(("cards", "active", *LEVELS, "other"), 0)
+
+
+def bloom_gap(c: dict, least: int) -> str | None:
+    """What a counter misses of the bloom:: minimum, or None. Cards with no single bloom:: tag say nothing."""
+    if c["cards"] - c["other"] < least:
+        return None
+    upper = any(c[level] for level in UPPER)
+    if not upper:
+        return "no apply or above" if c["understand"] else "remember only"
+    return None if c["understand"] else "no understand"
 
 
 def measure(tax: dict, cards: list[dict], area: str | None = None, thin: int = THIN,
@@ -251,10 +262,8 @@ def measure(tax: dict, cards: list[dict], area: str | None = None, thin: int = T
         else:
             if not c["active"] and total["active"]:  # a topic with no active card says so once, in the header
                 flags.append("dormant")
-            if c["cards"] >= BLOOM_WIDE_MIN and c["remember"] == c["cards"]:
-                flags.append("remember only")
-            elif c["cards"] >= BLOOM_WIDE_MIN and not sum(c[level] for level in UPPER):
-                flags.append("no apply+")
+            if kind := bloom_gap(c, BLOOM_WIDE_MIN):
+                flags.append("no apply+" if kind == "no apply or above" else kind)
         row["flags"] = flags
 
     # Empty tags, as the largest empty subtrees. In a whole-topic run the areas with no cards at all are kept
@@ -277,14 +286,9 @@ def measure(tax: dict, cards: list[dict], area: str | None = None, thin: int = T
     bloom = []
     for t in tags_out:
         c = t["subtree"] if t["leaf"] else t["direct"]
-        if c["cards"] >= BLOOM_TAG_MIN and c["remember"] == c["cards"]:
-            kind = "remember only"
-        elif c["cards"] >= BLOOM_WIDE_MIN and not sum(c[level] for level in UPPER):
-            kind = "no apply or above"
-        else:
-            continue
-        bloom.append({"tag": t["tag"], "comment": t["comment"], "area": t["area"], "kind": kind, "cards": c})
-    bloom.sort(key=lambda b: (b["kind"] != "remember only", -b["cards"]["cards"]))
+        if kind := bloom_gap(c, BLOOM_TAG_MIN):
+            bloom.append({"tag": t["tag"], "comment": t["comment"], "area": t["area"], "kind": kind, "cards": c})
+    bloom.sort(key=lambda b: (BLOOM_KINDS.index(b["kind"]), -b["cards"]["cards"]))
 
     thin_rows = [{"tag": t["tag"], "comment": t["comment"], "area": t["area"], "cards": t["subtree"],
                   "around": around(t["tag"], t["area"])} for t in tags_out if t["thin"]]
@@ -379,6 +383,9 @@ def print_report(r: dict, limit: int) -> None:
     if c["other"]:
         parts.append(f"no single bloom:: tag {c['other']}")
     print("Bloom: " + ", ".join(parts))
+    if known := c["cards"] - c["other"]:
+        mix = (c["remember"], c["understand"], sum(c[level] for level in UPPER))
+        print("Mix, remember / understand / apply and up: " + " / ".join(f"{100 * n / known:.0f}" for n in mix))
     if g["text"]:
         print(f"\nThe file's guidance ({g['heading']}):\n  {g['text']}")
 
@@ -419,8 +426,10 @@ def print_report(r: dict, limit: int) -> None:
             print(f"  {e['top']}::* ({len(names)} tags: {shown})  {near}")
     more(gaps["empty"], limit)
 
-    print(f"\n2. Bloom gaps: {len(gaps['bloom'])} tag(s) with {th['bloom_tag_min']}+ cards, all at remember, or with "
-          f"{th['bloom_wide_min']}+ and none at apply or above")
+    kinds = [b["kind"] for b in gaps["bloom"]]
+    split = ", ".join(f"{kinds.count(k)} {k}" for k in BLOOM_KINDS if k in kinds)
+    print(f"\n2. Bloom gaps: {len(kinds)} tag(s) with {th['bloom_tag_min']}+ cards and none at understand, or none at "
+          f"apply or above{f' ({split})' if split else ''}")
     lines = [(b["tag"], b["kind"], n_cards(b["cards"]["cards"]),
               "/".join(str(b["cards"][level]) for level in LEVELS), clip(b["comment"], 50))
              for b in gaps["bloom"][:cut]]
