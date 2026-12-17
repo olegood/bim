@@ -469,7 +469,7 @@ Answer **Apply**, **Refine** (say what to change, and it shows the note again), 
 - **A daily budget** limits how many cards it resets in one day, from your usual review load. When the budget is
   spent, it stops and says what is left. The budget renews the next day
   ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards)).
-- **An undo log.** The state before each fix is saved in `backup/groom-log/`, and `/bim-fix undo <note ID>` writes
+- **An undo log.** The state before each fix is saved in `logs/groom/`, and `/bim-fix undo <note ID>` writes
   it back after you approve it.
 
 ### `bim-tag` — Retag Notes
@@ -525,7 +525,7 @@ Use it when you know something was replaced: a framework's major version, a tool
    | `keep`     | It doesn't depend on the version        | Nothing                                                |
 
 3. It previews the exact notes and asks **Apply**, **Review one by one**, or **Cancel**.
-4. It records every card's flag and suspension in `backup/retire-log/` before the first write, so
+4. It records every card's flag and suspension in `logs/retire/` before the first write, so
    `/bim-retire undo` brings the run back exactly.
 
 `anchor` notes never follow their group: they are listed apart and get their own decision.

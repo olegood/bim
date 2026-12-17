@@ -355,12 +355,12 @@ script holds its own limits instead:
 - It saves the text it replaces to `backup/note-types/<timestamp>/` first, and reads the new text back to check.
 
 `anki_retire.py` (`bim-retire`) is the opposite case: its changes touch many cards, and it writes none of them. It
-writes the record of each card's state to `backup/retire-log/`, prints the calls, and reads Anki back afterwards.
+writes the record of each card's state to `logs/retire/`, prints the calls, and reads Anki back afterwards.
 Claude makes the calls with the tools above, so the guard hook and the deny rules see every one of them.
 `anki_review.py` (`bim-review`) works the same way for a batch of a review: it writes each note's prior state to
-`backup/groom-log/`, prints the calls, new card text included, and reads every note and card of the batch back.
+`logs/groom/`, prints the calls, new card text included, and reads every note and card of the batch back.
 `anki_revive.py` (`bim-revive`) does it for a day's batch of a revival: it writes the batch's cards and every
-other suspended card to `backup/revive-log/`, prints the `card_unsuspend` calls, and reads back both the batch
+other suspended card to `logs/revive/`, prints the `card_unsuspend` calls, and reads back both the batch
 and everything outside it, so a card that came back by a mistyped ID shows.
 `anki_quiz.py` (`bim-quiz`) writes nothing to Anki either: it says for each card whether a rating is allowed,
 Claude calls `rate_card` with the rating you chose, and the script reads the review log back when the session

@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # BIM Retire
@@ -231,7 +231,7 @@ python3 .claude/skills/bim-retire/scripts/anki_retire.py record --preview <scrat
 ```
 
 It reads the notes once more and refuses if anything changed since the preview: then run the preview again and
-show it again. Otherwise it writes `backup/retire-log/<run>.json` and prints the calls. The record holds, for
+show it again. Otherwise it writes `logs/retire/<run>.json` and prints the calls. The record holds, for
 every note that changes, its tags and whether the run adds the tag, and for every card its queue, flag, and deck:
 IDs and states, no card text. The folder is not committed. Never edit a record by hand.
 

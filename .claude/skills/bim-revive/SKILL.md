@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # BIM Revive
@@ -74,7 +74,7 @@ itself.
 
 ## 2. What the user asked for
 
-List the revivals first, from the repo root. Each is a record in `backup/revive-log/` (not committed):
+List the revivals first, from the repo root. Each is a record in `logs/revive/` (not committed):
 
 ```bash
 python3 .claude/skills/bim-revive/scripts/anki_revive.py status
@@ -209,7 +209,7 @@ python3 .claude/skills/bim-revive/scripts/anki_revive.py start <name> --query '<
   [--goal '<goal>' --date <day> --tiers <file> --pace <n>]
 ```
 
-It writes the record, `backup/revive-log/<name>.json` (the scope, the goal and its tiers, later every batch: IDs
+It writes the record, `logs/revive/<name>.json` (the scope, the goal and its tiers, later every batch: IDs
 and numbers, no card text), and the progress file, `reports/revive/<name>.md`. The script writes both; never edit
 them by hand. Starting changes nothing in Anki. Go on to step 6 in the same turn.
 

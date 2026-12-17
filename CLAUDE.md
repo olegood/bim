@@ -58,11 +58,13 @@ The repo holds:
 - `backup/`: backup artifacts only, such as `anki-default-preset.json` (Anki's `Default` deck-options preset). The
   `bim-preset` skill makes and restores it with `.claude/skills/bim-preset/scripts/anki_preset.py`
   (`diff` / `dump` / `restore`), which runs under the `anki` package that matches Anki.app (through `uv`). `restore`
-  needs Anki closed. Four folders there are not committed: `groom-log/` (the undo log of `bim-fix`, which `bim-review`
-  writes to as well), `note-types/` (the
-  template text each `bim-note-type` push replaced), `retire-log/` (`bim-retire`'s record of each card's tags,
-  flag, and suspension before a retirement), and `revive-log/` (`bim-revive`'s record of a revival: its scope, its
-  goal's tiers, and the cards of each batch; IDs and numbers, no card text).
+  needs Anki closed. One folder there is not committed: `note-types/` (the template text each `bim-note-type` push
+  replaced).
+- `logs/`: the records the skills write before they change Anki, and undo from; not committed. `logs/groom/` is the
+  undo log of `bim-fix`, which `bim-review` writes to as well (these entries hold card text). `logs/retire/` is
+  `bim-retire`'s record of each card's tags, flag, and suspension before a retirement, and `logs/revive/`
+  `bim-revive`'s record of a revival: its scope, its goal's tiers, and the cards of each batch (IDs and numbers, no
+  card text).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
   day, and `reports/anchor/YYYY-MM-DD.json` the anchor set at a `bim-anchor` audit (IDs and numbers, no card text).
   `reports/routine/YYYY-MM-DD-<week|month>.json` is a `bim-routine` run (its steps and their numbers, no card text,
@@ -75,7 +77,7 @@ The repo holds:
   `reports/quiz/<session>.json` is the record of one `bim-quiz` session: its scope, its cards, and each card's
   grade and rating; for an apply session its pool, and each task's form, source cards, and grade (IDs and numbers,
   no card text and no task text).
-  Reports never go into `backup/`.
+  Reports and logs never go into `backup/`.
 
 Claude reaches the user's Anki collection through the `anki` MCP server in `.mcp.json` (AnkiMCP add-on at
 `http://127.0.0.1:3141/`). It is only up while Anki is running locally. Setup is in `docs/ANKI_MCP.md`.
@@ -100,7 +102,7 @@ Run the linter after every edit to a file in `topic/`.
 - **No priorities anywhere.** No priority tags, no tiers, no exam or purpose notes, neither on cards nor
   in `topic/`. Priorities depend on the goal of each review, so `bim-cram` works them out on the spot and stores them
   only in a `#cram-*` filtered deck's search (`reschedule: false`). `bim-revive` works a goal's tiers out the same
-  way, by `bim-cram`'s steps, and keeps them only in that revival's record in `backup/revive-log/`. Don't
+  way, by `bim-cram`'s steps, and keeps them only in that revival's record in `logs/revive/`. Don't
   reintroduce priority material. The linter rejects its usual forms: exam-map sections and `Relevant to:` notes.
 - **Tags come only from `topic/` files.** Never invent a `topic::` tag. If no file covers a subject, the answer is
   `/bim-topic <topic>`, not a guessed tag. If a file covers it and lacks the leaf, the leaf is proposed first and
@@ -163,7 +165,7 @@ sections you need.
   delete (`superseded`) of a note the new card replaces, never of an `anchor` note. `bim-cram` only creates or
   changes `#cram-*` filtered decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked
   only. `bim-check` changes tags only (and soft-deletes duplicates). `bim-fix` and `bim-review` are the only skills
-  that edit fields. Both are user-invoked only, log each note's prior state to `backup/groom-log/` (not committed),
+  that edit fields. Both are user-invoked only, log each note's prior state to `logs/groom/` (not committed),
   and are the only users of `card_forget`: every approved change to a card's Front or Back resets the card.
   `bim-fix` works on the `meta::` queue one note at a time, paces itself with a daily budget, and never pushes to
   finish its queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the
@@ -180,7 +182,7 @@ sections you need.
   a deck option. It never writes weights or the maximum interval: the user runs Optimize and sets the other deck
   options in Anki. `bim-retire` changes tags, flags, and suspension only, per group and after approval: it
   soft-deletes notes as `meta::delete-candidate::obsolete` or adds `meta::not-sure`. It writes each card's state to
-  `backup/retire-log/` before the first write, and its undo works from that record: it removes only the tag the run
+  `logs/retire/` before the first write, and its undo works from that record: it removes only the tag the run
   added, puts back each card's own flag, and unsuspends only the cards that were active. Claude makes its writes
   with the MCP tools, from the calls its script prints; the script writes nothing to Anki and verifies afterwards.
   It decides `anchor` notes apart from their group and never removes the tag. `bim-review` goes through a scope
@@ -200,7 +202,7 @@ sections you need.
   is the script's (the user's usual day of answers less what is due now, never-studied cards within
   `groom_budget.py`'s budget, one batch per Anki day), and only the user raises it. Claude makes its writes with
   the MCP tools, from the calls its script prints; the script writes nothing to Anki, records each batch in
-  `backup/revive-log/` before the write, and verifies the batch and everything outside it afterwards. Asked for a
+  `logs/revive/` before the write, and verifies the batch and everything outside it afterwards. Asked for a
   topic that is in study, it reports that and starts nothing. `bim-quiz` asks cards in the chat and grades the
   user's typed answers. It is the only skill that rates a card (`rate_card`), and it rates only a card that Anki
   calls due in its own deck, only with the rating the user chose in that card's own dialog, and once. Every other

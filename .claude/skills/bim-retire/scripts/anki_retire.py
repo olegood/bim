@@ -19,7 +19,7 @@ A decision per group, and what it changes:
 - keep: nothing.
 Notes tagged `anchor` follow --anchors (default: keep), never their group.
 
-The record is backup/retire-log/<run>.json (not committed; IDs, tags, and card states, no card text): each note's
+The record is logs/retire/<run>.json (not committed; IDs, tags, and card states, no card text): each note's
 tags and whether the run added its tag, and each card's queue, flag, and deck. `undo` works from it and undoes only
 what the run did, and only where it is still as the run left it: the tag goes if the run added it, a red flag goes
 back to the recorded flag, and a card is unsuspended only if it was not suspended before.
@@ -54,7 +54,7 @@ from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-LOG_DIR = REPO / "backup" / "retire-log"
+LOG_DIR = REPO / "logs" / "retire"
 TOPIC_DIR = REPO / "topic"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))

@@ -13,7 +13,7 @@ A review lives in reports/review/<name>/ (not committed; the batch files hold ca
     source.json             a file review only: the entries of the input file
 
 This script makes no write to Anki. It reads (find_notes, notes_info, and a private copy of the collection file
-for each card's deck, suspension, and flag), writes the files above and bim-fix's undo log (backup/groom-log/),
+for each card's deck, suspension, and flag), writes the files above and bim-fix's undo log (logs/groom/),
 and prints the calls to make. Claude makes them with the add-on's tools, and `verify` reads the result back.
 
 A batch's decisions, in batches/<batch>.json:
@@ -84,7 +84,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 REVIEWS = REPO / "reports" / "review"
-LOG_DIR = REPO / "backup" / "groom-log"
+LOG_DIR = REPO / "logs" / "groom"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(REPO / ".claude" / "skills" / "bim-check" / "scripts"))

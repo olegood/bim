@@ -87,13 +87,15 @@ bim/
 │   └── bear-in-mind.jpg          # The image at the top of this README
 │
 ├── backup/                       # Backup artifacts only
-│   ├── groom-log/                # Undo log of bim-fix and bim-review (not committed)
 │   ├── note-types/               # Template text each bim-note-type push replaced (not committed)
-│   ├── retire-log/               # bim-retire records: card states before a retirement (not committed)
-│   ├── revive-log/               # bim-revive records: a revival's goal and the cards of each batch (not committed)
 │   └── anki-default-preset.json  # The Default deck-options preset (bim-preset)
 │
 ├── docs/                         # System documentation (see below)
+│
+├── logs/                         # What the skills record before a change, for the undo (not committed)
+│   ├── groom/                    # Undo log of bim-fix and bim-review, one .json per change, with card text
+│   ├── retire/                   # bim-retire records: card states before a retirement
+│   └── revive/                   # bim-revive records: a revival's goal and the cards of each batch
 │
 ├── note-types/                   # Anki note type templates kept under version control
 │   ├── gio/                      # Number / Picture, and reversed (two card templates, see note-type.json)
@@ -114,7 +116,7 @@ bim/
 │
 ├── topic/                        # One tag taxonomy per technology or domain (git.md, kafka.md, …)
 │
-├── .gitignore                    # Leaves out the undo logs, reports/, and local settings
+├── .gitignore                    # Leaves out logs/, reports/, backup/note-types/, and local settings
 ├── .mcp.json                     # Anki MCP server (local, http://127.0.0.1:3141/)
 ├── CLAUDE.md                     # Guidance for Claude Code in this repository
 ├── LICENSE                       # MIT

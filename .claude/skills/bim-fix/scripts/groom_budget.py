@@ -9,7 +9,7 @@ deck's new-card gather order.
 Inputs, all read-only:
 - the Default preset's new cards/day, from backup/anki-default-preset.json (or --new-per-day)
 - the cards in the deck, through the AnkiMCP add-on (cards_stats, find_notes)
-- today's entries in backup/groom-log/ (each one's "cost": active new cards it introduced)
+- today's entries in logs/groom/ (each one's "cost": active new cards it introduced)
 
 Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-fix/scripts/groom_budget.py
@@ -17,8 +17,8 @@ Usage (from the repo root, Anki running):
 
 Exit code 0 with the budget (0 is a valid answer), 2 when Anki can't be reached. Standard library only.
 
-"Groom" in this file's name, in backup/groom-log/, and in the JSON key groomed_today is the skill's earlier name
-(bim-groom). The names stay so that existing log entries keep counting toward the budget.
+"Groom" in this file's name, in logs/groom/, and in the JSON key groomed_today is the skill's earlier name
+(bim-groom).
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 PRESET = REPO / "backup" / "anki-default-preset.json"
-LOG_DIR = REPO / "backup" / "groom-log"
+LOG_DIR = REPO / "logs" / "groom"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
 from anki_mcp import call, unreachable  # noqa: E402  (the shared AnkiMCP client)

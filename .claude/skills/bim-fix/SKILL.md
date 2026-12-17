@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.6"
+  version: "1.5.7"
 ---
 
 # BIM Fix
@@ -198,7 +198,7 @@ needs its own explicit confirmation.
 Only what the user approved, in this order. Stop at the first failure, report what was and wasn't applied, and don't
 retry on your own.
 
-1. **Log**: write the AS IS state to `backup/groom-log/<note id>-<YYYYMMDD-HHMMSS>.json` with the Write tool:
+1. **Log**: write the AS IS state to `logs/groom/<note id>-<YYYYMMDD-HHMMSS>.json` with the Write tool:
    `{"noteId", "modelName", "deck", "suspended", "fields": {name: value}, "tags", "cards", "change": "<one line>",
    "cost": <n>}`. Do this before any write to the note, for every path. The budget script sums today's `cost`.
    A split or replace adds `"added": [<new note IDs>]` to the entry after step 5, so an undo can find the new notes.
@@ -229,16 +229,16 @@ Then go on to the next note.
 
 At the end of the session, in two or three lines: notes fixed in place, reset, split, replaced, moved into `default`,
 soft-deleted, skipped, and failed (with note IDs for the last three), the budget used and left for today, and the log
-folder `backup/groom-log/`. Give the
+folder `logs/groom/`. Give the
 search for what's left in the queue. Don't offer to sync with AnkiWeb: the user syncs by hand.
 
 ## Undo a change
 
-An undo puts a note back to a state in `backup/groom-log/`. It is one more change to a note in Anki, so it gets the
+An undo puts a note back to a state in `logs/groom/`. It is one more change to a note in Anki, so it gets the
 same approval, log entry, and reset as a fix. Run [§ 1](#1-check-anki) first. `bim-review` writes its entries to the
 same folder, in the same format (their `change` line starts with `bim-review`), and they are undone the same way.
 
-1. **Find the entry**: `backup/groom-log/<note id>-*.json`. With none, say that there is nothing to restore from, and
+1. **Find the entry**: `logs/groom/<note id>-*.json`. With none, say that there is nothing to restore from, and
    stop. With several, the newest is the state before the latest change: list them (time and `change` line) and ask
    which to restore, unless the user said.
 2. **Read the note** as in [§ 5](#5-fix-one-note) step 1. Its current state is the AS IS and the entry is the TO BE. If

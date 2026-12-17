@@ -160,7 +160,7 @@ collection suspended on the day you stepped away. `/bim-revive <topic>` brings o
 batch a day, over as many sessions as it takes. It only unsuspends, and only the batch you approve. A card returns
 as it was, with its interval and its memory state, and FSRS reschedules it from your next answer.
 
-It keeps a record of the revival (`backup/revive-log/`) and a progress file (`reports/revive/<topic>.md`), so
+It keeps a record of the revival (`logs/revive/`) and a progress file (`reports/revive/<topic>.md`), so
 `/bim-revive <topic>` on another day goes on where you stopped. The plan is read from Anki each time: a day you
 skip costs nothing, and a topic that is already in study gets the answer "nothing to bring back".
 

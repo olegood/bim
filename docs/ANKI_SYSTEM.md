@@ -279,7 +279,7 @@ gradually without forcing it. A `bim-review` batch is not paced by the budget. I
 another way: the cards it resets or adds end suspended until you bring them back.
 
 **Undo log.** Before writing a note's fields, `bim-fix` saves the AS IS state (note ID, note type, deck, fields, tags,
-and the change's cost in new cards) to `backup/groom-log/`, one JSON file per change. The folder is not committed. To
+and the change's cost in new cards) to `logs/groom/`, one JSON file per change. The folder is not committed. To
 undo a change, run `/bim-fix undo <note ID>`: it shows the logged state as the TO BE and, once you approve, writes it
 back as one more change, logged and reset like any other. The log holds text, tags, deck, and suspension, not
 scheduling, so a card whose text is restored starts again as new. An undone split is the exception: its original was
@@ -463,7 +463,7 @@ There is no "historical" marker: a card is current, in the queue, or on its way 
 its group: it is listed apart, gets its own decision, and keeps the tag.
 
 **Bringing a group back.** Before it changes anything, `bim-retire` records every card's flag and suspension in
-`backup/retire-log/` (not committed). `/bim-retire undo` works from that record and undoes only what the run did:
+`logs/retire/` (not committed). `/bim-retire undo` works from that record and undoes only what the run did:
 it removes the tag the run added, puts back the flag each card had, and unsuspends only the cards that were
 active. A card that was already suspended, for a recovery say, stays suspended. What you changed since (another
 flag, a card unsuspended by hand) is left as it is and listed. The other way round, `/bim-revive` never brings a

@@ -60,7 +60,7 @@ REPO = Path(__file__).resolve().parents[4]
 SKILLS = REPO / ".claude" / "skills"
 OUT = REPO / "reports" / "routine"
 STATS_DIR = REPO / "reports" / "stats"
-GROOM_LOG = REPO / "backup" / "groom-log"
+GROOM_LOG = REPO / "logs" / "groom"
 sys.dont_write_bytecode = True  # no __pycache__ in scripts/
 sys.path.insert(0, str(REPO / "scripts"))
 from anki_mcp import DAY, call, next_day_start, unreachable  # noqa: E402  (the shared helpers)

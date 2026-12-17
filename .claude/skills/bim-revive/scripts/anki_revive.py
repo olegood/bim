@@ -34,7 +34,7 @@ over the last 30 days, at least 10) less what is due now, and at most 50 cards t
 costs one answer plus its chance of being forgotten. The room for never-studied cards is bim-fix's budget for the
 day. One batch per Anki day, unless the user asks for more.
 
-The record is backup/revive-log/<name>.json (not committed; IDs and numbers, no card text): the scope, the goal
+The record is logs/revive/<name>.json (not committed; IDs and numbers, no card text): the scope, the goal
 and its tiers, and every batch with its cards. The progress file is reports/revive/<name>.md, written from the
 record. `undo` suspends again only the cards a batch brought back that have not been answered since, and never an
 anchor.
@@ -74,7 +74,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
-LOG_DIR = REPO / "backup" / "revive-log"
+LOG_DIR = REPO / "logs" / "revive"
 REPORT_DIR = REPO / "reports" / "revive"
 REVIEWS = REPO / "reports" / "review"
 PRESET = REPO / "backup" / "anki-default-preset.json"

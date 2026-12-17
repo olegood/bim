@@ -15,7 +15,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # BIM Review
@@ -46,7 +46,7 @@ safe application of an approved batch. It holds no card, tag, or pair rules of i
 - whether two cards test the same fact, and which one stays → `bim-check`'s
   [`pair-rules.md`](../bim-check/references/pair-rules.md);
 - the order of the writes and the undo log → `bim-fix`'s [Apply](../bim-fix/SKILL.md#6-apply): the script prints
-  the calls in that order, and writes each note's prior state to `backup/groom-log/` in `bim-fix`'s format, so
+  the calls in that order, and writes each note's prior state to `logs/groom/` in `bim-fix`'s format, so
   `/bim-fix undo <note ID>` takes one note back.
 
 This skill's script reads, renders, records, and verifies. It makes no write to Anki: you make the writes with the
@@ -317,7 +317,7 @@ Only the batch the user approved, in this order.
 
    It refuses when the decisions changed since the batch file was rendered, or when a note of the batch changed in
    Anki since: render again, tell the user what changed, and ask again. Otherwise it writes each changing note's
-   state to `backup/groom-log/` and prints the calls.
+   state to `logs/groom/` and prints the calls.
 3. **Make the printed calls**, in their order: the fields (`update_notes`), the tags (`tag_batch`), the resets
    (`card_forget`), the new notes (`add_notes`), then the soft deletes (tag, `card_set_flag`, `card_suspend`), the
    moves (`card_change_deck`), and the suspensions.
