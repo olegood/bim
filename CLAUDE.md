@@ -34,7 +34,8 @@ The repo holds:
 - `scripts/lint_taxonomy.py`, `scripts/anki_mcp.py` (the shared Anki check, the AnkiMCP client, the private copy of the
   collection file, and the review log read from it), `.claude/hooks/anki_guard.py`,
   `.claude/skills/bim-check/scripts/anki_health.py` (read-only card checks; `--drafts` compares cards that are not in
-  Anki yet with the deck, for `bim-write`, `bim-fix`, and `bim-review`),
+  Anki yet with the deck, for `bim-write`, `bim-fix`, and `bim-review`; `--suspended` adds the suspended notes on
+  their tags, for `bim-write`),
   `.claude/skills/bim-fix/scripts/groom_budget.py` (today's reset budget),
   `.claude/skills/bim-stats/scripts/anki_stats.py` (the numbers of the progress report),
   `.claude/skills/bim-coverage/scripts/anki_coverage.py` (cards per tag of one `topic/` file, read with the linter's
@@ -62,9 +63,9 @@ The repo holds:
   replaced).
 - `logs/`: the records the skills write before they change Anki, and undo from; not committed. `logs/groom/` is the
   undo log of `bim-fix`, which `bim-review` and `bim-write` write to as well (these entries hold card text).
-  `logs/retire/` is `bim-retire`'s record of each card's tags, flag, and suspension before a retirement, and `logs/revive/`
-  `bim-revive`'s record of a revival: its scope, its goal's tiers, and the cards of each batch (IDs and numbers, no
-  card text).
+  `logs/retire/` is `bim-retire`'s record of each card's tags, flag, and suspension before a retirement, and
+  `logs/revive/` `bim-revive`'s record of a revival: its scope, its goal's tiers, and the cards of each batch (IDs
+  and numbers, no card text).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
   day, and `reports/anchor/YYYY-MM-DD.json` the anchor set at a `bim-anchor` audit (IDs and numbers, no card text).
   `reports/routine/YYYY-MM-DD-<week|month>.json` is a `bim-routine` run (its steps and their numbers, no card text,

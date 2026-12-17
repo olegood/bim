@@ -225,14 +225,14 @@ skill that holds its rules; the others hand the work to it instead of repeating 
 
 | Change                                      | Rules in                                                                             | Applied by                                                                                                                                                              |
 |---------------------------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Card text, new or changed                   | `bim-write` (`card-rules.md`, `changing-cards.md`)                                   | `bim-write` (new cards), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                                                                 |
+| Card text, new or changed                   | `bim-write` (`card-rules.md`, `changing-cards.md`)                                   | `bim-write` (new cards, and a suspended note it brings back), `bim-fix` (notes in Anki), `bim-review` (the notes of a batch)                                            |
 | `topic::` and `bloom::` tags                | `bim-tag` (`tag-rules.md`)                                                           | `bim-write` (new cards), `bim-tag` (notes in Anki), `bim-fix` (the tags a fix changes), `bim-review` (the notes of a batch)                                             |
 | `meta::` tags (the maintenance queue)       | [`meta::` Tag Taxonomy](#meta-tag-taxonomy)                                          | `bim-check` adds them, as do `bim-anchor`, `bim-quiz`, `bim-retire`, `bim-review`, `bim-tag`, `bim-write`, and you; `bim-fix` and `bim-review` remove them with the fix |
 | The `anchor` tag                            | [anchor](#anchor)                                                                    | you add it by hand; `bim-anchor` removes it from the notes you confirm                                                                                                  |
 | Soft delete                                 | [Deleting Cards](#deleting-cards)                                                    | `bim-check`, `bim-fix`, `bim-retire`, `bim-review`, `bim-write`, or Claude when you ask; always after you confirm the list                                              |
 | Out-of-date knowledge, a group at a time    | [Out-of-Date Knowledge](#out-of-date-knowledge)                                      | `bim-retire`, as you decide each group; its undo brings a run back                                                                                                      |
 | A whole pile of notes, a batch at a time    | [Reviewing a Pile of Cards](#reviewing-a-pile-of-cards)                              | `bim-review`, as you answer each batch file                                                                                                                             |
-| Suspended cards of a topic, back into study | [`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back) | `bim-revive`, a day's batch at a time, as you approve each; its undo suspends a batch again                                                                             |
+| Suspended cards of a topic, back into study | [`ANKI_RECOVERY.md` › Bringing a Topic Back](ANKI_RECOVERY.md#bringing-a-topic-back) | `bim-revive`, a day's batch at a time, as you approve each; its undo suspends a batch again; `bim-write`, the cards you choose with a batch                             |
 | A card's schedule, by an answer in the chat | [A Quiz in the Chat](#a-quiz-in-the-chat)                                            | `bim-quiz`, a due card at a time, with the rating you choose for that card                                                                                              |
 | A topic's tags (the knowledge map)          | `bim-topic`                                                                          | `bim-topic`; `bim-write` and `bim-review` for a leaf you approve with a batch                                                                                           |
 | Whether two cards test the same fact        | `bim-check` (`pair-rules.md`)                                                        | `bim-check` (two notes), `bim-write` (a new card and a note), `bim-fix` (the new cards of a split), `bim-review` (the notes of a batch)                                 |
@@ -270,13 +270,13 @@ day. Tag-only changes keep the scheduling. The reset is part of the approval; th
 
 **A daily budget.** Each reset or new card adds learning reviews, so `bim-fix` paces itself instead of resetting the
 whole queue at once. Before it starts, it works out how many cards it may reset today: about a quarter of your usual
-daily reviews (at least 2, at most half the new-card limit), less what it fixed earlier today. It lowers the budget
-when new cards are already waiting (the waiting queue stays within one day's new-card limit, so every reset card comes
-up the next day), halves it when today's reviews run well above usual, and stops when reviews are overdue. When the
-budget is spent it stops, and says what is left for another day. Changes that reset nothing (tags, a soft delete) don't
-count. You can ask for more on a given day; Claude says what it will cost first. Run often, it heals the collection
-gradually without forcing it. A `bim-review` batch is not paced by the budget. It keeps the load off your queue
-another way: the cards it resets or adds end suspended until you bring them back.
+daily reviews (at least 2, at most half the new-card limit), less what it fixed earlier today and what `bim-write`
+rewrote to bring back. It lowers the budget when new cards are already waiting (the waiting queue stays within one day's
+new-card limit, so every reset card comes up the next day), halves it when today's reviews run well above usual, and
+stops when reviews are overdue. When the budget is spent it stops, and says what is left for another day. Changes that
+reset nothing (tags, a soft delete) don't count. You can ask for more on a given day; Claude says what it will cost
+first. Run often, it heals the collection gradually without forcing it. A `bim-review` batch is not paced by the budget.
+It keeps the load off your queue another way: the cards it resets or adds end suspended until you bring them back.
 
 **Undo log.** Before writing a note's fields, `bim-fix` saves the AS IS state (note ID, note type, deck, fields, tags,
 and the change's cost in new cards) to `logs/groom/`, one JSON file per change. The folder is not committed. To
@@ -312,10 +312,11 @@ reads them, and each card gets a verdict under `bim-check`'s
 | Merge        | Holds one piece of a fact, the new card the other          | One card: as Enhance or as Replace, whichever card is the base             |
 | Split first  | Holds several facts, the new card's among them             | `meta::needs-split` on the note; the split writes the new card             |
 
-Every card that overlaps a note is shown with that note, and the change to the note is yours to choose in that card's
-own question. `bim-write` never edits an active note: an enhancement goes through `/bim-fix`, which resets the card, so
-none is proposed for wording taste. An `anchor` note is never replaced. Without Anki the batch is not compared, and
-says so. The monthly `/bim-check` stays the net for what slips through: cards added by hand, or without Anki.
+Every card that overlaps a note is shown with that note, and the change to the note is yours to choose for that card: in
+a question of its own or, for a sound suspended card, as a tick in a list. `bim-write` never edits an active note: an
+enhancement goes through `/bim-fix`, which resets the card, so none is proposed for wording taste. An `anchor` note is
+never replaced. Without Anki the batch is not compared, and says so. The monthly `/bim-check` stays the net for what
+slips through: cards added by hand, or without Anki.
 
 **Suspended cards.** A suspended card on what you are learning is better than a second card, so `bim-write` offers to
 bring it back: the cards that hold a fact of the batch, and the other suspended cards on the same subject, at most 20
@@ -323,7 +324,8 @@ a batch (`/bim-revive <branch>` brings back a whole branch at a daily pace). A c
 schedule. A card that is unclear, out of date, or wrong is shown with a new text first. If you approve it, `bim-write`
 logs the old text, changes the note, resets the card, and unsuspends it; this is the only case in which it edits a
 note. The cards that [`bim-revive` holds back](ANKI_RECOVERY.md#what-stays-suspended) are not offered. There is no
-daily limit, since you choose each card.
+daily limit, since you choose each card, but every rewritten card counts against the day's reset budget, which
+`bim-fix` and `bim-revive` (for never-studied cards) share.
 
 **The fact check.** Before a card is offered, new or suspended, `bim-write` checks its fact against the current
 documentation, along with what your request takes for granted. It always says what it found: a wrong command, a

@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.8"
+  version: "1.5.9"
 ---
 
 # BIM Fix
@@ -76,10 +76,10 @@ collection a little at a time, never to flood the review queue. Before the first
 python3 .claude/skills/bim-fix/scripts/groom_budget.py
 ```
 
-It prints how many cards may still be reset today and why (the user's usual review load, cards already fixed today,
-new cards waiting, reviews due or overdue). Show its output in two or three lines. Each fix has a **cost**: the number
-of cards that end up active and new after it (an edited card that stays active: 1; a split into three active cards:
-3; a card that stays suspended: 0). Tag-only changes and soft deletes cost 0.
+It prints how many cards may still be reset today and why (the user's usual review load, cards already fixed today or
+rewritten by `bim-write`, new cards waiting, reviews due or overdue). Show its output in two or three lines. Each fix
+has a **cost**: the number of cards that end up active and new after it (an edited card that stays active: 1; a split
+into three active cards: 3; a card that stays suspended: 0). Tag-only changes and soft deletes cost 0.
 
 - Keep a running total. Before drafting a fix that would go over the budget, stop and say so: what was done, what is
   left in the queue, and that the budget renews tomorrow.

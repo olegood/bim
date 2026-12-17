@@ -9,7 +9,8 @@ deck's new-card gather order.
 Inputs, all read-only:
 - the Default preset's new cards/day, from backup/anki-default-preset.json (or --new-per-day)
 - the cards in the deck, through the AnkiMCP add-on (cards_stats, find_notes)
-- today's entries in logs/groom/ (each one's "cost": active new cards it introduced)
+- today's entries in logs/groom/, by bim-fix, bim-review, and bim-write (each one's "cost": active new cards it
+  introduced)
 
 Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-fix/scripts/groom_budget.py
@@ -98,7 +99,7 @@ def budget(deck: str, new_per_day: int, cap: int | None) -> dict:
 
     left = day_cap - used
     if used:
-        reasons.append(f"{used} already used by today's fixes")
+        reasons.append(f"{used} already used by today's fixes and rewrites")
 
     room = new_per_day - load["new"]
     if room < left:

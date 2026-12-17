@@ -149,8 +149,15 @@ sets its options:
 | **Bring back**, and a related suspended card        | See [bring-back.md › Options](bring-back.md#4-options)                              |
 | **Duplicate**                                       | Not asked. The user adds it by saying so ("add 7 anyway")                           |
 
-A new card that the fact check found outdated has **Skip**, then **Add outdated, as it is**, in place of its first
-two options.
+A new card that the fact check found outdated has options of its own. **Skip** comes first, because the first option
+reads as the recommended one:
+
+| Verdict of the outdated card                        | Options, in this order                                                               |
+|-----------------------------------------------------|--------------------------------------------------------------------------------------|
+| **New**                                             | **Skip**, **Add outdated, as it is**                                                 |
+| **Another side**                                    | The same; plus **Add outdated, and queue the old card** when the note needs context  |
+| **Replace**                                         | **Skip**, **Add outdated, and keep both**, **Add outdated, and retire the old card** |
+| **Enhance**, **Merge** on the note, **Split first** | **Skip**, **Queue the fix**, **Add outdated, as a new card**                         |
 
 The user's answer is the approval for the change to the note in Anki: the question shows the note's Front
 and Back and the tag it gets, as **Review one by one** does in

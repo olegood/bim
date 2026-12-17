@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # BIM Coverage
@@ -164,7 +164,8 @@ parts: `grep -n '^## ' topic/<file>.md` lists the areas.
   `/bim-check "tag:<tag>"`.
 - **Dormant cards.** A dormant branch is not a gap for `bim-write`: new cards would repeat suspended ones. Say that
   the cards exist and are suspended. Bringing them back is the user's call: `/bim-revive <topic>`
-  ([`docs/ANKI_RECOVERY.md` › Bringing a Topic Back](../../../docs/ANKI_RECOVERY.md#bringing-a-topic-back)).
+  ([`docs/ANKI_RECOVERY.md` › Bringing a Topic Back](../../../docs/ANKI_RECOVERY.md#bringing-a-topic-back)) for
+  the whole branch, or `bim-write` for one subject in it, which offers its suspended cards along with any new ones.
 - **Untouched areas** are the part of the map the user hasn't started. List them briefly, last. Don't rank them
   above gaps in what is being studied, unless the user's goal calls for one of them.
 

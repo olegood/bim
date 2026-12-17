@@ -10,9 +10,9 @@ __pycache__/
 # Claude Code personal settings
 .claude/settings.local.json
 
-# what the skills record before a change, and undo from: groom/ (bim-fix and bim-review, card contents before each
-# change), retire/ (bim-retire, each card's tags, flag, and suspension before a retirement), revive/ (bim-revive, a
-# revival's scope, its goal's tiers, and the cards of each day's batch)
+# what the skills record before a change, and undo from: groom/ (bim-fix, bim-review, and bim-write, card contents
+# before each change), retire/ (bim-retire, each card's tags, flag, and suspension before a retirement), revive/
+# (bim-revive, a revival's scope, its goal's tiers, and the cards of each day's batch)
 logs/
 
 # bim-note-type: the template text each push replaced in Anki

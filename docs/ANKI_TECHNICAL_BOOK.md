@@ -143,7 +143,8 @@ batch unread defeats the gate.
 Before the dialog, `bim-write` compares the batch with the cards you already have
 ([`ANKI_SYSTEM.md` › New Cards Against the Deck](ANKI_SYSTEM.md#new-cards-against-the-deck)). A later chapter often
 returns to a fact an earlier one gave you a card for: such a card is not offered again. Where the new chapter adds an
-example or corrects the old card, the skill proposes to improve that card instead.
+example or corrects the old card, the skill proposes to improve that card instead. Where the old card is
+suspended, it offers to bring it back into study, with a new text first if it needs one.
 
 ### What Not to Create
 

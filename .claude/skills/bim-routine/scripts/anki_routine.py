@@ -734,7 +734,8 @@ def cmd_record(args) -> int:
 # --- carry-over and the score -----------------------------------------------------------------------
 
 def fixes_since(day: str) -> int:
-    """The undo-log entries of bim-fix and bim-review from that day on (<note ID>-<YYYYMMDD>-<HHMMSS>.json)."""
+    """The undo-log entries of bim-fix, bim-review, and bim-write from that day on
+    (<note ID>-<YYYYMMDD>-<HHMMSS>.json)."""
     stamp = day.replace("-", "")
     return sum(1 for p in GROOM_LOG.glob("*.json") if (m := re.search(r"-(\d{8})-\d{6}$", p.stem))
                and m.group(1) >= stamp)
@@ -1030,8 +1031,8 @@ def render(state: dict, carry: dict | None, score: dict | None, trend: list[dict
             q = carry["queue"]
             md.append(f"- The `meta::` queue {q['verdict']}: {q['then']} → {q['now']} notes to fix "
                       f"({q['delta']:+d}). "
-                      f"That run changed tags on {carry['changed_then']} note(s); `bim-fix` has logged "
-                      f"{carry['fixes_since']} fix(es) since.")
+                      f"That run changed tags on {carry['changed_then']} note(s); since then "
+                      f"`bim-fix`, `bim-review`, and `bim-write` logged {carry['fixes_since']} note change(s).")
             d, lee = carry["delete_candidates"], carry["leeches"]
             md.append(f"- Delete candidates {d['then']} → {d['now']}; leeches {lee['then']} → {lee['now']}.")
         for s in carry["open_steps"]:
@@ -1210,7 +1211,7 @@ def cmd_report(args) -> int:
         if "queue" in carry:
             q = carry["queue"]
             print(f"  the meta:: queue {q['verdict']}: {q['then']} → {q['now']} ({q['delta']:+d}); that run changed "
-                  f"{carry['changed_then']} note(s); {carry['fixes_since']} fix(es) logged since")
+                  f"{carry['changed_then']} note(s); {carry['fixes_since']} note change(s) logged since")
         for s in carry["open_steps"]:
             print(f"  not done then: {s['step']} ({s['status']}) · {s['command']}")
         for name, n in carry["left_then"].items():

@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.5.4"
+  version: "1.5.5"
 ---
 
 # BIM Check
@@ -82,7 +82,8 @@ the JSON file for the note IDs and details.
 
 The script has two more modes, which other skills run and this one doesn't: `--like <note ID>` (`bim-fix`, the cards
 closest to one note) and `--drafts <file>` (`bim-write`, `bim-fix`, and `bim-review`, cards that are not in Anki
-yet against the deck, before they are added).
+yet against the deck, before they are added). With `--drafts`, `--suspended` also lists the suspended notes on the
+drafts' tags, which `bim-write` offers to bring back.
 
 **At most 25 notes per run.** One run proposes tag changes for no more than 25 notes, so the review stays short. Fill
 the 25 in this order: `error` checks, then leeches, then `warn` checks, then the other `info` checks. Judge notes in

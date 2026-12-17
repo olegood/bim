@@ -444,7 +444,8 @@ Use it for a health check, for duplicates, or for a leech's diagnosis. It never 
 ### `bim-fix` — Fix Tagged Cards
 
 Use it to work down the `meta::` queue. It changes the text of a card in Anki, one card at a time, and it starts
-only when you type it. (`bim-review` is the other skill that changes text: a whole pile, in batch files.)
+only when you type it. (Two other skills change text: `bim-review`, a whole pile in batch files, and `bim-write`, a
+suspended card that it brings back.)
 
 ```
 /bim-fix                               # counts the queue per tag and asks where to start
@@ -477,11 +478,11 @@ Answer **Apply**, **Refine** (say what to change, and it shows the note again), 
 
 - **A fix resets the card.** Any change to Front or Back makes the card new again, so each fix adds learning
   reviews. Tag-only fixes keep the schedule.
-- **A daily budget** limits how many cards it resets in one day, from your usual review load. When the budget is
-  spent, it stops and says what is left. The budget renews the next day
+- **A daily budget** limits how many cards it resets in one day, from your usual review load. The cards `bim-write`
+  rewrote that day count too. When the budget is spent, it stops and says what is left. The budget renews the next day
   ([`ANKI_SYSTEM.md` › Changing Cards](ANKI_SYSTEM.md#changing-cards)).
 - **An undo log.** The state before each fix is saved in `logs/groom/`, and `/bim-fix undo <note ID>` writes
-  it back after you approve it.
+  it back after you approve it. It takes back a rewrite by `bim-review` or `bim-write` too.
 
 ### `bim-tag` — Retag Notes
 

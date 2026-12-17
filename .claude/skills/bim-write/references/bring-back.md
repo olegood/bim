@@ -141,8 +141,9 @@ what the cards add today with `nid:<ids> prop:due<=0` and `nid:<ids> is:new`.
 
 If a call fails, stop, report what was and wasn't applied, and don't retry on your own.
 
-There is no daily limit, because the user chose each card by hand. If an open `bim-revive` revival covers the topic,
-it reads Anki again each time and goes on without these cards.
+There is no daily limit, because the user chose each card by hand. But each rewritten card uses up one of the day's
+resets, which `bim-fix` and `bim-revive` (for never-studied cards) share: say so in the report when any was rewritten.
+If an open `bim-revive` revival covers the topic, it reads Anki again each time and goes on without these cards.
 
 ## 6. Limits
 

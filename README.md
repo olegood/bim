@@ -93,7 +93,7 @@ bim/
 ├── docs/                         # System documentation (see below)
 │
 ├── logs/                         # What the skills record before a change, for the undo (not committed)
-│   ├── groom/                    # Undo log of bim-fix and bim-review, one .json per change, with card text
+│   ├── groom/                    # Undo log of bim-fix, bim-review, and bim-write, one .json per change (card text)
 │   ├── retire/                   # bim-retire records: card states before a retirement
 │   └── revive/                   # bim-revive records: a revival's goal and the cards of each batch
 │

@@ -51,7 +51,8 @@ another, and change nothing until every card has an answer.
   | **Enhance**, **Merge** on the note, **Split first** | **Queue the fix**, **Add as a new card anyway**, **Skip**                              |
 
   A **Duplicate** gets no question. The user adds one by saying so. A new card that is outdated gets **Skip**
-  first, then **Add outdated, as it is**: the first option reads as the recommended one.
+  first and options that say so, by its verdict: the second table of
+  [overlap.md › What the user decides](overlap.md#6-what-the-user-decides).
 - The card itself goes into every option's `preview`, the same for each. Where the tool has no such field, put the
   same text at the end of `question`: the dialog can cover the chat, so the user decides from the dialog alone. For a
   new card, the card exactly as it will be added to Anki, without the `Tags:` line:
@@ -135,13 +136,13 @@ Call `add_notes` once, with up to 100 notes per call, for every card whose answe
 
 Only after `add_notes` has returned, and only for the notes whose question the user answered that way:
 
-- **Add and retire the old card**: soft-delete the replaced note as `meta::delete-candidate::superseded`, steps 2–4
-  of [`docs/ANKI_SYSTEM.md` › Deleting Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards) (tag, red flag,
-  suspend). Do it only when the new card was added: if `add_notes` skipped or failed it, leave the note alone and
-  say so. An `anchor` note is never retired here.
-- **Queue the fix**, **Add, and queue the old card**: add the proposed `meta::` tag to the note with `tag_batch`,
-  one `add` operation per note. Keep every other tag
-  ([tag rules › Tags that stay](../../bim-tag/references/tag-rules.md#tags-that-stay)).
+- **Add and retire the old card**, or its outdated form: soft-delete the replaced note as
+  `meta::delete-candidate::superseded`, steps 2–4 of [`docs/ANKI_SYSTEM.md` › Deleting
+  Cards](../../../../docs/ANKI_SYSTEM.md#deleting-cards) (tag, red flag, suspend). Do it only when the new card was
+  added: if `add_notes` skipped or failed it, leave the note alone and say so. An `anchor` note is never retired here.
+- **Queue the fix**, **Add, and queue the old card**, or its outdated form: add the proposed `meta::` tag to the note
+  with `tag_batch`, one `add` operation per note. Keep every other tag ([tag rules › Tags that
+  stay](../../bim-tag/references/tag-rules.md#tags-that-stay)).
 - **The suspended cards that come back**, rewritten or not: [bring-back.md › Apply](bring-back.md#5-apply), last.
 
 If a call fails, stop, report what was and wasn't applied, and don't retry on your own.

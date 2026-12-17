@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # BIM Routine
@@ -231,9 +231,10 @@ No card text in these lists: name topics, tags, counts, and commands.
 
 How to read the script's output:
 
-- **Carry-over** comes from the newest earlier report, of either mode: the `meta::` queue then and now (the goal
-  is a queue that shrinks or holds), the tags that run added and the fixes `bim-fix` logged since, the steps that
-  didn't run then, the findings it left, and its next steps. Say in the wins or the problems what became of them.
+- **Carry-over** comes from the newest earlier report, of either mode: the `meta::` queue then and now (the goal is a
+  queue that shrinks or holds), the tags that run added, the note changes logged since in `logs/groom/` (by `bim-fix`,
+  `bim-review`, and `bim-write`, so not only fixes from the queue), the steps that didn't run then, the findings it
+  left, and its next steps. Say in the wins or the problems what became of them.
 - **Health score** (month): a weighted number out of 100. Each row gives its points, its weight, and the numbers
   and the rule it comes from. A row that couldn't be judged is left out and the rest is scaled, so the score
   says over how many points it was taken. It exists to compare one month with the next: lead with the two

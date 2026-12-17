@@ -339,8 +339,8 @@ matters (read in the add-on's source, and checked on Anki 26.09 with a retiremen
 
 None of the three is destructive, so none is blocked. They are the reason a retirement is recorded first: most of
 a deck can be suspended for another reason (a recovery), and "unsuspend everything that was retired" would bring
-those cards back too. `bim-revive` is the way such cards come back: a topic at a time, a batch a day, and never a
-deletion candidate.
+those cards back too. Such cards come back in two ways, and never a deletion candidate: `bim-revive`, a topic at a
+time and a batch a day, and `bim-write`, the suspended cards you choose with a batch of new ones.
 
 ### The one script that writes
 

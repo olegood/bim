@@ -19,7 +19,7 @@ disallowed-tools:
   - mcp__anki__update_notes
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.4.0"
+  version: "1.4.1"
 ---
 
 # BIM Write
@@ -51,8 +51,8 @@ that note:
 
 It hands other work to the skill that owns it:
 
-- **An active note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
-  joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
+- **An active note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so
+  it joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
 - **A note in Anki needs other tags**: that's `/bim-tag nid:<id>`.
 - **No taxonomy covers the material**, or the map needs more than a leaf: that's `/bim-topic <topic>`.
 - **A new card replaces an existing one** and the user wants the old one gone: soft-delete it as
