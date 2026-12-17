@@ -61,8 +61,8 @@ The repo holds:
   needs Anki closed. One folder there is not committed: `note-types/` (the template text each `bim-note-type` push
   replaced).
 - `logs/`: the records the skills write before they change Anki, and undo from; not committed. `logs/groom/` is the
-  undo log of `bim-fix`, which `bim-review` writes to as well (these entries hold card text). `logs/retire/` is
-  `bim-retire`'s record of each card's tags, flag, and suspension before a retirement, and `logs/revive/`
+  undo log of `bim-fix`, which `bim-review` and `bim-write` write to as well (these entries hold card text).
+  `logs/retire/` is `bim-retire`'s record of each card's tags, flag, and suspension before a retirement, and `logs/revive/`
   `bim-revive`'s record of a revival: its scope, its goal's tiers, and the cards of each batch (IDs and numbers, no
   card text).
 - `reports/`: what the skills report, not committed. `reports/stats/YYYY-MM-DD.json` is `bim-stats`'s snapshot of the
@@ -151,7 +151,8 @@ sections you need.
   `permissions.deny`, and each skill's `disallowed-tools` frontmatter. The list is in `docs/ANKI_MCP.md` › Destructive
   tools are blocked; keep the three layers in sync. Every skill except `bim-fix` and `bim-review` also lists the field
   and scheduling tools there (`update_note_fields`, `update_notes`, `card_forget`, `card_change_deck`); a new skill
-  does the same unless it edits card text. The hook also blocks the FSRS writes the add-on gets wrong: saving
+  does the same unless it edits card text. `bim-write` lists only `update_notes` and `card_change_deck` of these: it
+  rewrites a suspended note that it brings back. The hook also blocks the FSRS writes the add-on gets wrong: saving
   weights, and setting the maximum interval (`docs/ANKI_MCP.md` › The FSRS tools). Don't work around a denial.
 - **Every change to an existing note needs approval first.** A field change is shown per note as AS IS / TO BE /
   WHY, and refined until the user approves it; tag-only changes go in one table. A `bim-review` batch shows the
@@ -160,13 +161,20 @@ sections you need.
 - Change only the Anki notes, decks, and tags the user asked for. `bim-write` adds notes, and offers a card as new
   only when no note in `default` tests its fact yet: before a batch is shown it compares each draft with the deck
   (`anki_health.py --drafts`, read-only). Where a note already holds the fact it proposes a fix to that note or a
-  replacement instead of a second card. It never edits a note's text; it makes two changes to an existing note, each
-  chosen by the user in that note's own question: a `meta::` tag that queues the fix for `bim-fix`, and the soft
-  delete (`superseded`) of a note the new card replaces, never of an `anchor` note. `bim-cram` only creates or
+  replacement instead of a second card. Where that note is suspended, it offers to bring the card back into study
+  instead, and it offers the other suspended cards on the subject too, at most 20 a batch and never one that
+  `bim-revive` would hold back. It checks every fact of a batch and of each suspended card it offers, and warns about
+  every problem; an outdated card is added or brought back only on the user's explicit yes for that card. It makes
+  three changes to an existing note, each chosen by the user for that note: a `meta::` tag that queues the fix for
+  `bim-fix`, the soft delete (`superseded`) of a note the new card replaces, never of an `anchor` note, and the
+  unsuspension of a card that comes back. It edits a note's text in one case only: a suspended note that comes back
+  with a new text the user approved, logged to `logs/groom/` first and reset, with no daily budget. An active note's
+  text is never its to change. `bim-cram` only creates or
   changes `#cram-*` filtered decks. `bim-tag` changes tags only, never fields or scheduling, and is user-invoked
   only. `bim-check` changes tags only (and soft-deletes duplicates). `bim-fix` and `bim-review` are the only skills
-  that edit fields. Both are user-invoked only, log each note's prior state to `logs/groom/` (not committed),
-  and are the only users of `card_forget`: every approved change to a card's Front or Back resets the card.
+  that edit the fields of active notes. Both are user-invoked only. They and `bim-write` (for the suspended notes it
+  brings back) log each note's prior state to `logs/groom/` (not committed), and are the only users of
+  `card_forget`: every approved change to a card's Front or Back resets the card.
   `bim-fix` works on the `meta::` queue one note at a time, paces itself with a daily budget, and never pushes to
   finish its queue. `bim-stats` changes nothing in Anki: it reads the review log from a temporary copy of the
   collection file, which is deleted when the script ends and never enters the repo.

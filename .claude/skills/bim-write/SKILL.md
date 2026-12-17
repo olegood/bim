@@ -1,7 +1,7 @@
 ---
 name: bim-write
 description: >
-  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies. Before offering a card it compares it with the cards already in Anki, and proposes a fix or a replacement of the existing card where one already holds the fact; it proposes a taxonomy leaf where a card needs one that topic/ lacks.
+  Generate Anki Q/A flashcards tagged against the user's own tag taxonomies in topic/ (topic::, bloom::). Use this whenever the user wants flashcards, Anki cards, Q/A pairs, or spaced-repetition cards from a topic, notes, a book chapter, documentation, or a pasted passage — e.g. "Let's learn Kafka consumer groups", "make cards on git interactive rebase", "turn this chapter into Anki cards", "rewrite #4" — even if they don't say "Anki" or mention tags or taxonomies. It checks every fact against the current documentation and warns about anything wrong, outdated, or deprecated, in the request or on an old card. Before offering a card it compares it with the cards already in Anki: where one already holds the fact it proposes a fix or a replacement, and where that card is suspended it offers to bring it back into study, rewritten first if it needs it, along with the other suspended cards on the same subject. It proposes a taxonomy leaf where a card needs one that topic/ lacks.
 effort: high
 allowed-tools:
   - Bash(python3 ${CLAUDE_PROJECT_DIR}/scripts/anki_mcp.py check *)
@@ -16,12 +16,10 @@ disallowed-tools:
   - mcp__anki__model_field_remove
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
-  - mcp__anki__update_note_fields
   - mcp__anki__update_notes
-  - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # BIM Write
@@ -41,12 +39,19 @@ This skill owns the card-writing rules: [card-rules.md](references/card-rules.md
 cards test the same fact is judged under `bim-check`'s [pair rules](../bim-check/references/pair-rules.md).
 
 This skill adds notes, and adds a card only when no card in Anki tests its fact yet
-([§ 6](#6-compare-with-the-cards-in-anki)). It never changes the text of a note already in Anki, never changes its
-`topic::` or `bloom::` tags, and never calls `delete_notes`. It makes two changes to an existing note, each only
-after the user agreed to it for that note: a `meta::` tag that queues a fix, and the soft delete of a note that a new
-card replaces. It hands other work to the skill that owns it:
+([§ 6](#6-compare-with-the-cards-in-anki)). It never changes an existing note's `topic::` or `bloom::` tags, and
+never calls `delete_notes`. It makes three changes to an existing note, each only after the user agreed to it for
+that note:
 
-- **A note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
+- a `meta::` tag that queues a fix;
+- the soft delete of a note that a new card replaces;
+- **bringing a suspended card back** into study, as it is or with a new text the user approved
+  ([bring-back.md](references/bring-back.md)). This is the only case in which this skill changes a note's text, and
+  it logs the old text first, so `/bim-fix undo <id>` can restore it.
+
+It hands other work to the skill that owns it:
+
+- **An active note in Anki needs new text**: that's `bim-fix`. Offer to tag the note with the matching `meta::` tag so it
   joins the fix queue, then point to `/bim-fix nid:<id>` (see [changing-cards.md](references/changing-cards.md)).
 - **A note in Anki needs other tags**: that's `/bim-tag nid:<id>`.
 - **No taxonomy covers the material**, or the map needs more than a leaf: that's `/bim-topic <topic>`.
@@ -82,13 +87,39 @@ no taxonomy fits, say so and offer `/bim-topic <topic>`; never make up a `topic:
 
 ## 3. Check the facts
 
-- Before writing cards about a product, tool, API, CLI, file format, or anything version-dependent, check the current
-  official documentation with web search or fetch. Don't rely on memory for names, flags, defaults, limits, or values.
-- If the request contains a wrong or outdated premise (a wrong value, a feature that no longer exists, an incomplete
-  list, a misspelled flag), say so in one or two sentences **before** the cards, then write the cards about the correct
-  fact. Where the mistake is a likely exam trap, add one card that targets it.
-- When the docs are newer than a taxonomy's version note, follow the docs and point out the discrepancy after the cards.
-- If a fact can't be verified, leave it off the cards and say so after the batch.
+A card is repeated for years, so a wrong one teaches the mistake thoroughly. Check the facts of every batch, however
+small or familiar the subject:
+
+- **What to check**: what the user's request states or implies, every fact that goes on a draft, and every suspended
+  card before it is offered ([§ 6](#6-compare-with-the-cards-in-anki)): it may have gone out of date since it was
+  written. A passage the user pasted and a book are sources to check too, not proof.
+- **Against what**: the current official documentation, with web search or fetch, or a primary source where no
+  official one exists. Never memory, for names, flags, defaults, limits, and values above all. Where the docs are
+  silent, running the tool in a scratch folder is a check too: say that this is the source. A page already read in
+  this conversation isn't fetched again. If the web can't be reached, say so first and ask whether to go on with
+  unchecked cards.
+
+**Always warn, and explain.** Report every problem you find, in the request or on a card in Anki: a command that
+doesn't work, a misspelled, deprecated, or removed flag, a changed default, an incomplete list, a claim that is only
+partly true. Say what is wrong, what is right now, since which version when the docs say, and the page. Put it
+**before** the cards, and again in the question of the card it concerns, because the dialog can cover the chat.
+
+Then what becomes of it:
+
+- **Corrected by default.** New cards are about the correct fact, and an outdated suspended card gets a corrected
+  text. Where the mistake is a likely exam trap, add one card that targets it.
+- **Outdated**: true for an older version, not for the current one. The user may have a reason to learn it (an old
+  cluster at work), so it can still be a card, but only on their explicit yes for that card, given in its own
+  question, where it is labeled **outdated** and never recommended. "Add all", "bring back the rest", an unanswered
+  question, and the request itself are not that yes, even when the request names the old version. Draft such a card
+  when the request asks for the old version, or when someone who still runs it would need the fact. Otherwise explain
+  the problem, and say that the user can ask for the old fact as a card. A new card of this kind names its version on
+  the front ("In Kubernetes 1.24 and earlier, …"), which keeps it true.
+- **Wrong in every version**: explain it and offer only the correction.
+- **Not verifiable**: leave it off the new cards and say so after the batch. A suspended card is offered with the
+  warning that it isn't verified.
+
+When the docs are newer than a taxonomy's version note, follow the docs and point out the discrepancy after the cards.
 
 ## 4. Write the cards
 
@@ -152,13 +183,17 @@ goes out as drafted, with one line saying it was not compared.
 1. Run the shared Anki check (`python3 scripts/anki_mcp.py check`), once per batch. Unless it says `ANKI UP` and the
    Anki tools load, skip this step and step 8.
 2. Write the drafts to a file in the scratchpad and run
-   `python3 .claude/skills/bim-check/scripts/anki_health.py --drafts <file>`. Fix what its `rule` lines report.
+   `python3 .claude/skills/bim-check/scripts/anki_health.py --drafts <file> --suspended`. Fix what its `rule` lines
+   report.
 3. Read the close notes and the same-tag notes it lists, and judge each pair under the
    [pair rules](../bim-check/references/pair-rules.md).
-4. Give each draft one verdict: **New**, **Another side**, **Duplicate**, **Enhance**, **Replace**, **Merge**, or
-   **Split first**. A card is offered as new only when no note tests its fact, or when it tests another side of the
-   subject. Where a note already holds the fact, propose what improves the collection: nothing, a fix to the note
-   through `bim-fix`, or a replacement.
+4. Give each draft one verdict: **New**, **Another side**, **Duplicate**, **Bring back**, **Enhance**, **Replace**,
+   **Merge**, or **Split first**. A card is offered as new only when no note tests its fact, or when it tests another
+   side of the subject. Where a note already holds the fact, propose what improves the collection: nothing, a fix to
+   the note through `bim-fix`, a replacement, or, when the note is suspended, bringing it back.
+5. Follow [references/bring-back.md](references/bring-back.md) for every note the script marks `suspended`: the ones
+   that hold a draft's fact, and the others on the subject the user is learning. Check the facts of each before it is
+   offered, and decide whether it comes back as it is or needs a new text first.
 
 Don't propose a change to a note for wording taste: a fix resets its card.
 
@@ -166,8 +201,9 @@ Don't propose a change to a note for wording taste: a fix resets its card.
 
 Follow [references/output-format.md](references/output-format.md):
 
-- Start with any premise correction, then the taxonomy line, then the cards that are offered. After them come the
-  cards that overlap a note in Anki, each with that note and its verdict, and the proposed leaves.
+- Start with any warning from the fact check, then the taxonomy line, then the cards that are offered. After them
+  come the cards that overlap a note in Anki, each with that note and its verdict, the suspended cards on the same
+  subject, and the proposed leaves.
 - Put each card in its own fenced code block with no language identifier, as `Q:`, `A:`, and `Tags:` lines. Number
   cards in bold above the block and group them under subheadings when the material has natural sections. The fence is
   what keeps `<code>` and `<pre>` visible as literal markup instead of being rendered.
@@ -186,21 +222,25 @@ When the Anki MCP server is reachable, Anki is running locally and the cards can
 follow [references/add-to-anki.md](references/add-to-anki.md):
 
 1. Use the Anki check of step 6; don't run it again. If Anki wasn't reachable there, end with the copy hint and stop.
-2. Ask about each card with the multiple-choice question tool (`AskUserQuestion` in Claude Code): one question per
-   card, headed `Card <n>`, with the card's front and back verbatim (HTML intact, tags left out) in the option
-   preview. A new card gets **Add** / **Skip**. A card that overlaps a note gets the options of its verdict, and its
-   preview also shows that note. A **Duplicate** isn't asked. Without such a tool, ask in one chat line.
+2. Ask with the multiple-choice question tool (`AskUserQuestion` in Claude Code), **5–7 cards per dialog**. Cards
+   that only need a yes or no (a sound new card, a sound suspended one) share a tick list; a card with a real choice,
+   and any card with a warning, gets a question of its own with the options of its verdict. The user sees each card's
+   front and back verbatim in the dialog. A **Duplicate** isn't asked. Without such a tool, ask in the chat.
 3. Always add to the `default` deck with the `xbasic` note type. Don't ask which deck.
 4. Add the chosen cards with one `add_notes` call. Then make the changes the user chose for notes in Anki: the soft
-   delete of a replaced note, and the `meta::` tag of a queued fix. Report the counts, and name `/bim-fix nid:<ids>`
-   for the queued notes. Don't offer a sync.
+   delete of a replaced note, the `meta::` tag of a queued fix, and the suspended cards that come back, rewritten
+   where the user approved the new text. Report the counts, and name `/bim-fix nid:<ids>` for the queued notes. Don't
+   offer a sync.
 
 ## Before you send
 
 Quickly check the batch:
-- Every tag exists in a file you read, and every card has all three namespaces and no priority tag. A proposed leaf
+- Every tag exists in a file you read, and every card has both namespaces and no priority tag. A proposed leaf
   is on no card until the user approved it and the linter passed.
-- With Anki reachable, every card has a verdict, and every card that overlaps a note is shown with that note.
+- Every fact, the suspended cards' included, was checked against a page you read in this conversation, and every
+  problem found is explained before the cards. An outdated card is labeled so.
+- With Anki reachable, every card has a verdict, and every card that overlaps a note is shown with that note. No
+  held card is offered.
 - No front contains its answer.
 - Every card passes the [Stand-alone test](references/card-rules.md#stand-alone-test): read alone, among unrelated
   cards, its setting is named, it points to nothing outside itself, and parallel cards differ on the front.

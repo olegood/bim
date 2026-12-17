@@ -18,7 +18,7 @@ disallowed-tools:
   - mcp__anki__card_forget
   - mcp__anki__card_change_deck
 metadata:
-  version: "1.5.3"
+  version: "1.5.4"
 ---
 
 # BIM Check

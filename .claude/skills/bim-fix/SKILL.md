@@ -16,7 +16,7 @@ disallowed-tools:
   - mcp__anki__change_note_type
   - mcp__anki__tag_clear_unused
 metadata:
-  version: "1.5.7"
+  version: "1.5.8"
 ---
 
 # BIM Fix
@@ -25,8 +25,9 @@ Fix the notes in the `meta::` queue, one at a time, through the Anki MCP tools (
 what is wrong; [`references/playbook.md`](references/playbook.md) says which fix and path answer each tag. It
 changes the text of notes already in Anki, so it follows
 [`docs/ANKI_SYSTEM.md` › Changing Cards](../../../docs/ANKI_SYSTEM.md#changing-cards) to the letter: **nothing is
-written until the user has approved the exact AS IS / TO BE for that note.** One other skill changes text:
-`bim-review`, for a whole pile of notes in batch files, with the apply order and the undo log of this skill.
+written until the user has approved the exact AS IS / TO BE for that note.** Two other skills change text, with the
+apply order and the undo log of this skill: `bim-review`, for a whole pile of notes in batch files, and `bim-write`,
+for a suspended note that it brings back into study.
 
 This skill owns the safe application of a change: the queue, the approval, the undo log, the reset, and the daily
 budget. It holds no writing or tagging rules of its own. The new text follows `bim-write`'s rules, and new tags
@@ -235,8 +236,9 @@ search for what's left in the queue. Don't offer to sync with AnkiWeb: the user 
 ## Undo a change
 
 An undo puts a note back to a state in `logs/groom/`. It is one more change to a note in Anki, so it gets the
-same approval, log entry, and reset as a fix. Run [§ 1](#1-check-anki) first. `bim-review` writes its entries to the
-same folder, in the same format (their `change` line starts with `bim-review`), and they are undone the same way.
+same approval, log entry, and reset as a fix. Run [§ 1](#1-check-anki) first. `bim-review` and `bim-write` write
+their entries to the same folder, in the same format (the `change` line starts with the skill's name), and they are
+undone the same way.
 
 1. **Find the entry**: `logs/groom/<note id>-*.json`. With none, say that there is nothing to restore from, and
    stop. With several, the newest is the state before the latest change: list them (time and `change` line) and ask

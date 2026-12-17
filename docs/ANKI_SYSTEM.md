@@ -284,7 +284,8 @@ undo a change, run `/bim-fix undo <note ID>`: it shows the logged state as the T
 back as one more change, logged and reset like any other. The log holds text, tags, deck, and suspension, not
 scheduling, so a card whose text is restored starts again as new. An undone split is the exception: its original was
 only soft-deleted, so it comes back with its schedule, and the cards the split added become deletion candidates.
-`bim-review` writes the same entry for every note a batch changes, so the same undo takes such a note back.
+`bim-review` writes the same entry for every note a batch changes, and `bim-write` for a suspended note it brings back
+with a new text, so the same undo takes such a note back.
 
 **Moving into `default`.** When a fixed card is suspended, or sits in another deck, `bim-fix` offers to unsuspend it
 and move it into `default`, as part of the same approval. A card enters `default` only when it meets the rules there:
@@ -304,6 +305,7 @@ reads them, and each card gets a verdict under `bim-check`'s
 |--------------|------------------------------------------------------------|----------------------------------------------------------------------------|
 | New          | None tests the fact                                        | **Add** or **Skip**                                                        |
 | Another side | Same subject, a different fact                             | **Add** or **Skip**; the new front says what sets it apart                 |
+| Bring back   | Tests the same fact, and is suspended                      | The card back in study, as it is or with a new text                        |
 | Duplicate    | Tests the same fact, as well or better                     | Nothing: the card is listed with the note, and not added unless you say so |
 | Enhance      | Tests the same fact, and lacks what the new card has       | A `meta::` tag on the note for `/bim-fix`; the new card is not added       |
 | Replace      | Tests the same fact, and breaks the card rules or is wrong | The new card, and the soft delete of the old one as `superseded`           |
@@ -311,9 +313,23 @@ reads them, and each card gets a verdict under `bim-check`'s
 | Split first  | Holds several facts, the new card's among them             | `meta::needs-split` on the note; the split writes the new card             |
 
 Every card that overlaps a note is shown with that note, and the change to the note is yours to choose in that card's
-own question. `bim-write` never edits the note: an enhancement goes through `/bim-fix`, which resets the card, so
+own question. `bim-write` never edits an active note: an enhancement goes through `/bim-fix`, which resets the card, so
 none is proposed for wording taste. An `anchor` note is never replaced. Without Anki the batch is not compared, and
 says so. The monthly `/bim-check` stays the net for what slips through: cards added by hand, or without Anki.
+
+**Suspended cards.** A suspended card on what you are learning is better than a second card, so `bim-write` offers to
+bring it back: the cards that hold a fact of the batch, and the other suspended cards on the same subject, at most 20
+a batch (`/bim-revive <branch>` brings back a whole branch at a daily pace). A card that comes back as it is keeps its
+schedule. A card that is unclear, out of date, or wrong is shown with a new text first. If you approve it, `bim-write`
+logs the old text, changes the note, resets the card, and unsuspends it; this is the only case in which it edits a
+note. The cards that [`bim-revive` holds back](ANKI_RECOVERY.md#what-stays-suspended) are not offered. There is no
+daily limit, since you choose each card.
+
+**The fact check.** Before a card is offered, new or suspended, `bim-write` checks its fact against the current
+documentation, along with what your request takes for granted. It always says what it found: a wrong command, a
+deprecated flag, a changed default, with what is right now and the page. New cards are written on the correct fact. A
+fact that was true for an older version can still be a card, but only when you say yes to that card, and a new one
+names the version on its front. A fact that was never true is only corrected.
 
 **A missing leaf.** When a card needs a `topic::` tag that its taxonomy lacks, `bim-write` proposes the leaf with the
 batch: the tag, its comment, the file and section, and why no existing tag covers the card. On **Add the leaf** it

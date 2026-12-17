@@ -132,8 +132,9 @@ in `topic/` on its own and tags each card from it. If no taxonomy covers the top
 `/bim-topic <topic>`; a single missing tag the skill proposes itself, and adds to the file once you approve it. When
 Anki is running with the AnkiMCP add-on (see [`docs/ANKI_MCP.md`](docs/ANKI_MCP.md)), the skill compares each card
 with the cards you already have. A card whose fact is new is offered with Add / Skip. Where a card in Anki already
-holds the fact, it proposes to improve or replace that card instead of adding a second one. Without Anki, copy the
-cards from the chat by hand.
+holds the fact, it proposes to improve or replace that card instead of adding a second one, or, when that card is
+suspended, to bring it back into study. It checks every fact against the current documentation and warns you about
+what is wrong or outdated. Without Anki, copy the cards from the chat by hand.
 
 ---
 

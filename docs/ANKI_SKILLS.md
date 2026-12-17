@@ -100,25 +100,25 @@ priority on a card or in `topic/`.
 
 ## The Skills at a Glance
 
-| Skill           | Call it with                                        | What it does                                             | What it changes in Anki                                    |
-|-----------------|-----------------------------------------------------|----------------------------------------------------------|------------------------------------------------------------|
-| `bim-topic`     | `/bim-topic <topic> [--covers <exam>]`              | Creates or extends a topic's tag taxonomy in `topic/`    | Nothing (it edits `topic/`)                                |
-| `bim-write`     | "Let's learn …", or any request for cards           | Writes tagged Q/A cards, compared with your deck first   | Adds the cards you choose; a `meta::` tag or soft delete   |
-| `bim-coverage`  | `/bim-coverage <topic> [area] [goal]`               | Compares a topic's map with its cards: the gap list      | Nothing                                                    |
-| `bim-cram`      | `/bim-cram <topic and/or goal>`                     | Builds a drill deck that doesn't reschedule              | `#cram-*` filtered decks only                              |
-| `bim-quiz`      | `/bim-quiz [topic] [n] [practice or apply]`         | Asks your due cards in the chat, or sets tasks from them | The rating you choose for a card; `meta::` tags            |
-| `bim-check`     | `/bim-check [search]`                               | Finds card problems, duplicates, and leeches             | `meta::` tags; soft-deletes duplicates                     |
-| `bim-fix`       | `/bim-fix [meta tag, search, or note ID]`           | Fixes the cards that carry a `meta::` tag, one at a time | Card text (the card is reset), tags, a move into `default` |
-| `bim-tag`       | `/bim-tag <search>`                                 | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                  |
-| `bim-anchor`    | `/bim-anchor [lapsed or audit]`                     | Lists the `anchor` cards at risk; audits the anchor set  | `audit`: `meta::` tags, and `anchor` removed               |
-| `bim-retire`    | `/bim-retire <topic>`, `/bim-retire undo`           | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                |
-| `bim-review`    | `/bim-review <topic, search, file, or review>`      | Goes through a pile of cards in batches, a file each     | Card text (reset), tags, soft deletes, new notes           |
-| `bim-revive`    | `/bim-revive <topic> [<goal> by <date>]`            | Brings a topic's suspended cards back, a batch a day     | Suspension only: the day's batch, after you approve it     |
-| `bim-stats`     | `/bim-stats [week, month, or days] [topic]`         | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                    |
-| `bim-fsrs`      | `/bim-fsrs [check or optimize]`                     | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                     |
-| `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`          | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                    |
-| `bim-note-type` | `/bim-note-type [diff, push, or pull] [type]`       | Keeps the card templates in `note-types/` and Anki equal | `push`: template text and styling                          |
-| `bim-routine`   | `/bim-routine week`, `/bim-routine month`           | Runs the weekly or monthly upkeep and writes one report  | Nothing itself; three of its steps ask and write           |
+| Skill           | Call it with                                   | What it does                                             | What it changes in Anki                                                                                           |
+|-----------------|------------------------------------------------|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `bim-topic`     | `/bim-topic <topic> [--covers <exam>]`         | Creates or extends a topic's tag taxonomy in `topic/`    | Nothing (it edits `topic/`)                                                                                       |
+| `bim-write`     | "Let's learn …", or any request for cards      | Writes tagged Q/A cards, compared with your deck first   | Adds the cards you choose; brings suspended ones back, rewritten if you approve it; a `meta::` tag or soft delete |
+| `bim-coverage`  | `/bim-coverage <topic> [area] [goal]`          | Compares a topic's map with its cards: the gap list      | Nothing                                                                                                           |
+| `bim-cram`      | `/bim-cram <topic and/or goal>`                | Builds a drill deck that doesn't reschedule              | `#cram-*` filtered decks only                                                                                     |
+| `bim-quiz`      | `/bim-quiz [topic] [n] [practice or apply]`    | Asks your due cards in the chat, or sets tasks from them | The rating you choose for a card; `meta::` tags                                                                   |
+| `bim-check`     | `/bim-check [search]`                          | Finds card problems, duplicates, and leeches             | `meta::` tags; soft-deletes duplicates                                                                            |
+| `bim-fix`       | `/bim-fix [meta tag, search, or note ID]`      | Fixes the cards that carry a `meta::` tag, one at a time | Card text (the card is reset), tags, a move into `default`                                                        |
+| `bim-tag`       | `/bim-tag <search>`                            | Renames tags in bulk, or re-reads notes and retags them  | Tags only                                                                                                         |
+| `bim-anchor`    | `/bim-anchor [lapsed or audit]`                | Lists the `anchor` cards at risk; audits the anchor set  | `audit`: `meta::` tags, and `anchor` removed                                                                      |
+| `bim-retire`    | `/bim-retire <topic>`, `/bim-retire undo`      | Retires out-of-date knowledge a group at a time          | Tags, flags, and suspension                                                                                       |
+| `bim-review`    | `/bim-review <topic, search, file, or review>` | Goes through a pile of cards in batches, a file each     | Card text (reset), tags, soft deletes, new notes                                                                  |
+| `bim-revive`    | `/bim-revive <topic> [<goal> by <date>]`       | Brings a topic's suspended cards back, a batch a day     | Suspension only: the day's batch, after you approve it                                                            |
+| `bim-stats`     | `/bim-stats [week, month, or days] [topic]`    | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                                                                           |
+| `bim-fsrs`      | `/bim-fsrs [check or optimize]`                | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                                                                            |
+| `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`     | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                                                                           |
+| `bim-note-type` | `/bim-note-type [diff, push, or pull] [type]`  | Keeps the card templates in `note-types/` and Anki equal | `push`: template text and styling                                                                                 |
+| `bim-routine`   | `/bim-routine week`, `/bim-routine month`      | Runs the weekly or monthly upkeep and writes one report  | Nothing itself; three of its steps ask and write                                                                  |
 
 Without Anki: `bim-topic` works on files only, `bim-write` shows its cards for you to copy by hand, and `bim-cram`
 can give you the search to paste into Anki ("by hand"). `bim-preset` reads the collection file itself, and its
@@ -204,8 +204,8 @@ with its batch and adds it once you approve it. A new area, or more than five le
 
 ### `bim-write` — Write Cards
 
-Use it for every new card. It finds the taxonomy on its own, checks version-dependent facts in the official
-documentation, and tags each card with `topic::` and `bloom::`.
+Use it for every new card. It finds the taxonomy on its own, checks every fact in the official documentation, and
+tags each card with `topic::` and `bloom::`.
 
 ```
 Let's learn Kafka consumer groups
@@ -234,31 +234,42 @@ With Anki running, it compares every card with the cards already in `default` be
 a card only when no card tests its fact yet
 ([`ANKI_SYSTEM.md` › New Cards Against the Deck](ANKI_SYSTEM.md#new-cards-against-the-deck)):
 
-| It says      | Meaning                                                     | What you can answer                                              |
-|--------------|-------------------------------------------------------------|------------------------------------------------------------------|
-| New          | No card tests this fact                                     | **Add**, **Skip**                                                |
-| Another side | A card is on the same subject and tests something else      | **Add**, **Skip**                                                |
-| Duplicate    | A card already tests it, as well or better                  | Nothing; "add 7 anyway" if you disagree                          |
-| Enhance      | A card tests it and lacks the new card's example or context | **Queue the fix**, **Add as a new card anyway**, **Skip**        |
-| Replace      | A card tests it badly, and the new one is better            | **Add and retire the old card**, **Add and keep both**, **Skip** |
-| Merge        | The new card and an old one each hold a piece of one fact   | As Enhance or Replace, whichever card is the base                |
-| Split first  | An old card holds several facts, this one among them        | **Queue the fix**, **Add as a new card anyway**, **Skip**        |
+| It says      | Meaning                                                     | What you can answer                                                         |
+|--------------|-------------------------------------------------------------|-----------------------------------------------------------------------------|
+| New          | No card tests this fact                                     | **Add**, **Skip**                                                           |
+| Another side | A card is on the same subject and tests something else      | **Add**, **Skip**                                                           |
+| Bring back   | A suspended card already tests it                           | **Bring it back**, **Leave it suspended**; a new text first if it needs one |
+| Duplicate    | A card already tests it, as well or better                  | Nothing; "add 7 anyway" if you disagree                                     |
+| Enhance      | A card tests it and lacks the new card's example or context | **Queue the fix**, **Add as a new card anyway**, **Skip**                   |
+| Replace      | A card tests it badly, and the new one is better            | **Add and retire the old card**, **Add and keep both**, **Skip**            |
+| Merge        | The new card and an old one each hold a piece of one fact   | As Enhance or Replace, whichever card is the base                           |
+| Split first  | An old card holds several facts, this one among them        | **Queue the fix**, **Add as a new card anyway**, **Skip**                   |
 
 A card that overlaps one in Anki is shown with it, in the chat and in the dialog. **Queue the fix** tags the old
 card (`meta::needs-example`, `meta::needs-context`, `meta::needs-split`, …) and changes nothing else: run
 `/bim-fix nid:<id>` in the same conversation and the new card is where its TO BE starts. The fix resets that card.
 **Add and retire the old card** soft-deletes it as `superseded` once the new card is in.
 
-Then one question per card. The cards you add go to the `default` deck as `xbasic` notes. Read each card as a
+**Suspended cards.** After the batch it lists the other suspended cards on the same subject, up to 20, and offers each
+one. A sound card comes back as it is and keeps its schedule. A card that is unclear, outdated, or wrong is shown as
+AS IS / TO BE / WHY: **Rewrite and bring back**, **Bring back as it is** (not for a card that was never right), or
+**Leave it suspended**. Type a comment instead to change the new text. A rewrite resets the card, and
+`/bim-fix undo <id>` restores the old text.
+
+Then the dialog, 5–7 cards at a time. Cards that only need a yes or no share a tick list: tick the ones to add or to
+bring back. A card with a real choice, or with a warning, has a question of its own; when only such cards are left, a
+dialog holds 4. The cards you add go to the `default` deck as `xbasic` notes. Read each card as a
 reviewer before you add it: the comparison catches a repeated fact, and this dialog is the gate for everything else
 ([`ANKI_TECHNICAL_BOOK.md` › Approve Each Card](ANKI_TECHNICAL_BOOK.md#approve-each-card)).
 
-- If your request holds a wrong or outdated fact, it says so before the cards and writes them on the correct one.
+- If your request or a card in Anki holds a wrong or outdated fact, it explains the problem before the cards (what is
+  wrong, what is right now, the page) and writes the cards on the correct one. A card on an outdated fact is still
+  possible: it is labeled so, and "add all" never includes it.
 - If no file in `topic/` covers the material, it says so and names `/bim-topic <topic>`. It never invents a tag.
 - If a file covers the material and lacks one tag a card needs, it proposes the leaf (the tag, its comment, the
   section) and asks **Add the leaf** or **Use the parent tag**. On Add it writes that one line to the file and runs
   the linter; you commit the change.
-- It doesn't change the text of a note that is already in Anki. For that, it points to `/bim-fix nid:<id>`.
+- It doesn't change the text of an active note in Anki. For that, it points to `/bim-fix nid:<id>`.
 - Without Anki, the cards are not compared, and it says so; a leaf is still proposed.
 
 ### `bim-coverage` — Find the Gaps
@@ -866,6 +877,7 @@ write those and not a scenario for every fact.
 | `ANKI UP`, but the Anki tools don't load          | Reconnect `anki` from `/mcp`                                                                                                              |
 | A skill says no file in `topic/` covers the topic | `/bim-topic <topic>`, then ask again                                                                                                      |
 | `bim-write` says a card is already in Anki        | Read the two cards it shows. Agree, queue the fix it proposes, or say "add <n> anyway"                                                    |
+| `bim-write` marks a suspended card as held        | Another skill has to deal with it first: run the command beside it                                                                        |
 | `bim-write` says the cards were not compared      | Anki wasn't reachable. Start it and ask again, or run `/bim-check` after adding the cards by hand                                         |
 | `bim-fix` says the budget is 0                    | Come back tomorrow, or do the work that resets nothing: tag fixes, soft deletes                                                           |
 | A fix reports success but the card didn't change  | The note is open in Anki's Browse window: deselect it, then retry                                                                         |

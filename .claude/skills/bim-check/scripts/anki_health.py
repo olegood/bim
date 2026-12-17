@@ -12,6 +12,7 @@ Usage (from the repo root, Anki running):
     python3 .claude/skills/bim-check/scripts/anki_health.py --json out.json      # findings as JSON too
     python3 .claude/skills/bim-check/scripts/anki_health.py --like 1776194989700 # one note's closest cards
     python3 .claude/skills/bim-check/scripts/anki_health.py --drafts drafts.json # cards not in Anki yet
+    python3 .claude/skills/bim-check/scripts/anki_health.py --drafts drafts.json --suspended # and the suspended notes
     python3 .claude/skills/bim-check/scripts/anki_health.py --notes notes.json   # notes from a file, no Anki
 
 The pair checks (duplicates, look-alikes, subset pairs, a leech's look-alike) compare each note in the scope
@@ -28,6 +29,13 @@ file is a JSON list of drafts: {"n": <the card's number>, "front": <HTML>, "back
 For each draft it lists the rules the card breaks (the checks of a note, run on the draft), the cards closest to
 it (the pool's and the batch's other drafts, as --like does), and the closest notes on the draft's own topic::
 tags, where the same fact in other words usually sits. With --notes, that file is the pool.
+
+A note whose cards are all suspended is marked in that list: [suspended, never studied] or [suspended, studied
+before], with what holds it back when another skill has to deal with it first (a meta:: tag, a red flag, a leech, a
+card that never consolidated, an open bim-review batch: the kinds bim-revive holds back). --suspended also lists the
+suspended notes on the drafts' topic:: tags that no draft has as a close one, the closest first: what bim-write offers
+to bring back. In a --notes file, a note's state is in three optional keys: "suspended" and "studied" (true or false)
+and "flag" (a number).
 
 Exit code 0 when the run finishes (findings never fail it), 2 when Anki can't be reached, a file can't be read,
 or the note of --like doesn't exist. Standard library only.
@@ -72,6 +80,8 @@ LEECH_NEIGHBORS = 3     # look-alikes listed per leech
 LIKE_MIN = 0.3          # --like lists cards that share at least this much of the question or of the card
 LIKE_LIMIT = 5          # cards listed by --like, and per draft by --drafts
 TAG_LIMIT = 10          # notes on a draft's own topic:: tags listed by --drafts, the closest first
+PARKED_LIMIT = 40       # suspended notes on the drafts' topic:: tags printed by --suspended (--json has them all)
+UNSTABLE = 3            # lapses that make a card still in learning "never consolidated" (as bim-revive counts them)
 STOP = frozenset("a an the of in on to as is are do does what which how many s it its for with by at "
                  "from that this be you your can when where why who".split())
 # A question with one of these asks for several things. Only such a card can hold another card's fact (subset):
@@ -453,14 +463,60 @@ def draft_note(draft: dict) -> dict:
             "fields": {"Front": {"value": draft["front"], "order": 0}, "Back": {"value": draft["back"], "order": 1}}}
 
 
+def open_reviews() -> dict[int, str]:
+    """note → the open bim-review that has it in a batch. Read by bim-revive's own reader, so both hold the same."""
+    sys.path.insert(0, str(REPO / ".claude" / "skills" / "bim-revive" / "scripts"))
+    import anki_revive
+    return anki_revive.open_reviews()
+
+
+def held_by(note: dict, red: bool, unstable: bool, reviews: dict[int, str]) -> str | None:
+    """Why a suspended note isn't brought back before another skill has dealt with it, and which one that is."""
+    nid, tags = note["noteId"], [t.lower() for t in note["tags"]]
+    if red:
+        return f"red flag, /bim-check nid:{nid}"
+    if nid in reviews:
+        return f"in an open review batch, /bim-review {reviews[nid]}"
+    meta = [t for t in tags if t.startswith("meta::")]
+    if meta:
+        return f"waits for a fix ({', '.join(meta)}), /bim-fix nid:{nid}"
+    if "leech" in tags:
+        return f"leech, /bim-check nid:{nid}"
+    if unstable:
+        return f"never consolidated (in learning, {UNSTABLE}+ lapses), /bim-check nid:{nid}"
+    return None
+
+
+def parked(pool: list[dict], scope: str | None) -> dict[int, dict]:
+    """note → {"studied", "held"} for the pool's notes that are suspended as a whole. `scope` is the pool's search,
+    or None when the pool comes from a file: then the state is in the note itself."""
+    if scope is None:
+        off = {n["noteId"] for n in pool if n.get("suspended")}
+        fresh = {n["noteId"] for n in pool if not n.get("studied")}
+        red = {n["noteId"] for n in pool if n.get("flag") == 1}
+        unstable: set[int] = set()
+    else:
+        base = f"({scope})"
+        off = set(find_all(f"{base} is:suspended")) - set(find_all(f"{base} -is:suspended"))
+        fresh = set(find_all(f"{base} is:suspended is:new"))
+        red = set(find_all(f"{base} is:suspended flag:1"))
+        unstable = set(find_all(f"{base} is:suspended is:learn prop:lapses>={UNSTABLE}"))
+    reviews = open_reviews() if off else {}
+    return {n["noteId"]: {"studied": n["noteId"] not in fresh,
+                          "held": held_by(n, n["noteId"] in red, n["noteId"] in unstable, reviews)}
+            for n in pool if n["noteId"] in off and not delete_candidate(n)}
+
+
 def same_branch(a: set[str], b: set[str]) -> bool:
     """Whether two cards share a topic:: tag, or one's tag sits under the other's."""
     return any(x == y or x.startswith(y + "::") or y.startswith(x + "::") for x in a for y in b)
 
 
-def check_drafts(drafts: list[dict], pool: list[dict]) -> list[dict]:
-    """Each draft against the notes in Anki and the batch's other drafts: what bim-write reads before it offers
-    a card. A draft's own number is `n`; another draft in a row is `draft`, a note in Anki `noteId`."""
+def check_drafts(drafts: list[dict], pool: list[dict], asleep: dict[int, dict]) -> tuple[list[dict], list[dict]]:
+    """(each draft against the notes in Anki and the batch's other drafts, the suspended notes on their tags): what
+    bim-write reads before it offers a card. A draft's own number is `n`; another draft in a row is `draft`, a note
+    in Anki `noteId`. `asleep` is parked()'s answer. A suspended note that is close to a draft is in that draft's
+    rows and not in the second list."""
     topics = defined_topic_tags()
     meta_now = meta_tags()
     notes = [draft_note(d) for d in drafts]
@@ -470,22 +526,33 @@ def check_drafts(drafts: list[dict], pool: list[dict]) -> list[dict]:
 
     def row(r: dict) -> dict:
         return {("draft" if r["noteId"] < 0 else "noteId"): abs(r["noteId"]),
-                **{k: v for k, v in r.items() if k != "noteId"}}
+                **{k: v for k, v in r.items() if k != "noteId"},
+                **({"suspended": asleep[r["noteId"]]} if r["noteId"] in asleep else {})}
 
     out = []
+    near_by: dict[int, dict] = {}  # suspended note -> its row for the draft it is closest to, and all its drafts
+    shown: set[int] = set()        # the notes some draft has as a close one
     for note in notes:
         me = cards[note["noteId"]]
         rows = near(me, {i: c for i, c in cards.items() if i != note["noteId"]}, weight, floor=0.0)
         close = [r for r in rows if max(r["question"], r["card"]) >= LIKE_MIN][:LIKE_LIMIT]
         listed = {r["noteId"] for r in close}
+        shown |= listed
         tagged = [r for r in rows if r["noteId"] > 0 and r["noteId"] not in listed
                   and same_branch(me.topics, cards[r["noteId"]].topics)]
+        for r in tagged:
+            if r["noteId"] in asleep:
+                best = near_by.setdefault(r["noteId"], {**row(r), "drafts": []})
+                if max(r["question"], r["card"]) > max(best["question"], best["card"]):
+                    best.update(row(r))
+                best["drafts"].append(-note["noteId"])
         out.append({"n": -note["noteId"], "front": snippet(me.front, 90), "answer": snippet(me.back, 60),
                     "rules": [{"check": c, "detail": d} for c, d in check_note(note, topics, meta_now)],
                     "close": [row(r) for r in close],
                     "sameTag": {"notes": len(tagged) + sum(1 for r in close if r["noteId"] > 0 and same_branch(
                         me.topics, cards[r["noteId"]].topics)), "closest": [row(r) for r in tagged[:TAG_LIMIT]]}})
-    return out
+    rest = sorted((r for i, r in near_by.items() if i not in shown), key=lambda r: -max(r["question"], r["card"]))
+    return out, rest
 
 
 # --- the run --------------------------------------------------------------------------------------------
@@ -581,7 +648,13 @@ def print_like(note: dict, near: list[dict]) -> None:
 
 def print_drafts(report: dict) -> None:
     def who(r: dict) -> str:
-        return f"draft {r['draft']}" if "draft" in r else str(r["noteId"])
+        if "draft" in r:
+            return f"draft {r['draft']}"
+        state = r.get("suspended")
+        if not state:
+            return str(r["noteId"])
+        held = f"; held: {state['held']}" if state["held"] else ""
+        return f"{r['noteId']}  [suspended, {'studied before' if state['studied'] else 'never studied'}{held}]"
 
     print(f"{len(report['drafts'])} draft(s), each compared with {report['pool']} notes in: {report['query']}")
     for d in report["drafts"]:
@@ -602,6 +675,15 @@ def print_drafts(report: dict) -> None:
                 print(f"           {who(r)}  {r['front']}  =>  {r['answer']}")
         elif not tag["notes"]:
             print("  same tag  no note on its topic:: tags yet")
+    if "suspended" in report:
+        rest = report["suspended"]
+        print(f"\nSuspended on the drafts' topic:: tags, besides the close ones: {len(rest)} note(s)"
+              + (", the closest first" if rest else ""))
+        for r in rest[:PARKED_LIMIT]:
+            print(f"  {who(r)}  (draft {', '.join(map(str, r['drafts']))})")
+            print(f"           {r['front']}  =>  {r['answer']}")
+        if len(rest) > PARKED_LIMIT:
+            print(f"  … {len(rest) - PARKED_LIMIT} more (--json for all)")
 
 
 def main() -> int:
@@ -612,9 +694,13 @@ def main() -> int:
     ap.add_argument("--like", type=int, metavar="NOTE_ID", help="list the cards closest to this note, and nothing else")
     ap.add_argument("--drafts", type=Path, metavar="FILE", help="compare the draft cards in this JSON file with the pool, "
                     "and nothing else")
+    ap.add_argument("--suspended", action="store_true", help="with --drafts: also list the suspended notes on the "
+                    "drafts' topic:: tags")
     ap.add_argument("--json", type=Path, help="also write every finding to this JSON file")
     ap.add_argument("-v", "--verbose", action="store_true", help="print every finding")
     args = ap.parse_args()
+    if args.suspended and not args.drafts:
+        ap.error("--suspended goes with --drafts")
     if args.like:
         args.query = f"nid:{args.like}"
     drafts: list[dict] = []
@@ -631,6 +717,7 @@ def main() -> int:
             return 2
     try:
         scope, pool, name, anki = load(args)
+        asleep = parked(pool, args.pool if anki else None) if args.drafts else {}
     except OSError as exc:
         if args.notes:
             print(f"Can't read {args.notes} ({exc}).", file=sys.stderr)
@@ -639,7 +726,8 @@ def main() -> int:
                   file=sys.stderr)
         return 2
     if args.drafts:
-        report = {"query": name, "pool": len(pool), "drafts": check_drafts(drafts, pool)}
+        checked, rest = check_drafts(drafts, pool, asleep)
+        report = {"query": name, "pool": len(pool), "drafts": checked, **({"suspended": rest} if args.suspended else {})}
         print_drafts(report)
     elif args.like:
         note = next((n for n in pool if n["noteId"] == args.like), None)
