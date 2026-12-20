@@ -116,7 +116,7 @@ priority on a card or in `topic/`.
 | `bim-revive`    | `/bim-revive <topic> [<goal> by <date>]`       | Brings a topic's suspended cards back, a batch a day     | Suspension only: the day's batch, after you approve it                                                            |
 | `bim-stats`     | `/bim-stats [week, month, or days] [topic]`    | Reports reviews, retention, time, and the `meta::` queue | Nothing                                                                                                           |
 | `bim-fsrs`      | `/bim-fsrs [check or optimize]`                | Checks the FSRS settings against your reviews            | `optimize`: the desired retention only                                                                            |
-| `bim-preset`    | `/bim-preset diff`, `backup`, or `restore`     | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                                                                           |
+| `bim-preset`    | `/bim-preset diff`, `dump`, or `restore`       | Backs up and restores the `Default` deck-options preset  | `restore`: the preset, with Anki closed                                                                           |
 | `bim-note-type` | `/bim-note-type [diff, push, or pull] [type]`  | Keeps the card templates in `note-types/` and Anki equal | `push`: template text and styling                                                                                 |
 | `bim-routine`   | `/bim-routine week`, `/bim-routine month`      | Runs the weekly or monthly upkeep and writes one report  | Nothing itself; three of its steps ask and write                                                                  |
 
@@ -687,7 +687,7 @@ result. The settings themselves are explained in [`ANKI_TUNING.md`](ANKI_TUNING.
 
 ```
 /bim-preset diff                       # what changed in the Default preset since the backup
-/bim-preset backup                     # refresh backup/anki-default-preset.json, after you agree
+/bim-preset dump                       # refresh backup/anki-default-preset.json, after you agree
 /bim-preset restore                    # put the backup back: you quit Anki first
 ```
 
