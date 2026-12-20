@@ -1,12 +1,12 @@
 {
   "_about": "Anki 'Default' deck-options preset (id 1). Restore with the bim-preset skill.",
-  "exported": "2026-12-13",
+  "exported": "2026-12-20",
   "anki_version": "26.09.5",
   "preset": {
     "id": 1,
-    "mod": 1797149096,
+    "mod": 1797794330,
     "name": "Default",
-    "usn": 13817,
+    "usn": 13943,
     "maxTaken": 30,
     "autoplay": false,
     "timer": 0,
@@ -24,7 +24,7 @@
         0
       ],
       "order": 1,
-      "perDay": 30,
+      "perDay": 25,
       "separate": true
     },
     "rev": {
