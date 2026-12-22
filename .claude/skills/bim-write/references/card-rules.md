@@ -176,7 +176,7 @@ Only when the user asks for them ("one card listing all", "one card for the four
 
 ## Alias cards
 
-When two names do the same thing (`docker ps` and `docker container ls`, `kubectl get po` and `kubectl get pods`),
+When two names do the same thing (`docker ps` and `docker container ls`, `k get po` and `k get pods`),
 make one card whose front avoids both names and whose answer gives both
 (`<code>docker ps</code> = <code>docker container ls</code>`), with a mnemonic linking them.
 
@@ -202,6 +202,10 @@ make one card whose front avoids both names and whose answer gives both
 - Make explicit that syntax is expected: "What command …", "Write the YAML frontmatter that …".
 - For CLI flags, name the tool and the goal on the front — "In Gradle, what flag skips test execution during a build?",
   not "What does `<code>-x test</code>` do?"
+- Write every `kubectl` command with the alias `k`, on both sides of the card: `<code>k get pods</code>`, not
+  `<code>kubectl get pods</code>`. The tool's name in prose stays `kubectl` ("In `kubectl`, which flag …"), so the
+  front still names its setting. A card in Anki that differs only in `kubectl` or `k` holds the same fact: never add a
+  second card, replace the card, or queue a fix for the alias alone.
 - When the answer is a terse flag, option, key, or symbol whose letter stands for a word the card doesn't say, add
   that word as the hint: `<code>-x test</code> [-x = "exclude" a task]`. When the front already says the word, the
   letter is obvious: give the neighboring flag, the long form, or no hint ([Hints](#hints)).
@@ -242,7 +246,7 @@ Q: In a Maven <code>pom.xml</code>, which child element of <code>&lt;dependency&
 A: <code>&lt;scope&gt;</code><pre>&lt;scope&gt;test&lt;/scope&gt;</pre>
 
 Q: Write the <code>kubectl</code> command that creates a Deployment named web from image <code>nginx:1.27</code> with 3 replicas.
-A: <pre>kubectl create deployment web \
+A: <pre>k create deployment web \
   --image=nginx:1.27 \
   --replicas=3</pre>
 
