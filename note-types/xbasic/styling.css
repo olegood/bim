@@ -308,8 +308,7 @@ pre code {
     padding: 0;
 }
 
-.a > pre:first-child,
-.q > pre:first-child {
+.a > pre:first-child {
     margin-top: 0;
 }
 
