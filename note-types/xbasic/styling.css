@@ -139,6 +139,8 @@
     font-family: var(--font-mono);
     font-size: var(--font-size-base);
     font-weight: 400;
+    /* JetBrains Mono joins !=, --, |- and others into one glyph: show them as typed. */
+    font-variant-ligatures: none;
     line-height: var(--line-height);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
