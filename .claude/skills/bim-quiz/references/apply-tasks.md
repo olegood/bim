@@ -2,7 +2,7 @@
 
 How to write, grade, and learn from the tasks of an apply session (`SKILL.md` step 8). A card asks for one fact. A
 task asks the user to **use** facts they already hold: several at once, in a situation no card describes. That is
-Bloom's Apply and Analyze ([`docs/ANKI_BLOOMS.md`](../../../docs/ANKI_BLOOMS.md)), and it is where recall turns
+Bloom's Apply and Analyze ([`docs/ANKI_BLOOMS.md`](../../../../docs/ANKI_BLOOMS.md)), and it is where recall turns
 into skill.
 
 The pool the script printed is the user's learned vocabulary. Everything a task needs comes from it.
@@ -116,7 +116,7 @@ force one. Write the tasks the pool does give, say how many that is, and offer a
    answer needs and no pool card holds is either **given in the task** ("`sort | uniq -c` counts equal
    neighboring lines") or the task changes. This includes the second tool of a pipeline.
 3. **A new surface.** Never reuse a card's own example, file name, or wording: recognizing a card is not applying
-   it. [`docs/ANKI_BLOOMS.md`](../../../docs/ANKI_BLOOMS.md#keeping-upper-level-cards-honest) says how a scenario
+   it. [`docs/ANKI_BLOOMS.md`](../../../../docs/ANKI_BLOOMS.md#keeping-upper-level-cards-honest) says how a scenario
    decays into recall.
 4. **Name the goal, not the means.** "How many lines of `app.log` mention a timeout, in any letter case?" and not
    "use `-c` and `-i`". The form's name doesn't appear in the task either when it would give the answer away.

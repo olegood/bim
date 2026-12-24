@@ -45,7 +45,7 @@ purpose and ensure the deck covers them.
 
 ## Bloom's Level Tag Convention
 
-`bloom::` is one of the three required tag namespaces (see [`ANKI_SYSTEM.md`](ANKI_SYSTEM.md)). It makes coverage
+`bloom::` is one of the two required tag namespaces (see [`ANKI_SYSTEM.md`](ANKI_SYSTEM.md)). It makes coverage
 auditable in Anki's browser.
 
 ### Tag Structure
@@ -104,7 +104,7 @@ A: Eventual [carts can be merged; lost sales cost more]
 
 ### Upper Levels Still Follow the Card Rules
 
-Every card in this system is atomic Q/A: one fact, a short answer, recalled in seconds (see [`ANKI_SYSTEM.md` › Card
+Every card the skills write is atomic Q/A: one fact, a short answer, recalled in seconds (see [`ANKI_SYSTEM.md` › Card
 Design Rules](ANKI_SYSTEM.md#card-design-rules)). Bloom's levels do not relax that. An upper-level card moves the
 complexity to the **front**. The scenario, symptom, or constraints live in the question, and the answer stays a single
 short decision.
@@ -174,7 +174,7 @@ the session proposes cards only for those.
 
 ## The Bloom's Coverage Audit
 
-The most practical use of Bloom's taxonomy in this system is the **coverage audit**: for each topic you study, check
+The most practical use of Bloom's taxonomy in this library is the **coverage audit**: for each topic you study, check
 whether you have cards at each level that matters for your goal.
 
 `/bim-coverage <topic>` does the counting: the cards per level for the topic, for each area of its taxonomy file, and

@@ -1,7 +1,8 @@
 # ANKI_SYSTEM.md
 
-> Core conventions for the bim system — tag namespaces, deck structure, card design, leech protocol, and the
-> maintenance schedule. Other documents link here rather than repeat these rules.
+> The conventions that the skills of bim share — tag namespaces, deck structure, card design, changing and deleting
+> cards, the leech protocol, and the maintenance schedule. Every skill follows them, and the other documents link
+> here rather than repeat these rules.
 
 ---
 
@@ -74,7 +75,7 @@ Never use `meta::` to describe what a card is about; only how it is functioning.
 Most cards should have zero `meta::` tags. A growing `meta::` count is a signal that maintenance has been deferred too
 long.
 
-The tags are the work queue of the two maintenance skills. `bim-check` finds cards that need attention and proposes
+The tags are a work queue with a skill at each end. `bim-check` finds cards that need attention and proposes
 the tag; `bim-fix` works through tagged cards, fixes each one after you approve it, and removes the tag with the fix.
 A card in any deck joins the queue once you give it a `meta::` tag: tagging a card is how you put it up for
 improvement.
@@ -173,9 +174,9 @@ creeps upward, the tag is losing its meaning — prune it back to genuinely crit
 
 ## Deck Structure
 
-Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards of this system live in the
-`default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, so there is no
-staging deck: `bim-write` compares it with the cards already in `default`
+Keep decks **shallow and broad**. Tags filter content; decks control scheduling. The cards the skills look after
+live in the `default` deck, and `bim-write` adds every new card there. A card is checked before it enters Anki, so
+there is no staging deck: `bim-write` compares it with the cards already in `default`
 ([New Cards Against the Deck](#new-cards-against-the-deck)), and you decide on it in the skill's dialog.
 
 Temporary **filtered decks** pull cards out of `default` for a drill: `#cram-*` decks from `bim-cram`, `anchor` drills,
@@ -453,7 +454,7 @@ or a new card replaces it), Claude **soft-deletes** it:
 4. **Suspend** the same cards: `card_suspend`.
 5. **Report** the note IDs and the review search `tag:meta::delete-candidate`.
 
-The red flag (`flag:1`) means "deletion candidate" in this system. Don't use it for anything else.
+The red flag (`flag:1`) means "deletion candidate" in this collection. Don't use it for anything else.
 
 **Review.** In the browser, search `tag:meta::delete-candidate` and decide per note:
 
@@ -495,7 +496,7 @@ leaves that are missing for what replaced it.
 
 ## Refactoring Schedule
 
-The one maintenance calendar for the system. Other documents link here. `/bim-routine` runs the weekly and the
+The one maintenance calendar for the collection. Other documents link here. `/bim-routine` runs the weekly and the
 monthly list in this order and writes one report per run to `reports/routine/` (not committed); each step also
 runs on its own, with the command beside it. The routine asks before every write, and never edits a card's text,
 retags, or resets a card: those stay yours.

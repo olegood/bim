@@ -1,7 +1,7 @@
 # ANKI_SKILLS.md
 
-> A playbook for the bim skills in Claude Code — which skill answers which need, how to call it, and what a session
-> looks like, with examples. It holds no rules of its own: each skill's `SKILL.md` and
+> The playbook of bim, a skill library built around Anki — which skill answers which need, how to call it in Claude
+> Code, and what a session looks like, with examples. It holds no rules of its own: each skill's `SKILL.md` and
 > [`ANKI_SYSTEM.md`](ANKI_SYSTEM.md) define what this document only shows.
 
 ---
@@ -52,8 +52,10 @@
 
 ## How the Skills Work
 
-A skill is a set of instructions in `.claude/skills/<name>/SKILL.md`. Claude Code loads them when you start `claude`
-in this repository, so there is nothing to install. Type `/bim` in the prompt to list them.
+The library is the set of skills in `.claude/skills/`. A skill is a set of instructions for one job
+(`.claude/skills/<name>/SKILL.md`), with the rules and the scripts that job needs beside it. Claude Code loads the
+skills when you start `claude` in this repository, so there is nothing to install. Type `/bim` in the prompt to list
+them.
 
 **Two ways to start one.**
 
@@ -89,7 +91,8 @@ in the chat, in your own words.
 
 **Skills hand work to each other through you.** A skill ends by naming the next command, such as
 `/bim-fix tag:meta::needs-layout` or `/bim-tag nid:<ids>`. It doesn't start it. Copy the line and run it when you
-are ready.
+are ready. `bim-routine` is the exception: it runs the steps of the weekly or the monthly list in order, and stops
+at each one that could write.
 
 **What no skill does.** No skill deletes a note: a card that should go is soft-deleted (tagged
 `meta::delete-candidate::<reason>`, flagged red, and suspended), and you delete it by hand
@@ -559,6 +562,7 @@ type it.
 /bim-review linux                      # a review by its name: go on where it stopped
 /bim-review                            # the one open review, in a new session too
 /bim-review linux release B03          # unsuspend the cards the review parked in one batch
+/bim-review linux close                # every batch is applied: a last check, and the review is closed
 ```
 
 1. It cuts the pile into batches of about 30, in the order of the topic's map, shows the plan, and asks once which

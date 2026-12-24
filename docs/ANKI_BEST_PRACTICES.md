@@ -6,7 +6,7 @@
 
 ## Core Premise
 
-The other documents in this system (listed in [`README.md`](../README.md#documentation)) cover the mechanics of
+The other documents of this library (listed in [`README.md`](../README.md#documentation)) cover the mechanics of
 Anki.
 
 Most Anki failures are not technical. They are behavioral. This document covers the habits, mental models, and
@@ -291,12 +291,13 @@ Once a month, spend 45–60 minutes on the system itself rather than on cards: `
 checklist in [`ANKI_SYSTEM.md` › Refactoring Schedule](ANKI_SYSTEM.md#refactoring-schedule) and writes the report.
 When time is short, it names the steps to drop first, and each of them runs on its own another day.
 
-### Keep This System Updated
+### Keep the Library Updated
 
 These documents are only valuable if they reflect your current practice. When you discover a new technique, find that a
-recommendation doesn't work for your context, or change your workflow, update the relevant document.
+recommendation doesn't work for your context, or change your workflow, update the relevant document, and check the
+skills that apply it ([`README.md`](../README.md#documentation) names them).
 
-Outdated system documentation is worse than none — it creates false confidence and contradicts actual practice.
+Outdated documentation is worse than none — it creates false confidence and contradicts actual practice.
 
 ---
 
@@ -308,7 +309,7 @@ Ranked by impact-to-effort ratio:
 |----------------------------------------------|-------------|---------------------|
 | Review every day without exception           | 🔴 Critical | Low — 5 min minimum |
 | Separate reading and card creation sessions  | 🔴 Critical | Low                 |
-| Tag all 3 required namespaces at creation    | 🔴 Critical | Low                 |
+| Tag both required namespaces at creation     | 🔴 Critical | Low                 |
 | Delete cards aggressively                    | 🟡 High     | Low                 |
 | Press "Hard" more; "Easy" rarely             | 🟡 High     | Low                 |
 | Write "Why" cards, not just "What" cards     | 🟡 High     | Medium              |

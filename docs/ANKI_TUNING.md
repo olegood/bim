@@ -44,7 +44,7 @@ timing, the maximum interval cap, and the leech threshold are practical conventi
 
 The one setting to tune with intent: the probability of recalling a card when it comes due.
 
-**This collection: 0.95.** The cards are professional knowledge you rely on day to day, so recall matters more than
+**This collection: 0.92.** The cards are professional knowledge you rely on day to day, so recall matters more than
 review time.
 
 Forgetting is roughly exponential, so the last few percent of retention cost disproportionately many reviews. Moving
@@ -56,7 +56,7 @@ double the load again for a 2% gain.
 | Pure curiosity / low stakes | 0.85–0.88         | Accept more forgetting; you'll re-encounter key ideas in the wild |
 | Balanced general use        | 0.90              | The efficiency sweet spot for most people                         |
 | Exam / professional core    | 0.92–0.95         | You need reliability on a known date, or every working day        |
-| This collection             | **0.95**          | Load-bearing professional knowledge; recall over review time      |
+| This collection             | **0.92**          | Load-bearing professional knowledge; recall over review time      |
 
 Don't go above 0.95 for everyday reviews. Past that point the review load is the most common cause of the abandonment
 spiral in [`ANKI_RECOVERY.md`](ANKI_RECOVERY.md). Watch the daily review count: if it becomes unsustainable, lower new
@@ -81,7 +81,7 @@ cards/day first, then retention. A cram raises it to 0.97 only for the cram wind
 
 The most consequential setting. New cards create a compounding review debt that arrives 1–3 weeks later.
 
-**This collection: 30/day.** Steady, serious study of professional knowledge, with the review time to carry it.
+**This collection: 25/day.** Steady, serious study of professional knowledge, with the review time to carry it.
 
 For a new deck, build up to a rate rather than starting at it:
 
@@ -95,7 +95,7 @@ For a new deck, build up to a rate rather than starting at it:
 |-------------------------------|----------------|
 | Casual long-term learning     | 5–10/day       |
 | Steady serious study          | 20–30/day      |
-| This collection               | **30/day**     |
+| This collection               | **25/day**     |
 | Exam sprint (temporary)       | 50–100/day     |
 | Maintenance / no new material | 0/day          |
 

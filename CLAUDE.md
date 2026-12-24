@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-`bim` ("bear in mind") is a personal Anki knowledge system, not an application. It has no build and no test suite.
-The repo holds:
+`bim` ("bear in mind") is a skill library built around Anki, not an application: Claude Code skills that work on the
+user's Anki collection, and the maps, conventions, templates, and scripts they work from. It has no build and no
+test suite. The repo holds:
 
-- `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags.
-- `.claude/skills/`: the skills that use those maps: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, the
-  two maintenance skills `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the tagged cards),
+- `.claude/skills/`: the library, one folder per skill: `bim-write`, `bim-topic`, `bim-cram`, `bim-tag`, the
+  two skills of the `meta::` queue `bim-check` (finds problems, proposes `meta::` tags) and `bim-fix` (fixes the
+  tagged cards),
   the two read-only reports `bim-stats` (study progress) and `bim-coverage` (a topic's map against its cards),
   `bim-anchor` (the `anchor` cards: which are at risk, and the audit of the set), `bim-fsrs` (the FSRS settings
   of the `Default` preset: a read-only check against the reviews, and a tuning proposal), `bim-retire`
@@ -24,10 +25,15 @@ The repo holds:
   tasks built from the cards the user has learned in a scope, graded and never rated, with proposals for new
   cards),
   and `bim-routine` (the weekly and the monthly upkeep: the other skills' steps in the order of the Refactoring
-  Schedule, and one dated report).
-- `docs/ANKI_*.md`: the system's conventions. `docs/ANKI_SYSTEM.md` is the core one, and the other docs link to it.
+  Schedule, and one dated report). `bim-note-type` and `bim-preset` are described below, with the folders they
+  keep.
+- `topic/*.md`: tag taxonomies, one per technology or domain. Each is a "knowledge map" of `topic::` tags, and the
+  skills take every `topic::` tag from these files.
+- `docs/ANKI_*.md`: the conventions the skills share, and the methods they apply. `docs/ANKI_SYSTEM.md` is the core
+  one, and the other docs link to it.
   `docs/ANKI_SKILLS.md` is the exception: the user's playbook for the skills (how to call each one, with examples).
-  It holds no rules, so keep it in step when a skill's arguments, modes, or approval steps change.
+  It holds no rules, so keep it in step when a skill's arguments, modes, or approval steps change. `README.md` ›
+  The Skills lists every skill in one line: a new skill gets a line there too.
 - `note-types/<type>/{front.html,back.html,styling.css}`: Anki card templates. The repo is the source of truth for them.
   The `bim-note-type` skill compares them with Anki and pushes or pulls them with
   `.claude/skills/bim-note-type/scripts/anki_note_type.py` (`diff` / `push` / `pull`).
