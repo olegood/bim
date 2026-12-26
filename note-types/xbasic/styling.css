@@ -314,8 +314,7 @@ pre code {
     margin-top: 0;
 }
 
-.a > pre:last-child,
-.q > pre:last-child {
+.a > pre:last-child {
     margin-bottom: 0;
 }
 
