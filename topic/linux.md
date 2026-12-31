@@ -1081,7 +1081,7 @@ topic::linux::cron::char::asterisk-vs-full-range # `*` and `0-59` match the same
 Extended operators — not standard cron: they come from Quartz and Spring's `@Scheduled` dialect; a plain crontab rejects them.
 
 ```
-topic::linux::cron::ext::question          # `?` — "no specific value"; used in exactly one of DoM/DoW to say "don't care" (Quartz/Spring require it in one of the two)
+topic::linux::cron::ext::question          # `?` — "no specific value"; used in DoM or DoW to say "don't care" (Quartz requires it in exactly one of the two; in Spring it is an optional alternative to `*`)
 topic::linux::cron::ext::question-why      # `?` exists because Quartz forbids specifying BOTH DoM and DoW — one must be `?` to disambiguate intent
 topic::linux::cron::ext::last-l            # `L` — "last": in DoM, `L` = last day of the month; in DoW, `L` = Saturday (the last day)
 topic::linux::cron::ext::last-weekday-dow  # `6L` in DoW = the last Friday of the month (day-number + `L`)
@@ -1101,7 +1101,7 @@ topic::linux::cron::domdow::classic-trap     # `0 0 13 * 5` does NOT mean "Frida
 topic::linux::cron::domdow::one-wildcard     # if EITHER field is `*`, the OR quirk disappears — only the restricted field constrains the schedule (the common, intuitive case)
 topic::linux::cron::domdow::intersection-fix # to require "the 13th AND a Friday", cron cannot do it directly — gate inside the command: `[ "$(date +\%u)" = 5 ] && job`
 topic::linux::cron::domdow::posix-mandated   # this OR behavior is specified by POSIX — it is a feature, not a bug, and is consistent across Vixie/cronie
-topic::linux::cron::domdow::quartz-differs   # Quartz/Spring sidestep the quirk entirely by requiring `?` in one of the two fields — you never restrict both
+topic::linux::cron::domdow::quartz-differs   # Quartz sidesteps the quirk by requiring `?` in one of the two fields — you never restrict both; Spring accepts `?` but does not require it
 topic::linux::cron::domdow::mental-check     # rule of thumb: if you've restricted both DoM and DoW, stop and ask whether you meant OR — you almost certainly meant AND
 ```
 
@@ -1189,7 +1189,7 @@ Kubernetes `CronJob`, AWS EventBridge, GitHub Actions, node-cron, and systemd ti
 
 ```
 topic::linux::cron::impl::vixie-cronie     # Vixie cron / cronie: the Linux reference; five-field, `@` macros, `CRON_TZ`, `/etc/cron.d`, `@reboot` — the baseline everything else is compared to
-topic::linux::cron::impl::posix            # POSIX cron: the portable subset — five numeric fields, `* , - /`, names; no macros, no `?`/`L`/`W`/`#`, no `CRON_TZ`
+topic::linux::cron::impl::posix            # POSIX cron: the portable subset — five numeric fields, `*`, lists `,`, ranges `-`, DoW 0–6 (0 = Sunday); no `/` steps, no names, no 7 for Sunday, no macros, no `?`/`L`/`W`/`#`, no `CRON_TZ`
 topic::linux::cron::impl::anacron-vs-cron  # cron assumes an always-on machine and skips missed runs; anacron is for intermittently-on machines and never skips daily/weekly/monthly work
 topic::linux::cron::impl::quartz           # Quartz (Java): six/seven fields with seconds and optional year; `? L W #`; no `@` macros; the canonical "extended cron"
 topic::linux::cron::impl::spring           # Spring `@Scheduled(cron=...)`: six fields (seconds first); own parser; supports macros and `L W #`; `"-"` disables the trigger
@@ -1218,7 +1218,7 @@ topic::linux::cron::recipe::business-hours     # `*/15 9-17 * * 1-5` — every 1
 topic::linux::cron::recipe::weekly             # `0 3 * * 0` — 3am every Sunday (equivalent to `@weekly`)
 topic::linux::cron::recipe::monthly-first      # `0 0 1 * *` — midnight on the first of the month (equivalent to `@monthly`)
 topic::linux::cron::recipe::last-day-hack      # standard cron can't do "last day of month"; run daily and gate: `[ "$(date -d tomorrow +\%d)" = 01 ] && job` (Quartz/Spring: use `L`)
-topic::linux::cron::recipe::nth-weekday-quartz # "third Friday at 9am" in Quartz/Spring six-field: `0 0 9 ? * 6#3` — `#` does what standard cron cannot
+topic::linux::cron::recipe::nth-weekday-quartz # "third Friday at 9am" in six-field dialects: Quartz `0 0 9 ? * 6#3` (1 = Sunday, so Friday is 6), Spring `0 0 9 ? * 5#3` (0 or 7 = Sunday, so Friday is 5) — `#` does what standard cron cannot
 topic::linux::cron::recipe::quarterly          # `0 0 1 1,4,7,10 *` — first of each quarter, using a month list
 topic::linux::cron::recipe::overlap-guard      # wrap long jobs with `flock`: `* * * * * flock -n /tmp/job.lock /path/job.sh` prevents overlapping runs when a run exceeds the interval
 ```
