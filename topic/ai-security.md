@@ -17,8 +17,10 @@ and a fact specific to one vendor's product stays in that product's file.
 Learning Security Top 10 (2023 draft); OWASP Top 10 for Agentic Applications 2026 (released 2025-12-09); MITRE ATLAS
 (16 tactics); NIST AI 100-1 (AI RMF 1.0), AI 600-1, and AI 100-2 E2025; MIT AI Risk Repository v4 (December 2025);
 the EU AI Act as amended by the Digital Omnibus (Regulation (EU) 2026/1744). Checked 2026-12-13 against
-`genai.owasp.org`, `atlas.mitre.org`, `csrc.nist.gov`, `airisk.mit.edu`, and the Omnibus coverage. The OWASP lists
-renumber with every edition: put the edition in the Extra field of a card that cites an ID.
+`genai.owasp.org`, `atlas.mitre.org`, `csrc.nist.gov`, `airisk.mit.edu`, and the Omnibus coverage. The
+laws outside the EU AI Act, and its Articles 5, 17, 27, 72, 73, and 99, were checked 2026-12-31 against
+`artificialintelligenceact.eu`, `leg.colorado.gov`, and legal commentary; they change often, so recheck before writing
+a card. The OWASP lists renumber with every edition: put the edition in the Extra field of a card that cites an ID.
 
 **Depth rule:** don't go deeper than three levels unless a subtree has 10+ cards.
 Every area stays at `topic::aisec::<area>::<leaf>`; the EU AI Act is an area of its own (`eu-ai-act::*`), not a level
@@ -75,6 +77,7 @@ topic::aisec::lifecycle::model-selection  # model development or selection: buil
 topic::aisec::lifecycle::validation       # evaluation (pre-deployment tests on held-out and adversarial sets) vs validation (the deployed system meets its requirements in production: acceptance tests, shadow mode)
 topic::aisec::lifecycle::deployment       # secure deployment: hardened serving endpoint, secrets in a vault, network isolation, signed artifacts, staged rollout with rollback
 topic::aisec::lifecycle::maintenance      # monitoring and maintenance: drift, retraining cadence, patching frameworks and dependencies, model retirement and decommissioning
+topic::aisec::lifecycle::deactivation     # deactivating or localizing a live system: kill switch, triggers (regulator order, performance or safety breach), who may pull it, switching off or restricting by region, the fallback process
 topic::aisec::lifecycle::feedback         # feedback and iteration: user ratings and corrections feed retraining — review and filter feedback before it trains the model (skewing, poisoning)
 topic::aisec::lifecycle::human-centric    # human-centric design: human-in-the-loop (a human approves each decision), human oversight (humans monitor and can intervene or stop), human validation (a human checks output before use)
 ```
@@ -283,9 +286,13 @@ topic::aisec::automate::model-testing      # model testing in CI/CD: eval suites
 ## AI Governance
 
 ```
+topic::aisec::gov::why-governance  # why AI needs its own governance: complexity, opacity, autonomy, speed and scale, data dependency, potential for misuse, probabilistic rather than deterministic output
 topic::aisec::gov::coe             # AI Center of Excellence: cross-functional body that sets AI standards, approves use cases, shares patterns, and keeps the AI inventory
+topic::aisec::gov::operating-model # governance operating models: centralized, federated (hub and spoke), decentralized — chosen by company size, maturity, industry, products, objectives, and risk tolerance
+topic::aisec::gov::stakeholders    # governance stakeholders: board and executive sponsor, AI governance committee, legal, privacy, compliance, risk, security, HR, procurement, business owner — RACI, three lines model
 topic::aisec::gov::policies        # AI policies and procedures: acceptable use, approved-tools list, data handling in prompts, model approval, AI incident reporting, exceptions
 topic::aisec::gov::inventory       # AI inventory: register of AI systems, models, and use cases with owner, data, and risk tier — the base for governance and audits
+topic::aisec::gov::incidents       # AI incident management: what counts as an AI incident, triage, rollback or shutdown, root cause (brittleness, poor data, insufficient testing, drift), records, external communication plan
 topic::aisec::gov::build-roles     # AI build roles: data scientist (models, experiments), data engineer (pipelines), ML engineer (training to production), MLOps engineer (deployment, monitoring), platform engineer (infrastructure), AI architect (system design)
 topic::aisec::gov::assurance-roles # AI assurance roles: AI security architect (secure design and controls), AI governance engineer (policy as code, control checks), AI risk analyst (risk assessment), AI auditor (independent compliance review)
 ```
@@ -297,7 +304,10 @@ topic::aisec::gov::assurance-roles # AI assurance roles: AI security architect (
 Responsible AI principles, bias and fairness, explainability, and differential privacy are tagged in `ai.md`.
 
 ```
-topic::aisec::risk::assessment         # AI risk assessment: identify, rate likelihood × impact, record in a risk register, treat (mitigate, transfer, avoid, accept); AI impact assessment for the people affected
+topic::aisec::risk::assessment         # AI risk assessment: identify, rate likelihood × impact, record in a risk register, treat (mitigate, transfer, avoid, accept)
+topic::aisec::risk::impact-assessment  # AI impact assessment: purpose, affected people, severity and likelihood of harm, mitigations, sign-off, review on change; fundamental rights impact assessment (FRIA, EU AI Act Art. 27) vs DPIA
+topic::aisec::risk::harms              # who AI harms: individuals (rights, safety, livelihood), groups (discrimination), organizations (legal, financial, reputational), society (democracy, jobs, environment)
+topic::aisec::risk::secondary-use      # secondary and unintended uses: function creep, foreseeable misuse, dual use, downstream harms — forecast them, then limit by intended-use statements, usage terms, technical limits, monitoring
 topic::aisec::risk::data-leakage       # accidental data leakage: staff paste source code or PII into public chatbots (Samsung, 2023), providers train on inputs, assistants surface overshared files
 topic::aisec::risk::reputational       # reputational and liability risk: offensive or wrong output in public — a company is bound by its chatbot's answers (Moffatt v. Air Canada, 2024)
 topic::aisec::risk::model-performance  # accuracy and performance risk: hallucination, drift, degradation, uneven accuracy across groups — the impact grows with the stakes of the decision
@@ -319,6 +329,12 @@ topic::aisec::compliance::iso-42001          # ISO/IEC 42001:2023: certifiable A
 topic::aisec::compliance::iso-ai-standards   # other ISO/IEC AI standards: 23894 (AI risk management, built on ISO 31000), 42005 (AI system impact assessment), 22989 (concepts and terminology), 23053 (ML system framework)
 topic::aisec::compliance::oecd-principles    # OECD AI Principles (2019, updated 2024): inclusive growth; human rights and democratic values, fairness and privacy included; transparency and explainability; robustness, security and safety; accountability — and the OECD definition of an AI system
 topic::aisec::compliance::gdpr               # GDPR and AI: lawful basis for training on personal data, Art. 22 limits on solely automated decisions, DPIA for high-risk processing, erasure requests against trained models
+topic::aisec::compliance::special-categories # special categories of data: GDPR Art. 9 bans processing without an exception such as explicit consent (health, ethnicity, beliefs, biometrics used to identify a person); Illinois BIPA (written release, private right of action)
+topic::aisec::compliance::nondiscrimination  # nondiscrimination law and AI in hiring, credit, housing, insurance: disparate treatment vs disparate impact; Title VII, ADEA, ADA, ECOA (Regulation B without the effects test since July 2026), Fair Housing Act; NYC Local Law 144 bias audits; Mobley v. Workday
+topic::aisec::compliance::consumer-law       # consumer protection law and AI: unfair or deceptive acts or practices under FTC Act Section 5 — exaggerated AI claims (AI washing, Operation AI Comply), undisclosed AI, fake reviews
+topic::aisec::compliance::product-liability  # product liability and AI: design, manufacturing, and warning defects; Directive (EU) 2024/2853 treats software and AI as products under strict liability, for products placed on the market from 9 Dec 2026; the AI Liability Directive proposal was withdrawn
+topic::aisec::compliance::us-ai-laws         # US AI laws: Colorado SB 26-189 (automated decisions; replaced SB 24-205, duties from 1 Jan 2027), Texas TRAIGA, Illinois HB 3773 (employment), California SB 53 (frontier developers); Executive Order 14365 vs federal preemption by statute
+topic::aisec::compliance::korea-ai-basic-act # South Korea's AI Basic Act (in force 22 Jan 2026): high-impact AI, safety duties for high-performance AI, labels on generative AI output, domestic representative for foreign providers, fines deferred for at least a year
 topic::aisec::compliance::sanctioned-tools   # sanctioned vs unsanctioned AI: approved tools with enterprise terms, SSO, and logging vs personal or unknown tools; the policy names which data each may receive
 topic::aisec::compliance::private-vs-public  # private vs public models: self-hosted or private-tenant models with no training on inputs and controlled retention vs public consumer services
 topic::aisec::compliance::sensitive-data     # sensitive data governance: which classes (PII, PHI, cardholder data under PCI DSS, secrets, source code) may reach which models, with approvals and records
@@ -331,12 +347,15 @@ topic::aisec::compliance::data-sovereignty   # data sovereignty: data stays subj
 ## EU AI Act
 
 ```
-topic::aisec::eu-ai-act::risk-tiers   # risk tiers: unacceptable (prohibited: social scoring, manipulative techniques, most real-time remote biometric identification), high-risk, limited (transparency duties), minimal
+topic::aisec::eu-ai-act::risk-tiers   # risk tiers: unacceptable (prohibited: social scoring, manipulative techniques, most real-time remote biometric identification; from 2 Dec 2026 non-consensual intimate imagery and child sexual abuse material), high-risk, limited (transparency duties), minimal
 topic::aisec::eu-ai-act::high-risk    # high-risk systems (Annex III uses such as hiring, credit, education, critical infrastructure; Annex I product safety components): risk management, data governance, documentation, logging, human oversight, accuracy and cybersecurity, conformity assessment
+topic::aisec::eu-ai-act::qms          # quality management system (Art. 17): a high-risk provider's documented policies and procedures — compliance strategy, design and test controls, data management, post-market monitoring, incident reporting, accountability; scaled to provider size
+topic::aisec::eu-ai-act::post-market  # after release: provider's post-market monitoring system and plan (Art. 72); serious incident reports to the market surveillance authority (Art. 73) within 15 days, 10 for a death, 2 for a widespread infringement or critical infrastructure disruption
 topic::aisec::eu-ai-act::transparency # transparency duties (Art. 50): tell people they are dealing with an AI, mark synthetic content in a machine-readable way, label deepfakes
 topic::aisec::eu-ai-act::gpai         # general-purpose AI models: technical documentation, copyright policy, training-content summary; models with systemic risk (over 10^25 training FLOPs) add evaluations, incident reporting, cybersecurity; GPAI Code of Practice
 topic::aisec::eu-ai-act::roles        # operator roles: provider (develops it or places it on the market), deployer (uses it professionally), importer, distributor — duties differ by role; reaches non-EU firms whose AI is used in the EU
-topic::aisec::eu-ai-act::timeline     # timeline and penalties: in force August 2024; prohibitions and AI literacy from 2 Feb 2025; GPAI from 2 Aug 2025; high-risk from 2 Dec 2027 (Annex III) and 2 Aug 2028 (Annex I) after the Digital Omnibus; fines up to €35M or 7% of turnover
+topic::aisec::eu-ai-act::enforcement  # who enforces: the AI Office (general-purpose AI models), national market surveillance authorities (AI systems), notified bodies (third-party conformity assessment), the European AI Board (coordination)
+topic::aisec::eu-ai-act::timeline     # timeline and penalties: in force August 2024; prohibitions and AI literacy from 2 Feb 2025; GPAI from 2 Aug 2025; high-risk from 2 Dec 2027 (Annex III) and 2 Aug 2028 (Annex I) after the Digital Omnibus; fines up to €35M or 7% of turnover (prohibited practices), €15M or 3% (other duties), €7.5M or 1% (misleading information)
 ```
 
 ---
